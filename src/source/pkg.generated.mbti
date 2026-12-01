@@ -1,0 +1,31 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/source"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct SourceFile {
+  path : String
+  text : String
+}
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct Span {
+  file : String
+  start_line : Int32
+  start_col : Int32
+  end_line : Int32
+  end_col : Int32
+}
+pub fn Span::start_text(Self) -> String
+
+// Type aliases
+
+// Traits

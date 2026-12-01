@@ -8,428 +8,942 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: conf.json:summary
-msgid "Starter repository with the build, test, CI and documentation setup shared by every Luna-Flow MoonBit library."
-msgstr "一个起步仓库，提供每个 Luna-Flow MoonBit 库共用的构建、测试、CI 与文档配置。"
+msgid "Decision graphs of MoonBit functions: every test, arm, exit and call in order, with its source text and position."
+msgstr ""
 
-#: manual/api/core.md:1
-msgid "core API"
-msgstr "core API"
+#: manual/api/cmd/rille.md:1
+msgid "cmd/rille API"
+msgstr ""
 
-#: manual/api/core.md:5
+#: manual/api/cmd/rille.md:3
+#: manual/api/graph.md:3
+#: manual/api/source.md:3
 msgid "Purpose"
 msgstr "用途"
 
-#: manual/api/core.md:7
-msgid "The root package of `Luna-Flow/luna-template` exports one function, `hello`, which returns a fixed greeting. It exists so that a new repository has one public item to build, test and document. Its public surface is recorded in `src/pkg.generated.mbti`; the reasons behind it are in the [design](../design/core.md)."
-msgstr "`Luna-Flow/luna-template` 的根包导出一个函数 `hello`，它返回一个固定的问候语。它的存在是为了让新仓库有一个可以构建、测试和编写文档的公开条目。其公开接口记录在 `src/pkg.generated.mbti` 中；背后的理由见[设计](../design/core.md)。"
+#: manual/api/cmd/rille.md:5
+msgid "`cmd/rille` is the executable: it reads arguments and files, calls the layers below and prints. It is the only package that does IO. It exports nothing; this page documents its command line."
+msgstr ""
 
-#: manual/api/core.md:13
+#: manual/api/cmd/rille.md:9
+#: manual/api/graph.md:11
+#: manual/api/source.md:10
 msgid "Importing"
 msgstr "导入"
 
-#: manual/api/core.md:15
-msgid "Add the package to your `moon.pkg`:"
-msgstr "在你的 `moon.pkg` 中加入本包："
+#: manual/api/cmd/rille.md:11
+msgid "The package is an executable and is not imported. Run it from a checkout:"
+msgstr ""
 
-#: manual/api/core.md:23
-msgid "The examples on this page call it as `@luna-template`. A package with many items would bring them into scope here with one `using @pkg { ... }` block."
-msgstr "本页示例以 `@luna-template` 调用它。条目较多的包会在这里用一个 `using @pkg { ... }` 块把它们引入作用域。"
+#: manual/api/cmd/rille.md:17
+msgid "Command line"
+msgstr ""
 
-#: manual/api/core.md:26
-msgid "Greeting"
-msgstr "问候语"
+#: manual/api/cmd/rille.md:26
+msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage. In this version the commands are parsed and echoed; drawing and parsing come with the next layers."
+msgstr ""
 
-#: manual/api/core.md:32
-msgid "Returns the fixed greeting `hello from Luna-Flow`."
-msgstr "返回固定的问候语 `hello from Luna-Flow`。"
+#: manual/api/cmd/rille.md:32
+#: manual/api/graph.md:295
+#: manual/api/source.md:64
+msgid "Complete public interface"
+msgstr ""
 
-#: manual/api/core.md:38
-msgid "`hello` takes no arguments and returns the same 20-character string on every call. It has no preconditions, never raises and never aborts, and it runs in constant time. Because it has no inputs and no effects, it satisfies the law"
-msgstr "`hello` 不接受参数，每次调用都返回同一个长度为 20 的字符串。它没有前置条件，从不抛出错误也从不中止，运行时间为常数。由于它既没有输入也没有副作用，它满足定律"
+#: manual/api/graph.md:1
+msgid "graph API"
+msgstr ""
 
-#: manual/api/core.md:46
-msgid "on every backend, so any call can be replaced by the literal. The [design note](../design/core.md) explains why a constant function was chosen and why a single test checks it completely."
-msgstr "并且在每个后端上都成立，因此任何一次调用都可以替换为该字面量。[设计说明](../design/core.md)解释了为什么选择常函数，以及为什么一个测试就能完整地检查它。"
+#: manual/api/graph.md:5
+msgid "`graph` is the data model of rille: a decision graph of one function, its nodes, their kinds and edges, the ids that name them, and its JSON form. It does no IO and knows nothing of the parser. A graph is built only through `GraphBuilder`, which keeps its invariants by construction; the [design](../design/graph.md) states them."
+msgstr ""
 
-#: manual/design/core.md:1
-msgid "core design"
-msgstr "core 设计"
+#: manual/api/graph.md:19
+msgid "Names"
+msgstr ""
 
-#: manual/design/core.md:5
+#: manual/api/graph.md:23
+msgid "A function of the module: its package path and its name in the package (`name`, or `Type::name` for a method)."
+msgstr ""
+
+#: manual/api/graph.md:35
+msgid "Its text form is `package::name`, for example `Luna-Flow/floating/binary::Binary::pown_ctx`."
+msgstr ""
+
+#: manual/api/graph.md:40
+msgid "A place in the source, the same wherever the call path that reaches it."
+msgstr ""
+
+#: manual/api/graph.md:50
+msgid "`path` is the path of edges from the function's body to the node, empty for the function itself. Text form: `package::name` or `package::name#path`."
+msgstr ""
+
+#: manual/api/graph.md:55
+msgid "The id of a node in its graph: the path of edges from the root."
+msgstr ""
+
+#: manual/api/graph.md:64
+msgid "Only a `GraphBuilder` makes ids."
+msgstr ""
+
+#: manual/api/graph.md:66
+msgid "Kinds"
+msgstr ""
+
+#: manual/api/graph.md:70
+msgid "What a node stands for, with the source text that belongs to that kind."
+msgstr ""
+
+#: manual/api/graph.md:95
+msgid "Texts are as written in the source. `arm_guard` is `None` for an arm without a guard, `For`'s `cond` for a `for` without a condition and `Return`'s `value` for a bare `return`. `is_test` holds for `If`, `Guard`, `Match`, `While`, `For`, `ForIn` and `Try`; `is_exit` for `Return`, `Raise`, `Abort` and `Panic`. `name` is the name in output: `fn`, `if`, `guard`, `match`, `arm`, `while`, `for`, `for_in`, `try`, `return`, `raise`, `abort`, `panic`, `call`, `closure`."
+msgstr ""
+
+#: manual/api/graph.md:105
+msgid "The part of the parent an edge leads into."
+msgstr ""
+
+#: manual/api/graph.md:123
+msgid "What became of a call."
+msgstr ""
+
+#: manual/api/graph.md:135
+msgid "`Expanded`: the callee's body is the child under the `call` edge. `BackEdge`: the callee is already on the path from the root. `DepthLimit`: resolved, not followed. `Local`: a local function or closure binding."
+msgstr ""
+
+#: manual/api/graph.md:141
+msgid "Why a call was not resolved; each reason says what the source does not write."
+msgstr ""
+
+#: manual/api/graph.md:159
+msgid "`code` is a short name for output (`untyped_receiver`, `missing_method`, `no_definition`, `not_imported`, `outside_module`, `ambiguous`, `expression_callee`, `extern_stub`); `message` a sentence."
+msgstr ""
+
+#: manual/api/graph.md:163
+msgid "Graphs"
+msgstr ""
+
+#: manual/api/graph.md:183
+msgid "`edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
+msgstr ""
+
+#: manual/api/graph.md:205
+msgid "`nodes` gives every node in pre-order, the order in which the flow meets them; `tests` the test nodes in that order. `node` finds a node by id in constant time; `children` follows a node's edges."
+msgstr ""
+
+#: manual/api/graph.md:220
+msgid "`new` makes a builder whose root is the `Function` node of `root`. `add` adds a child under an edge and returns its id; the parent must be on the open path (the last node added or one of its ancestors), and adding to an ancestor closes the nodes below it. `finish` returns the graph built so far; the builder may go on without changing it."
+msgstr ""
+
+#: manual/api/graph.md:249
+msgid "`UnknownParent`: the parent is not a node of this builder. `ClosedParent`: it is, but adding to it would break pre-order."
+msgstr ""
+
+#: manual/api/graph.md:252
+msgid "JSON form"
+msgstr ""
+
+#: manual/api/graph.md:262
+msgid "The document of schema `rille.graph/0`, with fields in a fixed order:"
+msgstr ""
+
+#: manual/api/graph.md:286
+msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, while, and for when written); `scrutinee` (match); `pattern` and `guard` when written (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee` and `resolution` (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
+msgstr ""
+
+#: manual/api/source.md:1
+msgid "source API"
+msgstr ""
+
+#: manual/api/source.md:5
+msgid "`source` is the vocabulary every layer of rille shares: a source file and a span in it. It has no dependencies and no behaviour beyond printing a position; the [design](../design/source.md) says why it is a package of its own."
+msgstr ""
+
+#: manual/api/source.md:18
+msgid "Files and spans"
+msgstr ""
+
+#: manual/api/source.md:22
+msgid "A source file: its path as it appears in spans, and its text."
+msgstr ""
+
+#: manual/api/source.md:33
+msgid "A range of source text."
+msgstr ""
+
+#: manual/api/source.md:45
+msgid "Lines and columns start at 1 and columns count Unicode code points (what the MoonBit parser counts); the end is the position after the last character."
+msgstr ""
+
+#: manual/api/source.md:55
+msgid "The start as `file:line:col`, the form editors and terminals link to."
+msgstr ""
+
+#: manual/design/cmd/rille.md:1
+msgid "cmd/rille design"
+msgstr ""
+
+#: manual/design/cmd/rille.md:3
+#: manual/design/graph.md:3
+#: manual/design/source.md:3
 msgid "Design goal"
 msgstr "设计目标"
 
-#: manual/design/core.md:7
-msgid "The root package exists so that a repository created from the template is complete on its first commit. Continuous integration needs code to build on every backend, `moon info` needs a public item to record in the interface file, the test suite needs a behaviour to check, and each chapter of the manual needs an item to describe. `hello` is the smallest item that serves all four, and its behaviour can be stated exactly in one equation."
-msgstr "根包的存在，是为了让从模板创建的仓库在第一次提交时就是完整的。持续集成需要能在每个后端上构建的代码，`moon info` 需要一个可以记录到接口文件中的公开条目，测试套件需要一个可检查的行为，手册的每一章都需要一个可描述的条目。`hello` 是能同时满足这四点的最小条目，而且它的行为可以用一个等式精确表述。"
-
-#: manual/design/core.md:14
-msgid "Constraints"
-msgstr "约束"
-
-#: manual/design/core.md:16
-msgid "The package must build and test on every backend (`wasm-gc`, `wasm`, `js` and `native`) without target-specific code."
-msgstr "本包必须能在每个后端（`wasm-gc`、`wasm`、`js` 和 `native`）上构建和测试，且不含针对特定目标的代码。"
-
-#: manual/design/core.md:18
-msgid "It must not depend on other packages, so that a new repository starts with an empty dependency list."
-msgstr "它不能依赖其他包，这样新仓库从空的依赖列表开始。"
-
-#: manual/design/core.md:20
-msgid "Every new repository deletes it, so it must be trivial to remove."
-msgstr "每个新仓库都会删除它，因此它必须易于移除。"
-
-#: manual/design/core.md:22
-msgid "Mathematical background"
-msgstr "数学背景"
-
-#: manual/design/core.md:26
-msgid "Read a MoonBit type as the set of its values. The type `Unit` has exactly one value, so it is the one-point set $\\mathbf{1} = \\{\\star\\}$, and a function that takes no arguments and has no effects is a function $f : \\mathbf{1} \\to S$. Such a function is determined by its single value."
-msgstr "把 MoonBit 类型看作其值的集合。类型 `Unit` 恰好有一个值，所以它是单点集 $\\mathbf{1} = \\{\\star\\}$；一个不接受参数、没有副作用的函数就是一个函数 $f : \\mathbf{1} \\to S$。这样的函数由它唯一的取值决定。"
-
-#: manual/design/core.md:37
-msgid "The two maps are inverse to each other. For every $s \\in S$ and every $f : \\mathbf{1} \\to S$:"
-msgstr "这两个映射互为逆映射。对每个 $s \\in S$ 和每个 $f : \\mathbf{1} \\to S$："
-
-#: manual/design/core.md:49
-msgid "So $\\operatorname{Hom}(\\mathbf{1}, S) \\cong S$: specifying a pure function without arguments is the same as specifying one value.[^unit] The attachment writes the argument out in full."
-msgstr "因此 $\\operatorname{Hom}(\\mathbf{1}, S) \\cong S$：给出一个无参数的纯函数，等同于给出一个值。[^unit] 附件完整写出了这一论证。"
-
-#: manual/design/core.md:53
-msgid ""
-"In category theory the bijection is natural in $S$, so the functor $\\operatorname{Hom}(\\mathbf{1}, -)$ is isomorphic to the identity functor on sets: a set is recovered, up to isomorphism, from the maps out of $\\mathbf{1}$. In particular $\\mathbf{1}$ is a generator: two different maps $g \\n"
-"eq h : S \\to T$ differ at some point $\\star \\mapsto s$."
+#: manual/design/cmd/rille.md:5
+msgid "Keep every effect at the edge. The executable turns arguments into a command, reads the files the command needs, calls the pure layers and prints their result; nothing below it reads a file or prints."
 msgstr ""
-"在范畴论中，这个双射关于 $S$ 是自然的，因此函子 $\\operatorname{Hom}(\\mathbf{1}, -)$ 同构于集合上的恒等函子：一个集合在同构意义下可以由从 $\\mathbf{1}$ 出发的映射恢复。特别地，$\\mathbf{1}$ 是一个生成元：两个不同的映射 $g \\n"
-"eq h : S \\to T$ 在某个点 $\\star \\mapsto s$ 处取值不同。"
 
-#: manual/design/core.md:59
-msgid "[Constant functions and the unit type](../../attachments/design_core_constant-functions.typ)"
-msgstr "[常函数与单位类型](../../attachments/design_core_constant-functions.typ)"
-
-#: manual/design/core.md:61
+#: manual/design/cmd/rille.md:9
+#: manual/design/graph.md:20
+#: manual/design/source.md:17
 msgid "Design decisions"
 msgstr "设计决策"
 
-#: manual/design/core.md:63
-msgid "A constant function as the only item"
-msgstr "以一个常函数作为唯一条目"
+#: manual/design/cmd/rille.md:11
+msgid "Arguments are parsed without IO"
+msgstr ""
 
-#: manual/design/core.md:65
-msgid "The problem is to give a new repository one public item whose behaviour can be documented and tested completely, on every backend, without tying the template to a mathematical domain. Three shapes were considered: a constant function `hello() -> String`, a function of an argument such as `greet(name) -> String`, and a constant value `pub let greeting : String`."
-msgstr "要解决的问题是：为新仓库提供一个公开条目，它的行为可以在每个后端上被完整地文档化和测试，同时又不把模板绑定到某个数学领域。我们考虑了三种形式：常函数 `hello() -> String`、带参数的函数（如 `greet(name) -> String`），以及常量值 `pub let greeting : String`。"
+#: manual/design/cmd/rille.md:13
+msgid "`parse_args` is a private, pure function from the argument list to a command or a message, tested in `args_wbtest.mbt`. The command type and the usage text are private too: they are not part of any library interface."
+msgstr ""
 
-#: manual/design/core.md:71
-msgid "The constant function was chosen. By the background above, its whole specification is the single equation $\\texttt{hello}() = \\texttt{\"hello from Luna-Flow\"}$, so the API page can state it exactly and the tests can check it exactly. A function of an argument has one equation per input string, infinitely many, so any test only samples it. A constant value is just as simple, but it would model a `pub let` item rather than the function signatures that real packages mostly export."
-msgstr "最终选择了常函数。根据上面的背景，它的全部规格就是一个等式 $\\texttt{hello}() = \\texttt{\"hello from Luna-Flow\"}$，因此 API 页面可以精确地陈述它，测试也可以精确地检查它。带参数的函数对每个输入字符串都有一个等式，共有无穷多个，因此任何测试都只能抽样。常量值同样简单，但它示范的是 `pub let` 条目，而真实的包大多导出的是函数签名。"
-
-#: manual/design/core.md:79
-msgid "One snapshot test is exhaustive"
-msgstr "一个快照测试即是穷尽测试"
-
-#: manual/design/core.md:81
-msgid "A test suite proves correctness only when it covers every input. For `hello` the input set is $\\mathbf{1}$, so the count of cases is"
-msgstr "只有覆盖了所有输入，测试套件才能证明正确性。对 `hello` 来说，输入集合是 $\\mathbf{1}$，所以用例的个数是"
-
-#: manual/design/core.md:88
-msgid "and a single passing `inspect(@luna-template.hello(), content=c)` shows $\\texttt{hello}(\\star) = c$, hence $\\texttt{hello} = \\Psi(c)$ by the bijection above: the function equals its specification. The argument uses that `hello` is pure (the determinism invariant below) and holds for the backend the test runs on; `just test-all` repeats it on all four. The package therefore has one test and no property tests; adding more would check nothing new."
-msgstr "因此只要一个 `inspect(@luna-template.hello(), content=c)` 通过，就说明 $\\texttt{hello}(\\star) = c$，再由上面的双射得到 $\\texttt{hello} = \\Psi(c)$：函数等于它的规格。这个论证用到 `hello` 是纯函数（见下面的确定性不变式），并且只对测试所运行的后端成立；`just test-all` 会在全部四个后端上重复它。所以这个包只有一个测试，没有性质测试；再增加测试也检查不到任何新内容。"
-
-#: manual/design/core.md:96
-msgid "The root package is documented as `core`"
-msgstr "根包以 `core` 为名编写文档"
-
-#: manual/design/core.md:98
-msgid "The standard names a page after the package path under the source root. The root package has the empty path, so the template uses the name `core`, as `luna-generic` does. A repository that adds `src/<path>` documents it as `<path>.md` in each chapter."
-msgstr "文档标准以包在源码根目录下的路径为页面命名。根包的路径为空，所以模板使用 `core` 这个名字，与 `luna-generic` 相同。若仓库新增了 `src/<path>`，则在每一章中以 `<path>.md` 为其编写文档。"
-
-#: manual/design/core.md:103
-msgid "Correctness / invariants"
-msgstr "正确性 / 不变量"
-
-#: manual/design/core.md:105
-msgid "**Determinism.** `hello` reads no state and performs no effects, so $\\texttt{hello}() = \\texttt{hello}()$ for any two calls, on any backend."
-msgstr "**确定性。** `hello` 不读取任何状态，也不产生副作用，因此在任何后端上，任意两次调用都满足 $\\texttt{hello}() = \\texttt{hello}()$。"
-
-#: manual/design/core.md:107
-msgid "**Length.** The result has $5 + 1 + 4 + 1 + 9 = 20$ UTF-16 code units, for `hello`, the two spaces, `from` and `Luna-Flow`. The test asserts this."
-msgstr "**长度。** 结果有 $5 + 1 + 4 + 1 + 9 = 20$ 个 UTF-16 码元，分别来自 `hello`、两个空格、`from` 和 `Luna-Flow`。测试会断言这一点。"
-
-#: manual/design/core.md:109
-msgid "**Portability.** The package has no target-specific files, so `wasm-gc`, `wasm`, `js` and `native` build the same code; `just check-all` and `just test-all` check all four."
-msgstr "**可移植性。** 这个包没有针对特定目标的文件，因此 `wasm-gc`、`wasm`、`js` 和 `native` 构建的是同一份代码；`just check-all` 和 `just test-all` 会检查全部四个目标。"
-
-#: manual/design/core.md:112
-msgid "**Cost.** A call returns a string literal and takes constant time."
-msgstr "**开销。** 一次调用返回一个字符串字面量，耗时为常数。"
-
-#: manual/design/core.md:114
-msgid "Alternatives rejected"
-msgstr "被否决的方案"
-
-#: manual/design/core.md:116
-msgid "**An empty package.** It leaves the interface file, the tests and the API page with nothing to check, so mistakes in the setup go unnoticed until the first real item arrives."
-msgstr "**空包。** 它让接口文件、测试和 API 页面都无物可查，配置中的错误会一直被忽略，直到第一个真正的条目出现。"
-
-#: manual/design/core.md:119
-msgid "**A small numeric example.** It would tie the template to one domain and to the Luna-Flow packages that domain needs, and every new repository would have to remove those dependencies first."
-msgstr "**一个小型数值示例。** 它会把模板绑定到某个领域以及该领域所需的 Luna-Flow 包，每个新仓库都得先删除这些依赖。"
-
-#: manual/design/core.md:122
-msgid "**A greeting with an argument.** As derived above, it cannot be tested exhaustively, which would make the model test suite misleading."
-msgstr "**带参数的问候函数。** 如上文推导，它无法被穷尽测试，会让作为示范的测试套件产生误导。"
-
-#: manual/design/core.md:125
+#: manual/design/cmd/rille.md:17
+#: manual/design/graph.md:65
+#: manual/design/source.md:25
 msgid "Boundaries"
 msgstr "边界"
 
-#: manual/design/core.md:127
-msgid "The package does not read input, print, or depend on any other package. It does not localise the greeting: the manual is translated, but `hello` always returns the English text. It is not meant to be depended on; a repository created from the template replaces it with its own packages."
-msgstr "这个包不读取输入、不打印输出，也不依赖任何其他包。它不对问候语做本地化：手册有翻译，但 `hello` 始终返回英文文本。它也不是供人依赖的包；从模板创建的仓库会用自己的包替换它。"
+#: manual/design/cmd/rille.md:19
+msgid "The executable is built for the native target only once it reads files."
+msgstr ""
+
+#: manual/design/graph.md:1
+msgid "graph design"
+msgstr ""
+
+#: manual/design/graph.md:5
+msgid "Route reviews of floating start from a decision graph of each operation: the tests a call makes, in order, with their conditions and lines. `graph` is the model of such a graph. Later versions attach measurements to its nodes (coverage in v0.1, instruction counts in v0.2, rewrites in v0.3), so the model names every node in a way that stays the same while the source does."
+msgstr ""
+
+#: manual/design/graph.md:11
+#: manual/design/source.md:10
+msgid "Constraints"
+msgstr "约束"
+
+#: manual/design/graph.md:13
+msgid "No IO and no parser types: the model is built by the walker and read by the renderers, and a parser upgrade must not touch it."
+msgstr ""
+
+#: manual/design/graph.md:15
+msgid "Types carry the meaning: closed enums for node and edge kinds, a payload per kind, distinct types for the three kinds of name."
+msgstr ""
+
+#: manual/design/graph.md:17
+msgid "Invalid graphs cannot be built: the structs are read-only outside the package and only `GraphBuilder` makes nodes."
+msgstr ""
+
+#: manual/design/graph.md:22
+msgid "A tree in pre-order"
+msgstr ""
+
+#: manual/design/graph.md:24
+msgid "A graph is a tree: a call that is followed gets its own copy of the callee's body under it. Nodes are stored in pre-order, the order in which the flow meets them, so the list of tests of a graph is the list a hand-drawn table gives, top to bottom. Edges keep their source order."
+msgstr ""
+
+#: manual/design/graph.md:29
+msgid "Invariants by construction"
+msgstr ""
+
+#: manual/design/graph.md:31
+msgid "`GraphBuilder` keeps:"
+msgstr ""
+
+#: manual/design/graph.md:33
+msgid "the first node is the root, a `Function` node;"
+msgstr ""
+
+#: manual/design/graph.md:34
+msgid "ids are unique: a child's id is its parent's id followed by the edge that leads to it, counted per parent and edge kind (`then0`, `body2`);"
+msgstr ""
+
+#: manual/design/graph.md:36
+msgid "every edge leads to a node of the graph, and every node but the root has one incoming edge;"
+msgstr ""
+
+#: manual/design/graph.md:38
+msgid "pre-order: a child can be added only to a node on the open path, so the subtree of every node is contiguous."
+msgstr ""
+
+#: manual/design/graph.md:41
+msgid "The index from id to position is built as nodes are added, so `Graph::node` is a map lookup."
+msgstr ""
+
+#: manual/design/graph.md:44
+msgid "Three names for three things"
+msgstr ""
+
+#: manual/design/graph.md:46
+msgid "Name"
+msgstr ""
+
+#: manual/design/graph.md:46
+msgid "Made from"
+msgstr ""
+
+#: manual/design/graph.md:46
+msgid "Same when"
+msgstr ""
+
+#: manual/design/graph.md:48
+msgid "package path and `name` or `Type::name`"
+msgstr ""
+
+#: manual/design/graph.md:48
+msgid "the function keeps its name"
+msgstr ""
+
+#: manual/design/graph.md:49
+msgid "the function's key and the path of edges from its body"
+msgstr ""
+
+#: manual/design/graph.md:49
+msgid "the shape of the function up to the node does not change"
+msgstr ""
+
+#: manual/design/graph.md:50
+msgid "the path of edges from the root"
+msgstr ""
+
+#: manual/design/graph.md:50
+msgid "the shape of the graph up to the node does not change"
+msgstr ""
+
+#: manual/design/graph.md:52
+msgid "None of them uses a line number or a counter over the whole graph. An edit above a function moves its lines but no id; an edit inside a function changes the ids of the nodes after the edit in that function only. A callee expanded at two calls has two node ids and one site: the site is what coverage and costs attach to."
+msgstr ""
+
+#: manual/design/graph.md:58
+msgid "Kinds carry their text"
+msgstr ""
+
+#: manual/design/graph.md:60
+msgid "Each kind has the fields it needs and no other: an `Arm` has a pattern and maybe a guard, a `Call` has a callee and a `Resolution`, and an unresolved call carries its reason as an `Unresolved` value. No node has an empty field that belongs to another kind."
+msgstr ""
+
+#: manual/design/graph.md:67
+msgid "The model has no types of MoonBit values: it records what is written."
+msgstr ""
+
+#: manual/design/graph.md:68
+msgid "Renderers other than JSON live in their own layer."
+msgstr ""
+
+#: manual/design/source.md:1
+msgid "source design"
+msgstr ""
+
+#: manual/design/source.md:5
+msgid "Every layer of rille talks about places in the source: the syntax layer makes them, the graph stores them, the renderers print them. `source` gives them one type that depends on nothing, so no layer has to import another layer only for a position."
+msgstr ""
+
+#: manual/design/source.md:12
+msgid "No dependency, not even on the parser: the parser's positions are turned into `Span` in the syntax layer and nowhere else."
+msgstr ""
+
+#: manual/design/source.md:14
+msgid "Plain values: both types are `pub(all)`, since neither has an invariant that a constructor could check better than the parser that makes them."
+msgstr ""
+
+#: manual/design/source.md:19
+msgid "Columns in code points"
+msgstr ""
+
+#: manual/design/source.md:21
+msgid "The MoonBit parser counts characters as Unicode code points. A `Span` keeps that count, so a column matches what an editor shows for the line; the syntax layer converts to `String` offsets when it cuts text."
+msgstr ""
+
+#: manual/design/source.md:27
+msgid "`source` does not read files; reading is done by the executable."
+msgstr ""
 
 #: manual/index.md:1
-msgid "template"
-msgstr "template"
+msgid "rille"
+msgstr ""
 
-#: manual/index.md:5
-msgid "This manual documents version `v0.1.0` of `Luna-Flow/luna-template`."
+#: manual/index.md:3
+#, fuzzy
+#| msgid "This manual documents version `v0.1.0` of `Luna-Flow/luna-template`."
+msgid "This manual documents the unreleased version `v0.1.0` of `Luna-Flow/rille`."
 msgstr "本手册记录 `Luna-Flow/luna-template` 的 `v0.1.0` 版本。"
 
-#: manual/index.md:7
+#: manual/index.md:5
 msgid "Overview"
 msgstr "概览"
 
-#: manual/index.md:9
-msgid "The `template` repository is the starter repository that every new Luna-Flow MoonBit library is created from. It contains the build, test, CI and documentation setup that the organisation expects, and one small root package with a single function, `hello`, so that each of those pieces has something real to check from the first commit."
-msgstr "`template` 仓库是每个新的 Luna-Flow MoonBit 库的起步仓库。它包含组织所要求的构建、测试、CI 与文档配置，以及一个只有单个函数 `hello` 的小型根包，使这些部分从第一次提交起就有真实的内容可以检查。"
+#: manual/index.md:7
+msgid "`rille` draws the decision graph of a MoonBit function from its source: the tests the function makes, its early exits and its calls, in the order the flow meets them, each with the text as written and its position. Calls into functions of the same module are followed to a depth limit. The graph is a JSON document with stable ids, and the same graph can be printed as Mermaid, Graphviz DOT or a plain text tree."
+msgstr ""
 
-#: manual/index.md:15
-msgid "This manual documents that package and is a model of the [documentation standard](https://lunaflow.cn/en/contribute/documentation_standard/): when you start a new repository, keep the structure of these pages and replace their content."
-msgstr "本手册为这个包编写文档，同时也是[文档标准](https://lunaflow.cn/en/contribute/documentation_standard/)的范例：创建新仓库时，请保留这些页面的结构，替换其中的内容。"
+#: manual/index.md:14
+msgid "The tool reads syntax only. It never guesses: a call it cannot resolve from what is written stays in the graph, marked unresolved, with the reason."
+msgstr ""
 
-#: manual/index.md:20
+#: manual/index.md:17
 msgid "Install"
 msgstr "安装"
 
-#: manual/index.md:26
-msgid "Then import `\"Luna-Flow/luna-template\"` in your `moon.pkg`; the package is available as `@luna-template`. The module needs the MoonBit toolchain 0.10.20 or later (`moonc` ≥ 0.10.20). Local workflows run through `just`; the manual is checked with `lunadoc`, which needs Node.js, and Typst attachments need `typst`."
-msgstr "然后在你的 `moon.pkg` 中导入 `\"Luna-Flow/luna-template\"`；本包以 `@luna-template` 的名字可用。本模块需要 MoonBit 工具链 0.10.20 或更高版本（`moonc` ≥ 0.10.20）。本地工作流通过 `just` 运行；手册由 `lunadoc` 检查，它需要 Node.js，Typst 附件则需要 `typst`。"
+#: manual/index.md:19
+msgid "`rille` is used from a checkout:"
+msgstr ""
 
-#: manual/index.md:32
+#: manual/index.md:27
+msgid "The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later."
+msgstr ""
+
+#: manual/index.md:29
+msgid "Layers"
+msgstr ""
+
+#: manual/index.md:31
+msgid "Layer"
+msgstr ""
+
+#: manual/index.md:31
+#: manual/index.md:46
+msgid "Package"
+msgstr "包"
+
+#: manual/index.md:31
+msgid "Responsibility"
+msgstr ""
+
+#: manual/index.md:33
+msgid "Vocabulary"
+msgstr ""
+
+#: manual/index.md:34
+msgid "Model"
+msgstr ""
+
+#: manual/index.md:34
+msgid "node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form"
+msgstr ""
+
+#: manual/index.md:35
+msgid "Edge"
+msgstr ""
+
+#: manual/index.md:35
+msgid "arguments, files, printing"
+msgstr ""
+
+#: manual/index.md:37
+msgid "The later layers of v0 are `syntax` (the only package that imports `moonbitlang/parser`; it turns the parser's tree into rille's own view with spans), `resolve` (names to definitions, unresolved as a value), `walk` (syntax view to graph through `GraphBuilder`) and `render` (Mermaid, DOT and text). Dependencies point downward: `graph` and `syntax` depend on `source` only, and nothing in the core reads a file or prints."
+msgstr ""
+
+#: manual/index.md:44
 msgid "Pages"
 msgstr "页面"
 
-#: manual/index.md:36
-msgid "The repository is one MoonBit package at `src`, documented as `core`. A package at `src/<path>` would be documented as `api/<path>.md`, `tutorial/<path>.md` and `design/<path>.md`."
-msgstr "本仓库是位于 `src` 的一个 MoonBit 包，文档中称为 `core`。位于 `src/<path>` 的包则以 `api/<path>.md`、`tutorial/<path>.md` 和 `design/<path>.md` 编写文档。"
-
-#: manual/index.md:40
-msgid "Part"
-msgstr "部分"
-
-#: manual/index.md:40
+#: manual/index.md:46
 msgid "Tutorial"
 msgstr "教程"
 
-#: manual/index.md:40
+#: manual/index.md:46
 msgid "API"
 msgstr "API"
 
-#: manual/index.md:40
+#: manual/index.md:46
 msgid "Design"
 msgstr "设计"
 
-#: manual/index.md:42
-msgid "`core`: the fixed greeting `hello`"
-msgstr "`core`：固定的问候语 `hello`"
-
-#: manual/index.md:42
-msgid "[tutorial](tutorial/core.md)"
-msgstr "[教程](tutorial/core.md)"
-
-#: manual/index.md:42
-msgid "[API](api/core.md)"
-msgstr "[API](api/core.md)"
-
-#: manual/index.md:42
-msgid "[design](design/core.md)"
-msgstr "[设计](design/core.md)"
-
-#: manual/index.md:44
-msgid "Exported functions"
-msgstr "导出的函数"
-
-#: manual/index.md:46
-msgid "Greeting: `hello`"
-msgstr "问候语：`hello`"
+#: manual/index.md:48
+msgid "`source`: files and spans"
+msgstr ""
 
 #: manual/index.md:48
+#, fuzzy
+#| msgid "[tutorial](tutorial/core.md)"
+msgid "[tutorial](tutorial/source.md)"
+msgstr "[教程](tutorial/core.md)"
+
+#: manual/index.md:48
+#, fuzzy
+#| msgid "[API](api/core.md)"
+msgid "[API](api/source.md)"
+msgstr "[API](api/core.md)"
+
+#: manual/index.md:48
+#, fuzzy
+#| msgid "[design](design/core.md)"
+msgid "[design](design/source.md)"
+msgstr "[设计](design/core.md)"
+
+#: manual/index.md:49
+msgid "`graph`: the decision graph and its JSON form"
+msgstr ""
+
+#: manual/index.md:49
+#, fuzzy
+#| msgid "[tutorial](tutorial/core.md)"
+msgid "[tutorial](tutorial/graph.md)"
+msgstr "[教程](tutorial/core.md)"
+
+#: manual/index.md:49
+#, fuzzy
+#| msgid "[API](api/core.md)"
+msgid "[API](api/graph.md)"
+msgstr "[API](api/core.md)"
+
+#: manual/index.md:49
+#, fuzzy
+#| msgid "[design](design/core.md)"
+msgid "[design](design/graph.md)"
+msgstr "[设计](design/core.md)"
+
+#: manual/index.md:50
+msgid "`cmd/rille`: the command line"
+msgstr ""
+
+#: manual/index.md:50
+#, fuzzy
+#| msgid "[tutorial](tutorial/core.md)"
+msgid "[tutorial](tutorial/cmd/rille.md)"
+msgstr "[教程](tutorial/core.md)"
+
+#: manual/index.md:50
+#, fuzzy
+#| msgid "[API](api/core.md)"
+msgid "[API](api/cmd/rille.md)"
+msgstr "[API](api/core.md)"
+
+#: manual/index.md:50
+#, fuzzy
+#| msgid "[design](design/core.md)"
+msgid "[design](design/cmd/rille.md)"
+msgstr "[设计](design/core.md)"
+
+#: manual/index.md:52
+msgid "Exported items"
+msgstr ""
+
+#: manual/index.md:59
 msgid "Where to read next"
 msgstr "接下来读什么"
 
-#: manual/index.md:50
-msgid "The [tutorial](tutorial/core.md) installs the module, calls `hello` and pins its value in a test. The [API](api/core.md) states its exact signature and law, and the [design](design/core.md) explains why the package is a constant function and why one test checks it completely."
-msgstr "[教程](tutorial/core.md)安装模块、调用 `hello` 并在测试中固定它的值。[API](api/core.md) 给出它的确切签名和定律，[设计](design/core.md)解释为什么这个包是一个常函数，以及为什么一个测试就能完整检查它。"
-
-#: manual/index.md:55
-msgid "New to the package: read the [tutorial](tutorial/core.md)."
+#: manual/index.md:61
+#, fuzzy
+#| msgid "To draw a graph: the [tutorial](tutorial/core.md)."
+msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr "初次接触本包：阅读[教程](tutorial/core.md)。"
 
-#: manual/index.md:56
-msgid "Using it in a library: keep the [API](api/core.md) at hand."
-msgstr "在库中使用它：把 [API](api/core.md) 放在手边。"
+#: manual/index.md:62
+msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md)."
+msgstr ""
 
-#: manual/index.md:57
-msgid "Contributing, or creating a new repository from this template: read the [design](design/core.md) and [CONTRIBUTING.md](../../CONTRIBUTING.md)."
-msgstr "参与贡献，或从本模板创建新仓库：阅读[设计](design/core.md)和 [CONTRIBUTING.md](../../CONTRIBUTING.md)。"
+#: manual/index.md:64
+msgid "To run the tool: the [command line](tutorial/cmd/rille.md)."
+msgstr ""
 
-#: manual/index.md:60
+#: manual/index.md:66
 msgid "Validation"
 msgstr "验证"
 
-#: manual/index.md:62
-msgid "Recommended release checks:"
-msgstr "推荐的发布检查："
-
-#: manual/index.md:69
+#: manual/index.md:73
 msgid "`just ready` runs these together with formatting, `moon info` and coverage."
 msgstr "`just ready` 会连同格式化、`moon info` 和覆盖率一起运行这些检查。"
 
-#: manual/tutorial/core.md:1
-msgid "core tutorial"
-msgstr "core 教程"
+#: manual/tutorial/cmd/rille.md:1
+msgid "cmd/rille tutorial"
+msgstr ""
 
-#: manual/tutorial/core.md:5
-msgid "This tutorial takes you from adding `luna-template` to a project to using its greeting in your own code and tests. By the end you can call `hello`, build messages from it, pass it around as a function value and pin its value in a test."
-msgstr "本教程带你从把 `luna-template` 添加到项目开始，一直到在自己的代码和测试中使用它的问候语。读完之后，你将能够调用 `hello`、用它构造消息、把它当作函数值传递，并在测试中固定它的取值。"
-
-#: manual/tutorial/core.md:10
+#: manual/tutorial/cmd/rille.md:3
+#: manual/tutorial/graph.md:6
+#: manual/tutorial/source.md:7
 msgid "I want to"
 msgstr "我想要"
 
-#: manual/tutorial/core.md:10
-msgid "Use"
-msgstr "使用"
+#: manual/tutorial/cmd/rille.md:3
+msgid "Run"
+msgstr ""
 
-#: manual/tutorial/core.md:12
-msgid "get the greeting"
-msgstr "获取问候语"
+#: manual/tutorial/cmd/rille.md:5
+msgid "see the options"
+msgstr ""
 
-#: manual/tutorial/core.md:13
-msgid "build a message from it"
-msgstr "用它构造一条消息"
+#: manual/tutorial/cmd/rille.md:6
+msgid "draw a decision graph"
+msgstr ""
 
-#: manual/tutorial/core.md:13
-msgid "string interpolation, `\"\\{@luna-template.hello()}, Ada!\"`"
-msgstr "字符串插值，`\"\\{@luna-template.hello()}, Ada!\"`"
+#: manual/tutorial/cmd/rille.md:7
+msgid "check that a source tree parses"
+msgstr ""
 
-#: manual/tutorial/core.md:14
-msgid "pin it in a test"
-msgstr "在测试中固定它"
-
-#: manual/tutorial/core.md:15
-msgid "pass it as a message source"
-msgstr "把它作为消息来源传递"
-
-#: manual/tutorial/core.md:15
-msgid "the function value `@luna-template.hello` of type `() -> String`"
-msgstr "类型为 `() -> String` 的函数值 `@luna-template.hello`"
-
-#: manual/tutorial/core.md:17
+#: manual/tutorial/cmd/rille.md:9
+#: manual/tutorial/graph.md:14
+#: manual/tutorial/source.md:13
 msgid "Quick start"
 msgstr "快速开始"
 
-#: manual/tutorial/core.md:19
-msgid "Add the module to your project:"
-msgstr "把模块添加到你的项目中："
-
-#: manual/tutorial/core.md:25
-msgid "Import the package in the `moon.pkg` of an executable package:"
-msgstr "在一个可执行包的 `moon.pkg` 中导入该包："
-
-#: manual/tutorial/core.md:35
-msgid "The smallest useful program prints the greeting:"
-msgstr "最小的实用程序会打印问候语："
-
-#: manual/tutorial/core.md:43
-msgid "`moon run` prints:"
-msgstr "`moon run` 输出："
-
-#: manual/tutorial/core.md:49
-msgid "Everyday tasks"
-msgstr "日常任务"
-
-#: manual/tutorial/core.md:53
-msgid "Build a message from the greeting"
-msgstr "用问候语构造消息"
-
-#: manual/tutorial/core.md:55
-msgid "`hello` returns an ordinary `String`, so you can interpolate it like any other value:"
-msgstr "`hello` 返回一个普通的 `String`，因此你可以像对待其他值一样对它做字符串插值："
-
-#: manual/tutorial/core.md:68
-msgid "Pin the greeting in a test"
-msgstr "在测试中固定问候语"
-
-#: manual/tutorial/core.md:70
-msgid "A snapshot test records the exact value. Because `hello` has no inputs, this one test covers its whole behaviour:"
-msgstr "快照测试会记录精确的取值。由于 `hello` 没有输入，这一个测试就覆盖了它的全部行为："
-
-#: manual/tutorial/core.md:79
-msgid "`moon test` reports:"
-msgstr "`moon test` 报告："
-
-#: manual/tutorial/core.md:85
-msgid "When an intended change alters the text, `moon test --update` rewrites the `content` argument for you."
-msgstr "当有意的修改改变了文本时，`moon test --update` 会替你重写 `content` 参数。"
-
-#: manual/tutorial/core.md:88
-msgid "Check properties instead of the exact text"
-msgstr "检查性质而不是精确文本"
-
-#: manual/tutorial/core.md:90
-msgid "When your code only relies on part of the greeting, test that part, so the test states what you depend on:"
-msgstr "如果你的代码只依赖问候语的一部分，就只测试那一部分，让测试说明你依赖的是什么："
-
-#: manual/tutorial/core.md:102
-msgid "Pass the greeting as a function value"
-msgstr "把问候语作为函数值传递"
-
-#: manual/tutorial/core.md:104
-msgid "`hello` has the type `() -> String`, so you can hand it to code that expects a message source, and substitute another source in tests:"
-msgstr "`hello` 的类型是 `() -> String`，因此你可以把它交给需要消息来源的代码，并在测试中换成别的来源："
-
-#: manual/tutorial/core.md:126
-msgid "Going further"
-msgstr "进阶"
-
-#: manual/tutorial/core.md:128
-msgid "The package has no traits or types to extend, so going further means treating the greeting as data. Pass `@luna-template.hello` wherever your code needs a `() -> String`, as in `banner` above, and pass a different closure in tests: `banner(() => \"x\")` exercises the same code without the dependency. Calling `hello` costs constant time, so there is no need to cache its result. There is no error handling to do either: `hello` cannot fail."
-msgstr "这个包没有可以扩展的 trait 或类型，所以进阶用法就是把问候语当作数据。在代码需要 `() -> String` 的地方传入 `@luna-template.hello`（如上面的 `banner`），在测试中则传入另一个闭包：`banner(() => \"x\")` 会在不依赖本包的情况下执行同样的代码。调用 `hello` 的开销是常数，没有必要缓存结果。也没有需要处理的错误：`hello` 不会失败。"
-
-#: manual/tutorial/core.md:135
+#: manual/tutorial/cmd/rille.md:15
+#: manual/tutorial/graph.md:55
+#: manual/tutorial/source.md:23
 msgid "Common pitfalls"
 msgstr "常见陷阱"
 
-#: manual/tutorial/core.md:137
-msgid "In a blackbox test (`*_test.mbt`), write `@luna-template.hello()`. An unqualified `hello()` triggers the `test_unqualified_package` warning, and Luna-Flow repositories keep `moon check` free of warnings."
-msgstr "在黑盒测试（`*_test.mbt`）中，请写 `@luna-template.hello()`。不加限定的 `hello()` 会触发 `test_unqualified_package` 警告，而 Luna-Flow 的仓库要求 `moon check` 没有警告。"
+#: manual/tutorial/cmd/rille.md:17
+msgid "`--package` is the path below the module's source directory (`interval` for `library/src/interval` of a module whose `moon.mod` says `source = \"src\"`), not a full package name."
+msgstr ""
 
-#: manual/tutorial/core.md:140
-msgid "`inspect` prints a `String` without quotes, so the snapshot is `content=\"hello from Luna-Flow\"`, not `content=\"\\\"hello from Luna-Flow\\\"\"`."
-msgstr "`inspect` 打印 `String` 时不带引号，所以快照是 `content=\"hello from Luna-Flow\"`，而不是 `content=\"\\\"hello from Luna-Flow\\\"\"`。"
-
-#: manual/tutorial/core.md:142
-msgid "The greeting is not translated. The manual is available in several languages, but `hello` always returns the English text."
-msgstr "问候语不会被翻译。手册提供多种语言版本，但 `hello` 始终返回英文文本。"
-
-#: manual/tutorial/core.md:145
+#: manual/tutorial/cmd/rille.md:21
+#: manual/tutorial/graph.md:62
+#: manual/tutorial/source.md:30
 msgid "Next steps"
 msgstr "下一步"
 
-#: manual/tutorial/core.md:147
-msgid "The [API reference](../api/core.md) states the exact signature and law of `hello`, and the [design note](../design/core.md) explains why the package is a constant function and why one test is enough. To see the same page structure applied to real algebra, read the manual of [luna-generic](https://lunaflow.cn/en/luna-generic/)."
-msgstr "[API 参考](../api/core.md)给出了 `hello` 的精确签名与定律，[设计说明](../design/core.md)解释了为什么这个包是一个常函数，以及为什么一个测试就足够。若想看到同样的页面结构如何应用于真正的代数，请阅读 [luna-generic](https://lunaflow.cn/en/luna-generic/) 的手册。"
+#: manual/tutorial/cmd/rille.md:23
+msgid "The [graph API](../../api/graph.md) describes what `rille graph` prints."
+msgstr ""
+
+#: manual/tutorial/graph.md:1
+msgid "graph tutorial"
+msgstr ""
+
+#: manual/tutorial/graph.md:3
+msgid "This page shows how to read a decision graph in a program: walk its tests in order, follow edges, and print the JSON form."
+msgstr ""
+
+#: manual/tutorial/graph.md:6
+#: manual/tutorial/source.md:7
+msgid "Use"
+msgstr "使用"
+
+#: manual/tutorial/graph.md:8
+msgid "list the tests in order"
+msgstr ""
+
+#: manual/tutorial/graph.md:9
+msgid "follow a node's children"
+msgstr ""
+
+#: manual/tutorial/graph.md:10
+msgid "find a node by id"
+msgstr ""
+
+#: manual/tutorial/graph.md:11
+msgid "save the graph"
+msgstr ""
+
+#: manual/tutorial/graph.md:12
+msgid "build a graph by hand (tests, tools)"
+msgstr ""
+
+#: manual/tutorial/graph.md:30
+msgid "Everyday tasks"
+msgstr "日常任务"
+
+#: manual/tutorial/graph.md:32
+msgid "Print each test with its position"
+msgstr ""
+
+#: manual/tutorial/graph.md:40
+msgid "Follow the calls that were expanded"
+msgstr ""
+
+#: manual/tutorial/graph.md:50
+msgid "Save the graph"
+msgstr ""
+
+#: manual/tutorial/graph.md:52
+msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/0`; equal graphs give equal text."
+msgstr ""
+
+#: manual/tutorial/graph.md:57
+msgid "A node id names a node only in its own graph; use `site` to match the same place of the source across graphs or entries."
+msgstr ""
+
+#: manual/tutorial/graph.md:59
+msgid "`GraphBuilder::add` raises `ClosedParent` when a node is added to a parent whose subtree was left: build depth first."
+msgstr ""
+
+#: manual/tutorial/graph.md:64
+msgid "The [API](../api/graph.md) lists every field; the [design](../design/graph.md) states the invariants and how ids are made."
+msgstr ""
+
+#: manual/tutorial/source.md:1
+msgid "source tutorial"
+msgstr ""
+
+#: manual/tutorial/source.md:3
+msgid "`source` holds two plain values. You meet them when you read a graph: every node of a [graph](../api/graph.md) has a `Span`, and every renderer prints `Span::start_text` or the start line."
+msgstr ""
+
+#: manual/tutorial/source.md:9
+msgid "hand a file to the parser"
+msgstr ""
+
+#: manual/tutorial/source.md:10
+msgid "print where a node is"
+msgstr ""
+
+#: manual/tutorial/source.md:11
+msgid "compare positions"
+msgstr ""
+
+#: manual/tutorial/source.md:11
+msgid "the fields of `Span`"
+msgstr ""
+
+#: manual/tutorial/source.md:25
+msgid "Columns count code points, not UTF-16 units: a line with `𝔸` before the node has one column for it, while `String::length` counts two."
+msgstr ""
+
+#: manual/tutorial/source.md:27
+msgid "The path of a `SourceFile` is what spans print; the command line gives the path relative to the module root (`src/interval/interval.mbt`)."
+msgstr ""
+
+#: manual/tutorial/source.md:32
+msgid "The [graph API](../api/graph.md) uses `Span` on every node."
+msgstr ""
+
+#~ msgid "core API"
+#~ msgstr "core API"
+
+#~ msgid "core design"
+#~ msgstr "core 设计"
+
+#~ msgid "Part"
+#~ msgstr "部分"
+
+#~ msgid "core tutorial"
+#~ msgstr "core 教程"
+
+#~ msgid "Starter repository with the build, test, CI and documentation setup shared by every Luna-Flow MoonBit library."
+#~ msgstr "一个起步仓库，提供每个 Luna-Flow MoonBit 库共用的构建、测试、CI 与文档配置。"
+
+#~ msgid "The root package of `Luna-Flow/luna-template` exports one function, `hello`, which returns a fixed greeting. It exists so that a new repository has one public item to build, test and document. Its public surface is recorded in `src/pkg.generated.mbti`; the reasons behind it are in the [design](../design/core.md)."
+#~ msgstr "`Luna-Flow/luna-template` 的根包导出一个函数 `hello`，它返回一个固定的问候语。它的存在是为了让新仓库有一个可以构建、测试和编写文档的公开条目。其公开接口记录在 `src/pkg.generated.mbti` 中；背后的理由见[设计](../design/core.md)。"
+
+#~ msgid "Add the package to your `moon.pkg`:"
+#~ msgstr "在你的 `moon.pkg` 中加入本包："
+
+#~ msgid "The examples on this page call it as `@luna-template`. A package with many items would bring them into scope here with one `using @pkg { ... }` block."
+#~ msgstr "本页示例以 `@luna-template` 调用它。条目较多的包会在这里用一个 `using @pkg { ... }` 块把它们引入作用域。"
+
+#~ msgid "Greeting"
+#~ msgstr "问候语"
+
+#~ msgid "Returns the fixed greeting `hello from Luna-Flow`."
+#~ msgstr "返回固定的问候语 `hello from Luna-Flow`。"
+
+#~ msgid "`hello` takes no arguments and returns the same 20-character string on every call. It has no preconditions, never raises and never aborts, and it runs in constant time. Because it has no inputs and no effects, it satisfies the law"
+#~ msgstr "`hello` 不接受参数，每次调用都返回同一个长度为 20 的字符串。它没有前置条件，从不抛出错误也从不中止，运行时间为常数。由于它既没有输入也没有副作用，它满足定律"
+
+#~ msgid "on every backend, so any call can be replaced by the literal. The [design note](../design/core.md) explains why a constant function was chosen and why a single test checks it completely."
+#~ msgstr "并且在每个后端上都成立，因此任何一次调用都可以替换为该字面量。[设计说明](../design/core.md)解释了为什么选择常函数，以及为什么一个测试就能完整地检查它。"
+
+#~ msgid "The root package exists so that a repository created from the template is complete on its first commit. Continuous integration needs code to build on every backend, `moon info` needs a public item to record in the interface file, the test suite needs a behaviour to check, and each chapter of the manual needs an item to describe. `hello` is the smallest item that serves all four, and its behaviour can be stated exactly in one equation."
+#~ msgstr "根包的存在，是为了让从模板创建的仓库在第一次提交时就是完整的。持续集成需要能在每个后端上构建的代码，`moon info` 需要一个可以记录到接口文件中的公开条目，测试套件需要一个可检查的行为，手册的每一章都需要一个可描述的条目。`hello` 是能同时满足这四点的最小条目，而且它的行为可以用一个等式精确表述。"
+
+#~ msgid "The package must build and test on every backend (`wasm-gc`, `wasm`, `js` and `native`) without target-specific code."
+#~ msgstr "本包必须能在每个后端（`wasm-gc`、`wasm`、`js` 和 `native`）上构建和测试，且不含针对特定目标的代码。"
+
+#~ msgid "It must not depend on other packages, so that a new repository starts with an empty dependency list."
+#~ msgstr "它不能依赖其他包，这样新仓库从空的依赖列表开始。"
+
+#~ msgid "Every new repository deletes it, so it must be trivial to remove."
+#~ msgstr "每个新仓库都会删除它，因此它必须易于移除。"
+
+#~ msgid "Mathematical background"
+#~ msgstr "数学背景"
+
+#~ msgid "Read a MoonBit type as the set of its values. The type `Unit` has exactly one value, so it is the one-point set $\\mathbf{1} = \\{\\star\\}$, and a function that takes no arguments and has no effects is a function $f : \\mathbf{1} \\to S$. Such a function is determined by its single value."
+#~ msgstr "把 MoonBit 类型看作其值的集合。类型 `Unit` 恰好有一个值，所以它是单点集 $\\mathbf{1} = \\{\\star\\}$；一个不接受参数、没有副作用的函数就是一个函数 $f : \\mathbf{1} \\to S$。这样的函数由它唯一的取值决定。"
+
+#~ msgid "The two maps are inverse to each other. For every $s \\in S$ and every $f : \\mathbf{1} \\to S$:"
+#~ msgstr "这两个映射互为逆映射。对每个 $s \\in S$ 和每个 $f : \\mathbf{1} \\to S$："
+
+#~ msgid "So $\\operatorname{Hom}(\\mathbf{1}, S) \\cong S$: specifying a pure function without arguments is the same as specifying one value.[^unit] The attachment writes the argument out in full."
+#~ msgstr "因此 $\\operatorname{Hom}(\\mathbf{1}, S) \\cong S$：给出一个无参数的纯函数，等同于给出一个值。[^unit] 附件完整写出了这一论证。"
+
+#~ msgid ""
+#~ "In category theory the bijection is natural in $S$, so the functor $\\operatorname{Hom}(\\mathbf{1}, -)$ is isomorphic to the identity functor on sets: a set is recovered, up to isomorphism, from the maps out of $\\mathbf{1}$. In particular $\\mathbf{1}$ is a generator: two different maps $g \\n"
+#~ "eq h : S \\to T$ differ at some point $\\star \\mapsto s$."
+#~ msgstr ""
+#~ "在范畴论中，这个双射关于 $S$ 是自然的，因此函子 $\\operatorname{Hom}(\\mathbf{1}, -)$ 同构于集合上的恒等函子：一个集合在同构意义下可以由从 $\\mathbf{1}$ 出发的映射恢复。特别地，$\\mathbf{1}$ 是一个生成元：两个不同的映射 $g \\n"
+#~ "eq h : S \\to T$ 在某个点 $\\star \\mapsto s$ 处取值不同。"
+
+#~ msgid "[Constant functions and the unit type](../../attachments/design_core_constant-functions.typ)"
+#~ msgstr "[常函数与单位类型](../../attachments/design_core_constant-functions.typ)"
+
+#~ msgid "A constant function as the only item"
+#~ msgstr "以一个常函数作为唯一条目"
+
+#~ msgid "The problem is to give a new repository one public item whose behaviour can be documented and tested completely, on every backend, without tying the template to a mathematical domain. Three shapes were considered: a constant function `hello() -> String`, a function of an argument such as `greet(name) -> String`, and a constant value `pub let greeting : String`."
+#~ msgstr "要解决的问题是：为新仓库提供一个公开条目，它的行为可以在每个后端上被完整地文档化和测试，同时又不把模板绑定到某个数学领域。我们考虑了三种形式：常函数 `hello() -> String`、带参数的函数（如 `greet(name) -> String`），以及常量值 `pub let greeting : String`。"
+
+#~ msgid "The constant function was chosen. By the background above, its whole specification is the single equation $\\texttt{hello}() = \\texttt{\"hello from Luna-Flow\"}$, so the API page can state it exactly and the tests can check it exactly. A function of an argument has one equation per input string, infinitely many, so any test only samples it. A constant value is just as simple, but it would model a `pub let` item rather than the function signatures that real packages mostly export."
+#~ msgstr "最终选择了常函数。根据上面的背景，它的全部规格就是一个等式 $\\texttt{hello}() = \\texttt{\"hello from Luna-Flow\"}$，因此 API 页面可以精确地陈述它，测试也可以精确地检查它。带参数的函数对每个输入字符串都有一个等式，共有无穷多个，因此任何测试都只能抽样。常量值同样简单，但它示范的是 `pub let` 条目，而真实的包大多导出的是函数签名。"
+
+#~ msgid "One snapshot test is exhaustive"
+#~ msgstr "一个快照测试即是穷尽测试"
+
+#~ msgid "A test suite proves correctness only when it covers every input. For `hello` the input set is $\\mathbf{1}$, so the count of cases is"
+#~ msgstr "只有覆盖了所有输入，测试套件才能证明正确性。对 `hello` 来说，输入集合是 $\\mathbf{1}$，所以用例的个数是"
+
+#~ msgid "and a single passing `inspect(@luna-template.hello(), content=c)` shows $\\texttt{hello}(\\star) = c$, hence $\\texttt{hello} = \\Psi(c)$ by the bijection above: the function equals its specification. The argument uses that `hello` is pure (the determinism invariant below) and holds for the backend the test runs on; `just test-all` repeats it on all four. The package therefore has one test and no property tests; adding more would check nothing new."
+#~ msgstr "因此只要一个 `inspect(@luna-template.hello(), content=c)` 通过，就说明 $\\texttt{hello}(\\star) = c$，再由上面的双射得到 $\\texttt{hello} = \\Psi(c)$：函数等于它的规格。这个论证用到 `hello` 是纯函数（见下面的确定性不变式），并且只对测试所运行的后端成立；`just test-all` 会在全部四个后端上重复它。所以这个包只有一个测试，没有性质测试；再增加测试也检查不到任何新内容。"
+
+#~ msgid "The root package is documented as `core`"
+#~ msgstr "根包以 `core` 为名编写文档"
+
+#~ msgid "The standard names a page after the package path under the source root. The root package has the empty path, so the template uses the name `core`, as `luna-generic` does. A repository that adds `src/<path>` documents it as `<path>.md` in each chapter."
+#~ msgstr "文档标准以包在源码根目录下的路径为页面命名。根包的路径为空，所以模板使用 `core` 这个名字，与 `luna-generic` 相同。若仓库新增了 `src/<path>`，则在每一章中以 `<path>.md` 为其编写文档。"
+
+#~ msgid "Correctness / invariants"
+#~ msgstr "正确性 / 不变量"
+
+#~ msgid "**Determinism.** `hello` reads no state and performs no effects, so $\\texttt{hello}() = \\texttt{hello}()$ for any two calls, on any backend."
+#~ msgstr "**确定性。** `hello` 不读取任何状态，也不产生副作用，因此在任何后端上，任意两次调用都满足 $\\texttt{hello}() = \\texttt{hello}()$。"
+
+#~ msgid "**Length.** The result has $5 + 1 + 4 + 1 + 9 = 20$ UTF-16 code units, for `hello`, the two spaces, `from` and `Luna-Flow`. The test asserts this."
+#~ msgstr "**长度。** 结果有 $5 + 1 + 4 + 1 + 9 = 20$ 个 UTF-16 码元，分别来自 `hello`、两个空格、`from` 和 `Luna-Flow`。测试会断言这一点。"
+
+#~ msgid "**Portability.** The package has no target-specific files, so `wasm-gc`, `wasm`, `js` and `native` build the same code; `just check-all` and `just test-all` check all four."
+#~ msgstr "**可移植性。** 这个包没有针对特定目标的文件，因此 `wasm-gc`、`wasm`、`js` 和 `native` 构建的是同一份代码；`just check-all` 和 `just test-all` 会检查全部四个目标。"
+
+#~ msgid "**Cost.** A call returns a string literal and takes constant time."
+#~ msgstr "**开销。** 一次调用返回一个字符串字面量，耗时为常数。"
+
+#~ msgid "Alternatives rejected"
+#~ msgstr "被否决的方案"
+
+#~ msgid "**An empty package.** It leaves the interface file, the tests and the API page with nothing to check, so mistakes in the setup go unnoticed until the first real item arrives."
+#~ msgstr "**空包。** 它让接口文件、测试和 API 页面都无物可查，配置中的错误会一直被忽略，直到第一个真正的条目出现。"
+
+#~ msgid "**A small numeric example.** It would tie the template to one domain and to the Luna-Flow packages that domain needs, and every new repository would have to remove those dependencies first."
+#~ msgstr "**一个小型数值示例。** 它会把模板绑定到某个领域以及该领域所需的 Luna-Flow 包，每个新仓库都得先删除这些依赖。"
+
+#~ msgid "**A greeting with an argument.** As derived above, it cannot be tested exhaustively, which would make the model test suite misleading."
+#~ msgstr "**带参数的问候函数。** 如上文推导，它无法被穷尽测试，会让作为示范的测试套件产生误导。"
+
+#~ msgid "The package does not read input, print, or depend on any other package. It does not localise the greeting: the manual is translated, but `hello` always returns the English text. It is not meant to be depended on; a repository created from the template replaces it with its own packages."
+#~ msgstr "这个包不读取输入、不打印输出，也不依赖任何其他包。它不对问候语做本地化：手册有翻译，但 `hello` 始终返回英文文本。它也不是供人依赖的包；从模板创建的仓库会用自己的包替换它。"
+
+#~ msgid "template"
+#~ msgstr "template"
+
+#~ msgid "The `template` repository is the starter repository that every new Luna-Flow MoonBit library is created from. It contains the build, test, CI and documentation setup that the organisation expects, and one small root package with a single function, `hello`, so that each of those pieces has something real to check from the first commit."
+#~ msgstr "`template` 仓库是每个新的 Luna-Flow MoonBit 库的起步仓库。它包含组织所要求的构建、测试、CI 与文档配置，以及一个只有单个函数 `hello` 的小型根包，使这些部分从第一次提交起就有真实的内容可以检查。"
+
+#~ msgid "This manual documents that package and is a model of the [documentation standard](https://lunaflow.cn/en/contribute/documentation_standard/): when you start a new repository, keep the structure of these pages and replace their content."
+#~ msgstr "本手册为这个包编写文档，同时也是[文档标准](https://lunaflow.cn/en/contribute/documentation_standard/)的范例：创建新仓库时，请保留这些页面的结构，替换其中的内容。"
+
+#~ msgid "Then import `\"Luna-Flow/luna-template\"` in your `moon.pkg`; the package is available as `@luna-template`. The module needs the MoonBit toolchain 0.10.20 or later (`moonc` ≥ 0.10.20). Local workflows run through `just`; the manual is checked with `lunadoc`, which needs Node.js, and Typst attachments need `typst`."
+#~ msgstr "然后在你的 `moon.pkg` 中导入 `\"Luna-Flow/luna-template\"`；本包以 `@luna-template` 的名字可用。本模块需要 MoonBit 工具链 0.10.20 或更高版本（`moonc` ≥ 0.10.20）。本地工作流通过 `just` 运行；手册由 `lunadoc` 检查，它需要 Node.js，Typst 附件则需要 `typst`。"
+
+#~ msgid "The repository is one MoonBit package at `src`, documented as `core`. A package at `src/<path>` would be documented as `api/<path>.md`, `tutorial/<path>.md` and `design/<path>.md`."
+#~ msgstr "本仓库是位于 `src` 的一个 MoonBit 包，文档中称为 `core`。位于 `src/<path>` 的包则以 `api/<path>.md`、`tutorial/<path>.md` 和 `design/<path>.md` 编写文档。"
+
+#~ msgid "`core`: the fixed greeting `hello`"
+#~ msgstr "`core`：固定的问候语 `hello`"
+
+#~ msgid "Exported functions"
+#~ msgstr "导出的函数"
+
+#~ msgid "Greeting: `hello`"
+#~ msgstr "问候语：`hello`"
+
+#~ msgid "The [tutorial](tutorial/core.md) installs the module, calls `hello` and pins its value in a test. The [API](api/core.md) states its exact signature and law, and the [design](design/core.md) explains why the package is a constant function and why one test checks it completely."
+#~ msgstr "[教程](tutorial/core.md)安装模块、调用 `hello` 并在测试中固定它的值。[API](api/core.md) 给出它的确切签名和定律，[设计](design/core.md)解释为什么这个包是一个常函数，以及为什么一个测试就能完整检查它。"
+
+#~ msgid "Using it in a library: keep the [API](api/core.md) at hand."
+#~ msgstr "在库中使用它：把 [API](api/core.md) 放在手边。"
+
+#~ msgid "Contributing, or creating a new repository from this template: read the [design](design/core.md) and [CONTRIBUTING.md](../../CONTRIBUTING.md)."
+#~ msgstr "参与贡献，或从本模板创建新仓库：阅读[设计](design/core.md)和 [CONTRIBUTING.md](../../CONTRIBUTING.md)。"
+
+#~ msgid "Recommended release checks:"
+#~ msgstr "推荐的发布检查："
+
+#~ msgid "This tutorial takes you from adding `luna-template` to a project to using its greeting in your own code and tests. By the end you can call `hello`, build messages from it, pass it around as a function value and pin its value in a test."
+#~ msgstr "本教程带你从把 `luna-template` 添加到项目开始，一直到在自己的代码和测试中使用它的问候语。读完之后，你将能够调用 `hello`、用它构造消息、把它当作函数值传递，并在测试中固定它的取值。"
+
+#~ msgid "get the greeting"
+#~ msgstr "获取问候语"
+
+#~ msgid "build a message from it"
+#~ msgstr "用它构造一条消息"
+
+#~ msgid "string interpolation, `\"\\{@luna-template.hello()}, Ada!\"`"
+#~ msgstr "字符串插值，`\"\\{@luna-template.hello()}, Ada!\"`"
+
+#~ msgid "pin it in a test"
+#~ msgstr "在测试中固定它"
+
+#~ msgid "pass it as a message source"
+#~ msgstr "把它作为消息来源传递"
+
+#~ msgid "the function value `@luna-template.hello` of type `() -> String`"
+#~ msgstr "类型为 `() -> String` 的函数值 `@luna-template.hello`"
+
+#~ msgid "Add the module to your project:"
+#~ msgstr "把模块添加到你的项目中："
+
+#~ msgid "Import the package in the `moon.pkg` of an executable package:"
+#~ msgstr "在一个可执行包的 `moon.pkg` 中导入该包："
+
+#~ msgid "The smallest useful program prints the greeting:"
+#~ msgstr "最小的实用程序会打印问候语："
+
+#~ msgid "`moon run` prints:"
+#~ msgstr "`moon run` 输出："
+
+#~ msgid "Build a message from the greeting"
+#~ msgstr "用问候语构造消息"
+
+#~ msgid "`hello` returns an ordinary `String`, so you can interpolate it like any other value:"
+#~ msgstr "`hello` 返回一个普通的 `String`，因此你可以像对待其他值一样对它做字符串插值："
+
+#~ msgid "Pin the greeting in a test"
+#~ msgstr "在测试中固定问候语"
+
+#~ msgid "A snapshot test records the exact value. Because `hello` has no inputs, this one test covers its whole behaviour:"
+#~ msgstr "快照测试会记录精确的取值。由于 `hello` 没有输入，这一个测试就覆盖了它的全部行为："
+
+#~ msgid "`moon test` reports:"
+#~ msgstr "`moon test` 报告："
+
+#~ msgid "When an intended change alters the text, `moon test --update` rewrites the `content` argument for you."
+#~ msgstr "当有意的修改改变了文本时，`moon test --update` 会替你重写 `content` 参数。"
+
+#~ msgid "Check properties instead of the exact text"
+#~ msgstr "检查性质而不是精确文本"
+
+#~ msgid "When your code only relies on part of the greeting, test that part, so the test states what you depend on:"
+#~ msgstr "如果你的代码只依赖问候语的一部分，就只测试那一部分，让测试说明你依赖的是什么："
+
+#~ msgid "Pass the greeting as a function value"
+#~ msgstr "把问候语作为函数值传递"
+
+#~ msgid "`hello` has the type `() -> String`, so you can hand it to code that expects a message source, and substitute another source in tests:"
+#~ msgstr "`hello` 的类型是 `() -> String`，因此你可以把它交给需要消息来源的代码，并在测试中换成别的来源："
+
+#~ msgid "Going further"
+#~ msgstr "进阶"
+
+#~ msgid "The package has no traits or types to extend, so going further means treating the greeting as data. Pass `@luna-template.hello` wherever your code needs a `() -> String`, as in `banner` above, and pass a different closure in tests: `banner(() => \"x\")` exercises the same code without the dependency. Calling `hello` costs constant time, so there is no need to cache its result. There is no error handling to do either: `hello` cannot fail."
+#~ msgstr "这个包没有可以扩展的 trait 或类型，所以进阶用法就是把问候语当作数据。在代码需要 `() -> String` 的地方传入 `@luna-template.hello`（如上面的 `banner`），在测试中则传入另一个闭包：`banner(() => \"x\")` 会在不依赖本包的情况下执行同样的代码。调用 `hello` 的开销是常数，没有必要缓存结果。也没有需要处理的错误：`hello` 不会失败。"
+
+#~ msgid "In a blackbox test (`*_test.mbt`), write `@luna-template.hello()`. An unqualified `hello()` triggers the `test_unqualified_package` warning, and Luna-Flow repositories keep `moon check` free of warnings."
+#~ msgstr "在黑盒测试（`*_test.mbt`）中，请写 `@luna-template.hello()`。不加限定的 `hello()` 会触发 `test_unqualified_package` 警告，而 Luna-Flow 的仓库要求 `moon check` 没有警告。"
+
+#~ msgid "`inspect` prints a `String` without quotes, so the snapshot is `content=\"hello from Luna-Flow\"`, not `content=\"\\\"hello from Luna-Flow\\\"\"`."
+#~ msgstr "`inspect` 打印 `String` 时不带引号，所以快照是 `content=\"hello from Luna-Flow\"`，而不是 `content=\"\\\"hello from Luna-Flow\\\"\"`。"
+
+#~ msgid "The greeting is not translated. The manual is available in several languages, but `hello` always returns the English text."
+#~ msgstr "问候语不会被翻译。手册提供多种语言版本，但 `hello` 始终返回英文文本。"
+
+#~ msgid "The [API reference](../api/core.md) states the exact signature and law of `hello`, and the [design note](../design/core.md) explains why the package is a constant function and why one test is enough. To see the same page structure applied to real algebra, read the manual of [luna-generic](https://lunaflow.cn/en/luna-generic/)."
+#~ msgstr "[API 参考](../api/core.md)给出了 `hello` 的精确签名与定律，[设计说明](../design/core.md)解释了为什么这个包是一个常函数，以及为什么一个测试就足够。若想看到同样的页面结构如何应用于真正的代数，请阅读 [luna-generic](https://lunaflow.cn/en/luna-generic/) 的手册。"
 
 #~ msgid "The root package of `Luna-Flow/luna-template`, imported as `@luna-template`, exports one function. Its public surface, as recorded in `src/pkg.generated.mbti`, is:"
 #~ msgstr "`Luna-Flow/luna-template` 的根包以 `@luna-template` 导入，只导出一个函数。它的公开接口记录在 `src/pkg.generated.mbti` 中，内容如下："
@@ -438,9 +952,6 @@ msgstr "[API 参考](../api/core.md)给出了 `hello` 的精确签名与定律�
 #~ msgstr "用范畴论的语言说，单点集是集合范畴的生成元：一个集合可以由从 $\\mathbf{1}$ 出发的映射还原出来。"
 
 #~ msgid "Packages"
-#~ msgstr "包"
-
-#~ msgid "Package"
 #~ msgstr "包"
 
 #~ msgid "Import path"

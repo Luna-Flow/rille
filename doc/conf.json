@@ -1,6 +1,6 @@
 {
-  "title": "template",
-  "summary": "Starter repository with the build, test, CI and documentation setup shared by every Luna-Flow MoonBit library.",
+  "title": "rille",
+  "summary": "Decision graphs of MoonBit functions: every test, arm, exit and call in order, with its source text and position.",
   "locales": [
     "zh_CN",
     "ja_JP"

@@ -1,15 +1,15 @@
-name = "Luna-Flow/luna-template"
+name = "Luna-Flow/rille"
 
 version = "0.1.0"
 
 readme = "README.md"
 
-repository = "https://github.com/Luna-Flow/luna-template"
+repository = "https://github.com/Luna-Flow/rille"
 
 license = "Apache-2.0"
 
-keywords = [ "luna-flow", "moonbit" ]
+keywords = [ "luna-flow", "moonbit", "static-analysis", "decision-graph" ]
 
-description = "Template repository for Luna-Flow MoonBit packages."
+description = "Decision graphs of MoonBit functions: every test, arm and call in order, from the source."
 
 source = "src"

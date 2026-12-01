@@ -76,7 +76,7 @@ imports.
 - Put blackbox tests in `*_test.mbt` and whitebox tests in `*_wbtest.mbt`, next
   to the code they test.
 - In blackbox tests, qualify every name from the package under test:
-  `@luna-template.hello()`, `@pkg.Vec2::{ x: 1.0, y: 2.0 }`. Unqualified names
+  `@rille.walk(...)`, `@pkg.Vec2::{ x: 1.0, y: 2.0 }`. Unqualified names
   trigger the `test_unqualified_package` warning. Method calls on values
   (`v.norm()`) and enum constructors need no prefix.
 - Declare test-only fixture types as `priv`, so they do not become public API
