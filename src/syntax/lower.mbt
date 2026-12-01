@@ -89,7 +89,8 @@ fn name_path(e : @ast.Expr) -> Array[String] {
 
 ///|
 fn Text::guarded(self : Text, e : @ast.Expr) -> Guarded {
-  { expr: self.expr(e), text: self.of(e.loc()), }
+  let loc = e.loc()
+  { expr: self.expr(e), text: self.of(loc), span: self.span(loc), }
 }
 
 ///|

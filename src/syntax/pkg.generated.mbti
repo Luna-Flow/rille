@@ -81,6 +81,7 @@ pub(all) struct FunctionDef {
 pub(all) struct Guarded {
   expr : Expr
   text : String
+  span : @source.Span
 }
 
 #derive(@debug.Debug)

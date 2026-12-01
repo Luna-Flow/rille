@@ -155,11 +155,12 @@ pub(all) struct Arm {
 pub(all) struct Guarded {
   expr : Expr
   text : String
+  span : @source.Span
 }
 ```
 
 An arm of a `match` or a handler of a `try`, and an expression together
-with its text.
+with its text and its span (the span gives an arm guard its line).
 
 ```moonbit
 test "the view of an if" {
@@ -290,6 +291,7 @@ pub(all) struct FunctionDef {
 pub(all) struct Guarded {
   expr : Expr
   text : String
+  span : @source.Span
 }
 
 #derive(@debug.Debug)

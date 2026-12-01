@@ -1,9 +1,9 @@
-// The JSON document, schema `rille.graph/0`. Fields are written in a fixed
+// The JSON document, schema `rille.graph/1`. Fields are written in a fixed
 // order, so equal graphs print equal text.
 
 ///|
 /// Name and version of the JSON document.
-pub let schema_version : String = "rille.graph/0"
+pub let schema_version : String = "rille.graph/1"
 
 ///|
 fn text_json(value : String) -> Json {
@@ -75,15 +75,10 @@ fn kind_fields(kind : NodeKind, m : Map[String, Json]) -> Unit {
   m["kind"] = text_json(kind.name())
   match kind {
     Function(key) => m["function"] = text_json("\{key}")
-    If(cond~) | Guard(cond~) | While(cond~) => m["cond"] = text_json(cond)
+    If(cond~) | Guard(cond~) | ArmGuard(cond~) | While(cond~) =>
+      m["cond"] = text_json(cond)
     Match(scrutinee~) => m["scrutinee"] = text_json(scrutinee)
-    Arm(pattern~, arm_guard~) => {
-      m["pattern"] = text_json(pattern)
-      match arm_guard {
-        Some(g) => m["guard"] = text_json(g)
-        None => ()
-      }
-    }
+    Arm(pattern~) => m["pattern"] = text_json(pattern)
     For(cond~) =>
       match cond {
         Some(c) => m["cond"] = text_json(c)
@@ -134,7 +129,7 @@ pub impl ToJson for Node with fn to_json(self) {
 }
 
 ///|
-/// The graph as the JSON document of schema `rille.graph/0`.
+/// The graph as the JSON document of schema `rille.graph/1`.
 pub impl ToJson for Graph with fn to_json(self) {
   let m : Map[String, Json] = Map([])
   m["schema"] = text_json(schema_version)

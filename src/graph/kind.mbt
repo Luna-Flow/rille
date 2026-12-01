@@ -15,7 +15,7 @@ pub(all) enum EdgeKind {
   Else
   /// An arm of a `match` or a handler of a `try`.
   Arm
-  /// A step inside the guard of an arm.
+  /// From an arm to its guard, an `ArmGuard` test.
   Guard
   /// From a call to the body of the function it calls.
   Call
@@ -145,9 +145,12 @@ pub(all) enum NodeKind {
   Guard(cond~ : String)
   /// `match scrutinee { ... }`; its arms are `Arm` nodes.
   Match(scrutinee~ : String)
-  /// An arm of a `match` or a handler of a `try`; `arm_guard` is `None` for an
-  /// arm without one.
-  Arm(pattern~ : String, arm_guard~ : String?)
+  /// An arm of a `match` or a handler of a `try`, by its pattern. An arm
+  /// with a guard has its `ArmGuard` as the child under the `guard` edge.
+  Arm(pattern~ : String)
+  /// The guard of an arm, `pat if cond => ...`: a test made after the
+  /// pattern matched; when it fails, the next arm is tried.
+  ArmGuard(cond~ : String)
   /// `while cond { ... }`.
   While(cond~ : String)
   /// `for init; cond; update { ... }`; `cond` is `None` when not written.
@@ -180,6 +183,7 @@ pub fn NodeKind::name(self : NodeKind) -> String {
     Guard(..) => "guard"
     Match(..) => "match"
     Arm(..) => "arm"
+    ArmGuard(..) => "arm_guard"
     While(..) => "while"
     For(..) => "for"
     ForIn(..) => "for_in"
@@ -197,8 +201,14 @@ pub fn NodeKind::name(self : NodeKind) -> String {
 /// Whether the node is a test: a point where the flow branches.
 pub fn NodeKind::is_test(self : NodeKind) -> Bool {
   match self {
-    If(..) | Guard(..) | Match(..) | While(..) | For(..) | ForIn(..) | Try =>
-      true
+    If(..)
+    | Guard(..)
+    | Match(..)
+    | ArmGuard(..)
+    | While(..)
+    | For(..)
+    | ForIn(..)
+    | Try => true
     Function(_)
     | Arm(..)
     | Return(..)
@@ -220,6 +230,7 @@ pub fn NodeKind::is_exit(self : NodeKind) -> Bool {
     | Guard(..)
     | Match(..)
     | Arm(..)
+    | ArmGuard(..)
     | While(..)
     | For(..)
     | ForIn(..)

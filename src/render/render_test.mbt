@@ -36,8 +36,9 @@ fn sample() -> @graph.Graph raise @graph.GraphError {
   )
   let body_g = b.add(call_g, Call, Function(g), at(7))
   let m = b.add(body_g, Body, Match(scrutinee="x"), at(8))
-  ignore(b.add(m, Arm, Arm(pattern="1", arm_guard=None), at(9)))
-  ignore(b.add(m, Arm, Arm(pattern="_", arm_guard=Some("x > 2")), at(10)))
+  ignore(b.add(m, Arm, Arm(pattern="1"), at(9)))
+  let guarded = b.add(m, Arm, Arm(pattern="_"), at(10))
+  ignore(b.add(guarded, Guard, ArmGuard(cond="x > 2"), at(10)))
   let ret = b.add(test_if, Else, Return(value=Some("h(\n    x)")), at(4))
   ignore(
     b.add(
@@ -68,7 +69,8 @@ test "text tree" {
       #|      call: fn g  [src/a.mbt:7:3]
       #|        T3 match x  :8
       #|          arm: arm 1  :9
-      #|          arm: arm _ if x > 2  :10
+      #|          arm: arm _  :10
+      #|            guard: T4 arm_guard x > 2  :10
       #|    else: return h( x)  :4
       #|      return: call h  unresolved: no definition of `h` in m [target condition of src/b.mbt unknown]  :4
       #|
@@ -85,6 +87,7 @@ test "test list" {
       #|T1	guard	src/a.mbt:2	x != 0	f
       #|T2	if	src/a.mbt:3	x > "0"	f
       #|T3	match	src/a.mbt:8	x	g
+      #|T4	arm_guard	src/a.mbt:10	x > 2	g
       #|
     ),
   )
@@ -105,19 +108,21 @@ test "mermaid" {
       #|  n5("fn g :7")
       #|  n6{"T3 match x :8"}
       #|  n7["arm 1 :9"]
-      #|  n8["arm _ if x #gt; 2 :10"]
-      #|  n9(["return h( x) :4"])
-      #|  n10["call h :4"]
+      #|  n8["arm _ :10"]
+      #|  n9{"T4 arm_guard x #gt; 2 :10"}
+      #|  n10(["return h( x) :4"])
+      #|  n11["call h :4"]
       #|  n0 -->|body| n1
       #|  n0 -->|body| n3
       #|  n1 -->|else| n2
       #|  n3 -->|then| n4
-      #|  n3 -->|else| n9
+      #|  n3 -->|else| n10
       #|  n4 -->|call| n5
       #|  n5 -->|body| n6
       #|  n6 -->|arm| n7
       #|  n6 -->|arm| n8
-      #|  n9 -->|return| n10
+      #|  n8 -->|guard| n9
+      #|  n10 -->|return| n11
       #|
     ),
   )
@@ -148,22 +153,25 @@ test "dot" {
       #|:8", shape=diamond];
       #|  n7 [label="arm 1
       #|:9"];
-      #|  n8 [label="arm _ if x > 2
+      #|  n8 [label="arm _
       #|:10"];
-      #|  n9 [label="return h( x)
+      #|  n9 [label="T4 arm_guard x > 2
+      #|:10", shape=diamond];
+      #|  n10 [label="return h( x)
       #|:4", shape=ellipse];
-      #|  n10 [label="call h
+      #|  n11 [label="call h
       #|:4", style=dashed];
       #|  n0 -> n1 [label="body"];
       #|  n0 -> n3 [label="body"];
       #|  n1 -> n2 [label="else"];
       #|  n3 -> n4 [label="then"];
-      #|  n3 -> n9 [label="else"];
+      #|  n3 -> n10 [label="else"];
       #|  n4 -> n5 [label="call"];
       #|  n5 -> n6 [label="body"];
       #|  n6 -> n7 [label="arm"];
       #|  n6 -> n8 [label="arm"];
-      #|  n9 -> n10 [label="return"];
+      #|  n8 -> n9 [label="guard"];
+      #|  n10 -> n11 [label="return"];
       #|}
       #|
     ),

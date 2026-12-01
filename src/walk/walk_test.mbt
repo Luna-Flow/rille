@@ -22,13 +22,9 @@ fn workspace(
 fn kind_text(kind : @graph.NodeKind) -> String {
   match kind {
     Function(key) => "`\{key.name}`"
-    If(cond~) | Guard(cond~) | While(cond~) => "`\{cond}`"
+    If(cond~) | Guard(cond~) | ArmGuard(cond~) | While(cond~) => "`\{cond}`"
     Match(scrutinee~) => "`\{scrutinee}`"
-    Arm(pattern~, arm_guard~) =>
-      match arm_guard {
-        Some(g) => "`\{pattern}` if `\{g}`"
-        None => "`\{pattern}`"
-      }
+    Arm(pattern~) => "`\{pattern}`"
     For(cond~) =>
       match cond {
         Some(c) => "`\{c}`"
@@ -154,7 +150,8 @@ test "guard, match arms with guards, early exits" {
       #|  body: guard @2 `y != 0`
       #|    else: abort @2 `"zero"`
       #|  body: match @3 `x`
-      #|    arm: arm @4 `Some(v)` if `v > y`
+      #|    arm: arm @4 `Some(v)`
+      #|      guard: arm_guard @4 `v > y`
       #|      body: return @4 `v`
       #|    arm: arm @5 `Some(_)`
       #|      body: raise @5 `Failure("small")`
@@ -162,6 +159,48 @@ test "guard, match arms with guards, early exits" {
       #|      body: if @7 `y < 0`
       #|        then: panic @7
       #|      body: raise @8 `"none"`
+      #|
+    ),
+  )
+}
+
+///|
+// oracle: A (outline written by hand from the literal source; the shape of
+// the zero arms of floating's `Binary::div_ctx`)
+test "arm guards are tests, with the steps of their condition under them" {
+  let source =
+    #|fn zero(x : Int) -> Bool { x == 0 }
+    #|fn f(a : Int, b : Int) -> Int raise {
+    #|  match (a, b) {
+    #|    (0, _) if zero(a) && zero(b) => 0
+    #|    (0, _) => 1
+    #|    (_, 0) if a > 0 => 2
+    #|    _ => 3
+    #|  }
+    #|  try g() catch {
+    #|    Failure(m) if m == "" => 4
+    #|    _ => 5
+    #|  }
+    #|}
+    #|fn g() -> Int raise { 1 }
+  inspect(
+    draw_one(source, "f", depth=0),
+    content=(
+      #|fn @2 `f`
+      #|  body: match @3 `(a, b)`
+      #|    arm: arm @4 `(0, _)`
+      #|      guard: arm_guard @4 `zero(a) && zero(b)`
+      #|        cond: call @4 `zero` depth-limit m::zero
+      #|        cond: call @4 `zero` depth-limit m::zero
+      #|    arm: arm @5 `(0, _)`
+      #|    arm: arm @6 `(_, 0)`
+      #|      guard: arm_guard @6 `a > 0`
+      #|    arm: arm @7 `_`
+      #|  body: try @9
+      #|    body: call @9 `g` depth-limit m::g
+      #|    arm: arm @10 `Failure(m)`
+      #|      guard: arm_guard @10 `m == ""`
+      #|    arm: arm @11 `_`
       #|
     ),
   )

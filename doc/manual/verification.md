@@ -134,3 +134,37 @@ purpose, and one line of the hand graph that is off by two. rille found no
 test the hand graphs miss that changes the route of a class: the tests it
 adds are inside results (the choice of flags or sign), in bookkeeping
 (`for`, `Option` matches of route B), or in helpers the hand graphs end at.
+
+## Re-run with arm guards as tests (`rille.graph/1`)
+
+From `rille.graph/1` on, the guard of an arm is a test of kind `arm_guard`.
+The five commands above were run again on the same archive of floating
+`f403bd66`, with rille at `main` before the change and with the change, and
+the two test lists compared after dropping the test numbers.
+
+| Command | Tests before | Tests after | Added |
+| --- | --- | --- | --- |
+| `multiplication_bounds`, depth 0 | 12 | 12 | none |
+| `mul_interval_impl`, depth 2 | 69 | 69 | none |
+| `Binary::pown_ctx`, depth 0 | 12 | 13 | `arm_guard self.is_zero()` at 1700 |
+| `Binary::pown_ctx`, depth 2 | 97 | 99 | the same at 1700; `arm_guard self.is_zero() \|\| other.is_zero()` at 965 in `Binary::mul_ctx` |
+| `Binary::pow_nat_ctx`, depth 2 | 30 | 31 | `arm_guard self.is_zero()` at 1779 |
+
+Apart from the added rows, every list is the same as before, line for line
+and in the same order: no test moved, disappeared or changed its text.
+
+New classification of the rows the change touches:
+
+| Row | Before | After |
+| --- | --- | --- |
+| `pown_ctx` depth 0, P4 `x = 0` at 1700 | granularity: the arm `FpClass::Finite if self.is_zero()` was a node under T4, not a test | same: T7 `arm_guard self.is_zero()` at 1700 |
+| `pow_nat_ctx`, P3, P4 | same | same; P4 is now also a test of its own, T15 at 1779 |
+| the guard at 965 in `Binary::mul_ctx` | not listed | granularity: a helper the hand graph does not table (now 78 such tests instead of 77) |
+
+The interval product has no arm guards, so its rows do not change. Result
+after the re-run:
+
+| | Same | Granularity | rille wrong | Hand graph wrong |
+| --- | --- | --- | --- | --- |
+| interval product | 12 | 8 | 0 | 0 |
+| binary power | 17 | 6 | 0 | 1 |
