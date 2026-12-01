@@ -104,11 +104,11 @@ msgstr "`graph` 读取 `--module` 处的模块（它的 `moon.mod`，以及解�
 
 #: manual/api/cmd/rille.md:66
 #: manual/api/config.md:100
-#: manual/api/graph.md:312
+#: manual/api/graph.md:322
 #: manual/api/render.md:101
 #: manual/api/resolve.md:129
 #: manual/api/source.md:64
-#: manual/api/syntax.md:206
+#: manual/api/syntax.md:207
 #: manual/api/walk.md:62
 msgid "Complete public interface"
 msgstr "完整的公开接口"
@@ -191,68 +191,78 @@ msgstr "种类"
 msgid "What a node stands for, with the source text that belongs to that kind."
 msgstr "节点代表什么，以及属于该种类的源码文本。"
 
-#: manual/api/graph.md:95
-msgid "Texts are as written in the source. `arm_guard` is `None` for an arm without a guard, `For`'s `cond` for a `for` without a condition and `Return`'s `value` for a bare `return`. `is_test` holds for `If`, `Guard`, `Match`, `While`, `For`, `ForIn` and `Try`; `is_exit` for `Return`, `Raise`, `Abort` and `Panic`. `name` is the name in output: `fn`, `if`, `guard`, `match`, `arm`, `while`, `for`, `for_in`, `try`, `return`, `raise`, `abort`, `panic`, `call`, `closure`."
+#: manual/api/graph.md:96
+#, fuzzy
+#| msgid "Texts are as written in the source. `arm_guard` is `None` for an arm without a guard, `For`'s `cond` for a `for` without a condition and `Return`'s `value` for a bare `return`. `is_test` holds for `If`, `Guard`, `Match`, `While`, `For`, `ForIn` and `Try`; `is_exit` for `Return`, `Raise`, `Abort` and `Panic`. `name` is the name in output: `fn`, `if`, `guard`, `match`, `arm`, `while`, `for`, `for_in`, `try`, `return`, `raise`, `abort`, `panic`, `call`, `closure`."
+msgid "Texts are as written in the source. `For`'s `cond` is `None` for a `for` without a condition and `Return`'s `value` for a bare `return`. The guard of an arm, `p if g => b`, is an `ArmGuard(cond=g)` of its own, the child of the `Arm` under the `guard` edge: a test made after the pattern matched, which sends the flow to the next arm when it fails. An arm without a guard has no such child and is not a test. `is_test` holds for `If`, `Guard`, `Match`, `ArmGuard`, `While`, `For`, `ForIn` and `Try`; `is_exit` for `Return`, `Raise`, `Abort` and `Panic`. `name` is the name in output: `fn`, `if`, `guard`, `match`, `arm`, `arm_guard`, `while`, `for`, `for_in`, `try`, `return`, `raise`, `abort`, `panic`, `call`, `closure`."
 msgstr "文本与源码中所写的一致。没有守卫的分支，其 `arm_guard` 为 `None`；没有条件的 `for`，其 `For` 的 `cond`，以及裸 `return` 的 `Return` 的 `value`，也是如此。`is_test` 对 `If`、`Guard`、`Match`、`While`、`For`、`ForIn` 和 `Try` 成立；`is_exit` 对 `Return`、`Raise`、`Abort` 和 `Panic` 成立。`name` 是输出中的名称：`fn`、`if`、`guard`、`match`、`arm`、`while`、`for`、`for_in`、`try`、`return`、`raise`、`abort`、`panic`、`call`、`closure`。"
 
-#: manual/api/graph.md:105
+#: manual/api/graph.md:109
 msgid "The part of the parent an edge leads into."
 msgstr "边所通向的父节点的部分。"
 
-#: manual/api/graph.md:123
+#: manual/api/graph.md:125
+msgid "`Body` leads to a step of a body, `Cond` to a step inside a condition or a scrutinee, `Then` and `Else` to the steps of the branches, `Arm` to an arm or handler, `Guard` from an arm to its `ArmGuard`, `Call` from a call to the callee's `Function` node and `Return` to a step inside a returned, raised or aborted value."
+msgstr ""
+
+#: manual/api/graph.md:133
 msgid "What became of a call."
 msgstr "一个调用的处理结果。"
 
-#: manual/api/graph.md:135
+#: manual/api/graph.md:145
 msgid "`Expanded`: the callee's body is the child under the `call` edge. `BackEdge`: the callee is already on the path from the root. `DepthLimit`: resolved, not followed. `Local`: a local function or closure binding."
 msgstr "`Expanded`：被调用函数的函数体是 `call` 边下的子节点。`BackEdge`：被调用函数已在从根出发的路径上。`DepthLimit`：已解析，但未跟进。`Local`：局部函数或闭包绑定。"
 
-#: manual/api/graph.md:141
+#: manual/api/graph.md:151
 msgid "Whether the file of a call's definition was chosen by a target condition rille understands."
 msgstr "调用所对应定义的文件，是否由 rille 理解的目标条件选出。"
 
-#: manual/api/graph.md:151
+#: manual/api/graph.md:161
 msgid "`Unknown(file~)`: the file's condition in `moon.pkg` has a form rille does not understand, so it was read for every target and the resolution may be wrong or ambiguous because of it."
 msgstr "`Unknown(file~)`：该文件在 `moon.pkg` 中的条件形式是 rille 所不理解的，因此它对每个目标都被读取，解析结果可能因此出错或产生歧义。"
 
-#: manual/api/graph.md:157
+#: manual/api/graph.md:167
 msgid "Why a call was not resolved; each reason says what the source does not write."
 msgstr "调用未被解析的原因；每个原因都说明源码中没有写出什么。"
 
-#: manual/api/graph.md:175
+#: manual/api/graph.md:185
 msgid "`code` is a short name for output (`untyped_receiver`, `missing_method`, `no_definition`, `not_imported`, `outside_module`, `ambiguous`, `expression_callee`, `extern_stub`); `message` a sentence."
 msgstr "`code` 是用于输出的简短名称（`untyped_receiver`、`missing_method`、`no_definition`、`not_imported`、`outside_module`、`ambiguous`、`expression_callee`、`extern_stub`）；`message` 是一句话。"
 
-#: manual/api/graph.md:179
+#: manual/api/graph.md:189
 msgid "Graphs"
 msgstr "图"
 
-#: manual/api/graph.md:199
+#: manual/api/graph.md:209
 msgid "`edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
 msgstr "`edges` 按源码顺序给出通向子节点的边；同一种类的边构成一个序列（`if` 的 `then` 边就是其 then 分支的各个步骤）。"
 
-#: manual/api/graph.md:221
+#: manual/api/graph.md:231
 msgid "`nodes` gives every node in pre-order, the order in which the flow meets them; `tests` the test nodes in that order. `node` finds a node by id in constant time; `children` follows a node's edges."
 msgstr "`nodes` 按先序给出每个节点，即控制流经过它们的顺序；`tests` 按同样顺序给出判定节点。`node` 以常数时间按 id 查找节点；`children` 沿节点的边前进。"
 
-#: manual/api/graph.md:236
+#: manual/api/graph.md:246
 msgid "`new` makes a builder whose root is the `Function` node of `root`. `add` adds a child under an edge and returns its id; the parent must be on the open path (the last node added or one of its ancestors), and adding to an ancestor closes the nodes below it. `finish` returns the graph built so far; the builder may go on without changing it."
 msgstr "`new` 创建一个构建器，其根是 `root` 的 `Function` 节点。`add` 在一条边下添加一个子节点并返回其 id；父节点必须在开放路径上（最后添加的节点或其祖先之一），向祖先添加会关闭它下面的节点。`finish` 返回目前已构建的图；构建器之后可以继续，而不会改变该图。"
 
-#: manual/api/graph.md:265
+#: manual/api/graph.md:275
 msgid "`UnknownParent`: the parent is not a node of this builder. `ClosedParent`: it is, but adding to it would break pre-order."
 msgstr "`UnknownParent`：父节点不是本构建器的节点。`ClosedParent`：它是，但向它添加会破坏先序。"
 
-#: manual/api/graph.md:268
+#: manual/api/graph.md:278
 msgid "JSON form"
 msgstr "JSON 形式"
 
-#: manual/api/graph.md:278
-msgid "The document of schema `rille.graph/0`, with fields in a fixed order:"
+#: manual/api/graph.md:288
+#, fuzzy
+#| msgid "The document of schema `rille.graph/0`, with fields in a fixed order:"
+msgid "The document of schema `rille.graph/1`, with fields in a fixed order:"
 msgstr "模式为 `rille.graph/0` 的文档，字段顺序固定："
 
-#: manual/api/graph.md:302
-msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, while, and for when written); `scrutinee` (match); `pattern` and `guard` when written (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
+#: manual/api/graph.md:312
+#, fuzzy
+#| msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, while, and for when written); `scrutinee` (match); `pattern` and `guard` when written (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
+msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, arm_guard, while, and for when written); `scrutinee` (match); `pattern` (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
 msgstr "`kind` 之后是该种类的文本：`function`（fn）；`cond`（if、guard、while，以及写出条件时的 for）；`scrutinee`（match）；写出时的 `pattern` 和 `guard`（arm）；`binders` 和 `iterable`（for_in）；`value`（写出时的 return，以及 raise）；`args`（abort）；`callee`、`resolution`，以及对 `Unknown` 的 `TargetChoice` 带有文件的 `target_unknown`（call）；`text`（closure）。`resolution` 的 `status` 为 `expanded`、`back_edge` 或 `depth_limit` 时带 `target`；为 `local` 时带 `name`；为 `unresolved` 时带 `reason`（即 `Unresolved::code`）、`message`，以及在该原因有候选时的 `candidates`。"
 
 #: manual/api/render.md:1
@@ -399,19 +409,21 @@ msgstr "rille 绘制的每个变体都带有所写的文本和其跨度。`Guard
 msgid "`receiver_path` is the receiver when it is a name followed by fields (`a.lo_.is_zero()` gives `[\"a\", \"lo_\"]`), else empty."
 msgstr "当接收者是名称后跟字段时，`receiver_path` 就是该接收者（`a.lo_.is_zero()` 给出 `[\"a\", \"lo_\"]`），否则为空。"
 
-#: manual/api/syntax.md:161
-msgid "An arm of a `match` or a handler of a `try`, and an expression together with its text."
+#: manual/api/syntax.md:162
+#, fuzzy
+#| msgid "An arm of a `match` or a handler of a `try`, and an expression together with its text."
+msgid "An arm of a `match` or a handler of a `try`, and an expression together with its text and its span (the span gives an arm guard its line)."
 msgstr "`match` 的一个分支或 `try` 的一个处理器，以及一个表达式连同其文本。"
 
-#: manual/api/syntax.md:177
+#: manual/api/syntax.md:178
 msgid "Diagnostics"
 msgstr "诊断"
 
-#: manual/api/syntax.md:181
+#: manual/api/syntax.md:182
 msgid "A report of the parser."
 msgstr "语法分析器的一条报告。"
 
-#: manual/api/syntax.md:196
+#: manual/api/syntax.md:197
 msgid "Parses the file and returns the parser's reports in its order; an empty array means the file parsed cleanly."
 msgstr "对文件做语法分析，按语法分析器给出的顺序返回其报告；空数组表示文件干净地通过了语法分析。"
 
@@ -639,7 +651,9 @@ msgid "Kinds carry their text"
 msgstr "种类携带其文本"
 
 #: manual/design/graph.md:60
-msgid "Each kind has the fields it needs and no other: an `Arm` has a pattern and maybe a guard, a `Call` has a callee and a `Resolution`, and an unresolved call carries its reason as an `Unresolved` value. No node has an empty field that belongs to another kind."
+#, fuzzy
+#| msgid "Each kind has the fields it needs and no other: an `Arm` has a pattern and maybe a guard, a `Call` has a callee and a `Resolution`, and an unresolved call carries its reason as an `Unresolved` value. No node has an empty field that belongs to another kind."
+msgid "Each kind has the fields it needs and no other: an `Arm` has a pattern, its guard is an `ArmGuard` test of its own with the guard's text, a `Call` has a callee and a `Resolution`, and an unresolved call carries its reason as an `Unresolved` value. No node has an empty field that belongs to another kind."
 msgstr "每个种类恰好拥有它需要的字段：`Arm` 有一个模式，可能还有一个守卫；`Call` 有被调用者和一个 `Resolution`；未解析的调用以一个 `Unresolved` 值携带其原因。没有节点带有属于其他种类的空字段。"
 
 #: manual/design/graph.md:67
@@ -879,15 +893,21 @@ msgid "`cond`, `else`; the rest of the block follows as siblings"
 msgstr "`cond`、`else`；块的其余部分作为兄弟节点跟在后面"
 
 #: manual/design/walk.md:22
-msgid "`Match(scrutinee=x)`; one `Arm(pattern=p, arm_guard=g)` per case"
+#, fuzzy
+#| msgid "`Match(scrutinee=x)`; one `Arm(pattern=p, arm_guard=g)` per case"
+msgid "`Match(scrutinee=x)`; one `Arm(pattern=p)` per case, and under an arm with a guard an `ArmGuard(cond=g)`"
 msgstr "`Match(scrutinee=x)`；每个情形一个 `Arm(pattern=p, arm_guard=g)`"
 
 #: manual/design/walk.md:22
-msgid "`cond`, `arm`; an arm has `guard` and `body`"
+#, fuzzy
+#| msgid "`cond`, `arm`; an arm has `guard` and `body`"
+msgid "`cond`, `arm`; an arm has `guard` (its `ArmGuard`, whose `cond` holds the steps of `g`) and `body`"
 msgstr "`cond`、`arm`；分支有 `guard` 和 `body`"
 
 #: manual/design/walk.md:26
-msgid "`Try`; one `Arm` per handler"
+#, fuzzy
+#| msgid "`Try`; one `Arm` per handler"
+msgid "`Try`; one `Arm` per handler, with its `ArmGuard` as for `match`"
 msgstr "`Try`；每个处理器一个 `Arm`"
 
 #: manual/design/walk.md:28
@@ -911,6 +931,8 @@ msgid "`Closure`; its body is not walked"
 msgstr "`Closure`；不遍历其函数体"
 
 #: manual/design/walk.md:30
+#: manual/verification.md:147
+#: manual/verification.md:148
 msgid "none"
 msgstr "无"
 
@@ -1430,7 +1452,9 @@ msgid "Save the graph"
 msgstr "保存图"
 
 #: manual/tutorial/graph.md:52
-msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/0`; equal graphs give equal text."
+#, fuzzy
+#| msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/0`; equal graphs give equal text."
+msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/1`; equal graphs give equal text."
 msgstr "`graph.to_json().stringify(indent=2)` 给出模式为 `rille.graph/0` 的文档；相等的图给出相等的文本。"
 
 #: manual/tutorial/graph.md:57
@@ -1700,6 +1724,7 @@ msgstr "类别"
 
 #: manual/verification.md:31
 #: manual/verification.md:126
+#: manual/verification.md:167
 msgid "rille wrong"
 msgstr "rille 错误"
 
@@ -1730,6 +1755,7 @@ msgid "Interval product"
 msgstr "区间乘法"
 
 #: manual/verification.md:37
+#: manual/verification.md:147
 msgid "`multiplication_bounds`, depth 0"
 msgstr "`multiplication_bounds`，深度 0"
 
@@ -1780,6 +1806,7 @@ msgstr "T1 `if a.is_common_interval() && b.is_common_interval()`"
 #: manual/verification.md:103
 #: manual/verification.md:104
 #: manual/verification.md:117
+#: manual/verification.md:161
 msgid "same"
 msgstr "相同"
 
@@ -1876,6 +1903,7 @@ msgid "The derived predicates at 758-761 and 828-831 are `let` bindings, not tes
 msgstr "758-761 和 828-831 处的派生谓词是 `let` 绑定，不是判定；rille 把它们显示为它们所做的调用（`is_zero`、`signum`），不带判定编号，与手绘图的做法一致（“在此处计算，而不是更早”）。"
 
 #: manual/verification.md:58
+#: manual/verification.md:148
 msgid "`mul_interval_impl`, depth 2"
 msgstr "`mul_interval_impl`，深度 2"
 
@@ -1914,6 +1942,7 @@ msgid "`checked_precision` (in `empty_interval`, the empty result)"
 msgstr "`checked_precision`（在 `empty_interval` 中，即空结果）"
 
 #: manual/verification.md:65
+#: manual/verification.md:162
 msgid "not listed"
 msgstr "未列出"
 
@@ -2018,6 +2047,7 @@ msgid "Binary integer power"
 msgstr "二进制整数幂"
 
 #: manual/verification.md:76
+#: manual/verification.md:149
 msgid "`Binary::pown_ctx`, depth 0"
 msgstr "`Binary::pown_ctx`，深度 0"
 
@@ -2226,6 +2256,7 @@ msgid "The other 77 tests at depth 2 are in helpers the hand graph does not tabl
 msgstr "深度 2 时其余 77 个判定位于手绘图没有列表的辅助函数中（`Binary::class`、`Binary::negative`、`normalize_finite`、`binary_round_dyadic`、`Binary::mul_ctx`、……）：粒度。"
 
 #: manual/verification.md:113
+#: manual/verification.md:151
 msgid "`Binary::pow_nat_ctx`, depth 2"
 msgstr "`Binary::pow_nat_ctx`，深度 2"
 
@@ -2282,14 +2313,17 @@ msgid "Rows of the tables above, by class:"
 msgstr "上面各表的行，按类别统计："
 
 #: manual/verification.md:126
+#: manual/verification.md:167
 msgid "Same"
 msgstr "相同"
 
 #: manual/verification.md:126
+#: manual/verification.md:167
 msgid "Granularity"
 msgstr "粒度"
 
 #: manual/verification.md:126
+#: manual/verification.md:167
 msgid "Hand graph wrong"
 msgstr "手绘图错误"
 
@@ -2304,6 +2338,106 @@ msgstr "二进制幂（`pown_ctx`、`pow_nat_ctx`）"
 #: manual/verification.md:131
 msgid "Every test of both hand tables is found by rille, in the same order, at the same line, except where the hand graph merges, splits or folds steps on purpose, and one line of the hand graph that is off by two. rille found no test the hand graphs miss that changes the route of a class: the tests it adds are inside results (the choice of flags or sign), in bookkeeping (`for`, `Option` matches of route B), or in helpers the hand graphs end at."
 msgstr "两个手绘表中的每个判定都被 rille 找到，顺序相同，行号相同，只有手绘图有意合并、拆分或折叠步骤之处，以及手绘图中一个差了两行的行号除外。rille 没有找到任何手绘图遗漏且会改变某个类别路线的判定：它多出的判定位于结果内部（标志或符号的选择）、簿记部分（路线 B 的 `for` 和 `Option` 匹配），或手绘图止步的辅助函数中。"
+
+#: manual/verification.md:138
+msgid "Re-run with arm guards as tests (`rille.graph/1`)"
+msgstr ""
+
+#: manual/verification.md:140
+msgid "From `rille.graph/1` on, the guard of an arm is a test of kind `arm_guard`. The five commands above were run again on the same archive of floating `f403bd66`, with rille at `main` before the change and with the change, and the two test lists compared after dropping the test numbers."
+msgstr ""
+
+#: manual/verification.md:145
+msgid "Command"
+msgstr ""
+
+#: manual/verification.md:145
+msgid "Tests before"
+msgstr ""
+
+#: manual/verification.md:145
+msgid "Tests after"
+msgstr ""
+
+#: manual/verification.md:145
+msgid "Added"
+msgstr ""
+
+#: manual/verification.md:149
+msgid "`arm_guard self.is_zero()` at 1700"
+msgstr ""
+
+#: manual/verification.md:150
+msgid "`Binary::pown_ctx`, depth 2"
+msgstr ""
+
+#: manual/verification.md:150
+msgid "the same at 1700; `arm_guard self.is_zero() \\|\\| other.is_zero()` at 965 in `Binary::mul_ctx`"
+msgstr ""
+
+#: manual/verification.md:151
+msgid "`arm_guard self.is_zero()` at 1779"
+msgstr ""
+
+#: manual/verification.md:153
+msgid "Apart from the added rows, every list is the same as before, line for line and in the same order: no test moved, disappeared or changed its text."
+msgstr ""
+
+#: manual/verification.md:156
+msgid "New classification of the rows the change touches:"
+msgstr ""
+
+#: manual/verification.md:158
+msgid "Row"
+msgstr ""
+
+#: manual/verification.md:158
+msgid "Before"
+msgstr ""
+
+#: manual/verification.md:158
+msgid "After"
+msgstr ""
+
+#: manual/verification.md:160
+msgid "`pown_ctx` depth 0, P4 `x = 0` at 1700"
+msgstr ""
+
+#: manual/verification.md:160
+msgid "granularity: the arm `FpClass::Finite if self.is_zero()` was a node under T4, not a test"
+msgstr ""
+
+#: manual/verification.md:160
+msgid "same: T7 `arm_guard self.is_zero()` at 1700"
+msgstr ""
+
+#: manual/verification.md:161
+msgid "`pow_nat_ctx`, P3, P4"
+msgstr ""
+
+#: manual/verification.md:161
+msgid "same; P4 is now also a test of its own, T15 at 1779"
+msgstr ""
+
+#: manual/verification.md:162
+msgid "the guard at 965 in `Binary::mul_ctx`"
+msgstr ""
+
+#: manual/verification.md:162
+msgid "granularity: a helper the hand graph does not table (now 78 such tests instead of 77)"
+msgstr ""
+
+#: manual/verification.md:164
+msgid "The interval product has no arm guards, so its rows do not change. Result after the re-run:"
+msgstr ""
+
+#: manual/verification.md:169
+msgid "interval product"
+msgstr ""
+
+#: manual/verification.md:170
+msgid "binary power"
+msgstr ""
 
 #~ msgid "The package is an executable and is not imported. Run it from a checkout:"
 #~ msgstr "本包是可执行程序，不被导入。在检出的仓库中运行它："

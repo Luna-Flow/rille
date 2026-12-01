@@ -8,6 +8,15 @@ All notable changes to this repository are recorded here. The format follows
 
 ### Changed
 
+- The guard of an arm (`p if g => b`, in a `match` or a `catch`) is a test:
+  `graph::NodeKind::ArmGuard(cond~)`, kind `arm_guard`, the child of its
+  `Arm` under the `guard` edge, with the steps of the guard under its `cond`
+  edge. It is numbered and listed by every renderer, `--format tests`
+  included. `NodeKind::Arm` keeps only its `pattern`, and
+  `syntax::Guarded` has a `span`. The JSON schema is `rille.graph/1`: an
+  `arm` node has no `guard` field any more, and a guard's steps move from
+  `<arm>/guard<k>` to `<arm>/guard0/cond<k>`.
+
 - The publish workflow calls the shared `moon-publish.yml` of `Luna-Flow/.github`
   at `@v1`, with a `dry_run` input. The issue templates are removed; the
   organisation default applies.

@@ -50,7 +50,7 @@ for node in graph.nodes() {
 ### Save the graph
 
 `graph.to_json().stringify(indent=2)` gives the document of schema
-`rille.graph/0`; equal graphs give equal text.
+`rille.graph/1`; equal graphs give equal text.
 
 ## Common pitfalls
 

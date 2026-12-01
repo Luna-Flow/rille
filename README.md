@@ -1,7 +1,7 @@
 # rille
 
 `rille` draws the decision graph of a MoonBit function: every test the
-function makes (`if`, `guard`, `match` arm and guard, loop condition), every
+function makes (`if`, `guard`, `match`, arm guard, loop condition), every
 early exit (`return`, `raise`, `abort`, `panic`) and every call, in the order
 the flow meets them, each with its text as written and its `file:line:col`.
 Calls that resolve to a function of the same module are followed into the
@@ -23,7 +23,7 @@ at the same line, up to differences of granularity
 
 It walks one function and every function of the module that a call reaches,
 to a depth limit, and records each `if`, `else if`, `guard`, `match` arm
-with its guard, `while`, `for` and `for .. in` condition, `try` handler,
+and arm guard, `while`, `for` and `for .. in` condition, `try` handler,
 `return`, `raise`, `abort`, `panic`, `fail` and call, in evaluation order.
 
 It reads syntax only. A call is followed when the source says which function
@@ -75,23 +75,23 @@ prints.
 
 ## JSON schema
 
-`rille graph --format json` prints one document of schema `rille.graph/0`;
+`rille graph --format json` prints one document of schema `rille.graph/1`;
 the [graph API](doc/manual/api/graph.md#json-form) states it in full.
 
 ```text
 {
-  "schema": "rille.graph/0",
+  "schema": "rille.graph/1",
   "module": <module name>, "package": <full package path>,
   "entry": <name or Type::name>, "depth": <N>, "root": <node id>,
   "nodes": [                                   pre-order: the order the flow meets them
     {
       "id": <node id>,                         path of edges from the root: m::f/body0/then1
       "site": <site id>,                       function and path inside it: m::g#body0/arm1
-      "kind": fn | if | guard | match | arm | while | for | for_in | try
-            | return | raise | abort | panic | call | closure,
+      "kind": fn | if | guard | match | arm | arm_guard | while | for | for_in
+            | try | return | raise | abort | panic | call | closure,
       ...the texts of the kind, as written:
-        fn: function; if, guard, while, for: cond; match: scrutinee;
-        arm: pattern, guard; for_in: binders, iterable; return, raise: value;
+        fn: function; if, guard, arm_guard, while, for: cond; match: scrutinee;
+        arm: pattern; for_in: binders, iterable; return, raise: value;
         abort: args; closure: text;
         call: callee, resolution, target_unknown (when marked),
       "span": { "file": <path>, "start": [line, col], "end": [line, col] },
@@ -108,6 +108,15 @@ A call's `resolution` is `{"status": "expanded" | "back_edge" |
 [...]}`. Ids and sites are made from the shape of the tree, never from
 lines: the same source gives the same ids, and an edit above a function
 does not change its ids.
+
+Changes of the schema:
+
+- `rille.graph/1`: the guard of an arm (`p if g => b`, in a `match` or a
+  `catch`) is a test of its own, a node of kind `arm_guard` with `cond`
+  under the arm's `guard` edge; the steps inside the guard hang under its
+  `cond` edge. The `arm` node no longer has a `guard` field. So the list of
+  tests, and `--format tests`, holds every guard in source order.
+- `rille.graph/0`: the first schema (0.0.1).
 
 ## Command line
 

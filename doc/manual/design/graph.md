@@ -57,8 +57,8 @@ coverage and costs attach to.
 
 ### Kinds carry their text
 
-Each kind has the fields it needs and no other: an `Arm` has a pattern and
-maybe a guard, a `Call` has a callee and a `Resolution`, and an unresolved
+Each kind has the fields it needs and no other: an `Arm` has a pattern, its
+guard is an `ArmGuard` test of its own with the guard's text, a `Call` has a callee and a `Resolution`, and an unresolved
 call carries its reason as an `Unresolved` value. No node has an empty field
 that belongs to another kind.
 

@@ -19,11 +19,11 @@ gives, in the same order, with every call and exit in between.
 | --- | --- | --- |
 | `if c { t } else { e }` | `If(cond=c)` | `cond`, `then`, `else` |
 | `guard c else { e }` | `Guard(cond=c)` | `cond`, `else`; the rest of the block follows as siblings |
-| `match x { p if g => b }` | `Match(scrutinee=x)`; one `Arm(pattern=p, arm_guard=g)` per case | `cond`, `arm`; an arm has `guard` and `body` |
+| `match x { p if g => b }` | `Match(scrutinee=x)`; one `Arm(pattern=p)` per case, and under an arm with a guard an `ArmGuard(cond=g)` | `cond`, `arm`; an arm has `guard` (its `ArmGuard`, whose `cond` holds the steps of `g`) and `body` |
 | `while c { b }` | `While(cond=c)` | `cond`, `body`, `else` |
 | `for i = 0; c; i = i + 1 { b }` | `For(cond=c)` | `cond`, `body`, `else` |
 | `for x in xs { b }` | `ForIn(binders=x, iterable=xs)` | `cond`, `body`, `else` |
-| `try b catch { p => h }` | `Try`; one `Arm` per handler | `body`, `arm`, `else` |
+| `try b catch { p => h }` | `Try`; one `Arm` per handler, with its `ArmGuard` as for `match` | `body`, `arm`, `else` |
 | `return v`, `raise v` | `Return`, `Raise` | `return` |
 | `abort(m)`, `panic()`, `fail(m)` | `Abort`, `Panic`, `Raise`, when the package defines no function of that name | `return` |
 | a call | `Call(callee, resolution, target)` | `call`, to the callee's `Function` node when expanded |

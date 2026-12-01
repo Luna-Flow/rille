@@ -75,7 +75,8 @@ pub(all) enum NodeKind {
   If(cond~ : String)
   Guard(cond~ : String)
   Match(scrutinee~ : String)
-  Arm(pattern~ : String, arm_guard~ : String?)
+  Arm(pattern~ : String)
+  ArmGuard(cond~ : String)
   While(cond~ : String)
   For(cond~ : String?)
   ForIn(binders~ : String, iterable~ : String)
@@ -92,13 +93,16 @@ pub fn NodeKind::is_test(Self) -> Bool
 pub fn NodeKind::name(Self) -> String
 ```
 
-Texts are as written in the source. `arm_guard` is `None` for an arm without
-a guard, `For`'s `cond` for a `for` without a condition and `Return`'s
-`value` for a bare `return`. `is_test` holds for `If`, `Guard`, `Match`,
-`While`, `For`, `ForIn` and `Try`; `is_exit` for `Return`, `Raise`, `Abort`
-and `Panic`. `name` is the name in output: `fn`, `if`, `guard`, `match`,
-`arm`, `while`, `for`, `for_in`, `try`, `return`, `raise`, `abort`, `panic`,
-`call`, `closure`.
+Texts are as written in the source. `For`'s `cond` is `None` for a `for`
+without a condition and `Return`'s `value` for a bare `return`. The guard of
+an arm, `p if g => b`, is an `ArmGuard(cond=g)` of its own, the child of the
+`Arm` under the `guard` edge: a test made after the pattern matched, which
+sends the flow to the next arm when it fails. An arm without a guard has no
+such child and is not a test. `is_test` holds for `If`, `Guard`, `Match`,
+`ArmGuard`, `While`, `For`, `ForIn` and `Try`; `is_exit` for `Return`,
+`Raise`, `Abort` and `Panic`. `name` is the name in output: `fn`, `if`,
+`guard`, `match`, `arm`, `arm_guard`, `while`, `for`, `for_in`, `try`,
+`return`, `raise`, `abort`, `panic`, `call`, `closure`.
 
 ### `EdgeKind`
 
@@ -117,6 +121,12 @@ pub(all) enum EdgeKind {
 }
 pub fn EdgeKind::name(Self) -> String
 ```
+
+`Body` leads to a step of a body, `Cond` to a step inside a condition or a
+scrutinee, `Then` and `Else` to the steps of the branches, `Arm` to an arm
+or handler, `Guard` from an arm to its `ArmGuard`, `Call` from a call to the
+callee's `Function` node and `Return` to a step inside a returned, raised or
+aborted value.
 
 ### `Resolution`
 
@@ -275,11 +285,11 @@ pub fn Graph::to_json(Self) -> @json.Json
 pub fn Node::to_json(Self) -> @json.Json
 ```
 
-The document of schema `rille.graph/0`, with fields in a fixed order:
+The document of schema `rille.graph/1`, with fields in a fixed order:
 
 ```json
 {
-  "schema": "rille.graph/0",
+  "schema": "rille.graph/1",
   "module": "Luna-Flow/floating",
   "package": "Luna-Flow/floating/interval",
   "entry": "mul_interval_impl",
@@ -300,8 +310,8 @@ The document of schema `rille.graph/0`, with fields in a fixed order:
 ```
 
 After `kind` come the texts of the kind: `function` (fn); `cond` (if,
-guard, while, and for when written); `scrutinee` (match); `pattern` and
-`guard` when written (arm); `binders` and `iterable` (for_in); `value`
+guard, arm_guard, while, and for when written); `scrutinee` (match);
+`pattern` (arm); `binders` and `iterable` (for_in); `value`
 (return when written, raise); `args` (abort); `callee`, `resolution` and,
 for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call);
 `text` (closure). A `resolution` has `status` `expanded`,
@@ -409,7 +419,8 @@ pub(all) enum NodeKind {
   If(cond~ : String)
   Guard(cond~ : String)
   Match(scrutinee~ : String)
-  Arm(pattern~ : String, arm_guard~ : String?)
+  Arm(pattern~ : String)
+  ArmGuard(cond~ : String)
   While(cond~ : String)
   For(cond~ : String?)
   ForIn(binders~ : String, iterable~ : String)

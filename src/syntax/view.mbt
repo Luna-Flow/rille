@@ -52,11 +52,13 @@ pub(all) struct Arm {
 }
 
 ///|
-/// A guard of an arm: its expression and its text.
+/// An expression with its text and span: the guard of an arm, a condition,
+/// an argument or a returned value.
 #derive(Debug)
 pub(all) struct Guarded {
   expr : Expr
   text : String
+  span : @source.Span
 }
 
 ///|

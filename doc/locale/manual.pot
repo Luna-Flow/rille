@@ -104,11 +104,11 @@ msgstr ""
 
 #: manual/api/cmd/rille.md:66
 #: manual/api/config.md:100
-#: manual/api/graph.md:312
+#: manual/api/graph.md:322
 #: manual/api/render.md:101
 #: manual/api/resolve.md:129
 #: manual/api/source.md:64
-#: manual/api/syntax.md:206
+#: manual/api/syntax.md:207
 #: manual/api/walk.md:62
 msgid "Complete public interface"
 msgstr ""
@@ -191,68 +191,72 @@ msgstr ""
 msgid "What a node stands for, with the source text that belongs to that kind."
 msgstr ""
 
-#: manual/api/graph.md:95
-msgid "Texts are as written in the source. `arm_guard` is `None` for an arm without a guard, `For`'s `cond` for a `for` without a condition and `Return`'s `value` for a bare `return`. `is_test` holds for `If`, `Guard`, `Match`, `While`, `For`, `ForIn` and `Try`; `is_exit` for `Return`, `Raise`, `Abort` and `Panic`. `name` is the name in output: `fn`, `if`, `guard`, `match`, `arm`, `while`, `for`, `for_in`, `try`, `return`, `raise`, `abort`, `panic`, `call`, `closure`."
+#: manual/api/graph.md:96
+msgid "Texts are as written in the source. `For`'s `cond` is `None` for a `for` without a condition and `Return`'s `value` for a bare `return`. The guard of an arm, `p if g => b`, is an `ArmGuard(cond=g)` of its own, the child of the `Arm` under the `guard` edge: a test made after the pattern matched, which sends the flow to the next arm when it fails. An arm without a guard has no such child and is not a test. `is_test` holds for `If`, `Guard`, `Match`, `ArmGuard`, `While`, `For`, `ForIn` and `Try`; `is_exit` for `Return`, `Raise`, `Abort` and `Panic`. `name` is the name in output: `fn`, `if`, `guard`, `match`, `arm`, `arm_guard`, `while`, `for`, `for_in`, `try`, `return`, `raise`, `abort`, `panic`, `call`, `closure`."
 msgstr ""
 
-#: manual/api/graph.md:105
+#: manual/api/graph.md:109
 msgid "The part of the parent an edge leads into."
 msgstr ""
 
-#: manual/api/graph.md:123
+#: manual/api/graph.md:125
+msgid "`Body` leads to a step of a body, `Cond` to a step inside a condition or a scrutinee, `Then` and `Else` to the steps of the branches, `Arm` to an arm or handler, `Guard` from an arm to its `ArmGuard`, `Call` from a call to the callee's `Function` node and `Return` to a step inside a returned, raised or aborted value."
+msgstr ""
+
+#: manual/api/graph.md:133
 msgid "What became of a call."
 msgstr ""
 
-#: manual/api/graph.md:135
+#: manual/api/graph.md:145
 msgid "`Expanded`: the callee's body is the child under the `call` edge. `BackEdge`: the callee is already on the path from the root. `DepthLimit`: resolved, not followed. `Local`: a local function or closure binding."
 msgstr ""
 
-#: manual/api/graph.md:141
+#: manual/api/graph.md:151
 msgid "Whether the file of a call's definition was chosen by a target condition rille understands."
 msgstr ""
 
-#: manual/api/graph.md:151
+#: manual/api/graph.md:161
 msgid "`Unknown(file~)`: the file's condition in `moon.pkg` has a form rille does not understand, so it was read for every target and the resolution may be wrong or ambiguous because of it."
 msgstr ""
 
-#: manual/api/graph.md:157
+#: manual/api/graph.md:167
 msgid "Why a call was not resolved; each reason says what the source does not write."
 msgstr ""
 
-#: manual/api/graph.md:175
+#: manual/api/graph.md:185
 msgid "`code` is a short name for output (`untyped_receiver`, `missing_method`, `no_definition`, `not_imported`, `outside_module`, `ambiguous`, `expression_callee`, `extern_stub`); `message` a sentence."
 msgstr ""
 
-#: manual/api/graph.md:179
+#: manual/api/graph.md:189
 msgid "Graphs"
 msgstr ""
 
-#: manual/api/graph.md:199
+#: manual/api/graph.md:209
 msgid "`edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
 msgstr ""
 
-#: manual/api/graph.md:221
+#: manual/api/graph.md:231
 msgid "`nodes` gives every node in pre-order, the order in which the flow meets them; `tests` the test nodes in that order. `node` finds a node by id in constant time; `children` follows a node's edges."
 msgstr ""
 
-#: manual/api/graph.md:236
+#: manual/api/graph.md:246
 msgid "`new` makes a builder whose root is the `Function` node of `root`. `add` adds a child under an edge and returns its id; the parent must be on the open path (the last node added or one of its ancestors), and adding to an ancestor closes the nodes below it. `finish` returns the graph built so far; the builder may go on without changing it."
 msgstr ""
 
-#: manual/api/graph.md:265
+#: manual/api/graph.md:275
 msgid "`UnknownParent`: the parent is not a node of this builder. `ClosedParent`: it is, but adding to it would break pre-order."
 msgstr ""
 
-#: manual/api/graph.md:268
+#: manual/api/graph.md:278
 msgid "JSON form"
 msgstr ""
 
-#: manual/api/graph.md:278
-msgid "The document of schema `rille.graph/0`, with fields in a fixed order:"
+#: manual/api/graph.md:288
+msgid "The document of schema `rille.graph/1`, with fields in a fixed order:"
 msgstr ""
 
-#: manual/api/graph.md:302
-msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, while, and for when written); `scrutinee` (match); `pattern` and `guard` when written (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
+#: manual/api/graph.md:312
+msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, arm_guard, while, and for when written); `scrutinee` (match); `pattern` (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
 msgstr ""
 
 #: manual/api/render.md:1
@@ -399,19 +403,19 @@ msgstr ""
 msgid "`receiver_path` is the receiver when it is a name followed by fields (`a.lo_.is_zero()` gives `[\"a\", \"lo_\"]`), else empty."
 msgstr ""
 
-#: manual/api/syntax.md:161
-msgid "An arm of a `match` or a handler of a `try`, and an expression together with its text."
+#: manual/api/syntax.md:162
+msgid "An arm of a `match` or a handler of a `try`, and an expression together with its text and its span (the span gives an arm guard its line)."
 msgstr ""
 
-#: manual/api/syntax.md:177
+#: manual/api/syntax.md:178
 msgid "Diagnostics"
 msgstr ""
 
-#: manual/api/syntax.md:181
+#: manual/api/syntax.md:182
 msgid "A report of the parser."
 msgstr ""
 
-#: manual/api/syntax.md:196
+#: manual/api/syntax.md:197
 msgid "Parses the file and returns the parser's reports in its order; an empty array means the file parsed cleanly."
 msgstr ""
 
@@ -639,7 +643,7 @@ msgid "Kinds carry their text"
 msgstr ""
 
 #: manual/design/graph.md:60
-msgid "Each kind has the fields it needs and no other: an `Arm` has a pattern and maybe a guard, a `Call` has a callee and a `Resolution`, and an unresolved call carries its reason as an `Unresolved` value. No node has an empty field that belongs to another kind."
+msgid "Each kind has the fields it needs and no other: an `Arm` has a pattern, its guard is an `ArmGuard` test of its own with the guard's text, a `Call` has a callee and a `Resolution`, and an unresolved call carries its reason as an `Unresolved` value. No node has an empty field that belongs to another kind."
 msgstr ""
 
 #: manual/design/graph.md:67
@@ -879,15 +883,15 @@ msgid "`cond`, `else`; the rest of the block follows as siblings"
 msgstr ""
 
 #: manual/design/walk.md:22
-msgid "`Match(scrutinee=x)`; one `Arm(pattern=p, arm_guard=g)` per case"
+msgid "`Match(scrutinee=x)`; one `Arm(pattern=p)` per case, and under an arm with a guard an `ArmGuard(cond=g)`"
 msgstr ""
 
 #: manual/design/walk.md:22
-msgid "`cond`, `arm`; an arm has `guard` and `body`"
+msgid "`cond`, `arm`; an arm has `guard` (its `ArmGuard`, whose `cond` holds the steps of `g`) and `body`"
 msgstr ""
 
 #: manual/design/walk.md:26
-msgid "`Try`; one `Arm` per handler"
+msgid "`Try`; one `Arm` per handler, with its `ArmGuard` as for `match`"
 msgstr ""
 
 #: manual/design/walk.md:28
@@ -911,6 +915,8 @@ msgid "`Closure`; its body is not walked"
 msgstr ""
 
 #: manual/design/walk.md:30
+#: manual/verification.md:147
+#: manual/verification.md:148
 msgid "none"
 msgstr ""
 
@@ -1430,7 +1436,7 @@ msgid "Save the graph"
 msgstr ""
 
 #: manual/tutorial/graph.md:52
-msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/0`; equal graphs give equal text."
+msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/1`; equal graphs give equal text."
 msgstr ""
 
 #: manual/tutorial/graph.md:57
@@ -1700,6 +1706,7 @@ msgstr ""
 
 #: manual/verification.md:31
 #: manual/verification.md:126
+#: manual/verification.md:167
 msgid "rille wrong"
 msgstr ""
 
@@ -1730,6 +1737,7 @@ msgid "Interval product"
 msgstr ""
 
 #: manual/verification.md:37
+#: manual/verification.md:147
 msgid "`multiplication_bounds`, depth 0"
 msgstr ""
 
@@ -1780,6 +1788,7 @@ msgstr ""
 #: manual/verification.md:103
 #: manual/verification.md:104
 #: manual/verification.md:117
+#: manual/verification.md:161
 msgid "same"
 msgstr ""
 
@@ -1876,6 +1885,7 @@ msgid "The derived predicates at 758-761 and 828-831 are `let` bindings, not tes
 msgstr ""
 
 #: manual/verification.md:58
+#: manual/verification.md:148
 msgid "`mul_interval_impl`, depth 2"
 msgstr ""
 
@@ -1914,6 +1924,7 @@ msgid "`checked_precision` (in `empty_interval`, the empty result)"
 msgstr ""
 
 #: manual/verification.md:65
+#: manual/verification.md:162
 msgid "not listed"
 msgstr ""
 
@@ -2018,6 +2029,7 @@ msgid "Binary integer power"
 msgstr ""
 
 #: manual/verification.md:76
+#: manual/verification.md:149
 msgid "`Binary::pown_ctx`, depth 0"
 msgstr ""
 
@@ -2226,6 +2238,7 @@ msgid "The other 77 tests at depth 2 are in helpers the hand graph does not tabl
 msgstr ""
 
 #: manual/verification.md:113
+#: manual/verification.md:151
 msgid "`Binary::pow_nat_ctx`, depth 2"
 msgstr ""
 
@@ -2282,14 +2295,17 @@ msgid "Rows of the tables above, by class:"
 msgstr ""
 
 #: manual/verification.md:126
+#: manual/verification.md:167
 msgid "Same"
 msgstr ""
 
 #: manual/verification.md:126
+#: manual/verification.md:167
 msgid "Granularity"
 msgstr ""
 
 #: manual/verification.md:126
+#: manual/verification.md:167
 msgid "Hand graph wrong"
 msgstr ""
 
@@ -2303,4 +2319,104 @@ msgstr ""
 
 #: manual/verification.md:131
 msgid "Every test of both hand tables is found by rille, in the same order, at the same line, except where the hand graph merges, splits or folds steps on purpose, and one line of the hand graph that is off by two. rille found no test the hand graphs miss that changes the route of a class: the tests it adds are inside results (the choice of flags or sign), in bookkeeping (`for`, `Option` matches of route B), or in helpers the hand graphs end at."
+msgstr ""
+
+#: manual/verification.md:138
+msgid "Re-run with arm guards as tests (`rille.graph/1`)"
+msgstr ""
+
+#: manual/verification.md:140
+msgid "From `rille.graph/1` on, the guard of an arm is a test of kind `arm_guard`. The five commands above were run again on the same archive of floating `f403bd66`, with rille at `main` before the change and with the change, and the two test lists compared after dropping the test numbers."
+msgstr ""
+
+#: manual/verification.md:145
+msgid "Command"
+msgstr ""
+
+#: manual/verification.md:145
+msgid "Tests before"
+msgstr ""
+
+#: manual/verification.md:145
+msgid "Tests after"
+msgstr ""
+
+#: manual/verification.md:145
+msgid "Added"
+msgstr ""
+
+#: manual/verification.md:149
+msgid "`arm_guard self.is_zero()` at 1700"
+msgstr ""
+
+#: manual/verification.md:150
+msgid "`Binary::pown_ctx`, depth 2"
+msgstr ""
+
+#: manual/verification.md:150
+msgid "the same at 1700; `arm_guard self.is_zero() \\|\\| other.is_zero()` at 965 in `Binary::mul_ctx`"
+msgstr ""
+
+#: manual/verification.md:151
+msgid "`arm_guard self.is_zero()` at 1779"
+msgstr ""
+
+#: manual/verification.md:153
+msgid "Apart from the added rows, every list is the same as before, line for line and in the same order: no test moved, disappeared or changed its text."
+msgstr ""
+
+#: manual/verification.md:156
+msgid "New classification of the rows the change touches:"
+msgstr ""
+
+#: manual/verification.md:158
+msgid "Row"
+msgstr ""
+
+#: manual/verification.md:158
+msgid "Before"
+msgstr ""
+
+#: manual/verification.md:158
+msgid "After"
+msgstr ""
+
+#: manual/verification.md:160
+msgid "`pown_ctx` depth 0, P4 `x = 0` at 1700"
+msgstr ""
+
+#: manual/verification.md:160
+msgid "granularity: the arm `FpClass::Finite if self.is_zero()` was a node under T4, not a test"
+msgstr ""
+
+#: manual/verification.md:160
+msgid "same: T7 `arm_guard self.is_zero()` at 1700"
+msgstr ""
+
+#: manual/verification.md:161
+msgid "`pow_nat_ctx`, P3, P4"
+msgstr ""
+
+#: manual/verification.md:161
+msgid "same; P4 is now also a test of its own, T15 at 1779"
+msgstr ""
+
+#: manual/verification.md:162
+msgid "the guard at 965 in `Binary::mul_ctx`"
+msgstr ""
+
+#: manual/verification.md:162
+msgid "granularity: a helper the hand graph does not table (now 78 such tests instead of 77)"
+msgstr ""
+
+#: manual/verification.md:164
+msgid "The interval product has no arm guards, so its rows do not change. Result after the re-run:"
+msgstr ""
+
+#: manual/verification.md:169
+msgid "interval product"
+msgstr ""
+
+#: manual/verification.md:170
+msgid "binary power"
 msgstr ""

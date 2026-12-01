@@ -1,6 +1,6 @@
 ---
 name: rille
-description: "Draw the decision graph of a MoonBit function: every test (if, guard, match arm, loop), early exit and call in the order the flow meets them, with condition text and file:line, following calls into the module. Use it before reviewing, rewriting or testing a function's branches."
+description: "Draw the decision graph of a MoonBit function: every test (if, guard, match, arm guard, loop), early exit and call in the order the flow meets them, with condition text and file:line, following calls into the module. Use it before reviewing, rewriting or testing a function's branches."
 ---
 
 # rille
@@ -61,20 +61,20 @@ rille help
 T3	if	src/interval/interval.mbt:762	a_nonnegative && b_nonnegative	multiplication_bounds
 ```
 
-number in flow order, kind (`if`, `guard`, `match`, `while`, `for`,
-`for_in`, `try`), `file:line`, condition as written, and the function it is
+number in flow order, kind (`if`, `guard`, `match`, `arm_guard`, `while`,
+`for`, `for_in`, `try`), `file:line`, condition as written, and the function it is
 in (an expanded callee shows its own name).
 
-`--format json` prints one document of schema `rille.graph/0`:
+`--format json` prints one document of schema `rille.graph/1`:
 
 ```text
-{ "schema": "rille.graph/0", "module", "package", "entry", "depth", "root",
+{ "schema": "rille.graph/1", "module", "package", "entry", "depth", "root",
   "nodes": [                                  pre-order: the order the flow meets them
     { "id",                                   path of edges from the root
       "site",                                 function and path inside it: stable across callers
-      "kind": fn | if | guard | match | arm | while | for | for_in | try
-            | return | raise | abort | panic | call | closure,
-      kind texts: function | cond | scrutinee | pattern, guard | binders, iterable
+      "kind": fn | if | guard | match | arm | arm_guard | while | for | for_in
+            | try | return | raise | abort | panic | call | closure,
+      kind texts: function | cond | scrutinee | pattern | binders, iterable
                   | value | args | callee, resolution, target_unknown | text,
       "span": { "file", "start": [line, col], "end": [line, col] },
       "edges": [ { "kind": body | cond | then | else | arm | guard | call | return,

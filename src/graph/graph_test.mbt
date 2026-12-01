@@ -4,7 +4,8 @@ fn span(line : Int32) -> @source.Span {
 }
 
 ///|
-/// f: if x { g() } else { return 0 }, with g expanded and g: match y.
+/// f: if x { g() } else { return 0 }, with g expanded and
+/// g: match y { 1 => () ; _ if y > 2 => () }.
 fn sample() -> @graph.Graph raise @graph.GraphError {
   let f = @graph.FnKey::new("m", "f")
   let g = @graph.FnKey::new("m", "g")
@@ -25,8 +26,9 @@ fn sample() -> @graph.Graph raise @graph.GraphError {
   )
   let body = b.add(call, Call, Function(g), span(5))
   let m = b.add(body, Body, Match(scrutinee="y"), span(6))
-  ignore(b.add(m, Arm, Arm(pattern="1", arm_guard=None), span(7)))
-  ignore(b.add(m, Arm, Arm(pattern="_", arm_guard=Some("y > 2")), span(8)))
+  ignore(b.add(m, Arm, Arm(pattern="1"), span(7)))
+  let guarded = b.add(m, Arm, Arm(pattern="_"), span(8))
+  ignore(b.add(guarded, Guard, ArmGuard(cond="y > 2"), span(8)))
   ignore(b.add(test_if, Else, Return(value=Some("0")), span(3)))
   b.finish()
 }
@@ -45,6 +47,7 @@ test "ids and sites come from the shape" {
       #|m::f/body0/then0/call0/body0 | m::g#body0 | match
       #|m::f/body0/then0/call0/body0/arm0 | m::g#body0/arm0 | arm
       #|m::f/body0/then0/call0/body0/arm1 | m::g#body0/arm1 | arm
+      #|m::f/body0/then0/call0/body0/arm1/guard0 | m::g#body0/arm1/guard0 | arm_guard
       #|m::f/body0/else0 | m::f#body0/else0 | return
     ),
   )
@@ -54,7 +57,7 @@ test "ids and sites come from the shape" {
 // oracle: A (hand-written structure of the sample)
 test "lookups, children, tests" {
   let graph = sample()
-  assert_eq(graph.length(), 8)
+  assert_eq(graph.length(), 9)
   let root = graph.root()
   assert_true(root.kind is Function(_))
   let ids = graph.nodes().map(n => n.id).collect()
@@ -70,7 +73,10 @@ test "lookups, children, tests" {
     .join(" "),
     content="then:call else:return",
   )
-  inspect(graph.tests().map(n => n.kind.name()).join(" "), content="if match")
+  inspect(
+    graph.tests().map(n => n.kind.name()).join(" "),
+    content="if match arm_guard",
+  )
 }
 
 ///|
@@ -120,7 +126,7 @@ test "builder keeps pre-order and rejects foreign parents" {
 // oracle: A (hand-written JSON document)
 test "json document" {
   json_inspect(sample(), content={
-    "schema": "rille.graph/0",
+    "schema": "rille.graph/1",
     "module": "m",
     "package": "m",
     "entry": "f",
@@ -187,7 +193,16 @@ test "json document" {
         "site": "m::g#body0/arm1",
         "kind": "arm",
         "pattern": "_",
-        "guard": "y > 2",
+        "span": { "file": "a.mbt", "start": [8, 1], "end": [8, 9] },
+        "edges": [
+          { "kind": "guard", "to": "m::f/body0/then0/call0/body0/arm1/guard0" },
+        ],
+      },
+      {
+        "id": "m::f/body0/then0/call0/body0/arm1/guard0",
+        "site": "m::g#body0/arm1/guard0",
+        "kind": "arm_guard",
+        "cond": "y > 2",
         "span": { "file": "a.mbt", "start": [8, 1], "end": [8, 9] },
         "edges": [],
       },
@@ -211,7 +226,8 @@ test "kinds, resolutions and reasons in json" {
     If(cond="c"),
     Guard(cond="c"),
     Match(scrutinee="s"),
-    Arm(pattern="p", arm_guard=None),
+    Arm(pattern="p"),
+    ArmGuard(cond="c"),
     While(cond="c"),
     For(cond=None),
     ForIn(binders="x", iterable="xs"),
@@ -225,11 +241,11 @@ test "kinds, resolutions and reasons in json" {
   ]
   inspect(
     kinds.map(k => k.name()).join(" "),
-    content="fn if guard match arm while for for_in try return raise abort panic call closure",
+    content="fn if guard match arm arm_guard while for for_in try return raise abort panic call closure",
   )
   inspect(
     kinds.filter(k => k.is_test()).map(k => k.name()).join(" "),
-    content="if guard match while for for_in try",
+    content="if guard match arm_guard while for for_in try",
   )
   inspect(
     kinds.filter(k => k.is_exit()).map(k => k.name()).join(" "),

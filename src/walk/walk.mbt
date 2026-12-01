@@ -226,19 +226,13 @@ fn Walker::walk_arm(
   edge : @graph.EdgeKind,
 ) -> Unit raise @graph.GraphError {
   let inner = frame.bind(arm.binders)
-  let node = match arm.arm_guard {
+  let node = self.add(parent, edge, Arm(pattern=arm.pattern), arm.span)
+  match arm.arm_guard {
     Some(g) => {
-      let node = self.add(
-        parent,
-        edge,
-        Arm(pattern=arm.pattern, arm_guard=Some(g.text)),
-        arm.span,
-      )
-      self.walk(g.expr, inner, node, Guard)
-      node
+      let guard_node = self.add(node, Guard, ArmGuard(cond=g.text), g.span)
+      self.walk(g.expr, inner, guard_node, Cond)
     }
-    None =>
-      self.add(parent, edge, Arm(pattern=arm.pattern, arm_guard=None), arm.span)
+    None => ()
   }
   self.walk(arm.body, inner, node, Body)
 }

@@ -39,17 +39,13 @@ fn test_numbers(graph : @graph.Graph) -> Map[@graph.NodeId, Int32] {
 }
 
 ///|
-/// The text of a node's kind: condition, pattern and guard, callee, value.
+/// The text of a node's kind: condition, pattern, callee, value.
 fn kind_text(kind : @graph.NodeKind) -> String {
   match kind {
     Function(key) => key.name
-    If(cond~) | Guard(cond~) | While(cond~) => one_line(cond)
+    If(cond~) | Guard(cond~) | ArmGuard(cond~) | While(cond~) => one_line(cond)
     Match(scrutinee~) => one_line(scrutinee)
-    Arm(pattern~, arm_guard~) =>
-      match arm_guard {
-        Some(g) => "\{one_line(pattern)} if \{one_line(g)}"
-        None => one_line(pattern)
-      }
+    Arm(pattern~) => one_line(pattern)
     For(cond~) =>
       match cond {
         Some(c) => one_line(c)
@@ -249,8 +245,14 @@ pub fn dot(graph : @graph.Graph) -> String {
     let name = names.get(node.id).unwrap_or("")
     let text = dot_escape("\{label(node, numbers)}\n:\{node.span.start_line}")
     let style = match node.kind {
-      If(..) | Guard(..) | Match(..) | While(..) | For(..) | ForIn(..) | Try =>
-        ", shape=diamond"
+      If(..)
+      | Guard(..)
+      | Match(..)
+      | ArmGuard(..)
+      | While(..)
+      | For(..)
+      | ForIn(..)
+      | Try => ", shape=diamond"
       Return(..) | Raise(..) | Abort(..) | Panic => ", shape=ellipse"
       Function(_) => ", style=rounded"
       Call(resolution=Unresolved(_), ..) => ", style=dashed"
