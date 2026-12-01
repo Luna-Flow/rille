@@ -1,58 +1,53 @@
-# template
+# rille
 
-This repository, with the MoonBit module `Luna-Flow/luna-template`, is the
-starter repository for Luna-Flow MoonBit libraries. It provides the manifests, `justfile`, CI, publishing workflow,
-issue templates and documentation layout that every Luna-Flow repository
-shares, together with one small package, so a repository created from it
-builds, tests and passes the documentation check on its first commit.
+`rille` draws the decision graph of a MoonBit function: every test the
+function makes (`if`, `guard`, `match` arm and guard, loop condition), every
+early exit (`return`, `raise`, `abort`, `panic`) and every call, in the order
+the flow meets them, each with its text as written and its `file:line:col`.
+Calls that resolve to a function of the same module are followed into the
+callee, up to a depth limit. It reads the source only (the official
+[`moonbitlang/parser`](https://github.com/moonbitlang/parser)); it has no
+type information.
 
-## The sample package
+It is written in MoonBit and serves the feedback loop of
+[floating](https://github.com/Luna-Flow/floating), where route reviews start
+from decision graphs that are drawn by hand today.
 
-The root package exports a single function, `hello`, which returns the fixed
-greeting `hello from Luna-Flow`:
+Status: v0 under construction. This version has the graph model and its
+JSON form; the parser layer, the walker and the renderers follow.
 
-```moonbit
-fn main {
-  println(@luna-template.hello())
-}
+## Layers
+
+| Layer | Package | Responsibility |
+| --- | --- | --- |
+| Vocabulary | `source` | `SourceFile`, `Span` |
+| Model | `graph` | node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form |
+| Edge | `cmd/rille` | arguments, files, printing |
+
+The later layers of v0 are `syntax` (the only package that imports
+`moonbitlang/parser`; it turns the parser's tree into rille's own view with
+spans), `resolve` (names to definitions, unresolved as a value), `walk`
+(syntax view to graph through `GraphBuilder`) and `render` (Mermaid, DOT and
+text). Dependencies point downward: `graph` and `syntax` depend on `source`
+only, and nothing in the core reads a file or prints.
+
+## Command line
+
+```text
+rille graph --module <root> --package <path> --entry <name>
+            [--depth N] [--format json|mermaid|dot|text] [--target T]
+rille parse <dir>...
+rille help
 ```
 
-| Package | Import path | Contents |
-| --- | --- | --- |
-| `core` | `Luna-Flow/luna-template` | The fixed greeting `hello`. |
+Run it from a checkout with `moon run src/cmd/rille -- <arguments>`.
 
-To use it from another module, run
-`moon add Luna-Flow/luna-template@0.1.0` and import `"Luna-Flow/luna-template"`
-in your `moon.pkg`.
+## Roadmap
 
-## Requirements
-
-- MoonBit `moonc` 0.10.20 or later (verified with `moon 0.1.20261104` and `moonc v0.10.20`) (the manifests use the `moon.mod` and
-  `moon.pkg` syntax).
-- [`just`](https://github.com/casey/just) for local workflows.
-- Node.js and [Typst](https://typst.app/) for documentation checks.
-
-## Starting a new repository
-
-1. Set `name`, `version`, `repository`, `keywords` and `description` in
-   `moon.mod`.
-2. Replace the sample package under `src/` with your packages, and run
-   `just info` to regenerate each `pkg.generated.mbti`.
-3. Rewrite `doc/manual/` for your packages, keeping the structure of the
-   sample pages, and set `title` and `summary` in `doc/conf.json`. The pages
-   follow the [luna-generic](https://lunaflow.cn/en/luna-generic/) layout:
-   an overview with install, pages table and reading paths, and for each
-   package an API page (purpose, importing, one heading per public item), a
-   tutorial (task table, quick start, everyday tasks, pitfalls) and a design
-   page (goal, constraints, mathematics, decisions, boundaries). The HTML
-   comments in the sample pages say what goes where; delete them when you are
-   done. Run `node <site>/tools/lunadoc/cli.mjs update <repo>` and translate the
-   catalogs after the English is final.
-4. Replace this README with one for your repository, and start the
-   `CHANGELOG.md` history afresh.
-5. Update `NOTICE` if your repository needs a more specific copyright notice.
-6. Configure the `LUNA_MOONCAKE` repository secret before using the publish
-   workflow.
+v0 draws the static graph; v0.1 adds a partition table from coverage, v0.2 a
+cost per node from instruction counts, and v0.3 equivalence-preserving
+rewriting with e-graphs. Node sites are stable so that these can attach data
+to nodes.
 
 ## Development
 
@@ -61,40 +56,11 @@ just fmt          # format
 just check        # type-check the default target
 just check-all    # type-check every target
 just test         # run the tests
-just test-all     # run the tests on wasm-gc, js, native and wasm
 just info         # regenerate pkg.generated.mbti
 just ready        # format, check all targets, regenerate interfaces, test with coverage
-just update-deps  # upgrade every dependency in moon.mod
 ```
 
-`just ready` is the pre-pull-request workflow. The `pkg.generated.mbti` files
-are committed, so their diff shows every change to the public API.
-
-## Documentation
-
-The manual starts at [`doc/manual/index.md`](doc/manual/index.md). The
-template itself is not published on the documentation site; a repository
-created from it appears at `https://lunaflow.cn/en/<repo>/`. The manual
-follows the [Luna-Flow documentation standard](https://lunaflow.cn/en/contribute/documentation_standard/):
-English pages in `doc/manual`, one API, tutorial and design page per package,
-Typst attachments in `doc/attachments`, and Chinese and Japanese translations
-as gettext catalogs in `doc/locale`. The `Docs` workflow checks it on every
-pull request.
-
-## Publishing
-
-Publishing is handled by `.github/workflows/publish.yml`:
-
-1. Set `version` in `moon.mod` to the exact version to publish.
-2. Run `just ready`.
-3. Trigger the `publish-package` workflow manually.
-4. Enter the exact `moon.mod` version as `release_version`.
-
-The workflow validates the version, checks the package with frozen
-dependencies, and publishes it with `moon publish --frozen`.
-
-## Contributing
-
+The manual starts at [`doc/manual/index.md`](doc/manual/index.md).
 See [CONTRIBUTING.md](CONTRIBUTING.md) for code style, testing, documentation
 and commit conventions.
 
