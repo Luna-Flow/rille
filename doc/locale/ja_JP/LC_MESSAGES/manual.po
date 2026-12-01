@@ -9,11 +9,11 @@ msgstr ""
 
 #: conf.json:summary
 msgid "Decision graphs of MoonBit functions: every test, arm, exit and call in order, with its source text and position."
-msgstr ""
+msgstr "MoonBit 関数の決定グラフ。すべての判定、アーム、脱出、呼び出しを順に、ソーステキストと位置とともに示す。"
 
 #: manual/api/cmd/rille.md:1
 msgid "cmd/rille API"
-msgstr ""
+msgstr "cmd/rille API"
 
 #: manual/api/cmd/rille.md:3
 #: manual/api/config.md:3
@@ -28,7 +28,7 @@ msgstr "目的"
 
 #: manual/api/cmd/rille.md:5
 msgid "`cmd/rille` is the executable: it reads arguments and files, calls the layers below and prints. It is the only package that does IO. It exports nothing; this page documents its command line."
-msgstr ""
+msgstr "`cmd/rille` は実行ファイルである。引数とファイルを読み、下位の層を呼び出して結果を出力する。IO を行う唯一のパッケージである。何もエクスポートしないため、このページではコマンドラインを説明する。"
 
 #: manual/api/cmd/rille.md:9
 #: manual/api/config.md:10
@@ -43,23 +43,23 @@ msgstr "インポート"
 
 #: manual/api/cmd/rille.md:11
 msgid "The package is an executable and is not imported. Run it from a checkout:"
-msgstr ""
+msgstr "このパッケージは実行ファイルであり、インポートはしない。チェックアウトから実行する。"
 
 #: manual/api/cmd/rille.md:17
 msgid "Command line"
-msgstr ""
+msgstr "コマンドライン"
 
 #: manual/api/cmd/rille.md:26
 msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
-msgstr ""
+msgstr "`graph` には `--module` と `--entry` が必要である。`--package` の既定値はルートパッケージ、`--depth` は 1、`--format` は `json`、`--target` は `native` である。未知のコマンドやオプション、値の欠落、自然数でない深さに対しては、メッセージと使い方を出力する。"
 
 #: manual/api/cmd/rille.md:31
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
-msgstr ""
+msgstr "`parse` はディレクトリ以下のすべての `.mbt` ファイルを読み、それぞれを [`syntax`](../syntax.md) で構文解析し、報告のあるファイルごとに 1 行（報告の数と最初の報告）を出力し、最後に合計を出力する。"
 
 #: manual/api/cmd/rille.md:40
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
-msgstr ""
+msgstr "`graph` は `--module` のモジュール（その `moon.mod` と、リゾルバが求める各パッケージの `moon.pkg` およびターゲットがコンパイルするコードファイル）を読み、エントリを [`walk`](../walk.md) で描画し、[`graph`](../graph.md) の JSON 文書を出力する。`--format` を指定すると、[`render`](../render.md) の表現のいずれか、すなわち `text`（`text_tree`）、`tests`（`test_list`）、`mermaid`、`dot` を出力する。スパンはモジュールルートからの相対パスでファイルを示す（`src/interval/interval.mbt`）。"
 
 #: manual/api/cmd/rille.md:48
 #: manual/api/config.md:100
@@ -70,23 +70,23 @@ msgstr ""
 #: manual/api/syntax.md:206
 #: manual/api/walk.md:62
 msgid "Complete public interface"
-msgstr ""
+msgstr "公開インターフェース全体"
 
 #: manual/api/config.md:1
 msgid "config API"
-msgstr ""
+msgstr "config API"
 
 #: manual/api/config.md:5
 msgid "`config` reads the parts of `moon.mod` and `moon.pkg` that rille needs, with `moonbitlang/moon_config`, and gives them in rille's own types: the module name and source directory, a package's imports, and which files a target compiles."
-msgstr ""
+msgstr "`config` は、`moon.mod` と `moon.pkg` のうち rille が必要とする部分を `moonbitlang/moon_config` で読み、rille 独自の型で返す。モジュール名とソースディレクトリ、パッケージのインポート、ターゲットがどのファイルをコンパイルするかである。"
 
 #: manual/api/config.md:18
 msgid "Module"
-msgstr ""
+msgstr "モジュール"
 
 #: manual/api/config.md:30
 msgid "The `name` and `source` of a `moon.mod` text; `source_dir` is `\"\"` when not written. Raises `Syntax` when the text does not parse and `NoModuleName` when it has no `name`."
-msgstr ""
+msgstr "`moon.mod` テキストの `name` と `source`。`source_dir` は記述がなければ `\"\"` である。テキストが構文解析できなければ `Syntax` を、`name` がなければ `NoModuleName` を送出する。"
 
 #: manual/api/config.md:34
 #: manual/index.md:31
@@ -96,307 +96,307 @@ msgstr "パッケージ"
 
 #: manual/api/config.md:48
 msgid "`imports` maps each alias (without `@`) of the normal imports to its full path; an import without an alias gets the last segment of its path. Test and whitebox imports are left out. `targets` holds the conditions of `options(targets: ...)`; `unknown_targets` lists, sorted, the files whose condition has a form rille does not understand. `includes(file, target)` tells whether `file` is compiled for `target`; a file without a condition, or with one in `unknown_targets`, always is."
-msgstr ""
+msgstr "`imports` は通常のインポートの各別名（`@` を除く）をそのフルパスに対応付ける。別名のないインポートはパスの最後の要素を別名とする。テストとホワイトボックスのインポートは含めない。`targets` は `options(targets: ...)` の条件を保持する。`unknown_targets` は、条件の形式を rille が理解できないファイルをソートして列挙する。`includes(file, target)` は `file` が `target` 向けにコンパイルされるかを返す。条件のないファイル、および条件が `unknown_targets` にあるファイルは常にコンパイルされる。"
 
 #: manual/api/config.md:79
 msgid "`[\"js\"]` is `Any([Target(\"js\")])`, `[\"not\", \"js\"]` is `Not([...])`, `[\"and\", ...]` is `All`, `[\"or\", ...]` is `Any`. A condition of another form is recorded in `unknown_targets` instead."
-msgstr ""
+msgstr "`[\"js\"]` は `Any([Target(\"js\")])`、`[\"not\", \"js\"]` は `Not([...])`、`[\"and\", ...]` は `All`、`[\"or\", ...]` は `Any` である。それ以外の形式の条件は代わりに `unknown_targets` に記録される。"
 
 #: manual/api/config.md:89
 msgid "True for a `.mbt` name not ending in `_test.mbt` or `_wbtest.mbt`."
-msgstr ""
+msgstr "`_test.mbt` でも `_wbtest.mbt` でも終わらない `.mbt` の名前に対して真。"
 
 #: manual/api/graph.md:1
 msgid "graph API"
-msgstr ""
+msgstr "graph API"
 
 #: manual/api/graph.md:5
 msgid "`graph` is the data model of rille: a decision graph of one function, its nodes, their kinds and edges, the ids that name them, and its JSON form. It does no IO and knows nothing of the parser. A graph is built only through `GraphBuilder`, which keeps its invariants by construction; the [design](../design/graph.md) states them."
-msgstr ""
+msgstr "`graph` は rille のデータモデルである。1 つの関数の決定グラフ、そのノード、ノードの種類とエッジ、それらを名指す ID、そして JSON 形式を扱う。IO は行わず、構文解析器について何も知らない。グラフは `GraphBuilder` によってのみ構築され、このビルダーが構築の仕方によって不変条件を保つ。不変条件は[設計](../design/graph.md)に記述する。"
 
 #: manual/api/graph.md:19
 msgid "Names"
-msgstr ""
+msgstr "名前"
 
 #: manual/api/graph.md:23
 msgid "A function of the module: its package path and its name in the package (`name`, or `Type::name` for a method)."
-msgstr ""
+msgstr "モジュールの関数。パッケージパスと、パッケージ内での名前（`name`、メソッドなら `Type::name`）からなる。"
 
 #: manual/api/graph.md:35
 msgid "Its text form is `package::name`, for example `Luna-Flow/floating/binary::Binary::pown_ctx`."
-msgstr ""
+msgstr "テキスト形式は `package::name` である。例：`Luna-Flow/floating/binary::Binary::pown_ctx`。"
 
 #: manual/api/graph.md:40
 msgid "A place in the source, the same wherever the call path that reaches it."
-msgstr ""
+msgstr "ソース中の場所。そこに至る呼び出し経路によらず同じである。"
 
 #: manual/api/graph.md:50
 msgid "`path` is the path of edges from the function's body to the node, empty for the function itself. Text form: `package::name` or `package::name#path`."
-msgstr ""
+msgstr "`path` は関数本体からノードまでのエッジの経路であり、関数そのものに対しては空である。テキスト形式は `package::name` または `package::name#path`。"
 
 #: manual/api/graph.md:55
 msgid "The id of a node in its graph: the path of edges from the root."
-msgstr ""
+msgstr "グラフ内でのノードの ID。ルートからのエッジの経路である。"
 
 #: manual/api/graph.md:64
 msgid "Only a `GraphBuilder` makes ids."
-msgstr ""
+msgstr "ID を作るのは `GraphBuilder` だけである。"
 
 #: manual/api/graph.md:66
 msgid "Kinds"
-msgstr ""
+msgstr "種類"
 
 #: manual/api/graph.md:70
 msgid "What a node stands for, with the source text that belongs to that kind."
-msgstr ""
+msgstr "ノードが表すもの。その種類に属するソーステキストを伴う。"
 
 #: manual/api/graph.md:95
 msgid "Texts are as written in the source. `arm_guard` is `None` for an arm without a guard, `For`'s `cond` for a `for` without a condition and `Return`'s `value` for a bare `return`. `is_test` holds for `If`, `Guard`, `Match`, `While`, `For`, `ForIn` and `Try`; `is_exit` for `Return`, `Raise`, `Abort` and `Panic`. `name` is the name in output: `fn`, `if`, `guard`, `match`, `arm`, `while`, `for`, `for_in`, `try`, `return`, `raise`, `abort`, `panic`, `call`, `closure`."
-msgstr ""
+msgstr "テキストはソースに書かれたとおりである。`arm_guard` はガードのないアームでは `None`、`For` の `cond` は条件のない `for` では `None`、`Return` の `value` は値のない `return` では `None` である。`is_test` は `If`、`Guard`、`Match`、`While`、`For`、`ForIn`、`Try` で真、`is_exit` は `Return`、`Raise`、`Abort`、`Panic` で真である。`name` は出力での名前である：`fn`、`if`、`guard`、`match`、`arm`、`while`、`for`、`for_in`、`try`、`return`、`raise`、`abort`、`panic`、`call`、`closure`。"
 
 #: manual/api/graph.md:105
 msgid "The part of the parent an edge leads into."
-msgstr ""
+msgstr "エッジが入る親の部分。"
 
 #: manual/api/graph.md:123
 msgid "What became of a call."
-msgstr ""
+msgstr "呼び出しがどうなったか。"
 
 #: manual/api/graph.md:135
 msgid "`Expanded`: the callee's body is the child under the `call` edge. `BackEdge`: the callee is already on the path from the root. `DepthLimit`: resolved, not followed. `Local`: a local function or closure binding."
-msgstr ""
+msgstr "`Expanded`：呼び出し先の本体が `call` エッジの下の子である。`BackEdge`：呼び出し先がすでにルートからの経路上にある。`DepthLimit`：解決済みだが辿らない。`Local`：局所関数またはクロージャの束縛。"
 
 #: manual/api/graph.md:141
 msgid "Whether the file of a call's definition was chosen by a target condition rille understands."
-msgstr ""
+msgstr "呼び出しの定義があるファイルが、rille の理解できるターゲット条件によって選ばれたかどうか。"
 
 #: manual/api/graph.md:151
 msgid "`Unknown(file~)`: the file's condition in `moon.pkg` has a form rille does not understand, so it was read for every target and the resolution may be wrong or ambiguous because of it."
-msgstr ""
+msgstr "`Unknown(file~)`：`moon.pkg` にあるそのファイルの条件の形式を rille が理解できないため、ファイルはすべてのターゲットで読まれた。そのため解決は誤っているか曖昧である可能性がある。"
 
 #: manual/api/graph.md:157
 msgid "Why a call was not resolved; each reason says what the source does not write."
-msgstr ""
+msgstr "呼び出しが解決されなかった理由。各理由は、ソースに何が書かれていないかを述べる。"
 
 #: manual/api/graph.md:175
 msgid "`code` is a short name for output (`untyped_receiver`, `missing_method`, `no_definition`, `not_imported`, `outside_module`, `ambiguous`, `expression_callee`, `extern_stub`); `message` a sentence."
-msgstr ""
+msgstr "`code` は出力用の短い名前（`untyped_receiver`、`missing_method`、`no_definition`、`not_imported`、`outside_module`、`ambiguous`、`expression_callee`、`extern_stub`）、`message` は文である。"
 
 #: manual/api/graph.md:179
 msgid "Graphs"
-msgstr ""
+msgstr "グラフ"
 
 #: manual/api/graph.md:199
 msgid "`edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
-msgstr ""
+msgstr "`edges` は子へのエッジをソース順に返す。同じ種類のエッジは列をなす（`if` の `then` エッジは then 分岐のステップである）。"
 
 #: manual/api/graph.md:221
 msgid "`nodes` gives every node in pre-order, the order in which the flow meets them; `tests` the test nodes in that order. `node` finds a node by id in constant time; `children` follows a node's edges."
-msgstr ""
+msgstr "`nodes` はすべてのノードを先行順、すなわちフローが出会う順に返し、`tests` は判定ノードを同じ順に返す。`node` は ID からノードを定数時間で見つけ、`children` はノードのエッジを辿る。"
 
 #: manual/api/graph.md:236
 msgid "`new` makes a builder whose root is the `Function` node of `root`. `add` adds a child under an edge and returns its id; the parent must be on the open path (the last node added or one of its ancestors), and adding to an ancestor closes the nodes below it. `finish` returns the graph built so far; the builder may go on without changing it."
-msgstr ""
+msgstr "`new` は、ルートが `root` の `Function` ノードであるビルダーを作る。`add` はエッジの下に子を追加してその ID を返す。親は開いた経路上（最後に追加したノードかその祖先）になければならず、祖先に追加するとその下のノードは閉じる。`finish` はそれまでに構築したグラフを返す。ビルダーはそのグラフを変えずに続行できる。"
 
 #: manual/api/graph.md:265
 msgid "`UnknownParent`: the parent is not a node of this builder. `ClosedParent`: it is, but adding to it would break pre-order."
-msgstr ""
+msgstr "`UnknownParent`：親がこのビルダーのノードではない。`ClosedParent`：ノードではあるが、そこに追加すると先行順が崩れる。"
 
 #: manual/api/graph.md:268
 msgid "JSON form"
-msgstr ""
+msgstr "JSON 形式"
 
 #: manual/api/graph.md:278
 msgid "The document of schema `rille.graph/0`, with fields in a fixed order:"
-msgstr ""
+msgstr "スキーマ `rille.graph/0` の文書。フィールドの順序は固定である。"
 
 #: manual/api/graph.md:302
 msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, while, and for when written); `scrutinee` (match); `pattern` and `guard` when written (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
-msgstr ""
+msgstr "`kind` の後にはその種類のテキストが続く：`function`（fn）、`cond`（if、guard、while、および記述がある場合の for）、`scrutinee`（match）、`pattern` と記述がある場合の `guard`（arm）、`binders` と `iterable`（for_in）、`value`（記述がある場合の return、raise）、`args`（abort）、`callee`、`resolution`、および `Unknown` の `TargetChoice` ではファイルを持つ `target_unknown`（call）、`text`（closure）。`resolution` は、`target` を伴う `status` `expanded`、`back_edge`、`depth_limit`、`name` を伴う `local`、または `reason`（`Unresolved::code`）、`message`、理由が持つ場合は `candidates` を伴う `unresolved` のいずれかである。"
 
 #: manual/api/render.md:1
 msgid "render API"
-msgstr ""
+msgstr "render API"
 
 #: manual/api/render.md:5
 msgid "`render` prints a decision graph: an indented text tree, the list of its tests, a Mermaid flowchart and Graphviz DOT. Each renderer is a pure function from a `@graph.Graph` to a `String`; the JSON form is in [`graph`](graph.md). All of them number the tests `T1`, `T2`, ... in the order the flow meets them."
-msgstr ""
+msgstr "`render` は決定グラフを出力する。インデントしたテキストツリー、判定の一覧、Mermaid フローチャート、Graphviz DOT である。各レンダラは `@graph.Graph` から `String` への純粋関数である。JSON 形式は [`graph`](graph.md) にある。どのレンダラも判定にフローが出会う順に `T1`、`T2`、... と番号を付ける。"
 
 #: manual/api/render.md:19
 msgid "The examples use this graph of `fn f(x) { if x > 0 { return 1 } ... }`:"
-msgstr ""
+msgstr "例では `fn f(x) { if x > 0 { return 1 } ... }` の次のグラフを使う。"
 
 #: manual/api/render.md:34
 msgid "Text"
-msgstr ""
+msgstr "テキスト"
 
 #: manual/api/render.md:42
 msgid "One node per line, indented by depth. A child is prefixed by the kind of its edge unless that is `body`; a call says what became of it (`-> key`, `back edge to key`, `not followed (depth): key`, `local name`, `unresolved: reason`, and `[target condition of file unknown]` when marked); each line ends with the node's line, a function's with its `file:line:col`."
-msgstr ""
+msgstr "1 行に 1 ノードを、深さに応じてインデントして出力する。子には、エッジの種類が `body` でなければその種類を前置する。呼び出しにはその結果を示す（`-> key`、`back edge to key`、`not followed (depth): key`、`local name`、`unresolved: reason`、および印が付いていれば `[target condition of file unknown]`）。各行の末尾にはノードの行番号を、関数の行には `file:line:col` を付ける。"
 
 #: manual/api/render.md:68
 msgid "The tests only, one per line, tab-separated: number, kind, `file:line`, text, and the function the test is in. It is the list a hand-drawn table of tests gives, and what the oracle comparison reads."
-msgstr ""
+msgstr "判定のみを 1 行に 1 つ、タブ区切りで出力する：番号、種類、`file:line`、テキスト、判定を含む関数。手描きの判定表が与える一覧であり、オラクルとの比較が読むものである。"
 
 #: manual/api/render.md:78
 msgid "Diagrams"
-msgstr ""
+msgstr "図"
 
 #: manual/api/render.md:86
 msgid "A Mermaid `flowchart TD`. Nodes are `n0`, `n1`, ... in pre-order; tests are rhombi, exits stadiums, function bodies rounded boxes, other nodes boxes; edges are labelled with their kind. `\"`, `<`, `>` and `#` in labels are written as Mermaid entities."
-msgstr ""
+msgstr "Mermaid の `flowchart TD`。ノードは先行順に `n0`、`n1`、... と名付ける。判定はひし形、脱出はスタジアム形、関数本体は角の丸い箱、その他のノードは箱で表す。エッジにはその種類をラベルとして付ける。ラベル中の `\"`、`<`、`>`、`#` は Mermaid のエンティティとして書く。"
 
 #: manual/api/render.md:97
 msgid "A Graphviz `digraph`. Nodes are `n0`, `n1`, ... in pre-order; tests are diamonds, exits ellipses, function bodies rounded boxes and unresolved calls dashed boxes; edges are labelled with their kind."
-msgstr ""
+msgstr "Graphviz の `digraph`。ノードは先行順に `n0`、`n1`、... と名付ける。判定はひし形、脱出は楕円、関数本体は角の丸い箱、未解決の呼び出しは破線の箱で表す。エッジにはその種類をラベルとして付ける。"
 
 #: manual/api/resolve.md:1
 msgid "resolve API"
-msgstr ""
+msgstr "resolve API"
 
 #: manual/api/resolve.md:5
 msgid "`resolve` maps the names a call writes to function definitions of the module. It uses only what the source writes; anything else comes back as an `@graph.Unresolved` value that says what is missing."
-msgstr ""
+msgstr "`resolve` は、呼び出しに書かれた名前をモジュールの関数定義に対応付ける。ソースに書かれたものだけを使う。それ以外はすべて、何が欠けているかを述べる `@graph.Unresolved` 値として返る。"
 
 #: manual/api/resolve.md:17
 msgid "Workspaces"
-msgstr ""
+msgstr "ワークスペース"
 
 #: manual/api/resolve.md:34
 msgid "`load` gives the sources of a package by its full path, or `None` for a package outside the module or one that cannot be read. `files` are the package's code files for the target; `imports` maps aliases to paths; `unknown_target_files` names the files of `files` whose target condition rille does not understand (`@config.PackageConfig::unknown_targets`), which were read for every target. The executable loads from disk; tests pass a map."
-msgstr ""
+msgstr "`load` はフルパスで指定したパッケージのソースを返す。モジュール外のパッケージや読めないパッケージには `None` を返す。`files` はそのターゲット向けのパッケージのコードファイル、`imports` は別名をパスに対応付ける。`unknown_target_files` は、`files` のうちターゲット条件を rille が理解できないファイル（`@config.PackageConfig::unknown_targets`）を挙げる。これらはすべてのターゲットで読まれたものである。実行ファイルはディスクから読み込み、テストはマップを渡す。"
 
 #: manual/api/resolve.md:42
 msgid "Resolving"
-msgstr ""
+msgstr "解決"
 
 #: manual/api/resolve.md:54
 msgid "A resolver reads each package once, when first needed, and keeps its index; it has no other state."
-msgstr ""
+msgstr "リゾルバは各パッケージを最初に必要になったときに一度だけ読み、その索引を保持する。それ以外の状態は持たない。"
 
 #: manual/api/resolve.md:65
 msgid "`function(home~, name~)` finds `name` (or `Type::name`) as written in the package `home`: a definition of that package, else a value brought in by `using`. `qualified(home~, package_alias~, name~)` finds `@package_alias.name`. `type_method(type, method_name~)` finds `T::name` in the package that defines the written type `T`, inherent methods before `impl ... for T with name`. The errors are `NoDefinition`, `Ambiguous` (two or more definitions), `NotImported`, `OutsideModule` and, for `type_method`, `MissingMethod`."
-msgstr ""
+msgstr "`function(home~, name~)` は、パッケージ `home` に書かれたとおりの `name`（または `Type::name`）を見つける。そのパッケージの定義を探し、なければ `using` で取り込まれた値を探す。`qualified(home~, package_alias~, name~)` は `@package_alias.name` を見つける。`type_method(type, method_name~)` は、書かれた型 `T` を定義するパッケージで `T::name` を見つける。固有メソッドを `impl ... for T with name` より先に探す。エラーは `NoDefinition`、`Ambiguous`（定義が 2 つ以上）、`NotImported`、`OutsideModule`、および `type_method` では `MissingMethod` である。"
 
 #: manual/api/resolve.md:81
 msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted: the candidates for a method call whose receiver type is not written. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
-msgstr ""
+msgstr "`field_type` は、レコード型のフィールドの宣言が型を書いていれば、その書かれた型を返す。`methods_named(home~, method_name~)` はパッケージのすべての `T::method_name` をソートして列挙する。これはレシーバの型が書かれていないメソッド呼び出しの候補である。`file_target(file~)` は、これまでに読んだパッケージのファイルのうちターゲット条件を rille が理解できないものに対して `Unknown(file~)`、それ以外では `Known` である。"
 
 #: manual/api/resolve.md:106
 msgid "A definition's `target` is `Unknown` when its file is one of the package's `unknown_target_files`. A `WrittenType` is a type name with the package it is written in, whose imports give its alias."
-msgstr ""
+msgstr "定義の `target` は、そのファイルがパッケージの `unknown_target_files` の 1 つであるとき `Unknown` である。`WrittenType` は型名と、それが書かれたパッケージの組であり、そのパッケージのインポートが別名を与える。"
 
 #: manual/api/source.md:1
 msgid "source API"
-msgstr ""
+msgstr "source API"
 
 #: manual/api/source.md:5
 msgid "`source` is the vocabulary every layer of rille shares: a source file and a span in it. It has no dependencies and no behaviour beyond printing a position; the [design](../design/source.md) says why it is a package of its own."
-msgstr ""
+msgstr "`source` は rille のすべての層が共有する語彙、すなわちソースファイルとその中のスパンである。依存関係を持たず、位置を出力する以外の振る舞いもない。独立したパッケージである理由は[設計](../design/source.md)で述べる。"
 
 #: manual/api/source.md:18
 msgid "Files and spans"
-msgstr ""
+msgstr "ファイルとスパン"
 
 #: manual/api/source.md:22
 msgid "A source file: its path as it appears in spans, and its text."
-msgstr ""
+msgstr "ソースファイル。スパンに現れるパスとテキストからなる。"
 
 #: manual/api/source.md:33
 msgid "A range of source text."
-msgstr ""
+msgstr "ソーステキストの範囲。"
 
 #: manual/api/source.md:45
 msgid "Lines and columns start at 1 and columns count Unicode code points (what the MoonBit parser counts); the end is the position after the last character."
-msgstr ""
+msgstr "行と列は 1 から始まり、列は Unicode コードポイントを数える（MoonBit の構文解析器が数えるもの）。終端は最後の文字の次の位置である。"
 
 #: manual/api/source.md:55
 msgid "The start as `file:line:col`, the form editors and terminals link to."
-msgstr ""
+msgstr "開始位置を `file:line:col` の形で返す。エディタや端末がリンクにする形式である。"
 
 #: manual/api/syntax.md:1
 msgid "syntax API"
-msgstr ""
+msgstr "syntax API"
 
 #: manual/api/syntax.md:5
 msgid "`syntax` is the only package of rille that imports the MoonBit parser (`moonbitlang/parser` 0.4.9). It turns what the parser returns into rille's own values with `Span`s, so that no other layer sees a parser type and a parser upgrade touches this package only. It gives two things: the parser's diagnostics, and rille's view of a file, the functions, record types and `using` items with their bodies reduced to what decides the flow."
-msgstr ""
+msgstr "`syntax` は、MoonBit の構文解析器（`moonbitlang/parser` 0.4.9）をインポートする rille 唯一のパッケージである。構文解析器の返すものを `Span` 付きの rille 独自の値に変換するので、他の層は構文解析器の型を目にせず、構文解析器の更新はこのパッケージにしか影響しない。提供するものは 2 つである。構文解析器の診断と、ファイルの rille 側のビュー、すなわち関数、レコード型、`using` 項目であり、本体はフローを決める部分に縮約される。"
 
 #: manual/api/syntax.md:20
 msgid "Parsing"
-msgstr ""
+msgstr "構文解析"
 
 #: manual/api/syntax.md:28
 msgid "Parses a file and returns its view and the parser's reports."
-msgstr ""
+msgstr "ファイルを構文解析し、そのビューと構文解析器の報告を返す。"
 
 #: manual/api/syntax.md:40
 msgid "The view of a file"
-msgstr ""
+msgstr "ファイルのビュー"
 
 #: manual/api/syntax.md:53
 msgid "The top-level items the resolver needs, in source order: functions and methods; record types with the fields whose type is written as a name; `using @alias { name as local_name }` for values and types. Other items are left out."
-msgstr ""
+msgstr "リゾルバが必要とするトップレベルの項目をソース順に並べたもの：関数とメソッド、型が名前として書かれたフィールドを持つレコード型、値と型に対する `using @alias { name as local_name }`。その他の項目は含めない。"
 
 #: manual/api/syntax.md:79
 msgid "`Owner` says how the function is defined: `fn name`, `fn T::name`, or `impl Trait for T with name`. A parameter `self` without a written type gets the owner's type. `Extern` is an `extern` stub."
-msgstr ""
+msgstr "`Owner` は関数の定義の仕方を示す：`fn name`、`fn T::name`、または `impl Trait for T with name`。型の書かれていない引数 `self` は所有者の型を得る。`Extern` は `extern` スタブである。"
 
 #: manual/api/syntax.md:96
 msgid "A type as written (`T` or `@alias.T`; type arguments are dropped) and a name bound by a parameter, a `let` or a pattern with its type when the source writes one as a type name."
-msgstr ""
+msgstr "書かれたとおりの型（`T` または `@alias.T`。型引数は除く）と、引数、`let`、パターンが束縛する名前。ソースが型名として型を書いていれば、その型を伴う。"
 
 #: manual/api/syntax.md:102
 msgid "An expression reduced to what decides the flow."
-msgstr ""
+msgstr "フローを決める部分に縮約された式。"
 
 #: manual/api/syntax.md:123
 msgid "Each variant that rille draws has its text as written and its span. `Guard`'s `rest` is the remainder of the block, with the names of an `is` pattern in the condition in scope; `Let` and `LocalFns` likewise scope their `body`. A constructor applied to arguments, an operator, a field access, a literal or any other expression becomes `Steps` of its parts in evaluation order. `x |> f(a)` is the call `f(x, a)`."
-msgstr ""
+msgstr "rille が描画する各バリアントは、書かれたとおりのテキストとスパンを持つ。`Guard` の `rest` はブロックの残りであり、条件中の `is` パターンの名前がスコープに入る。`Let` と `LocalFns` も同様にその `body` をスコープとする。引数に適用されたコンストラクタ、演算子、フィールドアクセス、リテラル、その他の式は、その部分を評価順に並べた `Steps` になる。`x |> f(a)` は呼び出し `f(x, a)` である。"
 
 #: manual/api/syntax.md:142
 msgid "`receiver_path` is the receiver when it is a name followed by fields (`a.lo_.is_zero()` gives `[\"a\", \"lo_\"]`), else empty."
-msgstr ""
+msgstr "`receiver_path` は、レシーバが名前にフィールドが続く形のときそのレシーバであり（`a.lo_.is_zero()` は `[\"a\", \"lo_\"]` を与える）、それ以外では空である。"
 
 #: manual/api/syntax.md:161
 msgid "An arm of a `match` or a handler of a `try`, and an expression together with its text."
-msgstr ""
+msgstr "`match` のアームまたは `try` のハンドラ、および式とそのテキストの組。"
 
 #: manual/api/syntax.md:177
 msgid "Diagnostics"
-msgstr ""
+msgstr "診断"
 
 #: manual/api/syntax.md:181
 msgid "A report of the parser."
-msgstr ""
+msgstr "構文解析器の報告。"
 
 #: manual/api/syntax.md:196
 msgid "Parses the file and returns the parser's reports in its order; an empty array means the file parsed cleanly."
-msgstr ""
+msgstr "ファイルを構文解析し、構文解析器の報告をその順に返す。空の配列はファイルがきれいに構文解析されたことを意味する。"
 
 #: manual/api/walk.md:1
 msgid "walk API"
-msgstr ""
+msgstr "walk API"
 
 #: manual/api/walk.md:5
 msgid "`walk` draws the decision graph of a function: it folds `syntax`'s view of the body into a `@graph.Graph` through `@graph.GraphBuilder`, resolving calls with `resolve` and following them to a depth limit."
-msgstr ""
+msgstr "`walk` は関数の決定グラフを描画する。本体の `syntax` のビューを `@graph.GraphBuilder` を通して `@graph.Graph` に畳み込み、呼び出しを `resolve` で解決して深さ制限まで辿る。"
 
 #: manual/api/walk.md:17
 msgid "Drawing"
-msgstr ""
+msgstr "描画"
 
 #: manual/api/walk.md:25
 msgid "`draw(workspace, package_path~, entry~, depth~)` draws the function `entry` (`name` or `Type::name`) of the package `package_path` (a full path) and expands resolved calls up to `depth` levels below it. A call resolved to a definition in a file of unknown target condition, or ambiguous with one, carries `target = Unknown(file~)`. Same input, same graph."
-msgstr ""
+msgstr "`draw(workspace, package_path~, entry~, depth~)` は、パッケージ `package_path`（フルパス）の関数 `entry`（`name` または `Type::name`）を描画し、解決された呼び出しをその下 `depth` 段まで展開する。ターゲット条件が不明なファイルの定義に解決された呼び出し、またはそのような定義のために曖昧な呼び出しは `target = Unknown(file~)` を持つ。同じ入力からは同じグラフが得られる。"
 
 #: manual/api/walk.md:58
 msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
-msgstr ""
+msgstr "`Entry`：エントリを解決できなかった（定義がない、2 つ以上ある、またはモジュール外のパッケージである）。`ExternEntry`：エントリに本体がない。`Build`：ビルダーがノードを拒否した。これは走査の欠陥である。"
 
 #: manual/design/cmd/rille.md:1
 msgid "cmd/rille design"
-msgstr ""
+msgstr "cmd/rille の設計"
 
 #: manual/design/cmd/rille.md:3
 #: manual/design/config.md:3
@@ -411,7 +411,7 @@ msgstr "設計の目標"
 
 #: manual/design/cmd/rille.md:5
 msgid "Keep every effect at the edge. The executable turns arguments into a command, reads the files the command needs, calls the pure layers and prints their result; nothing below it reads a file or prints."
-msgstr ""
+msgstr "すべての作用を端に置く。実行ファイルは引数をコマンドに変換し、コマンドが必要とするファイルを読み、純粋な層を呼び出してその結果を出力する。その下の層はファイルを読むことも出力することもない。"
 
 #: manual/design/cmd/rille.md:9
 #: manual/design/config.md:16
@@ -426,11 +426,11 @@ msgstr "設計上の決定"
 
 #: manual/design/cmd/rille.md:11
 msgid "Arguments are parsed without IO"
-msgstr ""
+msgstr "引数は IO なしで解析する"
 
 #: manual/design/cmd/rille.md:13
 msgid "`parse_args` is a private, pure function from the argument list to a command or a message, tested in `args_wbtest.mbt`. The command type and the usage text are private too: they are not part of any library interface."
-msgstr ""
+msgstr "`parse_args` は、引数リストからコマンドまたはメッセージへの非公開の純粋関数であり、`args_wbtest.mbt` でテストする。コマンド型と使い方のテキストも非公開であり、どのライブラリのインターフェースにも含まれない。"
 
 #: manual/design/cmd/rille.md:17
 #: manual/design/config.md:26
@@ -445,15 +445,15 @@ msgstr "境界"
 
 #: manual/design/cmd/rille.md:19
 msgid "The executable reads files through `moonbitlang/x/fs` and is built for the native target only (`supported_targets = \"native\"`), so its tests run with `moon test --target native`."
-msgstr ""
+msgstr "実行ファイルは `moonbitlang/x/fs` を通してファイルを読み、native ターゲット向けにのみビルドされる（`supported_targets = \"native\"`）。そのためテストは `moon test --target native` で実行する。"
 
 #: manual/design/config.md:1
 msgid "config design"
-msgstr ""
+msgstr "config の設計"
 
 #: manual/design/config.md:5
 msgid "A package's files depend on the target (floating has `_js` and `_nonjs` variants of the same functions), and its aliases come from its `moon.pkg`. `config` reads both so that the resolver sees exactly one definition per name for the chosen target."
-msgstr ""
+msgstr "パッケージのファイルはターゲットに依存し（floating には同じ関数の `_js` 版と `_nonjs` 版がある）、別名はその `moon.pkg` から来る。`config` は両方を読み、選んだターゲットについてリゾルバが名前ごとにちょうど 1 つの定義を見るようにする。"
 
 #: manual/design/config.md:10
 #: manual/design/graph.md:11
@@ -467,443 +467,443 @@ msgstr "制約"
 
 #: manual/design/config.md:12
 msgid "`moonbitlang/moon_config` is imported here only; its types do not leave the package (`TargetCondition` replaces its expressions)."
-msgstr ""
+msgstr "`moonbitlang/moon_config` はここでのみインポートする。その型はパッケージの外に出ない（`TargetCondition` がその式を置き換える）。"
 
 #: manual/design/config.md:14
 msgid "Pure: the texts are given, the executable reads the files."
-msgstr ""
+msgstr "純粋：テキストは与えられ、ファイルは実行ファイルが読む。"
 
 #: manual/design/config.md:18
 msgid "Unknown conditions are recorded, not guessed"
-msgstr ""
+msgstr "未知の条件は推測せず記録する"
 
 #: manual/design/config.md:20
 msgid "A condition of a form rille does not know is not guessed: the file is read for every target and its name is recorded in `unknown_targets`. The resolver marks every definition from such a file, and the walk puts the mark (`target_unknown` in the JSON) on the calls that resolve to it or are ambiguous because of it."
-msgstr ""
+msgstr "rille が知らない形式の条件は推測しない。そのファイルはすべてのターゲットで読まれ、その名前が `unknown_targets` に記録される。リゾルバはそのようなファイルのすべての定義に印を付け、走査はそれに解決される呼び出し、またはそのために曖昧になる呼び出しに印（JSON では `target_unknown`）を付ける。"
 
 #: manual/design/config.md:28
 msgid "No `moon.work`, no `.json` manifests, no `supported_targets`."
-msgstr ""
+msgstr "`moon.work`、`.json` マニフェスト、`supported_targets` は扱わない。"
 
 #: manual/design/graph.md:1
 msgid "graph design"
-msgstr ""
+msgstr "graph の設計"
 
 #: manual/design/graph.md:5
 msgid "Route reviews of floating start from a decision graph of each operation: the tests a call makes, in order, with their conditions and lines. `graph` is the model of such a graph. Later versions attach measurements to its nodes (coverage in v0.1, instruction counts in v0.2, rewrites in v0.3), so the model names every node in a way that stays the same while the source does."
-msgstr ""
+msgstr "floating のルートレビューは、各演算の決定グラフ、すなわち呼び出しが行う判定を、条件と行番号とともに順に並べたものから始まる。`graph` はそのようなグラフのモデルである。後のバージョンはノードに測定値を付ける（v0.1 でカバレッジ、v0.2 で命令数、v0.3 で書き換え）ので、モデルはソースが変わらない限り変わらない形ですべてのノードを名付ける。"
 
 #: manual/design/graph.md:13
 msgid "No IO and no parser types: the model is built by the walker and read by the renderers, and a parser upgrade must not touch it."
-msgstr ""
+msgstr "IO も構文解析器の型もない。モデルはウォーカーが構築してレンダラが読み、構文解析器の更新がモデルに影響してはならない。"
 
 #: manual/design/graph.md:15
 msgid "Types carry the meaning: closed enums for node and edge kinds, a payload per kind, distinct types for the three kinds of name."
-msgstr ""
+msgstr "型が意味を担う：ノードとエッジの種類には閉じた列挙型、種類ごとのペイロード、3 種類の名前には別々の型を使う。"
 
 #: manual/design/graph.md:17
 msgid "Invalid graphs cannot be built: the structs are read-only outside the package and only `GraphBuilder` makes nodes."
-msgstr ""
+msgstr "不正なグラフは構築できない：構造体はパッケージの外からは読み取り専用であり、ノードを作るのは `GraphBuilder` だけである。"
 
 #: manual/design/graph.md:22
 msgid "A tree in pre-order"
-msgstr ""
+msgstr "先行順の木"
 
 #: manual/design/graph.md:24
 msgid "A graph is a tree: a call that is followed gets its own copy of the callee's body under it. Nodes are stored in pre-order, the order in which the flow meets them, so the list of tests of a graph is the list a hand-drawn table gives, top to bottom. Edges keep their source order."
-msgstr ""
+msgstr "グラフは木である。辿られた呼び出しは、その下に呼び出し先の本体の独自のコピーを持つ。ノードは先行順、すなわちフローが出会う順に格納されるので、グラフの判定一覧は手描きの表が上から下へ与える一覧と一致する。エッジはソース順を保つ。"
 
 #: manual/design/graph.md:29
 msgid "Invariants by construction"
-msgstr ""
+msgstr "構築による不変条件"
 
 #: manual/design/graph.md:31
 msgid "`GraphBuilder` keeps:"
-msgstr ""
+msgstr "`GraphBuilder` が保つもの："
 
 #: manual/design/graph.md:33
 msgid "the first node is the root, a `Function` node;"
-msgstr ""
+msgstr "最初のノードはルートであり、`Function` ノードである。"
 
 #: manual/design/graph.md:34
 msgid "ids are unique: a child's id is its parent's id followed by the edge that leads to it, counted per parent and edge kind (`then0`, `body2`);"
-msgstr ""
+msgstr "ID は一意である。子の ID は親の ID にそこへ至るエッジを続けたものであり、エッジは親とエッジの種類ごとに数える（`then0`、`body2`）。"
 
 #: manual/design/graph.md:36
 msgid "every edge leads to a node of the graph, and every node but the root has one incoming edge;"
-msgstr ""
+msgstr "すべてのエッジはグラフのノードに至り、ルート以外のすべてのノードは入ってくるエッジを 1 つ持つ。"
 
 #: manual/design/graph.md:38
 msgid "pre-order: a child can be added only to a node on the open path, so the subtree of every node is contiguous."
-msgstr ""
+msgstr "先行順：子は開いた経路上のノードにのみ追加できるので、すべてのノードの部分木は連続している。"
 
 #: manual/design/graph.md:41
 msgid "The index from id to position is built as nodes are added, so `Graph::node` is a map lookup."
-msgstr ""
+msgstr "ID から位置への索引はノードの追加とともに構築されるので、`Graph::node` はマップの検索である。"
 
 #: manual/design/graph.md:44
 msgid "Three names for three things"
-msgstr ""
+msgstr "3 つのものに 3 つの名前"
 
 #: manual/design/graph.md:46
 msgid "Name"
-msgstr ""
+msgstr "名前"
 
 #: manual/design/graph.md:46
 msgid "Made from"
-msgstr ""
+msgstr "構成要素"
 
 #: manual/design/graph.md:46
 msgid "Same when"
-msgstr ""
+msgstr "同じである条件"
 
 #: manual/design/graph.md:48
 msgid "package path and `name` or `Type::name`"
-msgstr ""
+msgstr "パッケージパスと `name` または `Type::name`"
 
 #: manual/design/graph.md:48
 msgid "the function keeps its name"
-msgstr ""
+msgstr "関数が名前を保つ"
 
 #: manual/design/graph.md:49
 msgid "the function's key and the path of edges from its body"
-msgstr ""
+msgstr "関数のキーと、その本体からのエッジの経路"
 
 #: manual/design/graph.md:49
 msgid "the shape of the function up to the node does not change"
-msgstr ""
+msgstr "ノードまでの関数の形が変わらない"
 
 #: manual/design/graph.md:50
 msgid "the path of edges from the root"
-msgstr ""
+msgstr "ルートからのエッジの経路"
 
 #: manual/design/graph.md:50
 msgid "the shape of the graph up to the node does not change"
-msgstr ""
+msgstr "ノードまでのグラフの形が変わらない"
 
 #: manual/design/graph.md:52
 msgid "None of them uses a line number or a counter over the whole graph. An edit above a function moves its lines but no id; an edit inside a function changes the ids of the nodes after the edit in that function only. A callee expanded at two calls has two node ids and one site: the site is what coverage and costs attach to."
-msgstr ""
+msgstr "いずれも行番号やグラフ全体にわたるカウンタを使わない。関数より上の編集はその行を動かすが ID は動かさない。関数内の編集は、その関数内で編集箇所より後のノードの ID だけを変える。2 つの呼び出しで展開された呼び出し先は、2 つのノード ID と 1 つのサイトを持つ。カバレッジとコストが付くのはサイトである。"
 
 #: manual/design/graph.md:58
 msgid "Kinds carry their text"
-msgstr ""
+msgstr "種類はテキストを持つ"
 
 #: manual/design/graph.md:60
 msgid "Each kind has the fields it needs and no other: an `Arm` has a pattern and maybe a guard, a `Call` has a callee and a `Resolution`, and an unresolved call carries its reason as an `Unresolved` value. No node has an empty field that belongs to another kind."
-msgstr ""
+msgstr "各種類は必要なフィールドだけを持つ。`Arm` はパターンと場合によってガードを持ち、`Call` は呼び出し先と `Resolution` を持ち、未解決の呼び出しは理由を `Unresolved` 値として持つ。別の種類に属する空のフィールドを持つノードはない。"
 
 #: manual/design/graph.md:67
 msgid "The model has no types of MoonBit values: it records what is written."
-msgstr ""
+msgstr "モデルは MoonBit の値の型を持たない。書かれたものを記録する。"
 
 #: manual/design/graph.md:68
 msgid "Renderers other than JSON live in their own layer."
-msgstr ""
+msgstr "JSON 以外のレンダラは独自の層にある。"
 
 #: manual/design/render.md:1
 msgid "render design"
-msgstr ""
+msgstr "render の設計"
 
 #: manual/design/render.md:5
 msgid "The same graph serves three readers: a person in a terminal, a page of the manual, and a hand-drawn table to compare with. `render` gives each one form of the graph, all made from the graph alone, so they never disagree."
-msgstr ""
+msgstr "同じグラフは 3 種類の読み手に役立つ：端末の前の人、マニュアルのページ、比較対象となる手描きの表である。`render` はそれぞれにグラフの 1 つの形を与え、すべてグラフだけから作るので、互いに食い違うことはない。"
 
 #: manual/design/render.md:11
 msgid "Pure functions from `@graph.Graph` to `String`; no IO."
-msgstr ""
+msgstr "`@graph.Graph` から `String` への純粋関数。IO はない。"
 
 #: manual/design/render.md:12
 msgid "Only the public interface of `graph` is used: what a renderer shows is in the JSON form too."
-msgstr ""
+msgstr "`graph` の公開インターフェースだけを使う。レンダラが示すものは JSON 形式にも含まれる。"
 
 #: manual/design/render.md:14
 msgid "Deterministic: nodes are named and listed in pre-order, so equal graphs print equal text."
-msgstr ""
+msgstr "決定的：ノードは先行順に名付けられ並べられるので、等しいグラフは等しいテキストを出力する。"
 
 #: manual/design/render.md:19
 msgid "One numbering of tests"
-msgstr ""
+msgstr "判定の番号付けは 1 つ"
 
 #: manual/design/render.md:21
 msgid "Every renderer numbers the tests `T1`, `T2`, ... in pre-order, the order a hand-drawn table lists them, so a line of `test_list`, a node of the tree and a box of a diagram can be matched by their number."
-msgstr ""
+msgstr "どのレンダラも判定に先行順、すなわち手描きの表が並べる順に `T1`、`T2`、... と番号を付ける。そのため `test_list` の行、ツリーのノード、図の箱を番号で対応付けられる。"
 
 #: manual/design/render.md:25
 msgid "Short names in diagrams"
-msgstr ""
+msgstr "図では短い名前"
 
 #: manual/design/render.md:27
 msgid "Node ids are paths and long; the diagrams name nodes `n0`, `n1`, ... in pre-order, and the label carries the kind, the text and the line."
-msgstr ""
+msgstr "ノード ID は経路であり長い。図ではノードを先行順に `n0`、`n1`、... と名付け、ラベルが種類、テキスト、行番号を持つ。"
 
 #: manual/design/render.md:30
 msgid "Texts on one line"
-msgstr ""
+msgstr "テキストは 1 行"
 
 #: manual/design/render.md:32
 msgid "Labels cut source texts to one line of at most 80 characters (a private helper, `one_line`, shared by the four renderers); the JSON form keeps them in full."
-msgstr ""
+msgstr "ラベルはソーステキストを最大 80 文字の 1 行に切り詰める（4 つのレンダラが共有する非公開の補助関数 `one_line`）。JSON 形式は全文を保つ。"
 
 #: manual/design/render.md:38
 msgid "No layout of its own: Mermaid and Graphviz lay the diagrams out."
-msgstr ""
+msgstr "独自のレイアウトは持たない：図のレイアウトは Mermaid と Graphviz が行う。"
 
 #: manual/design/resolve.md:1
 msgid "resolve design"
-msgstr ""
+msgstr "resolve の設計"
 
 #: manual/design/resolve.md:5
 msgid "Follow a call into the function it calls when, and only when, the source says which function that is. A wrong expansion would put another function's tests into a decision graph; an honest \"unresolved\" costs a reader one look."
-msgstr ""
+msgstr "呼び出しを、それが呼び出す関数へ辿るのは、ソースがその関数を明示しているときに限る。誤った展開は別の関数の判定を決定グラフに入れてしまう。正直な「未解決」が読み手に求めるのは一度見ることだけである。"
 
 #: manual/design/resolve.md:11
 msgid "Syntax only: no type inference, no trait resolution."
-msgstr ""
+msgstr "構文のみ：型推論もトレイト解決も行わない。"
 
 #: manual/design/resolve.md:12
 msgid "Failure is a value (`@graph.Unresolved`) with the reason, never a guess and never an abort."
-msgstr ""
+msgstr "失敗は理由を伴う値（`@graph.Unresolved`）であり、推測も中断もしない。"
 
 #: manual/design/resolve.md:14
 msgid "No hidden state: the only state is the cache of package indexes inside a `Resolver` value."
-msgstr ""
+msgstr "隠れた状態はない：唯一の状態は `Resolver` 値の中にあるパッケージ索引のキャッシュである。"
 
 #: manual/design/resolve.md:19
 msgid "What counts as written"
-msgstr ""
+msgstr "何を書かれたものとみなすか"
 
 #: manual/design/resolve.md:21
 msgid "Call"
-msgstr ""
+msgstr "呼び出し"
 
 #: manual/design/resolve.md:21
 msgid "Resolved to"
-msgstr ""
+msgstr "解決先"
 
 #: manual/design/resolve.md:23
 msgid "the function `f` of the package, else a name brought in by `using @p { f }`"
-msgstr ""
+msgstr "パッケージの関数 `f`、なければ `using @p { f }` で取り込まれた名前"
 
 #: manual/design/resolve.md:24
 msgid "`f` in the package the alias `p` imports, when it belongs to the module"
-msgstr ""
+msgstr "別名 `p` がインポートするパッケージの `f`。そのパッケージがモジュールに属する場合"
 
 #: manual/design/resolve.md:25
 msgid "the method `m` of the type as written: inherent methods first, then `impl ... for T with m`"
-msgstr ""
+msgstr "書かれたとおりの型のメソッド `m`。固有メソッドが先、次に `impl ... for T with m`"
 
 #: manual/design/resolve.md:26
 msgid "as `T::m`, when the type `T` of `x` is written: a parameter or `let` with a type, `self` of a method, or a record field whose declaration writes its type"
-msgstr ""
+msgstr "`x` の型 `T` が書かれているとき `T::m` として：型付きの引数または `let`、メソッドの `self`、宣言が型を書いているレコードフィールド"
 
 #: manual/design/resolve.md:28
 msgid "Everything else stays unresolved with its reason: a method on a value whose type is not written (the package's methods of that name are listed as candidates, none chosen), a type of `core` or of a package outside the module, a trait method, a callee that is an expression, and a name with two or more definitions for the target."
-msgstr ""
+msgstr "それ以外はすべて理由とともに未解決のままとする：型が書かれていない値へのメソッド呼び出し（パッケージのその名前のメソッドが候補として列挙されるが、どれも選ばない）、`core` の型やモジュール外のパッケージの型、トレイトメソッド、式である呼び出し先、ターゲットに対して定義が 2 つ以上ある名前。"
 
 #: manual/design/resolve.md:34
 msgid "Aliases belong to the package that writes them"
-msgstr ""
+msgstr "別名はそれを書いたパッケージに属する"
 
 #: manual/design/resolve.md:36
 msgid "A `WrittenType` carries the package it was written in. The field `lo_ : @binary.Binary` of `interval`'s `Interval` resolves `@binary` through `interval`'s imports even when the call that reaches the field is in another package."
-msgstr ""
+msgstr "`WrittenType` はそれが書かれたパッケージを持つ。`interval` の `Interval` のフィールド `lo_ : @binary.Binary` は、そのフィールドに至る呼び出しが別のパッケージにあっても、`@binary` を `interval` のインポートを通して解決する。"
 
 #: manual/design/resolve.md:41
 msgid "Files of unknown target condition are marked"
-msgstr ""
+msgstr "ターゲット条件が不明なファイルには印を付ける"
 
 #: manual/design/resolve.md:43
 msgid "A file whose condition in `moon.pkg` rille does not understand is read for every target. Its definitions carry `target = Unknown(file~)`, and the walk puts that mark on every call resolved to one of them, and on an ambiguous call one of whose definitions is in such a file, so a reader sees why the resolution may be wrong."
-msgstr ""
+msgstr "`moon.pkg` にある条件を rille が理解できないファイルは、すべてのターゲットで読まれる。その定義は `target = Unknown(file~)` を持ち、走査はそのいずれかに解決されたすべての呼び出しと、定義の 1 つがそのようなファイルにある曖昧な呼び出しに印を付ける。こうして読み手は解決が誤っているかもしれない理由を知る。"
 
 #: manual/design/resolve.md:51
 msgid "Generic types are resolved by their name only; `T?` and function types are not followed."
-msgstr ""
+msgstr "ジェネリック型は名前だけで解決する。`T?` と関数型は辿らない。"
 
 #: manual/design/source.md:1
 msgid "source design"
-msgstr ""
+msgstr "source の設計"
 
 #: manual/design/source.md:5
 msgid "Every layer of rille talks about places in the source: the syntax layer makes them, the graph stores them, the renderers print them. `source` gives them one type that depends on nothing, so no layer has to import another layer only for a position."
-msgstr ""
+msgstr "rille のすべての層はソース中の場所を扱う：構文層が作り、グラフが格納し、レンダラが出力する。`source` はそれに何にも依存しない 1 つの型を与えるので、位置のためだけに別の層をインポートする必要のある層はない。"
 
 #: manual/design/source.md:12
 msgid "No dependency, not even on the parser: the parser's positions are turned into `Span` in the syntax layer and nowhere else."
-msgstr ""
+msgstr "依存関係はなく、構文解析器にも依存しない：構文解析器の位置は構文層でのみ `Span` に変換される。"
 
 #: manual/design/source.md:14
 msgid "Plain values: both types are `pub(all)`, since neither has an invariant that a constructor could check better than the parser that makes them."
-msgstr ""
+msgstr "素朴な値：どちらの型も `pub(all)` である。いずれも、それを作る構文解析器より上手にコンストラクタが検査できる不変条件を持たないからである。"
 
 #: manual/design/source.md:19
 msgid "Columns in code points"
-msgstr ""
+msgstr "列はコードポイント単位"
 
 #: manual/design/source.md:21
 msgid "The MoonBit parser counts characters as Unicode code points. A `Span` keeps that count, so a column matches what an editor shows for the line; the syntax layer converts to `String` offsets when it cuts text."
-msgstr ""
+msgstr "MoonBit の構文解析器は文字を Unicode コードポイントとして数える。`Span` はその数を保つので、列はエディタがその行について示すものと一致する。構文層はテキストを切り出すときに `String` のオフセットに変換する。"
 
 #: manual/design/source.md:27
 msgid "`source` does not read files; reading is done by the executable."
-msgstr ""
+msgstr "`source` はファイルを読まない。読み込みは実行ファイルが行う。"
 
 #: manual/design/syntax.md:1
 msgid "syntax design"
-msgstr ""
+msgstr "syntax の設計"
 
 #: manual/design/syntax.md:5
 msgid "rille reads MoonBit source with the official parser, which is young and changes its tree between versions. One package holds that dependency and gives the rest of rille values of its own."
-msgstr ""
+msgstr "rille は MoonBit のソースを公式の構文解析器で読む。この構文解析器は新しく、バージョン間で構文木を変える。1 つのパッケージがその依存を引き受け、rille の他の部分には独自の値を渡す。"
 
 #: manual/design/syntax.md:11
 msgid "Only `syntax` imports `moonbitlang/parser` and `moonbitlang/lexer`; its public interface mentions no type of theirs."
-msgstr ""
+msgstr "`moonbitlang/parser` と `moonbitlang/lexer` をインポートするのは `syntax` だけであり、その公開インターフェースはそれらの型に言及しない。"
 
 #: manual/design/syntax.md:13
 msgid "Positions become `@source.Span`: lines from the parser, columns in code points from its character counts (`cnum - bol + 1`)."
-msgstr ""
+msgstr "位置は `@source.Span` になる：行は構文解析器から、列は文字数からコードポイント単位で求める（`cnum - bol + 1`）。"
 
 #: manual/design/syntax.md:18
 msgid "Strict parse rate"
-msgstr ""
+msgstr "厳格な構文解析成功率"
 
 #: manual/design/syntax.md:20
 msgid "A file counts as parsed only if the parser returns no report. On floating (`library/src` and `tooling/src`) every file parses: 770 of 770 at main 11d18ce3 and 711 of 711 at f403bd66."
-msgstr ""
+msgstr "ファイルは、構文解析器が報告を 1 つも返さない場合にのみ構文解析できたとみなす。floating（`library/src` と `tooling/src`）ではすべてのファイルが構文解析できる：main 11d18ce3 で 770 中 770、f403bd66 で 711 中 711。"
 
 #: manual/design/syntax.md:24
 msgid "A view, not a copy of the tree"
-msgstr ""
+msgstr "構文木のコピーではなくビュー"
 
 #: manual/design/syntax.md:26
 msgid "The walker needs the tests, exits, calls and bindings of a body, each with its text and position, and nothing else. The view keeps exactly those and folds every other expression into `Steps` of its parts, in evaluation order, so the walker has one case per kind of node and a parser upgrade that adds expression forms changes only the lowering. Texts are cut from the source by code-point offsets (the parser's unit) converted to `String` offsets."
-msgstr ""
+msgstr "ウォーカーが必要とするのは本体の判定、脱出、呼び出し、束縛であり、それぞれのテキストと位置だけである。ビューはちょうどそれらを保ち、その他の式はすべてその部分を評価順に並べた `Steps` に畳み込む。そのためウォーカーはノードの種類ごとに 1 つの場合分けを持ち、式の形式を追加する構文解析器の更新は降下変換だけを変える。テキストは、コードポイントのオフセット（構文解析器の単位）を `String` のオフセットに変換してソースから切り出す。"
 
 #: manual/design/syntax.md:33
 msgid "Types as written"
-msgstr ""
+msgstr "書かれたとおりの型"
 
 #: manual/design/syntax.md:35
 msgid "A binder's type is kept only when the source writes it as a type name (`x : Interval`, `self` of a method, a record field `lo_ : @binary.Binary`). Type arguments, optional types and inferred types are not kept: rille resolves by what is written and does not infer."
-msgstr ""
+msgstr "束縛子の型は、ソースが型名として書いた場合にのみ保持する（`x : Interval`、メソッドの `self`、レコードフィールド `lo_ : @binary.Binary`）。型引数、オプション型、推論された型は保持しない：rille は書かれたものによって解決し、推論はしない。"
 
 #: manual/design/syntax.md:42
 msgid "No file is read here; the executable reads files and passes their text."
-msgstr ""
+msgstr "ここではファイルを読まない。実行ファイルがファイルを読み、そのテキストを渡す。"
 
 #: manual/design/walk.md:1
 msgid "walk design"
-msgstr ""
+msgstr "walk の設計"
 
 #: manual/design/walk.md:5
 msgid "Turn a function body into the list of tests a hand-drawn route review gives, in the same order, with every call and exit in between."
-msgstr ""
+msgstr "関数本体を、手描きのルートレビューが与える判定の一覧に同じ順で変換し、その間のすべての呼び出しと脱出を含める。"
 
 #: manual/design/walk.md:10
 msgid "A pure fold: the same view and workspace give the same graph, byte for byte; the walk keeps no state outside the builder it fills."
-msgstr ""
+msgstr "純粋な畳み込み：同じビューとワークスペースからはバイト単位で同じグラフが得られる。走査は、埋めていくビルダー以外に状態を持たない。"
 
 #: manual/design/walk.md:12
 msgid "No abort: a builder error is raised as `DrawError::Build`."
-msgstr ""
+msgstr "中断しない：ビルダーのエラーは `DrawError::Build` として送出する。"
 
 #: manual/design/walk.md:16
 msgid "What becomes a node"
-msgstr ""
+msgstr "何がノードになるか"
 
 #: manual/design/walk.md:18
 msgid "Source"
-msgstr ""
+msgstr "ソース"
 
 #: manual/design/walk.md:18
 msgid "Node"
-msgstr ""
+msgstr "ノード"
 
 #: manual/design/walk.md:18
 msgid "Children"
-msgstr ""
+msgstr "子"
 
 #: manual/design/walk.md:21
 msgid "`cond`, `else`; the rest of the block follows as siblings"
-msgstr ""
+msgstr "`cond`、`else`。ブロックの残りは兄弟として続く"
 
 #: manual/design/walk.md:22
 msgid "`Match(scrutinee=x)`; one `Arm(pattern=p, arm_guard=g)` per case"
-msgstr ""
+msgstr "`Match(scrutinee=x)`。ケースごとに `Arm(pattern=p, arm_guard=g)` を 1 つ"
 
 #: manual/design/walk.md:22
 msgid "`cond`, `arm`; an arm has `guard` and `body`"
-msgstr ""
+msgstr "`cond`、`arm`。アームは `guard` と `body` を持つ"
 
 #: manual/design/walk.md:26
 msgid "`Try`; one `Arm` per handler"
-msgstr ""
+msgstr "`Try`。ハンドラごとに `Arm` を 1 つ"
 
 #: manual/design/walk.md:28
 msgid "`Abort`, `Panic`, `Raise`, when the package defines no function of that name"
-msgstr ""
+msgstr "`Abort`、`Panic`、`Raise`。パッケージがその名前の関数を定義していない場合"
 
 #: manual/design/walk.md:29
 msgid "a call"
-msgstr ""
+msgstr "呼び出し"
 
 #: manual/design/walk.md:29
 msgid "`call`, to the callee's `Function` node when expanded"
-msgstr ""
+msgstr "`call`。展開された場合は呼び出し先の `Function` ノードへ"
 
 #: manual/design/walk.md:30
 msgid "a closure, a local `fn`"
-msgstr ""
+msgstr "クロージャ、局所 `fn`"
 
 #: manual/design/walk.md:30
 msgid "`Closure`; its body is not walked"
-msgstr ""
+msgstr "`Closure`。その本体は走査しない"
 
 #: manual/design/walk.md:30
 msgid "none"
-msgstr ""
+msgstr "なし"
 
 #: manual/design/walk.md:32
 msgid "`&&` and `||` inside a condition are part of the test's text; operators are not calls."
-msgstr ""
+msgstr "条件中の `&&` と `||` は判定のテキストの一部である。演算子は呼び出しではない。"
 
 #: manual/design/walk.md:35
 msgid "Order"
-msgstr ""
+msgstr "順序"
 
 #: manual/design/walk.md:37
 msgid "Nodes are added in the order the flow meets them: in `f(a, b)` the steps inside `a` and `b` come before the call, in `x.m(a)` the steps inside `x`, then `a`, then the call. The steps inside a condition hang under the test's `cond` edge, so the test precedes them in pre-order, as in a hand-drawn table."
-msgstr ""
+msgstr "ノードはフローが出会う順に追加する：`f(a, b)` では `a` と `b` の中のステップが呼び出しより先に来る。`x.m(a)` では `x` の中のステップ、次に `a`、次に呼び出しである。条件の中のステップは判定の `cond` エッジの下に付くので、手描きの表と同じく、先行順で判定がそれらより先に来る。"
 
 #: manual/design/walk.md:43
 msgid "Expansion"
-msgstr ""
+msgstr "展開"
 
 #: manual/design/walk.md:45
 msgid "A resolved call is expanded when the callee is not already on the path from the root (otherwise `BackEdge`) and the depth allows (otherwise `DepthLimit`). An `extern` callee is `Unresolved(ExternStub)`."
-msgstr ""
+msgstr "解決された呼び出しは、呼び出し先がまだルートからの経路上になく（あれば `BackEdge`）、深さが許す（許さなければ `DepthLimit`）とき展開する。`extern` の呼び出し先は `Unresolved(ExternStub)` である。"
 
 #: manual/design/walk.md:49
 msgid "One decision per predicate"
-msgstr ""
+msgstr "述語ごとに 1 つの判定"
 
 #: manual/design/walk.md:51
 msgid "The walk makes each decision once on a path, the property rille's graphs are read for. rille's own graphs show it: drawn with `--depth 0`, none of the 83 functions of the core packages tests the same condition text twice, and a reading of the graphs of `Walker::walk_call`, `Walker::call` and `Resolver::type_home` finds no value tested twice under different texts (each was restructured to that end: the callee is matched once and an exit is decided only for a name with no definition; a call's body is matched once and handed to `walk_body`; a type's alias is matched once)."
-msgstr ""
+msgstr "走査は経路上で各判定を一度だけ行う。これは rille のグラフを読む目的となる性質である。rille 自身のグラフがそれを示している：`--depth 0` で描画すると、コアパッケージの 83 個の関数のどれも同じ条件テキストを二度判定しない。また `Walker::walk_call`、`Walker::call`、`Resolver::type_home` のグラフを読むと、異なるテキストのもとで二度判定される値は見つからない（いずれもそのために構造を変えた：呼び出し先は一度だけ照合し、脱出は定義のない名前に対してのみ決める。呼び出しの本体は一度だけ照合して `walk_body` に渡す。型の別名は一度だけ照合する）。"
 
 #: manual/design/walk.md:60
 msgid "Tested by mutation"
-msgstr ""
+msgstr "ミューテーションによるテスト"
 
 #: manual/design/walk.md:62
 msgid "Eight mutations of the walk were each killed by a test: dropping arm guards, skipping `else` branches, dropping the continuation after `guard`, ignoring the path (no back edges), the depth limit off by one, walking arguments after the call, dropping the unknown-target mark, and taking `abort`, `panic` or `fail` for an exit when the package defines it."
-msgstr ""
+msgstr "走査の 8 つのミューテーションは、それぞれテストによって検出された：アームのガードの削除、`else` 分岐の省略、`guard` の後の継続の削除、経路の無視（バックエッジなし）、深さ制限の 1 のずれ、呼び出しの後での引数の走査、ターゲット不明の印の削除、そしてパッケージが `abort`、`panic`、`fail` を定義しているのにそれらを脱出とみなすこと。"
 
 #: manual/design/walk.md:70
 msgid "The walk reads syntax only; what `resolve` cannot resolve stays a call node with its reason."
-msgstr ""
+msgstr "走査は構文だけを読む。`resolve` が解決できないものは理由を伴う呼び出しノードのまま残る。"
 
 #: manual/index.md:1
 #: manual/verification.md:39
@@ -912,13 +912,11 @@ msgstr ""
 #: manual/verification.md:98
 #: manual/verification.md:115
 msgid "rille"
-msgstr ""
+msgstr "rille"
 
 #: manual/index.md:3
-#, fuzzy
-#| msgid "This manual documents version `v0.1.0` of `Luna-Flow/luna-template`."
 msgid "This manual documents the unreleased version `v0.1.0` of `Luna-Flow/rille`."
-msgstr "このマニュアルは `Luna-Flow/luna-template` のバージョン `v0.1.0` を記述します。"
+msgstr "このマニュアルは `Luna-Flow/rille` の未リリースのバージョン `v0.1.0` を記述する。"
 
 #: manual/index.md:5
 msgid "Overview"
@@ -926,11 +924,11 @@ msgstr "概要"
 
 #: manual/index.md:7
 msgid "`rille` draws the decision graph of a MoonBit function from its source: the tests the function makes, its early exits and its calls, in the order the flow meets them, each with the text as written and its position. Calls into functions of the same module are followed to a depth limit. The graph is a JSON document with stable ids, and the same graph can be printed as Mermaid, Graphviz DOT or a plain text tree."
-msgstr ""
+msgstr "`rille` は MoonBit 関数の決定グラフをそのソースから描画する。関数が行う判定、早期脱出、呼び出しを、フローが出会う順に、それぞれ書かれたとおりのテキストと位置とともに示す。同じモジュールの関数への呼び出しは深さ制限まで辿る。グラフは安定した ID を持つ JSON 文書であり、同じグラフを Mermaid、Graphviz DOT、プレーンテキストのツリーとして出力することもできる。"
 
 #: manual/index.md:14
 msgid "The tool reads syntax only. It never guesses: a call it cannot resolve from what is written stays in the graph, marked unresolved, with the reason."
-msgstr ""
+msgstr "このツールは構文だけを読む。推測は決してしない：書かれたものから解決できない呼び出しは、未解決の印と理由を付けてグラフに残る。"
 
 #: manual/index.md:17
 msgid "Install"
@@ -938,87 +936,87 @@ msgstr "インストール"
 
 #: manual/index.md:19
 msgid "`rille` is used from a checkout:"
-msgstr ""
+msgstr "`rille` はチェックアウトから使う。"
 
 #: manual/index.md:27
 msgid "The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later."
-msgstr ""
+msgstr "このモジュールには、`moonc` 1.0.0-rc1 以降を含む MoonBit ツールチェーンが必要である。"
 
 #: manual/index.md:29
 msgid "Layers"
-msgstr ""
+msgstr "層"
 
 #: manual/index.md:31
 msgid "Layer"
-msgstr ""
+msgstr "層"
 
 #: manual/index.md:31
 msgid "Responsibility"
-msgstr ""
+msgstr "責務"
 
 #: manual/index.md:33
 msgid "Vocabulary"
-msgstr ""
+msgstr "語彙"
 
 #: manual/index.md:34
 msgid "Syntax"
-msgstr ""
+msgstr "構文"
 
 #: manual/index.md:34
 msgid "the only importer of `moonbitlang/parser`: diagnostics and rille's view of a file"
-msgstr ""
+msgstr "`moonbitlang/parser` の唯一のインポート元：診断とファイルの rille 側のビュー"
 
 #: manual/index.md:35
 msgid "Configuration"
-msgstr ""
+msgstr "設定"
 
 #: manual/index.md:35
 msgid "`moon.mod` and `moon.pkg`: module name, imports, target files"
-msgstr ""
+msgstr "`moon.mod` と `moon.pkg`：モジュール名、インポート、ターゲットのファイル"
 
 #: manual/index.md:36
 msgid "Model"
-msgstr ""
+msgstr "モデル"
 
 #: manual/index.md:36
 msgid "node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form"
-msgstr ""
+msgstr "ノードとエッジの種類、`FnKey`、`SiteId`、`NodeId`、`Graph`、`GraphBuilder`、JSON 形式"
 
 #: manual/index.md:37
 msgid "Resolution"
-msgstr ""
+msgstr "解決"
 
 #: manual/index.md:37
 msgid "names to definitions; unresolved as a value with its reason"
-msgstr ""
+msgstr "名前から定義へ。未解決は理由を伴う値"
 
 #: manual/index.md:38
 msgid "Walk"
-msgstr ""
+msgstr "走査"
 
 #: manual/index.md:38
 msgid "the view of a body to a graph, through `GraphBuilder`"
-msgstr ""
+msgstr "本体のビューから `GraphBuilder` を通してグラフへ"
 
 #: manual/index.md:39
 msgid "Rendering"
-msgstr ""
+msgstr "レンダリング"
 
 #: manual/index.md:39
 msgid "text tree, test list, Mermaid and DOT, from the graph alone"
-msgstr ""
+msgstr "テキストツリー、判定一覧、Mermaid、DOT。グラフだけから作る"
 
 #: manual/index.md:40
 msgid "Edge"
-msgstr ""
+msgstr "端"
 
 #: manual/index.md:40
 msgid "arguments, files, printing"
-msgstr ""
+msgstr "引数、ファイル、出力"
 
 #: manual/index.md:42
 msgid "Dependencies point downward: `source` depends on nothing; `syntax`, `config` and `graph` on `source` at most; `resolve` on `syntax` and `graph`; `walk` on `resolve`; `render` on `graph`; only `cmd/rille` reads files or prints."
-msgstr ""
+msgstr "依存関係は下向きである：`source` は何にも依存しない。`syntax`、`config`、`graph` は高々 `source` に、`resolve` は `syntax` と `graph` に、`walk` は `resolve` に、`render` は `graph` に依存する。ファイルを読んだり出力したりするのは `cmd/rille` だけである。"
 
 #: manual/index.md:47
 msgid "Pages"
@@ -1038,187 +1036,167 @@ msgstr "設計"
 
 #: manual/index.md:51
 msgid "`source`: files and spans"
-msgstr ""
+msgstr "`source`：ファイルとスパン"
 
 #: manual/index.md:51
-#, fuzzy
-#| msgid "[tutorial](tutorial/core.md)"
 msgid "[tutorial](tutorial/source.md)"
-msgstr "[チュートリアル](tutorial/core.md)"
+msgstr "[チュートリアル](tutorial/source.md)"
 
 #: manual/index.md:51
-#, fuzzy
-#| msgid "[API](api/core.md)"
 msgid "[API](api/source.md)"
-msgstr "[API](api/core.md)"
+msgstr "[API](api/source.md)"
 
 #: manual/index.md:51
-#, fuzzy
-#| msgid "[design](design/core.md)"
 msgid "[design](design/source.md)"
-msgstr "[設計](design/core.md)"
+msgstr "[設計](design/source.md)"
 
 #: manual/index.md:52
 msgid "`syntax`: the parser, behind rille's own values"
-msgstr ""
+msgstr "`syntax`：rille 独自の値の背後にある構文解析器"
 
 #: manual/index.md:52
 msgid "[tutorial](tutorial/syntax.md)"
-msgstr ""
+msgstr "[チュートリアル](tutorial/syntax.md)"
 
 #: manual/index.md:52
 msgid "[API](api/syntax.md)"
-msgstr ""
+msgstr "[API](api/syntax.md)"
 
 #: manual/index.md:52
 msgid "[design](design/syntax.md)"
-msgstr ""
+msgstr "[設計](design/syntax.md)"
 
 #: manual/index.md:53
 msgid "`config`: `moon.mod` and `moon.pkg`"
-msgstr ""
+msgstr "`config`：`moon.mod` と `moon.pkg`"
 
 #: manual/index.md:53
 msgid "[tutorial](tutorial/config.md)"
-msgstr ""
+msgstr "[チュートリアル](tutorial/config.md)"
 
 #: manual/index.md:53
 msgid "[API](api/config.md)"
-msgstr ""
+msgstr "[API](api/config.md)"
 
 #: manual/index.md:53
 msgid "[design](design/config.md)"
-msgstr ""
+msgstr "[設計](design/config.md)"
 
 #: manual/index.md:54
 msgid "`graph`: the decision graph and its JSON form"
-msgstr ""
+msgstr "`graph`：決定グラフとその JSON 形式"
 
 #: manual/index.md:54
-#, fuzzy
-#| msgid "[tutorial](tutorial/core.md)"
 msgid "[tutorial](tutorial/graph.md)"
-msgstr "[チュートリアル](tutorial/core.md)"
+msgstr "[チュートリアル](tutorial/graph.md)"
 
 #: manual/index.md:54
-#, fuzzy
-#| msgid "[API](api/core.md)"
 msgid "[API](api/graph.md)"
-msgstr "[API](api/core.md)"
+msgstr "[API](api/graph.md)"
 
 #: manual/index.md:54
-#, fuzzy
-#| msgid "[design](design/core.md)"
 msgid "[design](design/graph.md)"
-msgstr "[設計](design/core.md)"
+msgstr "[設計](design/graph.md)"
 
 #: manual/index.md:55
 msgid "`resolve`: names to definitions"
-msgstr ""
+msgstr "`resolve`：名前から定義へ"
 
 #: manual/index.md:55
 msgid "[tutorial](tutorial/resolve.md)"
-msgstr ""
+msgstr "[チュートリアル](tutorial/resolve.md)"
 
 #: manual/index.md:55
 msgid "[API](api/resolve.md)"
-msgstr ""
+msgstr "[API](api/resolve.md)"
 
 #: manual/index.md:55
 msgid "[design](design/resolve.md)"
-msgstr ""
+msgstr "[設計](design/resolve.md)"
 
 #: manual/index.md:56
 msgid "`walk`: a function's decision graph"
-msgstr ""
+msgstr "`walk`：関数の決定グラフ"
 
 #: manual/index.md:56
 msgid "[tutorial](tutorial/walk.md)"
-msgstr ""
+msgstr "[チュートリアル](tutorial/walk.md)"
 
 #: manual/index.md:56
 msgid "[API](api/walk.md)"
-msgstr ""
+msgstr "[API](api/walk.md)"
 
 #: manual/index.md:56
 msgid "[design](design/walk.md)"
-msgstr ""
+msgstr "[設計](design/walk.md)"
 
 #: manual/index.md:57
 msgid "`render`: text, Mermaid and DOT"
-msgstr ""
+msgstr "`render`：テキスト、Mermaid、DOT"
 
 #: manual/index.md:57
 msgid "[tutorial](tutorial/render.md)"
-msgstr ""
+msgstr "[チュートリアル](tutorial/render.md)"
 
 #: manual/index.md:57
 msgid "[API](api/render.md)"
-msgstr ""
+msgstr "[API](api/render.md)"
 
 #: manual/index.md:57
 msgid "[design](design/render.md)"
-msgstr ""
+msgstr "[設計](design/render.md)"
 
 #: manual/index.md:58
 msgid "`cmd/rille`: the command line"
-msgstr ""
+msgstr "`cmd/rille`：コマンドライン"
 
 #: manual/index.md:58
-#, fuzzy
-#| msgid "[tutorial](tutorial/core.md)"
 msgid "[tutorial](tutorial/cmd/rille.md)"
-msgstr "[チュートリアル](tutorial/core.md)"
+msgstr "[チュートリアル](tutorial/cmd/rille.md)"
 
 #: manual/index.md:58
-#, fuzzy
-#| msgid "[API](api/core.md)"
 msgid "[API](api/cmd/rille.md)"
-msgstr "[API](api/core.md)"
+msgstr "[API](api/cmd/rille.md)"
 
 #: manual/index.md:58
-#, fuzzy
-#| msgid "[design](design/core.md)"
 msgid "[design](design/cmd/rille.md)"
-msgstr "[設計](design/core.md)"
+msgstr "[設計](design/cmd/rille.md)"
 
 #: manual/index.md:60
 msgid "Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating."
-msgstr ""
+msgstr "ガイド：[手描きのグラフとの照合による検証](verification.md)。floating の 2 つの決定グラフによる v0 の受け入れ。"
 
 #: manual/index.md:63
 msgid "Exported items"
-msgstr ""
+msgstr "エクスポートされる項目"
 
 #: manual/index.md:79
 msgid "Where to read next"
 msgstr "次に読むもの"
 
 #: manual/index.md:81
-#, fuzzy
-#| msgid "To draw a graph: the [tutorial](tutorial/core.md)."
 msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
-msgstr "パッケージが初めての方：[チュートリアル](tutorial/core.md)を読んでください。"
+msgstr "プログラムでグラフを読むには：[graph チュートリアル](tutorial/graph.md)。"
 
 #: manual/index.md:82
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md)."
-msgstr ""
+msgstr "ID の作り方と成り立つ不変条件を知るには：[graph の設計](design/graph.md)。"
 
 #: manual/index.md:84
 msgid "To draw a function in a program: the [walk tutorial](tutorial/walk.md)."
-msgstr ""
+msgstr "プログラムで関数を描画するには：[walk チュートリアル](tutorial/walk.md)。"
 
 #: manual/index.md:85
 msgid "To see which calls rille follows: the [resolve design](design/resolve.md)."
-msgstr ""
+msgstr "rille がどの呼び出しを辿るかを知るには：[resolve の設計](design/resolve.md)。"
 
 #: manual/index.md:86
 msgid "To see how rille was checked against hand-drawn graphs: the [verification](verification.md)."
-msgstr ""
+msgstr "rille を手描きのグラフとどう照合したかを知るには：[検証](verification.md)。"
 
 #: manual/index.md:88
 msgid "To run the tool: the [command line](tutorial/cmd/rille.md)."
-msgstr ""
+msgstr "ツールを実行するには：[コマンドライン](tutorial/cmd/rille.md)。"
 
 #: manual/index.md:90
 msgid "Validation"
@@ -1226,11 +1204,11 @@ msgstr "検証"
 
 #: manual/index.md:97
 msgid "`just ready` runs these together with formatting, `moon info` and coverage."
-msgstr "`just ready` は、フォーマット、`moon info`、カバレッジと合わせてこれらを実行します。"
+msgstr "`just ready` は、フォーマット、`moon info`、カバレッジと合わせてこれらを実行する。"
 
 #: manual/tutorial/cmd/rille.md:1
 msgid "cmd/rille tutorial"
-msgstr ""
+msgstr "cmd/rille チュートリアル"
 
 #: manual/tutorial/cmd/rille.md:3
 #: manual/tutorial/config.md:3
@@ -1245,19 +1223,19 @@ msgstr "やりたいこと"
 
 #: manual/tutorial/cmd/rille.md:3
 msgid "Run"
-msgstr ""
+msgstr "実行"
 
 #: manual/tutorial/cmd/rille.md:5
 msgid "see the options"
-msgstr ""
+msgstr "オプションを見る"
 
 #: manual/tutorial/cmd/rille.md:6
 msgid "draw a decision graph"
-msgstr ""
+msgstr "決定グラフを描画する"
 
 #: manual/tutorial/cmd/rille.md:7
 msgid "check that a source tree parses"
-msgstr ""
+msgstr "ソースツリーが構文解析できるか確認する"
 
 #: manual/tutorial/cmd/rille.md:9
 #: manual/tutorial/config.md:9
@@ -1280,7 +1258,7 @@ msgstr "日常的なタスク"
 
 #: manual/tutorial/cmd/rille.md:17
 msgid "Draw a decision graph"
-msgstr ""
+msgstr "決定グラフを描画する"
 
 #: manual/tutorial/cmd/rille.md:25
 #: manual/tutorial/config.md:24
@@ -1295,7 +1273,7 @@ msgstr "よくある落とし穴"
 
 #: manual/tutorial/cmd/rille.md:27
 msgid "`--package` is the path below the module's source directory (`interval` for `library/src/interval` of a module whose `moon.mod` says `source = \"src\"`), not a full package name."
-msgstr ""
+msgstr "`--package` はモジュールのソースディレクトリ以下のパスであり（`moon.mod` が `source = \"src\"` と書くモジュールの `library/src/interval` なら `interval`）、完全なパッケージ名ではない。"
 
 #: manual/tutorial/cmd/rille.md:31
 #: manual/tutorial/config.md:30
@@ -1310,11 +1288,11 @@ msgstr "次のステップ"
 
 #: manual/tutorial/cmd/rille.md:33
 msgid "The [graph API](../../api/graph.md) describes what `rille graph` prints."
-msgstr ""
+msgstr "`rille graph` が出力するものは [graph API](../../api/graph.md) に記述している。"
 
 #: manual/tutorial/config.md:1
 msgid "config tutorial"
-msgstr ""
+msgstr "config チュートリアル"
 
 #: manual/tutorial/config.md:3
 #: manual/tutorial/graph.md:6
@@ -1328,331 +1306,331 @@ msgstr "使うもの"
 
 #: manual/tutorial/config.md:5
 msgid "know a module's name and source directory"
-msgstr ""
+msgstr "モジュールの名前とソースディレクトリを知る"
 
 #: manual/tutorial/config.md:6
 msgid "map `@alias` to a package path"
-msgstr ""
+msgstr "`@alias` をパッケージパスに対応付ける"
 
 #: manual/tutorial/config.md:7
 msgid "choose the files a target compiles"
-msgstr ""
+msgstr "ターゲットがコンパイルするファイルを選ぶ"
 
 #: manual/tutorial/config.md:7
 msgid "`PackageConfig::includes` with `is_code_file`"
-msgstr ""
+msgstr "`PackageConfig::includes` と `is_code_file`"
 
 #: manual/tutorial/config.md:26
 msgid "`llvm` is a target name of its own: a file marked `[\"llvm\"]` is not taken for `native`."
-msgstr ""
+msgstr "`llvm` はそれ自体で 1 つのターゲット名である：`[\"llvm\"]` と印の付いたファイルは `native` には採られない。"
 
 #: manual/tutorial/config.md:28
 msgid "Only `moon.mod` and `moon.pkg` are read; the old `.json` manifests are not."
-msgstr ""
+msgstr "読むのは `moon.mod` と `moon.pkg` だけであり、古い `.json` マニフェストは読まない。"
 
 #: manual/tutorial/config.md:32
 msgid "The [command line](cmd/rille.md) uses this package to read a module from disk."
-msgstr ""
+msgstr "[コマンドライン](cmd/rille.md)はこのパッケージを使ってディスクからモジュールを読む。"
 
 #: manual/tutorial/graph.md:1
 msgid "graph tutorial"
-msgstr ""
+msgstr "graph チュートリアル"
 
 #: manual/tutorial/graph.md:3
 msgid "This page shows how to read a decision graph in a program: walk its tests in order, follow edges, and print the JSON form."
-msgstr ""
+msgstr "このページでは、プログラムで決定グラフを読む方法を示す：判定を順に辿り、エッジを追い、JSON 形式を出力する。"
 
 #: manual/tutorial/graph.md:8
 msgid "list the tests in order"
-msgstr ""
+msgstr "判定を順に列挙する"
 
 #: manual/tutorial/graph.md:9
 msgid "follow a node's children"
-msgstr ""
+msgstr "ノードの子を辿る"
 
 #: manual/tutorial/graph.md:10
 msgid "find a node by id"
-msgstr ""
+msgstr "ID でノードを見つける"
 
 #: manual/tutorial/graph.md:11
 msgid "save the graph"
-msgstr ""
+msgstr "グラフを保存する"
 
 #: manual/tutorial/graph.md:12
 msgid "build a graph by hand (tests, tools)"
-msgstr ""
+msgstr "グラフを手で構築する（テスト、ツール）"
 
 #: manual/tutorial/graph.md:32
 msgid "Print each test with its position"
-msgstr ""
+msgstr "各判定を位置とともに出力する"
 
 #: manual/tutorial/graph.md:40
 msgid "Follow the calls that were expanded"
-msgstr ""
+msgstr "展開された呼び出しを辿る"
 
 #: manual/tutorial/graph.md:50
 msgid "Save the graph"
-msgstr ""
+msgstr "グラフを保存する"
 
 #: manual/tutorial/graph.md:52
 msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/0`; equal graphs give equal text."
-msgstr ""
+msgstr "`graph.to_json().stringify(indent=2)` はスキーマ `rille.graph/0` の文書を与える。等しいグラフは等しいテキストを与える。"
 
 #: manual/tutorial/graph.md:57
 msgid "A node id names a node only in its own graph; use `site` to match the same place of the source across graphs or entries."
-msgstr ""
+msgstr "ノード ID がノードを名指すのはそのグラフの中だけである。グラフやエントリをまたいでソースの同じ場所を対応付けるには `site` を使う。"
 
 #: manual/tutorial/graph.md:59
 msgid "`GraphBuilder::add` raises `ClosedParent` when a node is added to a parent whose subtree was left: build depth first."
-msgstr ""
+msgstr "部分木を離れた親にノードを追加すると、`GraphBuilder::add` は `ClosedParent` を送出する。深さ優先で構築すること。"
 
 #: manual/tutorial/graph.md:64
 msgid "The [API](../api/graph.md) lists every field; the [design](../design/graph.md) states the invariants and how ids are made."
-msgstr ""
+msgstr "[API](../api/graph.md) はすべてのフィールドを列挙し、[設計](../design/graph.md)は不変条件と ID の作り方を述べる。"
 
 #: manual/tutorial/render.md:1
 msgid "render tutorial"
-msgstr ""
+msgstr "render チュートリアル"
 
 #: manual/tutorial/render.md:5
 msgid "read a graph in a terminal"
-msgstr ""
+msgstr "端末でグラフを読む"
 
 #: manual/tutorial/render.md:5
 msgid "`text_tree`, or `rille graph --format text`"
-msgstr ""
+msgstr "`text_tree`、または `rille graph --format text`"
 
 #: manual/tutorial/render.md:6
 msgid "compare the tests with a hand-drawn table"
-msgstr ""
+msgstr "判定を手描きの表と比較する"
 
 #: manual/tutorial/render.md:6
 msgid "`test_list`, or `--format tests`"
-msgstr ""
+msgstr "`test_list`、または `--format tests`"
 
 #: manual/tutorial/render.md:7
 msgid "put a graph in a Markdown page"
-msgstr ""
+msgstr "Markdown のページにグラフを載せる"
 
 #: manual/tutorial/render.md:7
 msgid "`mermaid`, or `--format mermaid`"
-msgstr ""
+msgstr "`mermaid`、または `--format mermaid`"
 
 #: manual/tutorial/render.md:8
 msgid "draw a graph as SVG or PDF"
-msgstr ""
+msgstr "グラフを SVG や PDF として描く"
 
 #: manual/tutorial/render.md:8
 msgid "`dot`, or `--format dot`, then Graphviz"
-msgstr ""
+msgstr "`dot`、または `--format dot` の後に Graphviz"
 
 #: manual/tutorial/render.md:18
 msgid "prints the tests of the interval product in order:"
-msgstr ""
+msgstr "これは区間の積の判定を順に出力する："
 
 #: manual/tutorial/render.md:26
 msgid "(first three lines, at floating f403bd66)."
-msgstr ""
+msgstr "（最初の 3 行。floating f403bd66 時点）。"
 
 #: manual/tutorial/render.md:30
 msgid "Draw an SVG"
-msgstr ""
+msgstr "SVG を描く"
 
 #: manual/tutorial/render.md:37
 msgid "Render in a program"
-msgstr ""
+msgstr "プログラムでレンダリングする"
 
 #: manual/tutorial/render.md:53
 msgid "Texts are cut to one line of 80 characters in the tree and the diagrams; the JSON form has them in full."
-msgstr ""
+msgstr "ツリーと図ではテキストを 80 文字の 1 行に切り詰める。JSON 形式は全文を持つ。"
 
 #: manual/tutorial/render.md:55
 msgid "A deep graph of floating has hundreds of nodes; draw with `--depth 1` or `2`, or read `--format tests` first."
-msgstr ""
+msgstr "floating の深いグラフは数百のノードを持つ。`--depth 1` か `2` で描画するか、まず `--format tests` を読むこと。"
 
 #: manual/tutorial/render.md:60
 msgid "The [design](../design/render.md) says why the renderers are separate from the model."
-msgstr ""
+msgstr "レンダラがモデルから分離されている理由は[設計](../design/render.md)で述べる。"
 
 #: manual/tutorial/resolve.md:1
 msgid "resolve tutorial"
-msgstr ""
+msgstr "resolve チュートリアル"
 
 #: manual/tutorial/resolve.md:5
 msgid "give rille the packages of a module"
-msgstr ""
+msgstr "モジュールのパッケージを rille に与える"
 
 #: manual/tutorial/resolve.md:5
 msgid "`Workspace` with a `load` function"
-msgstr ""
+msgstr "`load` 関数を持つ `Workspace`"
 
 #: manual/tutorial/resolve.md:6
 msgid "find what `f(...)` calls"
-msgstr ""
+msgstr "`f(...)` が何を呼び出すかを見つける"
 
 #: manual/tutorial/resolve.md:7
 msgid "find what `@p.f(...)` calls"
-msgstr ""
+msgstr "`@p.f(...)` が何を呼び出すかを見つける"
 
 #: manual/tutorial/resolve.md:8
 msgid "find what `x.m(...)` calls when `x : T` is written"
-msgstr ""
+msgstr "`x : T` が書かれているとき `x.m(...)` が何を呼び出すかを見つける"
 
 #: manual/tutorial/resolve.md:26
 msgid "A name defined in two files that are both compiled for the target is `Ambiguous`: choose the target before loading (`PackageConfig::includes`)."
-msgstr ""
+msgstr "ターゲット向けにともにコンパイルされる 2 つのファイルで定義された名前は `Ambiguous` である：読み込む前にターゲットを選ぶこと（`PackageConfig::includes`）。"
 
 #: manual/tutorial/resolve.md:28
 msgid "`Int::max`, `Array::push` and other types of `core` are outside the module: `MissingMethod` or `OutsideModule`."
-msgstr ""
+msgstr "`Int::max`、`Array::push` など `core` の型はモジュール外である：`MissingMethod` または `OutsideModule` になる。"
 
 #: manual/tutorial/resolve.md:33
 msgid "The [walk](walk.md) uses the resolver for every call it meets."
-msgstr ""
+msgstr "[走査](walk.md)は出会うすべての呼び出しにリゾルバを使う。"
 
 #: manual/tutorial/source.md:1
 msgid "source tutorial"
-msgstr ""
+msgstr "source チュートリアル"
 
 #: manual/tutorial/source.md:3
 msgid "`source` holds two plain values. You meet them when you read a graph: every node of a [graph](../api/graph.md) has a `Span`, and every renderer prints `Span::start_text` or the start line."
-msgstr ""
+msgstr "`source` は 2 つの素朴な値を持つ。グラフを読むときにこれらに出会う：[グラフ](../api/graph.md)のすべてのノードは `Span` を持ち、どのレンダラも `Span::start_text` または開始行を出力する。"
 
 #: manual/tutorial/source.md:9
 msgid "hand a file to the parser"
-msgstr ""
+msgstr "構文解析器にファイルを渡す"
 
 #: manual/tutorial/source.md:10
 msgid "print where a node is"
-msgstr ""
+msgstr "ノードの位置を出力する"
 
 #: manual/tutorial/source.md:11
 msgid "compare positions"
-msgstr ""
+msgstr "位置を比較する"
 
 #: manual/tutorial/source.md:11
 msgid "the fields of `Span`"
-msgstr ""
+msgstr "`Span` のフィールド"
 
 #: manual/tutorial/source.md:25
 msgid "Columns count code points, not UTF-16 units: a line with `𝔸` before the node has one column for it, while `String::length` counts two."
-msgstr ""
+msgstr "列は UTF-16 単位ではなくコードポイントを数える：ノードの前に `𝔸` がある行では、それに対して列は 1 つだが、`String::length` は 2 と数える。"
 
 #: manual/tutorial/source.md:27
 msgid "The path of a `SourceFile` is what spans print; the command line gives the path relative to the module root (`src/interval/interval.mbt`)."
-msgstr ""
+msgstr "スパンが出力するのは `SourceFile` のパスである。コマンドラインはモジュールルートからの相対パスを与える（`src/interval/interval.mbt`）。"
 
 #: manual/tutorial/source.md:32
 msgid "The [graph API](../api/graph.md) uses `Span` on every node."
-msgstr ""
+msgstr "[graph API](../api/graph.md) はすべてのノードで `Span` を使う。"
 
 #: manual/tutorial/syntax.md:1
 msgid "syntax tutorial"
-msgstr ""
+msgstr "syntax チュートリアル"
 
 #: manual/tutorial/syntax.md:5
 msgid "know whether a file parses"
-msgstr ""
+msgstr "ファイルが構文解析できるか知る"
 
 #: manual/tutorial/syntax.md:6
 msgid "show where it fails"
-msgstr ""
+msgstr "どこで失敗するかを示す"
 
 #: manual/tutorial/syntax.md:7
 msgid "check a whole source tree"
-msgstr ""
+msgstr "ソースツリー全体を確認する"
 
 #: manual/tutorial/syntax.md:22
 msgid "Check a source tree"
-msgstr ""
+msgstr "ソースツリーを確認する"
 
 #: manual/tutorial/syntax.md:29
 msgid "prints one line per failing file and the totals:"
-msgstr ""
+msgstr "これは失敗したファイルごとに 1 行と合計を出力する："
 
 #: manual/tutorial/syntax.md:37
 msgid "A file \"parses\" only when the parser reports nothing at all; a warning of the parser counts as a failure."
-msgstr ""
+msgstr "ファイルが「構文解析できる」のは、構文解析器が何も報告しない場合に限る。構文解析器の警告も失敗とみなす。"
 
 #: manual/tutorial/syntax.md:42
 msgid "The [design](../design/syntax.md) explains why the parser stays inside this package."
-msgstr ""
+msgstr "構文解析器がこのパッケージの中にとどまる理由は[設計](../design/syntax.md)で説明する。"
 
 #: manual/tutorial/walk.md:1
 msgid "walk tutorial"
-msgstr ""
+msgstr "walk チュートリアル"
 
 #: manual/tutorial/walk.md:5
 msgid "draw a function's decision graph"
-msgstr ""
+msgstr "関数の決定グラフを描画する"
 
 #: manual/tutorial/walk.md:6
 msgid "list its tests in order"
-msgstr ""
+msgstr "その判定を順に列挙する"
 
 #: manual/tutorial/walk.md:7
 msgid "see which calls were followed"
-msgstr ""
+msgstr "どの呼び出しが辿られたかを見る"
 
 #: manual/tutorial/walk.md:7
 msgid "`Call(resolution=Expanded(_), ..)` nodes"
-msgstr ""
+msgstr "`Call(resolution=Expanded(_), ..)` ノード"
 
 #: manual/tutorial/walk.md:8
 msgid "draw from the command line"
-msgstr ""
+msgstr "コマンドラインから描画する"
 
 #: manual/tutorial/walk.md:33
 msgid "Draw a function of floating"
-msgstr ""
+msgstr "floating の関数を描画する"
 
 #: manual/tutorial/walk.md:41
 msgid "prints the JSON document."
-msgstr ""
+msgstr "これは JSON 文書を出力する。"
 
 #: manual/tutorial/walk.md:45
 msgid "`--depth 0` draws the entry's own body only; every call is `depth_limit` or unresolved."
-msgstr ""
+msgstr "`--depth 0` はエントリ自身の本体だけを描画する。すべての呼び出しは `depth_limit` か未解決になる。"
 
 #: manual/tutorial/walk.md:47
 msgid "A callee expanded at two calls appears twice, with two ids and one site."
-msgstr ""
+msgstr "2 つの呼び出しで展開された呼び出し先は 2 回現れ、2 つの ID と 1 つのサイトを持つ。"
 
 #: manual/tutorial/walk.md:51
 msgid "The [design](../design/walk.md) lists what becomes a node and the order of nodes."
-msgstr ""
+msgstr "何がノードになるか、ノードの順序は[設計](../design/walk.md)に挙げる。"
 
 #: manual/verification.md:1
 msgid "Verification against hand-drawn graphs"
-msgstr ""
+msgstr "手描きのグラフとの照合による検証"
 
 #: manual/verification.md:3
 msgid "rille v0 was accepted against two decision graphs of floating that were drawn by hand before rille existed: the interval product and the binary integer power. The hand graphs share no code with rille, so they are an independent oracle for the order and the lines of the tests rille finds. This page records the comparison and classifies every difference."
-msgstr ""
+msgstr "rille v0 は、rille が存在する前に手で描かれた floating の 2 つの決定グラフ、すなわち区間の積と binary の整数べき乗に対して受け入れられた。手描きのグラフは rille とコードを共有しないので、rille が見つける判定の順序と行番号に対する独立したオラクルとなる。このページは比較を記録し、すべての差異を分類する。"
 
 #: manual/verification.md:9
 msgid "Method"
-msgstr ""
+msgstr "方法"
 
 #: manual/verification.md:11
 msgid "Source: floating at commit `f403bd66`, the commit both hand graphs read, taken read-only with `git archive` (floating's `main` has since moved lines). Module root: the archive's `library` directory."
-msgstr ""
+msgstr "ソース：コミット `f403bd66` の floating。両方の手描きグラフが読んだコミットであり、`git archive` で読み取り専用で取得した（floating の `main` ではその後行が移動している）。モジュールルート：アーカイブの `library` ディレクトリ。"
 
 #: manual/verification.md:14
 msgid "rille: `main` at `a910661`, native release build."
-msgstr ""
+msgstr "rille：`a910661` 時点の `main`、native のリリースビルド。"
 
 #: manual/verification.md:15
 msgid "Hand graphs: `interval-mul.md` section 1.2 and `binary-pown.md` section 1.2, in floating's plan directory (`.tmp/plan-0.12/route-review/graph/`)."
-msgstr ""
+msgstr "手描きグラフ：floating の計画ディレクトリ（`.tmp/plan-0.12/route-review/graph/`）にある `interval-mul.md` の 1.2 節と `binary-pown.md` の 1.2 節。"
 
 #: manual/verification.md:17
 msgid "Commands, with `R` the rille executable and `M` the module root:"
-msgstr ""
+msgstr "コマンド。`R` は rille の実行ファイル、`M` はモジュールルートである："
 
 #: manual/verification.md:27
 msgid "Each difference is classified as one of:"
-msgstr ""
+msgstr "各差異は次のいずれかに分類する："
 
 #: manual/verification.md:29
 #: manual/verification.md:39
@@ -1661,71 +1639,71 @@ msgstr ""
 #: manual/verification.md:98
 #: manual/verification.md:115
 msgid "Class"
-msgstr ""
+msgstr "分類"
 
 #: manual/verification.md:29
 msgid "Meaning"
-msgstr ""
+msgstr "意味"
 
 #: manual/verification.md:31
 #: manual/verification.md:126
 msgid "rille wrong"
-msgstr ""
+msgstr "rille の誤り"
 
 #: manual/verification.md:31
 msgid "rille misses a test, adds one that is not there, or gets the order or line wrong"
-msgstr ""
+msgstr "rille が判定を見落とす、存在しない判定を加える、または順序や行番号を誤る"
 
 #: manual/verification.md:32
 msgid "hand graph wrong"
-msgstr ""
+msgstr "手描きグラフの誤り"
 
 #: manual/verification.md:32
 msgid "the hand graph names a line or a test that the source does not have"
-msgstr ""
+msgstr "手描きグラフがソースにない行や判定を挙げている"
 
 #: manual/verification.md:33
 #: manual/verification.md:68
 #: manual/verification.md:71
 msgid "granularity"
-msgstr ""
+msgstr "粒度"
 
 #: manual/verification.md:33
 msgid "both are right and describe the same flow at different grain: the hand graph merges, splits or leaves out a step on purpose"
-msgstr ""
+msgstr "どちらも正しく、同じフローを異なる粒度で記述している：手描きグラフが意図的にステップを統合、分割、または省略している"
 
 #: manual/verification.md:35
 msgid "Interval product"
-msgstr ""
+msgstr "区間の積"
 
 #: manual/verification.md:37
 msgid "`multiplication_bounds`, depth 0"
-msgstr ""
+msgstr "`multiplication_bounds`、深さ 0"
 
 #: manual/verification.md:39
 #: manual/verification.md:78
 msgid "Hand (section 1.2)"
-msgstr ""
+msgstr "手描き（1.2 節）"
 
 #: manual/verification.md:39
 #: manual/verification.md:78
 #: manual/verification.md:98
 msgid "Hand line"
-msgstr ""
+msgstr "手描きの行"
 
 #: manual/verification.md:39
 #: manual/verification.md:78
 #: manual/verification.md:98
 msgid "rille line"
-msgstr ""
+msgstr "rille の行"
 
 #: manual/verification.md:41
 msgid "T1 all four bounds finite"
-msgstr ""
+msgstr "T1 4 つの端点がすべて有限"
 
 #: manual/verification.md:41
 msgid "T1 `if a.is_common_interval() && b.is_common_interval()`"
-msgstr ""
+msgstr "T1 `if a.is_common_interval() && b.is_common_interval()`"
 
 #: manual/verification.md:41
 #: manual/verification.md:42
@@ -1750,529 +1728,529 @@ msgstr ""
 #: manual/verification.md:104
 #: manual/verification.md:117
 msgid "same"
-msgstr ""
+msgstr "同じ"
 
 #: manual/verification.md:42
 msgid "T2 `nn(a) and nn(b)`"
-msgstr ""
+msgstr "T2 `nn(a) and nn(b)`"
 
 #: manual/verification.md:42
 msgid "T2 `if a_nonnegative && b_nonnegative`"
-msgstr ""
+msgstr "T2 `if a_nonnegative && b_nonnegative`"
 
 #: manual/verification.md:43
 msgid "T3 `np(a) and np(b)`"
-msgstr ""
+msgstr "T3 `np(a) and np(b)`"
 
 #: manual/verification.md:43
 msgid "T3"
-msgstr ""
+msgstr "T3"
 
 #: manual/verification.md:44
 msgid "T4 `nn(a) and np(b)`"
-msgstr ""
+msgstr "T4 `nn(a) and np(b)`"
 
 #: manual/verification.md:44
 msgid "T4"
-msgstr ""
+msgstr "T4"
 
 #: manual/verification.md:45
 msgid "T5 `np(a) and nn(b)`"
-msgstr ""
+msgstr "T5 `np(a) and nn(b)`"
 
 #: manual/verification.md:45
 msgid "T5"
-msgstr ""
+msgstr "T5"
 
 #: manual/verification.md:46
 msgid "T6 `st(a) and nn(b) and not z(b)`"
-msgstr ""
+msgstr "T6 `st(a) and nn(b) and not z(b)`"
 
 #: manual/verification.md:46
 msgid "T6"
-msgstr ""
+msgstr "T6"
 
 #: manual/verification.md:47
 msgid "T7 `st(a) and np(b) and not z(b)`"
-msgstr ""
+msgstr "T7 `st(a) and np(b) and not z(b)`"
 
 #: manual/verification.md:47
 msgid "T7"
-msgstr ""
+msgstr "T7"
 
 #: manual/verification.md:48
 msgid "T8 `st(b) and nn(a) and not z(a)`"
-msgstr ""
+msgstr "T8 `st(b) and nn(a) and not z(a)`"
 
 #: manual/verification.md:48
 msgid "T8"
-msgstr ""
+msgstr "T8"
 
 #: manual/verification.md:49
 msgid "T9 `st(b) and np(a) and not z(a)`"
-msgstr ""
+msgstr "T9 `st(b) and np(a) and not z(a)`"
 
 #: manual/verification.md:49
 msgid "T9"
-msgstr ""
+msgstr "T9"
 
 #: manual/verification.md:50
 msgid "T10 (fallback), four corners"
-msgstr ""
+msgstr "T10（フォールバック）、4 つの隅"
 
 #: manual/verification.md:50
 msgid "no test: the calls of the fallback follow T9"
-msgstr ""
+msgstr "判定なし：フォールバックの呼び出しが T9 に続く"
 
 #: manual/verification.md:50
 msgid "granularity: T10 is a terminal, not a test"
-msgstr ""
+msgstr "粒度：T10 は終端であり判定ではない"
 
 #: manual/verification.md:51
 msgid "route B (1.2.2)"
-msgstr ""
+msgstr "ルート B（1.2.2）"
 
 #: manual/verification.md:51
 msgid "T10 `for corner in corners`, T11 `match lower`, T12 `match upper`"
-msgstr ""
+msgstr "T10 `for corner in corners`、T11 `match lower`、T12 `match upper`"
 
 #: manual/verification.md:51
 msgid "granularity: the hand graph treats route B as one route; rille lists the loop and the two `Option` matches that accumulate its bounds"
-msgstr ""
+msgstr "粒度：手描きグラフはルート B を 1 つのルートとして扱う。rille はループと、その端点を累積する 2 つの `Option` の match を挙げる"
 
 #: manual/verification.md:53
 msgid "The derived predicates at 758-761 and 828-831 are `let` bindings, not tests; rille shows them as the calls they make (`is_zero`, `signum`) without a test number, as the hand graph does (\"computed here and not before\")."
-msgstr ""
+msgstr "758-761 と 828-831 の派生述語は `let` 束縛であり、判定ではない。rille はそれらを、それらが行う呼び出し（`is_zero`、`signum`）として判定番号なしで示す。手描きグラフも同様である（「ここで計算し、それ以前には計算しない」）。"
 
 #: manual/verification.md:58
 msgid "`mul_interval_impl`, depth 2"
-msgstr ""
+msgstr "`mul_interval_impl`、深さ 2"
 
 #: manual/verification.md:60
 msgid "rille gives 69 tests. In order, by the function they are in:"
-msgstr ""
+msgstr "rille は 69 個の判定を与える。順に、判定を含む関数ごとに示す："
 
 #: manual/verification.md:62
 msgid "Function"
-msgstr ""
+msgstr "関数"
 
 #: manual/verification.md:62
 #: manual/verification.md:98
 #: manual/verification.md:115
 msgid "Hand"
-msgstr ""
+msgstr "手描き"
 
 #: manual/verification.md:64
 msgid "T1 `if a.is_empty() \\|\\| b.is_empty()`, 947"
-msgstr ""
+msgstr "T1 `if a.is_empty() \\|\\| b.is_empty()`、947"
 
 #: manual/verification.md:64
 msgid "T0 `a = empty or b = empty`, 946-948"
-msgstr ""
+msgstr "T0 `a = empty or b = empty`、946-948"
 
 #: manual/verification.md:64
 msgid "same (the hand graph gives the range of the `if`)"
-msgstr ""
+msgstr "同じ（手描きグラフは `if` の範囲を与える）"
 
 #: manual/verification.md:65
 msgid "T2 `match precision_error(precision)`, 87"
-msgstr ""
+msgstr "T2 `match precision_error(precision)`、87"
 
 #: manual/verification.md:65
 msgid "`checked_precision` (in `empty_interval`, the empty result)"
-msgstr ""
+msgstr "`checked_precision`（`empty_interval` 内、空の結果）"
 
 #: manual/verification.md:65
 msgid "not listed"
-msgstr ""
+msgstr "記載なし"
 
 #: manual/verification.md:65
 msgid "granularity: the hand graph stops at the result's constructor"
-msgstr ""
+msgstr "粒度：手描きグラフは結果のコンストラクタで止まる"
 
 #: manual/verification.md:66
 msgid "T3, T4, T9, T14, T19, T24, T29, T34, T39 at 757, 762, 778, 794, 810, 832, 848, 864, 880"
-msgstr ""
+msgstr "T3、T4、T9、T14、T19、T24、T29、T34、T39（757、762、778、794、810、832、848、864、880）"
 
 #: manual/verification.md:66
 msgid "T1 to T9"
-msgstr ""
+msgstr "T1 から T9"
 
 #: manual/verification.md:66
 msgid "same tests, same order"
-msgstr ""
+msgstr "同じ判定、同じ順序"
 
 #: manual/verification.md:67
 msgid "T5 to T8 and the other 655/658 pairs: 40 tests, two for each of the 20 calls"
-msgstr ""
+msgstr "T5 から T8 およびその他の 655/658 の組：40 個の判定。20 個の呼び出しそれぞれに 2 つ"
 
 #: manual/verification.md:67
 msgid "`mulc(u,v,dir)`: \"0 if u = 0 or v = 0, +-inf if one is infinite, else one directed `mul_ctx`\""
-msgstr ""
+msgstr "`mulc(u,v,dir)`：「u = 0 または v = 0 なら 0、一方が無限大なら +-inf、それ以外は方向付き `mul_ctx` を 1 回」"
 
 #: manual/verification.md:67
 msgid "granularity: the hand graph states the two tests of `extended_mul` once in its notation; rille expands each call"
-msgstr ""
+msgstr "粒度：手描きグラフは `extended_mul` の 2 つの判定を独自の記法で一度だけ記述する。rille は各呼び出しを展開する"
 
 #: manual/verification.md:68
 msgid "T52, T53 at 619, 628"
-msgstr ""
+msgstr "T52、T53（619、628）"
 
 #: manual/verification.md:68
 msgid "`bin_min`, `bin_max` of the fallback"
-msgstr ""
+msgstr "フォールバックの `bin_min`、`bin_max`"
 
 #: manual/verification.md:68
 msgid "\"min(...)\", \"max(...)\""
-msgstr ""
+msgstr "「min(...)」、「max(...)」"
 
 #: manual/verification.md:69
 msgid "T54 `for corner in corners`, 929; T58, T60 at 932, 936"
-msgstr ""
+msgstr "T54 `for corner in corners`、929。T58、T60（932、936）"
 
 #: manual/verification.md:69
 msgid "`multiplication_bounds`, route B"
-msgstr ""
+msgstr "`multiplication_bounds`、ルート B"
 
 #: manual/verification.md:69
 msgid "route B"
-msgstr ""
+msgstr "ルート B"
 
 #: manual/verification.md:69
 msgid "granularity (as above)"
-msgstr ""
+msgstr "粒度（上と同じ）"
 
 #: manual/verification.md:70
 msgid "T55 to T57 at 675, 689, 691"
-msgstr ""
+msgstr "T55 から T57（675、689、691）"
 
 #: manual/verification.md:70
 msgid "1.2.2: \"zero or infinity -> `extended_mul` ...; else one coefficient product, the exponent sum saturated at +-2^31\""
-msgstr ""
+msgstr "1.2.2：「ゼロまたは無限大 -> `extended_mul` ...。それ以外は係数の積を 1 回、指数の和は +-2^31 で飽和」"
 
 #: manual/verification.md:70
 msgid "same tests (the zero-or-infinity test, then the two saturation tests), in the hand graph's words"
-msgstr ""
+msgstr "同じ判定（ゼロまたは無限大の判定、次に 2 つの飽和の判定）。手描きグラフの言葉で"
 
 #: manual/verification.md:71
 msgid "T59, T61"
-msgstr ""
+msgstr "T59、T61"
 
 #: manual/verification.md:71
 msgid "`bin_min`, `bin_max` of route B"
-msgstr ""
+msgstr "ルート B の `bin_min`、`bin_max`"
 
 #: manual/verification.md:71
 msgid "\"min of the four down values\", \"max of the four up values\""
-msgstr ""
+msgstr "「4 つの下向きの値の min」、「4 つの上向きの値の max」"
 
 #: manual/verification.md:72
 msgid "T62 to T69 at 113, 87, 314-348"
-msgstr ""
+msgstr "T62 から T69（113、87、314-348）"
 
 #: manual/verification.md:72
 msgid "`store_interval`'s helpers (`validate_interval`, `lower_round_bound`, `upper_round_bound`)"
-msgstr ""
+msgstr "`store_interval` の補助関数（`validate_interval`、`lower_round_bound`、`upper_round_bound`）"
 
 #: manual/verification.md:72
 msgid "the terminal `store_interval`"
-msgstr ""
+msgstr "終端の `store_interval`"
 
 #: manual/verification.md:72
 msgid "granularity: the hand graph ends at `store_interval`"
-msgstr ""
+msgstr "粒度：手描きグラフは `store_interval` で終わる"
 
 #: manual/verification.md:74
 msgid "Binary integer power"
-msgstr ""
+msgstr "binary の整数べき乗"
 
 #: manual/verification.md:76
 msgid "`Binary::pown_ctx`, depth 0"
-msgstr ""
+msgstr "`Binary::pown_ctx`、深さ 0"
 
 #: manual/verification.md:80
 msgid "P1 `n = 0 and x is not sNaN`"
-msgstr ""
+msgstr "P1 `n = 0 and x is not sNaN`"
 
 #: manual/verification.md:80
 msgid "T1 `if exponent == 0 && !self.signaling()`"
-msgstr ""
+msgstr "T1 `if exponent == 0 && !self.signaling()`"
 
 #: manual/verification.md:81
 msgid "P2 `x` is NaN"
-msgstr ""
+msgstr "P2 `x` が NaN"
 
 #: manual/verification.md:81
 msgid "T2 `if self.class() == FpClass::NaN`"
-msgstr ""
+msgstr "T2 `if self.class() == FpClass::NaN`"
 
 #: manual/verification.md:82
 msgid "(inside P2's result: \"invalid if sNaN\")"
-msgstr ""
+msgstr "（P2 の結果の中：「sNaN なら invalid」）"
 
 #: manual/verification.md:82
 msgid "T3 `if self.signaling()`"
-msgstr ""
+msgstr "T3 `if self.signaling()`"
 
 #: manual/verification.md:82
 msgid "granularity: the hand graph folds the choice of flags into P2's result"
-msgstr ""
+msgstr "粒度：手描きグラフはフラグの選択を P2 の結果に畳み込んでいる"
 
 #: manual/verification.md:83
 msgid "P3 `x` infinite"
-msgstr ""
+msgstr "P3 `x` が無限大"
 
 #: manual/verification.md:83
 msgid "T4 `match self.class()` at 1680, arm `FpClass::Infinity` at 1681"
-msgstr ""
+msgstr "T4 `match self.class()`（1680）、アーム `FpClass::Infinity`（1681）"
 
 #: manual/verification.md:83
 msgid "granularity: the hand graph lists the arms as tests; rille lists the `match` as the test and its arms as nodes under it"
-msgstr ""
+msgstr "粒度：手描きグラフはアームを判定として挙げる。rille は `match` を判定とし、そのアームをその下のノードとして挙げる"
 
 #: manual/verification.md:84
 msgid "(inside P3's result: `0` if `n<0` else `inf`, sign)"
-msgstr ""
+msgstr "（P3 の結果の中：`n<0` なら `0`、それ以外は `inf`、符号）"
 
 #: manual/verification.md:84
 msgid "T5 `if exponent < 0`, T6 `if negative`"
-msgstr ""
+msgstr "T5 `if exponent < 0`、T6 `if negative`"
 
 #: manual/verification.md:84
 msgid "granularity: folded into P3's result"
-msgstr ""
+msgstr "粒度：P3 の結果に畳み込まれている"
 
 #: manual/verification.md:85
 msgid "P4 `x = 0`"
-msgstr ""
+msgstr "P4 `x = 0`"
 
 #: manual/verification.md:85
 msgid "arm `FpClass::Finite if self.is_zero()` of T4"
-msgstr ""
+msgstr "T4 のアーム `FpClass::Finite if self.is_zero()`"
 
 #: manual/verification.md:85
 msgid "granularity (as P3)"
-msgstr ""
+msgstr "粒度（P3 と同じ）"
 
 #: manual/verification.md:86
 msgid "(inside P4's result)"
-msgstr ""
+msgstr "（P4 の結果の中）"
 
 #: manual/verification.md:86
 msgid "T7 `if exponent < 0`, T8 `if negative`"
-msgstr ""
+msgstr "T7 `if exponent < 0`、T8 `if negative`"
 
 #: manual/verification.md:86
 msgid "granularity: folded into P4's result"
-msgstr ""
+msgstr "粒度：P4 の結果に畳み込まれている"
 
 #: manual/verification.md:87
 msgid "P5 `n = 1`"
-msgstr ""
+msgstr "P5 `n = 1`"
 
 #: manual/verification.md:87
 msgid "T9 `if exponent == 1`"
-msgstr ""
+msgstr "T9 `if exponent == 1`"
 
 #: manual/verification.md:88
 msgid "P6 `n = 2`"
-msgstr ""
+msgstr "P6 `n = 2`"
 
 #: manual/verification.md:88
 msgid "T10 `if exponent == 2`"
-msgstr ""
+msgstr "T10 `if exponent == 2`"
 
 #: manual/verification.md:89
 msgid "P7 `ES(x,m,rec)`"
-msgstr ""
+msgstr "P7 `ES(x,m,rec)`"
 
 #: manual/verification.md:89
 msgid "T11 `if binary_pow_should_use_exact_fast(...)`"
-msgstr ""
+msgstr "T11 `if binary_pow_should_use_exact_fast(...)`"
 
 #: manual/verification.md:90
 msgid "P8 `cb = 1`"
-msgstr ""
+msgstr "P8 `cb = 1`"
 
 #: manual/verification.md:90
 msgid "T12 `if binary_pow_is_power_of_two(self)`"
-msgstr ""
+msgstr "T12 `if binary_pow_is_power_of_two(self)`"
 
 #: manual/verification.md:91
 msgid "(call) `binary_pow_magnitude_with_stats`"
-msgstr ""
+msgstr "（呼び出し）`binary_pow_magnitude_with_stats`"
 
 #: manual/verification.md:91
 msgid "call at 1734, not followed at depth 0"
-msgstr ""
+msgstr "1734 の呼び出し。深さ 0 では辿らない"
 
 #: manual/verification.md:93
 msgid "`Binary::pown_ctx`, depth 2: the back end"
-msgstr ""
+msgstr "`Binary::pown_ctx`、深さ 2：後段"
 
 #: manual/verification.md:95
 msgid "rille gives 97 tests; the tests of the functions the hand graph tables are, in order:"
-msgstr ""
+msgstr "rille は 97 個の判定を与える。手描きグラフが表にしている関数の判定は、順に次のとおりである："
 
 #: manual/verification.md:100
 msgid "M1 `cb = 1`"
-msgstr ""
+msgstr "M1 `cb = 1`"
 
 #: manual/verification.md:100
 msgid "T89 `if binary_pow_is_power_of_two(base)`"
-msgstr ""
+msgstr "T89 `if binary_pow_is_power_of_two(base)`"
 
 #: manual/verification.md:101
 msgid "F1 `!rec and m = 1`"
-msgstr ""
+msgstr "F1 `!rec and m = 1`"
 
 #: manual/verification.md:101
 msgid "T91"
-msgstr ""
+msgstr "T91"
 
 #: manual/verification.md:102
 msgid "F2 `!rec and m = 2`"
-msgstr ""
+msgstr "F2 `!rec and m = 2`"
 
 #: manual/verification.md:102
 msgid "T92"
-msgstr ""
+msgstr "T92"
 
 #: manual/verification.md:103
 msgid "F3 `ES(x,m,rec)`"
-msgstr ""
+msgstr "F3 `ES(x,m,rec)`"
 
 #: manual/verification.md:103
 msgid "T93"
-msgstr ""
+msgstr "T93"
 
 #: manual/verification.md:104
 msgid "F4 out of range"
-msgstr ""
+msgstr "F4 範囲外"
 
 #: manual/verification.md:104
 msgid "T94 `match binary_pow_out_of_range(...)`"
-msgstr ""
+msgstr "T94 `match binary_pow_out_of_range(...)`"
 
 #: manual/verification.md:105
 msgid "F5 `!rec` and exact and small"
-msgstr ""
+msgstr "F5 `!rec` かつ厳密かつ小さい"
 
 #: manual/verification.md:105
 msgid "T95 `if !reciprocal` at 1565, T96 `match binary_pow_exact_positive_if_small(...)` at 1566"
-msgstr ""
+msgstr "T95 `if !reciprocal`（1565）、T96 `match binary_pow_exact_positive_if_small(...)`（1566）"
 
 #: manual/verification.md:105
 msgid "granularity: the hand graph merges the guard `!rec` and the match into one test"
-msgstr ""
+msgstr "粒度：手描きグラフはガード `!rec` と match を 1 つの判定に統合している"
 
 #: manual/verification.md:106
 msgid "F6 Ziv loop"
-msgstr ""
+msgstr "F6 Ziv ループ"
 
 #: manual/verification.md:106
 msgid "the call `binary_pow_ziv` at 1571, a call and not a test"
-msgstr ""
+msgstr "1571 の呼び出し `binary_pow_ziv`。判定ではなく呼び出し"
 
 #: manual/verification.md:106
 msgid "same (the hand graph marks it as the route, not a test)"
-msgstr ""
+msgstr "同じ（手描きグラフはこれを判定ではなくルートとして記す）"
 
 #: manual/verification.md:107
 msgid "F7 Ziv gave `None`"
-msgstr ""
+msgstr "F7 Ziv が `None` を返した"
 
 #: manual/verification.md:107
 msgid "T97 `match candidate`"
-msgstr ""
+msgstr "T97 `match candidate`"
 
 #: manual/verification.md:107
 msgid "**hand graph wrong**: `binary-pown.md` section 1.2, row F7, gives line 1572; the test `match candidate` is at line 1574 of `library/src/binary/context_arithmetic.mbt` at `f403bd66` (1571-1573 is the call of `binary_pow_ziv`)"
-msgstr ""
+msgstr "**手描きグラフの誤り**：`binary-pown.md` の 1.2 節、行 F7 は 1572 行を挙げているが、判定 `match candidate` は `f403bd66` の `library/src/binary/context_arithmetic.mbt` の 1574 行にある（1571-1573 は `binary_pow_ziv` の呼び出し）"
 
 #: manual/verification.md:109
 msgid "The other 77 tests at depth 2 are in helpers the hand graph does not table (`Binary::class`, `Binary::negative`, `normalize_finite`, `binary_round_dyadic`, `Binary::mul_ctx`, ...): granularity."
-msgstr ""
+msgstr "深さ 2 の残りの 77 個の判定は、手描きグラフが表にしていない補助関数（`Binary::class`、`Binary::negative`、`normalize_finite`、`binary_round_dyadic`、`Binary::mul_ctx`、...）にある：粒度。"
 
 #: manual/verification.md:113
 msgid "`Binary::pow_nat_ctx`, depth 2"
-msgstr ""
+msgstr "`Binary::pow_nat_ctx`、深さ 2"
 
 #: manual/verification.md:117
 msgid "P1, P2"
-msgstr ""
+msgstr "P1、P2"
 
 #: manual/verification.md:117
 msgid "T1 `if exponent == 0U && !self.signaling()` at 1752, T3 `if self.class() == FpClass::NaN` at 1755"
-msgstr ""
+msgstr "T1 `if exponent == 0U && !self.signaling()`（1752）、T3 `if self.class() == FpClass::NaN`（1755）"
 
 #: manual/verification.md:118
 msgid "(P2's result)"
-msgstr ""
+msgstr "（P2 の結果）"
 
 #: manual/verification.md:118
 msgid "T9 `if self.signaling()` at 1758"
-msgstr ""
+msgstr "T9 `if self.signaling()`（1758）"
 
 #: manual/verification.md:118
 msgid "granularity (as in `pown_ctx`)"
-msgstr ""
+msgstr "粒度（`pown_ctx` と同じ）"
 
 #: manual/verification.md:119
 msgid "P3, P4 \"without the `n<0` arm\""
-msgstr ""
+msgstr "P3、P4「`n<0` のアームなし」"
 
 #: manual/verification.md:119
 msgid "T12 `match self.class()` at 1766, T14 `if negative` at 1770"
-msgstr ""
+msgstr "T12 `match self.class()`（1766）、T14 `if negative`（1770）"
 
 #: manual/verification.md:119
 msgid "same (no `n < 0` test; the sign test folded as before)"
-msgstr ""
+msgstr "同じ（`n < 0` の判定はなく、符号の判定は前と同様に畳み込まれている）"
 
 #: manual/verification.md:120
 msgid "M1, F1 to F5, F7"
-msgstr ""
+msgstr "M1、F1 から F5、F7"
 
 #: manual/verification.md:120
 msgid "T22 at 1626, T24 to T30 at 1548, 1551, 1555, 1561, 1565, 1566, 1574"
-msgstr ""
+msgstr "T22（1626）、T24 から T30（1548、1551、1555、1561、1565、1566、1574）"
 
 #: manual/verification.md:120
 msgid "same as `pown_ctx`"
-msgstr ""
+msgstr "`pown_ctx` と同じ"
 
 #: manual/verification.md:122
 msgid "Result"
-msgstr ""
+msgstr "結果"
 
 #: manual/verification.md:124
 msgid "Rows of the tables above, by class:"
-msgstr ""
+msgstr "上の表の行の分類別の数："
 
 #: manual/verification.md:126
 msgid "Same"
-msgstr ""
+msgstr "同じ"
 
 #: manual/verification.md:126
 msgid "Granularity"
-msgstr ""
+msgstr "粒度"
 
 #: manual/verification.md:126
 msgid "Hand graph wrong"
-msgstr ""
+msgstr "手描きグラフの誤り"
 
 #: manual/verification.md:128
 msgid "interval product (`multiplication_bounds`, `mul_interval_impl`)"
-msgstr ""
+msgstr "区間の積（`multiplication_bounds`、`mul_interval_impl`）"
 
 #: manual/verification.md:129
 msgid "binary power (`pown_ctx`, `pow_nat_ctx`)"
-msgstr ""
+msgstr "binary のべき乗（`pown_ctx`、`pow_nat_ctx`）"
 
 #: manual/verification.md:131
 msgid "Every test of both hand tables is found by rille, in the same order, at the same line, except where the hand graph merges, splits or folds steps on purpose, and one line of the hand graph that is off by two. rille found no test the hand graphs miss that changes the route of a class: the tests it adds are inside results (the choice of flags or sign), in bookkeeping (`for`, `Option` matches of route B), or in helpers the hand graphs end at."
-msgstr ""
+msgstr "両方の手描きの表のすべての判定を、rille は同じ順序、同じ行で見つける。例外は、手描きグラフが意図的にステップを統合、分割、または畳み込んでいる箇所と、2 行ずれている手描きグラフの 1 行である。rille は、手描きグラフが見落としていていずれかのクラスのルートを変えるような判定を見つけなかった：rille が加える判定は、結果の中（フラグや符号の選択）、記帳的な処理（ルート B の `for` と `Option` の match）、または手描きグラフが終わる先の補助関数の中にある。"
 
 #~ msgid "core API"
 #~ msgstr "core API"
