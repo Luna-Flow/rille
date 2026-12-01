@@ -203,6 +203,6 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 - Make sure the README, the CHANGELOG and the manual describe the release.
 - Run `just ready`.
 - Trigger the `publish-package` workflow with the exact `moon.mod` version.
-  Its test command runs `scripts/stamp-build-commit.sh` first, which writes
-  the published commit into `src/cmd/rille/build_commit.mbt` in the
-  workflow's checkout; never commit a stamped file.
+  Its prepare step runs `scripts/stamp-build-commit.sh` before the build,
+  which writes the published commit into `src/cmd/rille/build_commit.mbt`
+  in the workflow's checkout; never commit a stamped file.

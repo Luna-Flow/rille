@@ -36,7 +36,8 @@ the JSON document, a comment line at the top of the other formats.
 - The commit cannot be in the source of that commit. `build_commit.mbt`
   holds `None` in the repository, and the output says `commit unknown: not
   embedded: built from a source checkout`. The publish workflow runs
-  `scripts/stamp-build-commit.sh` before the tests and `moon publish`: the
+  `scripts/stamp-build-commit.sh` right after checkout (its prepare step),
+  before build, check, tests and `moon publish`: the
   script refuses a working tree with changes and writes the checkout's
   commit into the file, so a published version names the commit it was
   published from. A test checks that a stamped commit is the checkout's

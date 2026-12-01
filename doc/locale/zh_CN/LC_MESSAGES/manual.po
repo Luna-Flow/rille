@@ -540,18 +540,18 @@ msgid "The version is a constant of the source, `rille_version`; a test reads `m
 msgstr ""
 
 #: manual/design/cmd/rille.md:36
-msgid "The commit cannot be in the source of that commit. `build_commit.mbt` holds `None` in the repository, and the output says `commit unknown: not embedded: built from a source checkout`. The publish workflow runs `scripts/stamp-build-commit.sh` before the tests and `moon publish`: the script refuses a working tree with changes and writes the checkout's commit into the file, so a published version names the commit it was published from. A test checks that a stamped commit is the checkout's `HEAD`, so a stamped file committed by mistake fails at the next commit. moon has no build-time hook that a registry build would also run."
+msgid "The commit cannot be in the source of that commit. `build_commit.mbt` holds `None` in the repository, and the output says `commit unknown: not embedded: built from a source checkout`. The publish workflow runs `scripts/stamp-build-commit.sh` right after checkout (its prepare step), before build, check, tests and `moon publish`: the script refuses a working tree with changes and writes the checkout's commit into the file, so a published version names the commit it was published from. A test checks that a stamped commit is the checkout's `HEAD`, so a stamped file committed by mistake fails at the next commit. moon has no build-time hook that a registry build would also run."
 msgstr ""
 
-#: manual/design/cmd/rille.md:45
+#: manual/design/cmd/rille.md:46
 msgid "The module's commit is read from git's files at the module root or the nearest directory above it that has a `.git` (`.git` directory or `gitdir:` file of a worktree, `HEAD`, loose refs, `commondir`, `packed-refs`); git is not run. The search stops at the first `.git` whose reading is denied: under a sandbox policy that allows only the module, that is the checkout's own `.git`, the output says it is denied, and the sandbox reports one blocked read instead of one per directory up to `/`. The commit is `HEAD`'s: changes in the working tree are not seen."
 msgstr ""
 
-#: manual/design/cmd/rille.md:54
+#: manual/design/cmd/rille.md:55
 msgid "The graph records the target its files were chosen for, since the same entry can have different graphs on different targets."
 msgstr ""
 
-#: manual/design/cmd/rille.md:57
+#: manual/design/cmd/rille.md:58
 #: manual/design/config.md:26
 #: manual/design/graph.md:65
 #: manual/design/render.md:36
@@ -562,7 +562,7 @@ msgstr ""
 msgid "Boundaries"
 msgstr "边界"
 
-#: manual/design/cmd/rille.md:59
+#: manual/design/cmd/rille.md:60
 msgid "The executable reads files through `moonbitlang/x/fs`, which has an implementation for every backend: it builds and runs on native, wasm, wasm-gc and js, and its tests run on each. On the linear-memory wasm backend it runs under `moonrun --policy` (and, once published, `moonx --experimental-policy`), which denies every host access the policy does not name; rille needs read access to the module and nothing else. Node.js passes its own path and the script's before the arguments, so the js build drops two leading arguments and the others one (`program_args_js.mbt`, `program_args.mbt`)."
 msgstr "可执行程序通过 `moonbitlang/x/fs` 读取文件，该包为每个后端都提供了实现：它可在 native、wasm、wasm-gc 和 js 上构建并运行，其测试也在每个目标上运行。在线性内存 wasm 后端上，它在 `moonrun --policy` 下运行（发布后也可在 `moonx --experimental-policy` 下运行），策略未列出的一切宿主访问都被拒绝；rille 只需要对模块的读权限。Node.js 会在参数之前传入它自身的路径和脚本的路径，因此 js 构建去掉两个前导参数，其他目标去掉一个（`program_args_js.mbt`、`program_args.mbt`）。"
 
