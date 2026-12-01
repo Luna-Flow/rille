@@ -906,6 +906,11 @@ msgid "The walk reads syntax only; what `resolve` cannot resolve stays a call no
 msgstr ""
 
 #: manual/index.md:1
+#: manual/verification.md:39
+#: manual/verification.md:62
+#: manual/verification.md:78
+#: manual/verification.md:98
+#: manual/verification.md:115
 msgid "rille"
 msgstr ""
 
@@ -1178,40 +1183,48 @@ msgid "[design](design/cmd/rille.md)"
 msgstr "[設計](design/core.md)"
 
 #: manual/index.md:60
+msgid "Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating."
+msgstr ""
+
+#: manual/index.md:63
 msgid "Exported items"
 msgstr ""
 
-#: manual/index.md:76
+#: manual/index.md:79
 msgid "Where to read next"
 msgstr "次に読むもの"
 
-#: manual/index.md:78
+#: manual/index.md:81
 #, fuzzy
 #| msgid "To draw a graph: the [tutorial](tutorial/core.md)."
 msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr "パッケージが初めての方：[チュートリアル](tutorial/core.md)を読んでください。"
 
-#: manual/index.md:79
+#: manual/index.md:82
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md)."
 msgstr ""
 
-#: manual/index.md:81
+#: manual/index.md:84
 msgid "To draw a function in a program: the [walk tutorial](tutorial/walk.md)."
 msgstr ""
 
-#: manual/index.md:82
+#: manual/index.md:85
 msgid "To see which calls rille follows: the [resolve design](design/resolve.md)."
 msgstr ""
 
-#: manual/index.md:83
+#: manual/index.md:86
+msgid "To see how rille was checked against hand-drawn graphs: the [verification](verification.md)."
+msgstr ""
+
+#: manual/index.md:88
 msgid "To run the tool: the [command line](tutorial/cmd/rille.md)."
 msgstr ""
 
-#: manual/index.md:85
+#: manual/index.md:90
 msgid "Validation"
 msgstr "検証"
 
-#: manual/index.md:92
+#: manual/index.md:97
 msgid "`just ready` runs these together with formatting, `moon info` and coverage."
 msgstr "`just ready` は、フォーマット、`moon info`、カバレッジと合わせてこれらを実行します。"
 
@@ -1607,6 +1620,658 @@ msgstr ""
 
 #: manual/tutorial/walk.md:51
 msgid "The [design](../design/walk.md) lists what becomes a node and the order of nodes."
+msgstr ""
+
+#: manual/verification.md:1
+msgid "Verification against hand-drawn graphs"
+msgstr ""
+
+#: manual/verification.md:3
+msgid "rille v0 was accepted against two decision graphs of floating that were drawn by hand before rille existed: the interval product and the binary integer power. The hand graphs share no code with rille, so they are an independent oracle for the order and the lines of the tests rille finds. This page records the comparison and classifies every difference."
+msgstr ""
+
+#: manual/verification.md:9
+msgid "Method"
+msgstr ""
+
+#: manual/verification.md:11
+msgid "Source: floating at commit `f403bd66`, the commit both hand graphs read, taken read-only with `git archive` (floating's `main` has since moved lines). Module root: the archive's `library` directory."
+msgstr ""
+
+#: manual/verification.md:14
+msgid "rille: `main` at `a910661`, native release build."
+msgstr ""
+
+#: manual/verification.md:15
+msgid "Hand graphs: `interval-mul.md` section 1.2 and `binary-pown.md` section 1.2, in floating's plan directory (`.tmp/plan-0.12/route-review/graph/`)."
+msgstr ""
+
+#: manual/verification.md:17
+msgid "Commands, with `R` the rille executable and `M` the module root:"
+msgstr ""
+
+#: manual/verification.md:27
+msgid "Each difference is classified as one of:"
+msgstr ""
+
+#: manual/verification.md:29
+#: manual/verification.md:39
+#: manual/verification.md:62
+#: manual/verification.md:78
+#: manual/verification.md:98
+#: manual/verification.md:115
+msgid "Class"
+msgstr ""
+
+#: manual/verification.md:29
+msgid "Meaning"
+msgstr ""
+
+#: manual/verification.md:31
+#: manual/verification.md:126
+msgid "rille wrong"
+msgstr ""
+
+#: manual/verification.md:31
+msgid "rille misses a test, adds one that is not there, or gets the order or line wrong"
+msgstr ""
+
+#: manual/verification.md:32
+msgid "hand graph wrong"
+msgstr ""
+
+#: manual/verification.md:32
+msgid "the hand graph names a line or a test that the source does not have"
+msgstr ""
+
+#: manual/verification.md:33
+#: manual/verification.md:68
+#: manual/verification.md:71
+msgid "granularity"
+msgstr ""
+
+#: manual/verification.md:33
+msgid "both are right and describe the same flow at different grain: the hand graph merges, splits or leaves out a step on purpose"
+msgstr ""
+
+#: manual/verification.md:35
+msgid "Interval product"
+msgstr ""
+
+#: manual/verification.md:37
+msgid "`multiplication_bounds`, depth 0"
+msgstr ""
+
+#: manual/verification.md:39
+#: manual/verification.md:78
+msgid "Hand (section 1.2)"
+msgstr ""
+
+#: manual/verification.md:39
+#: manual/verification.md:78
+#: manual/verification.md:98
+msgid "Hand line"
+msgstr ""
+
+#: manual/verification.md:39
+#: manual/verification.md:78
+#: manual/verification.md:98
+msgid "rille line"
+msgstr ""
+
+#: manual/verification.md:41
+msgid "T1 all four bounds finite"
+msgstr ""
+
+#: manual/verification.md:41
+msgid "T1 `if a.is_common_interval() && b.is_common_interval()`"
+msgstr ""
+
+#: manual/verification.md:41
+#: manual/verification.md:42
+#: manual/verification.md:43
+#: manual/verification.md:44
+#: manual/verification.md:45
+#: manual/verification.md:46
+#: manual/verification.md:47
+#: manual/verification.md:48
+#: manual/verification.md:49
+#: manual/verification.md:80
+#: manual/verification.md:81
+#: manual/verification.md:87
+#: manual/verification.md:88
+#: manual/verification.md:89
+#: manual/verification.md:90
+#: manual/verification.md:91
+#: manual/verification.md:100
+#: manual/verification.md:101
+#: manual/verification.md:102
+#: manual/verification.md:103
+#: manual/verification.md:104
+#: manual/verification.md:117
+msgid "same"
+msgstr ""
+
+#: manual/verification.md:42
+msgid "T2 `nn(a) and nn(b)`"
+msgstr ""
+
+#: manual/verification.md:42
+msgid "T2 `if a_nonnegative && b_nonnegative`"
+msgstr ""
+
+#: manual/verification.md:43
+msgid "T3 `np(a) and np(b)`"
+msgstr ""
+
+#: manual/verification.md:43
+msgid "T3"
+msgstr ""
+
+#: manual/verification.md:44
+msgid "T4 `nn(a) and np(b)`"
+msgstr ""
+
+#: manual/verification.md:44
+msgid "T4"
+msgstr ""
+
+#: manual/verification.md:45
+msgid "T5 `np(a) and nn(b)`"
+msgstr ""
+
+#: manual/verification.md:45
+msgid "T5"
+msgstr ""
+
+#: manual/verification.md:46
+msgid "T6 `st(a) and nn(b) and not z(b)`"
+msgstr ""
+
+#: manual/verification.md:46
+msgid "T6"
+msgstr ""
+
+#: manual/verification.md:47
+msgid "T7 `st(a) and np(b) and not z(b)`"
+msgstr ""
+
+#: manual/verification.md:47
+msgid "T7"
+msgstr ""
+
+#: manual/verification.md:48
+msgid "T8 `st(b) and nn(a) and not z(a)`"
+msgstr ""
+
+#: manual/verification.md:48
+msgid "T8"
+msgstr ""
+
+#: manual/verification.md:49
+msgid "T9 `st(b) and np(a) and not z(a)`"
+msgstr ""
+
+#: manual/verification.md:49
+msgid "T9"
+msgstr ""
+
+#: manual/verification.md:50
+msgid "T10 (fallback), four corners"
+msgstr ""
+
+#: manual/verification.md:50
+msgid "no test: the calls of the fallback follow T9"
+msgstr ""
+
+#: manual/verification.md:50
+msgid "granularity: T10 is a terminal, not a test"
+msgstr ""
+
+#: manual/verification.md:51
+msgid "route B (1.2.2)"
+msgstr ""
+
+#: manual/verification.md:51
+msgid "T10 `for corner in corners`, T11 `match lower`, T12 `match upper`"
+msgstr ""
+
+#: manual/verification.md:51
+msgid "granularity: the hand graph treats route B as one route; rille lists the loop and the two `Option` matches that accumulate its bounds"
+msgstr ""
+
+#: manual/verification.md:53
+msgid "The derived predicates at 758-761 and 828-831 are `let` bindings, not tests; rille shows them as the calls they make (`is_zero`, `signum`) without a test number, as the hand graph does (\"computed here and not before\")."
+msgstr ""
+
+#: manual/verification.md:58
+msgid "`mul_interval_impl`, depth 2"
+msgstr ""
+
+#: manual/verification.md:60
+msgid "rille gives 69 tests. In order, by the function they are in:"
+msgstr ""
+
+#: manual/verification.md:62
+msgid "Function"
+msgstr ""
+
+#: manual/verification.md:62
+#: manual/verification.md:98
+#: manual/verification.md:115
+msgid "Hand"
+msgstr ""
+
+#: manual/verification.md:64
+msgid "T1 `if a.is_empty() \\|\\| b.is_empty()`, 947"
+msgstr ""
+
+#: manual/verification.md:64
+msgid "T0 `a = empty or b = empty`, 946-948"
+msgstr ""
+
+#: manual/verification.md:64
+msgid "same (the hand graph gives the range of the `if`)"
+msgstr ""
+
+#: manual/verification.md:65
+msgid "T2 `match precision_error(precision)`, 87"
+msgstr ""
+
+#: manual/verification.md:65
+msgid "`checked_precision` (in `empty_interval`, the empty result)"
+msgstr ""
+
+#: manual/verification.md:65
+msgid "not listed"
+msgstr ""
+
+#: manual/verification.md:65
+msgid "granularity: the hand graph stops at the result's constructor"
+msgstr ""
+
+#: manual/verification.md:66
+msgid "T3, T4, T9, T14, T19, T24, T29, T34, T39 at 757, 762, 778, 794, 810, 832, 848, 864, 880"
+msgstr ""
+
+#: manual/verification.md:66
+msgid "T1 to T9"
+msgstr ""
+
+#: manual/verification.md:66
+msgid "same tests, same order"
+msgstr ""
+
+#: manual/verification.md:67
+msgid "T5 to T8 and the other 655/658 pairs: 40 tests, two for each of the 20 calls"
+msgstr ""
+
+#: manual/verification.md:67
+msgid "`mulc(u,v,dir)`: \"0 if u = 0 or v = 0, +-inf if one is infinite, else one directed `mul_ctx`\""
+msgstr ""
+
+#: manual/verification.md:67
+msgid "granularity: the hand graph states the two tests of `extended_mul` once in its notation; rille expands each call"
+msgstr ""
+
+#: manual/verification.md:68
+msgid "T52, T53 at 619, 628"
+msgstr ""
+
+#: manual/verification.md:68
+msgid "`bin_min`, `bin_max` of the fallback"
+msgstr ""
+
+#: manual/verification.md:68
+msgid "\"min(...)\", \"max(...)\""
+msgstr ""
+
+#: manual/verification.md:69
+msgid "T54 `for corner in corners`, 929; T58, T60 at 932, 936"
+msgstr ""
+
+#: manual/verification.md:69
+msgid "`multiplication_bounds`, route B"
+msgstr ""
+
+#: manual/verification.md:69
+msgid "route B"
+msgstr ""
+
+#: manual/verification.md:69
+msgid "granularity (as above)"
+msgstr ""
+
+#: manual/verification.md:70
+msgid "T55 to T57 at 675, 689, 691"
+msgstr ""
+
+#: manual/verification.md:70
+msgid "1.2.2: \"zero or infinity -> `extended_mul` ...; else one coefficient product, the exponent sum saturated at +-2^31\""
+msgstr ""
+
+#: manual/verification.md:70
+msgid "same tests (the zero-or-infinity test, then the two saturation tests), in the hand graph's words"
+msgstr ""
+
+#: manual/verification.md:71
+msgid "T59, T61"
+msgstr ""
+
+#: manual/verification.md:71
+msgid "`bin_min`, `bin_max` of route B"
+msgstr ""
+
+#: manual/verification.md:71
+msgid "\"min of the four down values\", \"max of the four up values\""
+msgstr ""
+
+#: manual/verification.md:72
+msgid "T62 to T69 at 113, 87, 314-348"
+msgstr ""
+
+#: manual/verification.md:72
+msgid "`store_interval`'s helpers (`validate_interval`, `lower_round_bound`, `upper_round_bound`)"
+msgstr ""
+
+#: manual/verification.md:72
+msgid "the terminal `store_interval`"
+msgstr ""
+
+#: manual/verification.md:72
+msgid "granularity: the hand graph ends at `store_interval`"
+msgstr ""
+
+#: manual/verification.md:74
+msgid "Binary integer power"
+msgstr ""
+
+#: manual/verification.md:76
+msgid "`Binary::pown_ctx`, depth 0"
+msgstr ""
+
+#: manual/verification.md:80
+msgid "P1 `n = 0 and x is not sNaN`"
+msgstr ""
+
+#: manual/verification.md:80
+msgid "T1 `if exponent == 0 && !self.signaling()`"
+msgstr ""
+
+#: manual/verification.md:81
+msgid "P2 `x` is NaN"
+msgstr ""
+
+#: manual/verification.md:81
+msgid "T2 `if self.class() == FpClass::NaN`"
+msgstr ""
+
+#: manual/verification.md:82
+msgid "(inside P2's result: \"invalid if sNaN\")"
+msgstr ""
+
+#: manual/verification.md:82
+msgid "T3 `if self.signaling()`"
+msgstr ""
+
+#: manual/verification.md:82
+msgid "granularity: the hand graph folds the choice of flags into P2's result"
+msgstr ""
+
+#: manual/verification.md:83
+msgid "P3 `x` infinite"
+msgstr ""
+
+#: manual/verification.md:83
+msgid "T4 `match self.class()` at 1680, arm `FpClass::Infinity` at 1681"
+msgstr ""
+
+#: manual/verification.md:83
+msgid "granularity: the hand graph lists the arms as tests; rille lists the `match` as the test and its arms as nodes under it"
+msgstr ""
+
+#: manual/verification.md:84
+msgid "(inside P3's result: `0` if `n<0` else `inf`, sign)"
+msgstr ""
+
+#: manual/verification.md:84
+msgid "T5 `if exponent < 0`, T6 `if negative`"
+msgstr ""
+
+#: manual/verification.md:84
+msgid "granularity: folded into P3's result"
+msgstr ""
+
+#: manual/verification.md:85
+msgid "P4 `x = 0`"
+msgstr ""
+
+#: manual/verification.md:85
+msgid "arm `FpClass::Finite if self.is_zero()` of T4"
+msgstr ""
+
+#: manual/verification.md:85
+msgid "granularity (as P3)"
+msgstr ""
+
+#: manual/verification.md:86
+msgid "(inside P4's result)"
+msgstr ""
+
+#: manual/verification.md:86
+msgid "T7 `if exponent < 0`, T8 `if negative`"
+msgstr ""
+
+#: manual/verification.md:86
+msgid "granularity: folded into P4's result"
+msgstr ""
+
+#: manual/verification.md:87
+msgid "P5 `n = 1`"
+msgstr ""
+
+#: manual/verification.md:87
+msgid "T9 `if exponent == 1`"
+msgstr ""
+
+#: manual/verification.md:88
+msgid "P6 `n = 2`"
+msgstr ""
+
+#: manual/verification.md:88
+msgid "T10 `if exponent == 2`"
+msgstr ""
+
+#: manual/verification.md:89
+msgid "P7 `ES(x,m,rec)`"
+msgstr ""
+
+#: manual/verification.md:89
+msgid "T11 `if binary_pow_should_use_exact_fast(...)`"
+msgstr ""
+
+#: manual/verification.md:90
+msgid "P8 `cb = 1`"
+msgstr ""
+
+#: manual/verification.md:90
+msgid "T12 `if binary_pow_is_power_of_two(self)`"
+msgstr ""
+
+#: manual/verification.md:91
+msgid "(call) `binary_pow_magnitude_with_stats`"
+msgstr ""
+
+#: manual/verification.md:91
+msgid "call at 1734, not followed at depth 0"
+msgstr ""
+
+#: manual/verification.md:93
+msgid "`Binary::pown_ctx`, depth 2: the back end"
+msgstr ""
+
+#: manual/verification.md:95
+msgid "rille gives 97 tests; the tests of the functions the hand graph tables are, in order:"
+msgstr ""
+
+#: manual/verification.md:100
+msgid "M1 `cb = 1`"
+msgstr ""
+
+#: manual/verification.md:100
+msgid "T89 `if binary_pow_is_power_of_two(base)`"
+msgstr ""
+
+#: manual/verification.md:101
+msgid "F1 `!rec and m = 1`"
+msgstr ""
+
+#: manual/verification.md:101
+msgid "T91"
+msgstr ""
+
+#: manual/verification.md:102
+msgid "F2 `!rec and m = 2`"
+msgstr ""
+
+#: manual/verification.md:102
+msgid "T92"
+msgstr ""
+
+#: manual/verification.md:103
+msgid "F3 `ES(x,m,rec)`"
+msgstr ""
+
+#: manual/verification.md:103
+msgid "T93"
+msgstr ""
+
+#: manual/verification.md:104
+msgid "F4 out of range"
+msgstr ""
+
+#: manual/verification.md:104
+msgid "T94 `match binary_pow_out_of_range(...)`"
+msgstr ""
+
+#: manual/verification.md:105
+msgid "F5 `!rec` and exact and small"
+msgstr ""
+
+#: manual/verification.md:105
+msgid "T95 `if !reciprocal` at 1565, T96 `match binary_pow_exact_positive_if_small(...)` at 1566"
+msgstr ""
+
+#: manual/verification.md:105
+msgid "granularity: the hand graph merges the guard `!rec` and the match into one test"
+msgstr ""
+
+#: manual/verification.md:106
+msgid "F6 Ziv loop"
+msgstr ""
+
+#: manual/verification.md:106
+msgid "the call `binary_pow_ziv` at 1571, a call and not a test"
+msgstr ""
+
+#: manual/verification.md:106
+msgid "same (the hand graph marks it as the route, not a test)"
+msgstr ""
+
+#: manual/verification.md:107
+msgid "F7 Ziv gave `None`"
+msgstr ""
+
+#: manual/verification.md:107
+msgid "T97 `match candidate`"
+msgstr ""
+
+#: manual/verification.md:107
+msgid "**hand graph wrong**: `binary-pown.md` section 1.2, row F7, gives line 1572; the test `match candidate` is at line 1574 of `library/src/binary/context_arithmetic.mbt` at `f403bd66` (1571-1573 is the call of `binary_pow_ziv`)"
+msgstr ""
+
+#: manual/verification.md:109
+msgid "The other 77 tests at depth 2 are in helpers the hand graph does not table (`Binary::class`, `Binary::negative`, `normalize_finite`, `binary_round_dyadic`, `Binary::mul_ctx`, ...): granularity."
+msgstr ""
+
+#: manual/verification.md:113
+msgid "`Binary::pow_nat_ctx`, depth 2"
+msgstr ""
+
+#: manual/verification.md:117
+msgid "P1, P2"
+msgstr ""
+
+#: manual/verification.md:117
+msgid "T1 `if exponent == 0U && !self.signaling()` at 1752, T3 `if self.class() == FpClass::NaN` at 1755"
+msgstr ""
+
+#: manual/verification.md:118
+msgid "(P2's result)"
+msgstr ""
+
+#: manual/verification.md:118
+msgid "T9 `if self.signaling()` at 1758"
+msgstr ""
+
+#: manual/verification.md:118
+msgid "granularity (as in `pown_ctx`)"
+msgstr ""
+
+#: manual/verification.md:119
+msgid "P3, P4 \"without the `n<0` arm\""
+msgstr ""
+
+#: manual/verification.md:119
+msgid "T12 `match self.class()` at 1766, T14 `if negative` at 1770"
+msgstr ""
+
+#: manual/verification.md:119
+msgid "same (no `n < 0` test; the sign test folded as before)"
+msgstr ""
+
+#: manual/verification.md:120
+msgid "M1, F1 to F5, F7"
+msgstr ""
+
+#: manual/verification.md:120
+msgid "T22 at 1626, T24 to T30 at 1548, 1551, 1555, 1561, 1565, 1566, 1574"
+msgstr ""
+
+#: manual/verification.md:120
+msgid "same as `pown_ctx`"
+msgstr ""
+
+#: manual/verification.md:122
+msgid "Result"
+msgstr ""
+
+#: manual/verification.md:124
+msgid "Rows of the tables above, by class:"
+msgstr ""
+
+#: manual/verification.md:126
+msgid "Same"
+msgstr ""
+
+#: manual/verification.md:126
+msgid "Granularity"
+msgstr ""
+
+#: manual/verification.md:126
+msgid "Hand graph wrong"
+msgstr ""
+
+#: manual/verification.md:128
+msgid "interval product (`multiplication_bounds`, `mul_interval_impl`)"
+msgstr ""
+
+#: manual/verification.md:129
+msgid "binary power (`pown_ctx`, `pow_nat_ctx`)"
+msgstr ""
+
+#: manual/verification.md:131
+msgid "Every test of both hand tables is found by rille, in the same order, at the same line, except where the hand graph merges, splits or folds steps on purpose, and one line of the hand graph that is off by two. rille found no test the hand graphs miss that changes the route of a class: the tests it adds are inside results (the choice of flags or sign), in bookkeeping (`for`, `Option` matches of route B), or in helpers the hand graphs end at."
 msgstr ""
 
 #~ msgid "core API"

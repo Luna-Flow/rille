@@ -39,3 +39,7 @@ All notable changes to this repository are recorded here. The format follows
 - `walk` and `resolve` make each decision once per path (found by drawing
   rille's own graphs); `resolve::Resolver::defines` is removed, the walk
   decides an exit only for a name with no definition.
+- Manual: the verification of v0 against the hand-drawn decision graphs of
+  floating's interval product and binary power (every difference
+  classified); README: what v0 does and does not do, the calls that stay
+  unresolved, the JSON schema, and rille's graph of its own `Walker::call`.

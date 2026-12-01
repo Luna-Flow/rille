@@ -57,6 +57,9 @@ prints.
 | `render`: text, Mermaid and DOT | [tutorial](tutorial/render.md) | [API](api/render.md) | [design](design/render.md) |
 | `cmd/rille`: the command line | [tutorial](tutorial/cmd/rille.md) | [API](api/cmd/rille.md) | [design](design/cmd/rille.md) |
 
+Guide: [verification against hand-drawn graphs](verification.md), the
+acceptance of v0 on two decision graphs of floating.
+
 ## Exported items
 
 - `source`: `SourceFile`, `Span`
@@ -80,6 +83,8 @@ prints.
   [graph design](design/graph.md).
 - To draw a function in a program: the [walk tutorial](tutorial/walk.md).
 - To see which calls rille follows: the [resolve design](design/resolve.md).
+- To see how rille was checked against hand-drawn graphs: the
+  [verification](verification.md).
 - To run the tool: the [command line](tutorial/cmd/rille.md).
 
 ## Validation
