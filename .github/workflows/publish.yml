@@ -63,4 +63,9 @@ jobs:
           mkdir -p "$HOME/.moon"
           trap 'rm -f "$HOME/.moon/credentials.json"' EXIT
           printf '%s' "$SECRET" > "$HOME/.moon/credentials.json"
-          moon publish --frozen
+          # `moon publish` checks the packaged zip again after extracting it; with
+          # `--frozen` that check may not install the dependencies into the empty
+          # extracted directory and fails. The build, check and test steps above
+          # keep `--frozen`; the dry run validates against the registry first.
+          moon publish --dry-run
+          moon publish
