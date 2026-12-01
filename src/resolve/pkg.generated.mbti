@@ -1,0 +1,60 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/resolve"
+
+import {
+  "Luna-Flow/rille/graph",
+  "Luna-Flow/rille/source",
+  "Luna-Flow/rille/syntax",
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Definition {
+  key : @graph.FnKey
+  home : String
+  params : Array[@syntax.Binder]
+  body : @syntax.Body
+  span : @source.Span
+  target : @graph.TargetChoice
+}
+
+#derive(@debug.Debug)
+pub(all) struct PackageSource {
+  path : String
+  files : Array[@source.SourceFile]
+  imports : Map[String, String]
+  unknown_target_files : Array[String]
+}
+
+pub struct Resolver {
+  // private fields
+}
+pub fn Resolver::defines(Self, home~ : String, name~ : String) -> Bool
+pub fn Resolver::field_type(Self, WrittenType, field~ : String) -> WrittenType?
+pub fn Resolver::file_target(Self, file~ : String) -> @graph.TargetChoice
+pub fn Resolver::function(Self, home~ : String, name~ : String) -> Result[Definition, @graph.Unresolved]
+pub fn Resolver::methods_named(Self, home~ : String, method_name~ : String) -> Array[@graph.FnKey]
+pub fn Resolver::module_name(Self) -> String
+pub fn Resolver::new(Workspace) -> Self
+pub fn Resolver::qualified(Self, home~ : String, package_alias~ : String, name~ : String) -> Result[Definition, @graph.Unresolved]
+pub fn Resolver::type_method(Self, WrittenType, method_name~ : String) -> Result[Definition, @graph.Unresolved]
+
+pub(all) struct Workspace {
+  module_name : String
+  load : (String) -> PackageSource?
+}
+
+#derive(Eq, @debug.Debug)
+pub struct WrittenType {
+  home : String
+  name : @syntax.TypeName
+}
+pub fn WrittenType::new(home~ : String, name~ : @syntax.TypeName) -> Self
+
+// Type aliases
+
+// Traits

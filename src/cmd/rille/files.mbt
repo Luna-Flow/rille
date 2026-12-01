@@ -29,3 +29,71 @@ fn read_text(path : String) -> String? {
     _ => None
   }
 }
+
+///|
+/// The `.mbt` files directly in `dir` (not below), sorted by name.
+fn mbt_files_in(dir : String) -> Array[String] {
+  let out = []
+  let entries = @fs.read_dir(dir) catch { _ => return out }
+  for name in entries {
+    if name.has_suffix(".mbt") {
+      out.push(name)
+    }
+  }
+  out.sort()
+  out
+}
+
+///|
+/// The workspace of the module at `root`: a package is read from disk the
+/// first time the resolver asks for it. Files are named relative to `root`.
+fn module_workspace(
+  root : String,
+  target : String,
+) -> @resolve.Workspace raise @config.ConfigError {
+  let moon_mod = read_text(root + "/moon.mod").unwrap_or("")
+  let info = @config.module_info(moon_mod)
+  let name = info.name
+  let source_prefix = if info.source_dir == "" {
+    ""
+  } else {
+    info.source_dir + "/"
+  }
+  let load = (path : String) => {
+    let rel = if path == name {
+      ""
+    } else if path.has_prefix(name + "/") {
+      path.clamped_view(start=name.length() + 1).to_owned()
+    } else {
+      return None
+    }
+    let shown_dir = if rel == "" {
+      source_prefix
+    } else {
+      source_prefix + rel + "/"
+    }
+    let dir = root + "/" + shown_dir
+    guard read_text(dir + "moon.pkg") is Some(moon_pkg) else { return None }
+    let config = @config.package_config(moon_pkg) catch { _ => return None }
+    let files = []
+    for file in mbt_files_in(dir) {
+      if @config.is_code_file(file) && config.includes(file, target) {
+        match read_text(dir + file) {
+          Some(text) =>
+            files.push(@source.SourceFile::{ path: shown_dir + file, text, })
+          None => ()
+        }
+      }
+    }
+    let unknown_target_files = config.unknown_targets.map(file => {
+      shown_dir + file
+    })
+    Some(@resolve.PackageSource::{
+      path,
+      files,
+      imports: config.imports,
+      unknown_target_files,
+    })
+  }
+  { module_name: name, load, }
+}

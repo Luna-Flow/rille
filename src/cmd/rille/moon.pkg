@@ -1,12 +1,12 @@
 import {
+  "Luna-Flow/rille/source",
   "Luna-Flow/rille/syntax",
+  "Luna-Flow/rille/config",
+  "Luna-Flow/rille/resolve",
+  "Luna-Flow/rille/walk",
   "moonbitlang/core/env",
   "moonbitlang/x/fs",
 }
-
-import {
-  "Luna-Flow/rille/source",
-} for "wbtest"
 
 pkgtype(kind: "executable")
 

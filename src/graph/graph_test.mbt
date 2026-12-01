@@ -20,7 +20,7 @@ fn sample() -> @graph.Graph raise @graph.GraphError {
   let call = b.add(
     test_if,
     Then,
-    Call(callee="g", resolution=Expanded(g)),
+    Call(callee="g", resolution=Expanded(g), target=Known),
     span(2),
   )
   let body = b.add(call, Call, Function(g), span(5))
@@ -220,7 +220,7 @@ test "kinds, resolutions and reasons in json" {
     Raise(value="e"),
     Abort(args="\"m\""),
     Panic,
-    Call(callee="g", resolution=Local(name="g")),
+    Call(callee="g", resolution=Local(name="g"), target=Known),
     Closure(text="fn"),
   ]
   inspect(
@@ -273,4 +273,41 @@ test "kinds, resolutions and reasons in json" {
       #|extern_stub: m::T::m is an extern stub
     ),
   )
+}
+
+///|
+// oracle: A (hand-written JSON of one marked call)
+test "a call into a file of unknown target condition" {
+  let key = @graph.FnKey::new("m", "g")
+  let span : @source.Span = {
+    file: "a.mbt",
+    start_line: 2,
+    start_col: 3,
+    end_line: 2,
+    end_col: 6,
+  }
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=0,
+    root=@graph.FnKey::new("m", "f"),
+    span~,
+  )
+  let call = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=DepthLimit(key), target=Unknown(file="b.mbt")),
+    span,
+  )
+  json_inspect(b.finish().node(call).unwrap(), content={
+    "id": "m::f/body0",
+    "site": "m::f#body0",
+    "kind": "call",
+    "callee": "g",
+    "resolution": { "status": "depth_limit", "target": "m::g" },
+    "target_unknown": "b.mbt",
+    "span": { "file": "a.mbt", "start": [2, 3], "end": [2, 6] },
+    "edges": [],
+  })
 }

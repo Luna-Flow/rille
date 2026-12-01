@@ -16,9 +16,12 @@ msgid "cmd/rille API"
 msgstr ""
 
 #: manual/api/cmd/rille.md:3
+#: manual/api/config.md:3
 #: manual/api/graph.md:3
+#: manual/api/resolve.md:3
 #: manual/api/source.md:3
 #: manual/api/syntax.md:3
+#: manual/api/walk.md:3
 msgid "Purpose"
 msgstr "目的"
 
@@ -27,9 +30,12 @@ msgid "`cmd/rille` is the executable: it reads arguments and files, calls the la
 msgstr ""
 
 #: manual/api/cmd/rille.md:9
+#: manual/api/config.md:10
 #: manual/api/graph.md:11
+#: manual/api/resolve.md:9
 #: manual/api/source.md:10
 #: manual/api/syntax.md:12
+#: manual/api/walk.md:9
 msgid "Importing"
 msgstr "インポート"
 
@@ -50,14 +56,51 @@ msgid "`parse` reads every `.mbt` file below the directories, parses each with [
 msgstr ""
 
 #: manual/api/cmd/rille.md:40
-msgid "`graph` is parsed and echoed; drawing comes with the walker."
+msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md). Spans name files relative to the module root (`src/interval/interval.mbt`). The other formats come with the renderers."
 msgstr ""
 
-#: manual/api/cmd/rille.md:42
-#: manual/api/graph.md:295
+#: manual/api/cmd/rille.md:47
+#: manual/api/config.md:100
+#: manual/api/graph.md:312
+#: manual/api/resolve.md:131
 #: manual/api/source.md:64
-#: manual/api/syntax.md:49
+#: manual/api/syntax.md:206
+#: manual/api/walk.md:62
 msgid "Complete public interface"
+msgstr ""
+
+#: manual/api/config.md:1
+msgid "config API"
+msgstr ""
+
+#: manual/api/config.md:5
+msgid "`config` reads the parts of `moon.mod` and `moon.pkg` that rille needs, with `moonbitlang/moon_config`, and gives them in rille's own types: the module name and source directory, a package's imports, and which files a target compiles."
+msgstr ""
+
+#: manual/api/config.md:18
+msgid "Module"
+msgstr ""
+
+#: manual/api/config.md:30
+msgid "The `name` and `source` of a `moon.mod` text; `source_dir` is `\"\"` when not written. Raises `Syntax` when the text does not parse and `NoModuleName` when it has no `name`."
+msgstr ""
+
+#: manual/api/config.md:34
+#: manual/index.md:31
+#: manual/index.md:48
+msgid "Package"
+msgstr "パッケージ"
+
+#: manual/api/config.md:48
+msgid "`imports` maps each alias (without `@`) of the normal imports to its full path; an import without an alias gets the last segment of its path. Test and whitebox imports are left out. `targets` holds the conditions of `options(targets: ...)`; `unknown_targets` lists, sorted, the files whose condition has a form rille does not understand. `includes(file, target)` tells whether `file` is compiled for `target`; a file without a condition, or with one in `unknown_targets`, always is."
+msgstr ""
+
+#: manual/api/config.md:79
+msgid "`[\"js\"]` is `Any([Target(\"js\")])`, `[\"not\", \"js\"]` is `Not([...])`, `[\"and\", ...]` is `All`, `[\"or\", ...]` is `Any`. A condition of another form is recorded in `unknown_targets` instead."
+msgstr ""
+
+#: manual/api/config.md:89
+msgid "True for a `.mbt` name not ending in `_test.mbt` or `_wbtest.mbt`."
 msgstr ""
 
 #: manual/api/graph.md:1
@@ -121,43 +164,87 @@ msgid "`Expanded`: the callee's body is the child under the `call` edge. `BackEd
 msgstr ""
 
 #: manual/api/graph.md:141
+msgid "Whether the file of a call's definition was chosen by a target condition rille understands."
+msgstr ""
+
+#: manual/api/graph.md:151
+msgid "`Unknown(file~)`: the file's condition in `moon.pkg` has a form rille does not understand, so it was read for every target and the resolution may be wrong or ambiguous because of it."
+msgstr ""
+
+#: manual/api/graph.md:157
 msgid "Why a call was not resolved; each reason says what the source does not write."
 msgstr ""
 
-#: manual/api/graph.md:159
+#: manual/api/graph.md:175
 msgid "`code` is a short name for output (`untyped_receiver`, `missing_method`, `no_definition`, `not_imported`, `outside_module`, `ambiguous`, `expression_callee`, `extern_stub`); `message` a sentence."
 msgstr ""
 
-#: manual/api/graph.md:163
+#: manual/api/graph.md:179
 msgid "Graphs"
 msgstr ""
 
-#: manual/api/graph.md:183
+#: manual/api/graph.md:199
 msgid "`edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
 msgstr ""
 
-#: manual/api/graph.md:205
+#: manual/api/graph.md:221
 msgid "`nodes` gives every node in pre-order, the order in which the flow meets them; `tests` the test nodes in that order. `node` finds a node by id in constant time; `children` follows a node's edges."
 msgstr ""
 
-#: manual/api/graph.md:220
+#: manual/api/graph.md:236
 msgid "`new` makes a builder whose root is the `Function` node of `root`. `add` adds a child under an edge and returns its id; the parent must be on the open path (the last node added or one of its ancestors), and adding to an ancestor closes the nodes below it. `finish` returns the graph built so far; the builder may go on without changing it."
 msgstr ""
 
-#: manual/api/graph.md:249
+#: manual/api/graph.md:265
 msgid "`UnknownParent`: the parent is not a node of this builder. `ClosedParent`: it is, but adding to it would break pre-order."
 msgstr ""
 
-#: manual/api/graph.md:252
+#: manual/api/graph.md:268
 msgid "JSON form"
 msgstr ""
 
-#: manual/api/graph.md:262
+#: manual/api/graph.md:278
 msgid "The document of schema `rille.graph/0`, with fields in a fixed order:"
 msgstr ""
 
-#: manual/api/graph.md:286
-msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, while, and for when written); `scrutinee` (match); `pattern` and `guard` when written (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee` and `resolution` (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
+#: manual/api/graph.md:302
+msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, while, and for when written); `scrutinee` (match); `pattern` and `guard` when written (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
+msgstr ""
+
+#: manual/api/resolve.md:1
+msgid "resolve API"
+msgstr ""
+
+#: manual/api/resolve.md:5
+msgid "`resolve` maps the names a call writes to function definitions of the module. It uses only what the source writes; anything else comes back as an `@graph.Unresolved` value that says what is missing."
+msgstr ""
+
+#: manual/api/resolve.md:17
+msgid "Workspaces"
+msgstr ""
+
+#: manual/api/resolve.md:34
+msgid "`load` gives the sources of a package by its full path, or `None` for a package outside the module or one that cannot be read. `files` are the package's code files for the target; `imports` maps aliases to paths; `unknown_target_files` names the files of `files` whose target condition rille does not understand (`@config.PackageConfig::unknown_targets`), which were read for every target. The executable loads from disk; tests pass a map."
+msgstr ""
+
+#: manual/api/resolve.md:42
+msgid "Resolving"
+msgstr ""
+
+#: manual/api/resolve.md:54
+msgid "A resolver reads each package once, when first needed, and keeps its index; it has no other state."
+msgstr ""
+
+#: manual/api/resolve.md:65
+msgid "`function(home~, name~)` finds `name` (or `Type::name`) as written in the package `home`: a definition of that package, else a value brought in by `using`. `qualified(home~, package_alias~, name~)` finds `@package_alias.name`. `type_method(type, method_name~)` finds `T::name` in the package that defines the written type `T`, inherent methods before `impl ... for T with name`. The errors are `NoDefinition`, `Ambiguous` (two or more definitions), `NotImported`, `OutsideModule` and, for `type_method`, `MissingMethod`."
+msgstr ""
+
+#: manual/api/resolve.md:82
+msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted: the candidates for a method call whose receiver type is not written. `defines(home~, name~)` tells whether the package defines or brings in `name`. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
+msgstr ""
+
+#: manual/api/resolve.md:108
+msgid "A definition's `target` is `Unknown` when its file is one of the package's `unknown_target_files`. A `WrittenType` is a type name with the package it is written in, whose imports give its alias."
 msgstr ""
 
 #: manual/api/source.md:1
@@ -193,19 +280,79 @@ msgid "syntax API"
 msgstr ""
 
 #: manual/api/syntax.md:5
-msgid "`syntax` is the only package of rille that imports the MoonBit parser (`moonbitlang/parser` 0.4.9). It turns what the parser returns into rille's own values with `Span`s, so that no other layer sees a parser type and a parser upgrade touches this package only. In this version it reports the parser's diagnostics; the view of functions and expressions that the walker reads comes with the walker."
+msgid "`syntax` is the only package of rille that imports the MoonBit parser (`moonbitlang/parser` 0.4.9). It turns what the parser returns into rille's own values with `Span`s, so that no other layer sees a parser type and a parser upgrade touches this package only. It gives two things: the parser's diagnostics, and rille's view of a file, the functions, record types and `using` items with their bodies reduced to what decides the flow."
 msgstr ""
 
 #: manual/api/syntax.md:20
+msgid "Parsing"
+msgstr ""
+
+#: manual/api/syntax.md:28
+msgid "Parses a file and returns its view and the parser's reports."
+msgstr ""
+
+#: manual/api/syntax.md:40
+msgid "The view of a file"
+msgstr ""
+
+#: manual/api/syntax.md:53
+msgid "The top-level items the resolver needs, in source order: functions and methods; record types with the fields whose type is written as a name; `using @alias { name as local_name }` for values and types. Other items are left out."
+msgstr ""
+
+#: manual/api/syntax.md:79
+msgid "`Owner` says how the function is defined: `fn name`, `fn T::name`, or `impl Trait for T with name`. A parameter `self` without a written type gets the owner's type. `Extern` is an `extern` stub."
+msgstr ""
+
+#: manual/api/syntax.md:96
+msgid "A type as written (`T` or `@alias.T`; type arguments are dropped) and a name bound by a parameter, a `let` or a pattern with its type when the source writes one as a type name."
+msgstr ""
+
+#: manual/api/syntax.md:102
+msgid "An expression reduced to what decides the flow."
+msgstr ""
+
+#: manual/api/syntax.md:123
+msgid "Each variant that rille draws has its text as written and its span. `Guard`'s `rest` is the remainder of the block, with the names of an `is` pattern in the condition in scope; `Let` and `LocalFns` likewise scope their `body`. A constructor applied to arguments, an operator, a field access, a literal or any other expression becomes `Steps` of its parts in evaluation order. `x |> f(a)` is the call `f(x, a)`."
+msgstr ""
+
+#: manual/api/syntax.md:142
+msgid "`receiver_path` is the receiver when it is a name followed by fields (`a.lo_.is_zero()` gives `[\"a\", \"lo_\"]`), else empty."
+msgstr ""
+
+#: manual/api/syntax.md:161
+msgid "An arm of a `match` or a handler of a `try`, and an expression together with its text."
+msgstr ""
+
+#: manual/api/syntax.md:177
 msgid "Diagnostics"
 msgstr ""
 
-#: manual/api/syntax.md:24
+#: manual/api/syntax.md:181
 msgid "A report of the parser."
 msgstr ""
 
-#: manual/api/syntax.md:39
+#: manual/api/syntax.md:196
 msgid "Parses the file and returns the parser's reports in its order; an empty array means the file parsed cleanly."
+msgstr ""
+
+#: manual/api/walk.md:1
+msgid "walk API"
+msgstr ""
+
+#: manual/api/walk.md:5
+msgid "`walk` draws the decision graph of a function: it folds `syntax`'s view of the body into a `@graph.Graph` through `@graph.GraphBuilder`, resolving calls with `resolve` and following them to a depth limit."
+msgstr ""
+
+#: manual/api/walk.md:17
+msgid "Drawing"
+msgstr ""
+
+#: manual/api/walk.md:25
+msgid "`draw(workspace, package_path~, entry~, depth~)` draws the function `entry` (`name` or `Type::name`) of the package `package_path` (a full path) and expands resolved calls up to `depth` levels below it. A call resolved to a definition in a file of unknown target condition, or ambiguous with one, carries `target = Unknown(file~)`. Same input, same graph."
+msgstr ""
+
+#: manual/api/walk.md:58
+msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
 msgstr ""
 
 #: manual/design/cmd/rille.md:1
@@ -213,9 +360,12 @@ msgid "cmd/rille design"
 msgstr ""
 
 #: manual/design/cmd/rille.md:3
+#: manual/design/config.md:3
 #: manual/design/graph.md:3
+#: manual/design/resolve.md:3
 #: manual/design/source.md:3
 #: manual/design/syntax.md:3
+#: manual/design/walk.md:3
 msgid "Design goal"
 msgstr "設計の目標"
 
@@ -224,9 +374,12 @@ msgid "Keep every effect at the edge. The executable turns arguments into a comm
 msgstr ""
 
 #: manual/design/cmd/rille.md:9
+#: manual/design/config.md:16
 #: manual/design/graph.md:20
+#: manual/design/resolve.md:17
 #: manual/design/source.md:17
 #: manual/design/syntax.md:16
+#: manual/design/walk.md:14
 msgid "Design decisions"
 msgstr "設計上の決定"
 
@@ -239,14 +392,54 @@ msgid "`parse_args` is a private, pure function from the argument list to a comm
 msgstr ""
 
 #: manual/design/cmd/rille.md:17
+#: manual/design/config.md:26
 #: manual/design/graph.md:65
+#: manual/design/resolve.md:49
 #: manual/design/source.md:25
-#: manual/design/syntax.md:24
+#: manual/design/syntax.md:40
+#: manual/design/walk.md:56
 msgid "Boundaries"
 msgstr "境界"
 
 #: manual/design/cmd/rille.md:19
 msgid "The executable reads files through `moonbitlang/x/fs` and is built for the native target only (`supported_targets = \"native\"`), so its tests run with `moon test --target native`."
+msgstr ""
+
+#: manual/design/config.md:1
+msgid "config design"
+msgstr ""
+
+#: manual/design/config.md:5
+msgid "A package's files depend on the target (floating has `_js` and `_nonjs` variants of the same functions), and its aliases come from its `moon.pkg`. `config` reads both so that the resolver sees exactly one definition per name for the chosen target."
+msgstr ""
+
+#: manual/design/config.md:10
+#: manual/design/graph.md:11
+#: manual/design/resolve.md:9
+#: manual/design/source.md:10
+#: manual/design/syntax.md:9
+#: manual/design/walk.md:8
+msgid "Constraints"
+msgstr "制約"
+
+#: manual/design/config.md:12
+msgid "`moonbitlang/moon_config` is imported here only; its types do not leave the package (`TargetCondition` replaces its expressions)."
+msgstr ""
+
+#: manual/design/config.md:14
+msgid "Pure: the texts are given, the executable reads the files."
+msgstr ""
+
+#: manual/design/config.md:18
+msgid "Unknown conditions are recorded, not guessed"
+msgstr ""
+
+#: manual/design/config.md:20
+msgid "A condition of a form rille does not know is not guessed: the file is read for every target and its name is recorded in `unknown_targets`. The resolver marks every definition from such a file, and the walk puts the mark (`target_unknown` in the JSON) on the calls that resolve to it or are ambiguous because of it."
+msgstr ""
+
+#: manual/design/config.md:28
+msgid "No `moon.work`, no `.json` manifests, no `supported_targets`."
 msgstr ""
 
 #: manual/design/graph.md:1
@@ -256,12 +449,6 @@ msgstr ""
 #: manual/design/graph.md:5
 msgid "Route reviews of floating start from a decision graph of each operation: the tests a call makes, in order, with their conditions and lines. `graph` is the model of such a graph. Later versions attach measurements to its nodes (coverage in v0.1, instruction counts in v0.2, rewrites in v0.3), so the model names every node in a way that stays the same while the source does."
 msgstr ""
-
-#: manual/design/graph.md:11
-#: manual/design/source.md:10
-#: manual/design/syntax.md:9
-msgid "Constraints"
-msgstr "制約"
 
 #: manual/design/graph.md:13
 msgid "No IO and no parser types: the model is built by the walker and read by the renderers, and a parser upgrade must not touch it."
@@ -371,6 +558,78 @@ msgstr ""
 msgid "Renderers other than JSON live in their own layer."
 msgstr ""
 
+#: manual/design/resolve.md:1
+msgid "resolve design"
+msgstr ""
+
+#: manual/design/resolve.md:5
+msgid "Follow a call into the function it calls when, and only when, the source says which function that is. A wrong expansion would put another function's tests into a decision graph; an honest \"unresolved\" costs a reader one look."
+msgstr ""
+
+#: manual/design/resolve.md:11
+msgid "Syntax only: no type inference, no trait resolution."
+msgstr ""
+
+#: manual/design/resolve.md:12
+msgid "Failure is a value (`@graph.Unresolved`) with the reason, never a guess and never an abort."
+msgstr ""
+
+#: manual/design/resolve.md:14
+msgid "No hidden state: the only state is the cache of package indexes inside a `Resolver` value."
+msgstr ""
+
+#: manual/design/resolve.md:19
+msgid "What counts as written"
+msgstr ""
+
+#: manual/design/resolve.md:21
+msgid "Call"
+msgstr ""
+
+#: manual/design/resolve.md:21
+msgid "Resolved to"
+msgstr ""
+
+#: manual/design/resolve.md:23
+msgid "the function `f` of the package, else a name brought in by `using @p { f }`"
+msgstr ""
+
+#: manual/design/resolve.md:24
+msgid "`f` in the package the alias `p` imports, when it belongs to the module"
+msgstr ""
+
+#: manual/design/resolve.md:25
+msgid "the method `m` of the type as written: inherent methods first, then `impl ... for T with m`"
+msgstr ""
+
+#: manual/design/resolve.md:26
+msgid "as `T::m`, when the type `T` of `x` is written: a parameter or `let` with a type, `self` of a method, or a record field whose declaration writes its type"
+msgstr ""
+
+#: manual/design/resolve.md:28
+msgid "Everything else stays unresolved with its reason: a method on a value whose type is not written (the package's methods of that name are listed as candidates, none chosen), a type of `core` or of a package outside the module, a trait method, a callee that is an expression, and a name with two or more definitions for the target."
+msgstr ""
+
+#: manual/design/resolve.md:34
+msgid "Aliases belong to the package that writes them"
+msgstr ""
+
+#: manual/design/resolve.md:36
+msgid "A `WrittenType` carries the package it was written in. The field `lo_ : @binary.Binary` of `interval`'s `Interval` resolves `@binary` through `interval`'s imports even when the call that reaches the field is in another package."
+msgstr ""
+
+#: manual/design/resolve.md:41
+msgid "Files of unknown target condition are marked"
+msgstr ""
+
+#: manual/design/resolve.md:43
+msgid "A file whose condition in `moon.pkg` rille does not understand is read for every target. Its definitions carry `target = Unknown(file~)`, and the walk puts that mark on every call resolved to one of them, and on an ambiguous call one of whose definitions is in such a file, so a reader sees why the resolution may be wrong."
+msgstr ""
+
+#: manual/design/resolve.md:51
+msgid "Generic types are resolved by their name only; `T?` and function types are not followed."
+msgstr ""
+
 #: manual/design/source.md:1
 msgid "source design"
 msgstr ""
@@ -423,8 +682,128 @@ msgstr ""
 msgid "A file counts as parsed only if the parser returns no report. On floating (`library/src` and `tooling/src`) every file parses: 770 of 770 at main 11d18ce3 and 711 of 711 at f403bd66."
 msgstr ""
 
+#: manual/design/syntax.md:24
+msgid "A view, not a copy of the tree"
+msgstr ""
+
 #: manual/design/syntax.md:26
+msgid "The walker needs the tests, exits, calls and bindings of a body, each with its text and position, and nothing else. The view keeps exactly those and folds every other expression into `Steps` of its parts, in evaluation order, so the walker has one case per kind of node and a parser upgrade that adds expression forms changes only the lowering. Texts are cut from the source by code-point offsets (the parser's unit) converted to `String` offsets."
+msgstr ""
+
+#: manual/design/syntax.md:33
+msgid "Types as written"
+msgstr ""
+
+#: manual/design/syntax.md:35
+msgid "A binder's type is kept only when the source writes it as a type name (`x : Interval`, `self` of a method, a record field `lo_ : @binary.Binary`). Type arguments, optional types and inferred types are not kept: rille resolves by what is written and does not infer."
+msgstr ""
+
+#: manual/design/syntax.md:42
 msgid "No file is read here; the executable reads files and passes their text."
+msgstr ""
+
+#: manual/design/walk.md:1
+msgid "walk design"
+msgstr ""
+
+#: manual/design/walk.md:5
+msgid "Turn a function body into the list of tests a hand-drawn route review gives, in the same order, with every call and exit in between."
+msgstr ""
+
+#: manual/design/walk.md:10
+msgid "A pure fold: the same view and workspace give the same graph, byte for byte; the walk keeps no state outside the builder it fills."
+msgstr ""
+
+#: manual/design/walk.md:12
+msgid "No abort: a builder error is raised as `DrawError::Build`."
+msgstr ""
+
+#: manual/design/walk.md:16
+msgid "What becomes a node"
+msgstr ""
+
+#: manual/design/walk.md:18
+msgid "Source"
+msgstr ""
+
+#: manual/design/walk.md:18
+msgid "Node"
+msgstr ""
+
+#: manual/design/walk.md:18
+msgid "Children"
+msgstr ""
+
+#: manual/design/walk.md:21
+msgid "`cond`, `else`; the rest of the block follows as siblings"
+msgstr ""
+
+#: manual/design/walk.md:22
+msgid "`Match(scrutinee=x)`; one `Arm(pattern=p, arm_guard=g)` per case"
+msgstr ""
+
+#: manual/design/walk.md:22
+msgid "`cond`, `arm`; an arm has `guard` and `body`"
+msgstr ""
+
+#: manual/design/walk.md:26
+msgid "`Try`; one `Arm` per handler"
+msgstr ""
+
+#: manual/design/walk.md:28
+msgid "`Abort`, `Panic`, `Raise`, when the package defines no function of that name"
+msgstr ""
+
+#: manual/design/walk.md:29
+msgid "a call"
+msgstr ""
+
+#: manual/design/walk.md:29
+msgid "`call`, to the callee's `Function` node when expanded"
+msgstr ""
+
+#: manual/design/walk.md:30
+msgid "a closure, a local `fn`"
+msgstr ""
+
+#: manual/design/walk.md:30
+msgid "`Closure`; its body is not walked"
+msgstr ""
+
+#: manual/design/walk.md:30
+msgid "none"
+msgstr ""
+
+#: manual/design/walk.md:32
+msgid "`&&` and `||` inside a condition are part of the test's text; operators are not calls."
+msgstr ""
+
+#: manual/design/walk.md:35
+msgid "Order"
+msgstr ""
+
+#: manual/design/walk.md:37
+msgid "Nodes are added in the order the flow meets them: in `f(a, b)` the steps inside `a` and `b` come before the call, in `x.m(a)` the steps inside `x`, then `a`, then the call. The steps inside a condition hang under the test's `cond` edge, so the test precedes them in pre-order, as in a hand-drawn table."
+msgstr ""
+
+#: manual/design/walk.md:43
+msgid "Expansion"
+msgstr ""
+
+#: manual/design/walk.md:45
+msgid "A resolved call is expanded when the callee is not already on the path from the root (otherwise `BackEdge`) and the depth allows (otherwise `DepthLimit`). An `extern` callee is `Unresolved(ExternStub)`."
+msgstr ""
+
+#: manual/design/walk.md:49
+msgid "Tested by mutation"
+msgstr ""
+
+#: manual/design/walk.md:51
+msgid "Seven mutations of the walk were each killed by a test: dropping arm guards, skipping `else` branches, dropping the continuation after `guard`, ignoring the path (no back edges), the depth limit off by one, walking arguments after the call, and dropping the unknown-target mark."
+msgstr ""
+
+#: manual/design/walk.md:58
+msgid "The walk reads syntax only; what `resolve` cannot resolve stays a call node with its reason."
 msgstr ""
 
 #: manual/index.md:1
@@ -470,11 +849,6 @@ msgid "Layer"
 msgstr ""
 
 #: manual/index.md:31
-#: manual/index.md:45
-msgid "Package"
-msgstr "パッケージ"
-
-#: manual/index.md:31
 msgid "Responsibility"
 msgstr ""
 
@@ -487,154 +861,234 @@ msgid "Syntax"
 msgstr ""
 
 #: manual/index.md:34
-msgid "the only importer of `moonbitlang/parser`; diagnostics in rille's terms"
+msgid "the only importer of `moonbitlang/parser`: diagnostics and rille's view of a file"
 msgstr ""
 
 #: manual/index.md:35
+msgid "Configuration"
+msgstr ""
+
+#: manual/index.md:35
+msgid "`moon.mod` and `moon.pkg`: module name, imports, target files"
+msgstr ""
+
+#: manual/index.md:36
 msgid "Model"
 msgstr ""
 
-#: manual/index.md:35
+#: manual/index.md:36
 msgid "node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form"
 msgstr ""
 
-#: manual/index.md:36
-msgid "Edge"
+#: manual/index.md:37
+msgid "Resolution"
 msgstr ""
 
-#: manual/index.md:36
-msgid "arguments, files, printing"
+#: manual/index.md:37
+msgid "names to definitions; unresolved as a value with its reason"
 msgstr ""
 
 #: manual/index.md:38
-msgid "The later layers of v0 are `resolve` (names to definitions, unresolved as a value), `walk` (syntax view to graph through `GraphBuilder`) and `render` (Mermaid, DOT and text). Dependencies point downward: `graph` and `syntax` depend on `source` only, and nothing in the core reads a file or prints."
+msgid "Walk"
 msgstr ""
 
-#: manual/index.md:43
+#: manual/index.md:38
+msgid "the view of a body to a graph, through `GraphBuilder`"
+msgstr ""
+
+#: manual/index.md:39
+msgid "Edge"
+msgstr ""
+
+#: manual/index.md:39
+msgid "arguments, files, printing"
+msgstr ""
+
+#: manual/index.md:41
+msgid "Dependencies point downward: `source` depends on nothing; `syntax`, `config` and `graph` on `source` at most; `resolve` on `syntax` and `graph`; `walk` on `resolve`; only `cmd/rille` reads files or prints. The renderers (`render`: Mermaid, DOT and text) come next."
+msgstr ""
+
+#: manual/index.md:46
 msgid "Pages"
 msgstr "ページ"
 
-#: manual/index.md:45
+#: manual/index.md:48
 msgid "Tutorial"
 msgstr "チュートリアル"
 
-#: manual/index.md:45
+#: manual/index.md:48
 msgid "API"
 msgstr "API"
 
-#: manual/index.md:45
+#: manual/index.md:48
 msgid "Design"
 msgstr "設計"
 
-#: manual/index.md:47
+#: manual/index.md:50
 msgid "`source`: files and spans"
 msgstr ""
 
-#: manual/index.md:47
+#: manual/index.md:50
 #, fuzzy
 #| msgid "[tutorial](tutorial/core.md)"
 msgid "[tutorial](tutorial/source.md)"
 msgstr "[チュートリアル](tutorial/core.md)"
 
-#: manual/index.md:47
+#: manual/index.md:50
 #, fuzzy
 #| msgid "[API](api/core.md)"
 msgid "[API](api/source.md)"
 msgstr "[API](api/core.md)"
 
-#: manual/index.md:47
+#: manual/index.md:50
 #, fuzzy
 #| msgid "[design](design/core.md)"
 msgid "[design](design/source.md)"
 msgstr "[設計](design/core.md)"
 
-#: manual/index.md:48
+#: manual/index.md:51
 msgid "`syntax`: the parser, behind rille's own values"
 msgstr ""
 
-#: manual/index.md:48
+#: manual/index.md:51
 msgid "[tutorial](tutorial/syntax.md)"
 msgstr ""
 
-#: manual/index.md:48
+#: manual/index.md:51
 msgid "[API](api/syntax.md)"
 msgstr ""
 
-#: manual/index.md:48
+#: manual/index.md:51
 msgid "[design](design/syntax.md)"
 msgstr ""
 
-#: manual/index.md:49
+#: manual/index.md:52
+msgid "`config`: `moon.mod` and `moon.pkg`"
+msgstr ""
+
+#: manual/index.md:52
+msgid "[tutorial](tutorial/config.md)"
+msgstr ""
+
+#: manual/index.md:52
+msgid "[API](api/config.md)"
+msgstr ""
+
+#: manual/index.md:52
+msgid "[design](design/config.md)"
+msgstr ""
+
+#: manual/index.md:53
 msgid "`graph`: the decision graph and its JSON form"
 msgstr ""
 
-#: manual/index.md:49
+#: manual/index.md:53
 #, fuzzy
 #| msgid "[tutorial](tutorial/core.md)"
 msgid "[tutorial](tutorial/graph.md)"
 msgstr "[チュートリアル](tutorial/core.md)"
 
-#: manual/index.md:49
+#: manual/index.md:53
 #, fuzzy
 #| msgid "[API](api/core.md)"
 msgid "[API](api/graph.md)"
 msgstr "[API](api/core.md)"
 
-#: manual/index.md:49
+#: manual/index.md:53
 #, fuzzy
 #| msgid "[design](design/core.md)"
 msgid "[design](design/graph.md)"
 msgstr "[設計](design/core.md)"
 
-#: manual/index.md:50
+#: manual/index.md:54
+msgid "`resolve`: names to definitions"
+msgstr ""
+
+#: manual/index.md:54
+msgid "[tutorial](tutorial/resolve.md)"
+msgstr ""
+
+#: manual/index.md:54
+msgid "[API](api/resolve.md)"
+msgstr ""
+
+#: manual/index.md:54
+msgid "[design](design/resolve.md)"
+msgstr ""
+
+#: manual/index.md:55
+msgid "`walk`: a function's decision graph"
+msgstr ""
+
+#: manual/index.md:55
+msgid "[tutorial](tutorial/walk.md)"
+msgstr ""
+
+#: manual/index.md:55
+msgid "[API](api/walk.md)"
+msgstr ""
+
+#: manual/index.md:55
+msgid "[design](design/walk.md)"
+msgstr ""
+
+#: manual/index.md:56
 msgid "`cmd/rille`: the command line"
 msgstr ""
 
-#: manual/index.md:50
+#: manual/index.md:56
 #, fuzzy
 #| msgid "[tutorial](tutorial/core.md)"
 msgid "[tutorial](tutorial/cmd/rille.md)"
 msgstr "[チュートリアル](tutorial/core.md)"
 
-#: manual/index.md:50
+#: manual/index.md:56
 #, fuzzy
 #| msgid "[API](api/core.md)"
 msgid "[API](api/cmd/rille.md)"
 msgstr "[API](api/core.md)"
 
-#: manual/index.md:50
+#: manual/index.md:56
 #, fuzzy
 #| msgid "[design](design/core.md)"
 msgid "[design](design/cmd/rille.md)"
 msgstr "[設計](design/core.md)"
 
-#: manual/index.md:52
+#: manual/index.md:58
 msgid "Exported items"
 msgstr ""
 
-#: manual/index.md:60
+#: manual/index.md:73
 msgid "Where to read next"
 msgstr "次に読むもの"
 
-#: manual/index.md:62
+#: manual/index.md:75
 #, fuzzy
 #| msgid "To draw a graph: the [tutorial](tutorial/core.md)."
 msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr "パッケージが初めての方：[チュートリアル](tutorial/core.md)を読んでください。"
 
-#: manual/index.md:63
+#: manual/index.md:76
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md)."
 msgstr ""
 
-#: manual/index.md:65
+#: manual/index.md:78
+msgid "To draw a function in a program: the [walk tutorial](tutorial/walk.md)."
+msgstr ""
+
+#: manual/index.md:79
+msgid "To see which calls rille follows: the [resolve design](design/resolve.md)."
+msgstr ""
+
+#: manual/index.md:80
 msgid "To run the tool: the [command line](tutorial/cmd/rille.md)."
 msgstr ""
 
-#: manual/index.md:67
+#: manual/index.md:82
 msgid "Validation"
 msgstr "検証"
 
-#: manual/index.md:74
+#: manual/index.md:89
 msgid "`just ready` runs these together with formatting, `moon info` and coverage."
 msgstr "`just ready` は、フォーマット、`moon info`、カバレッジと合わせてこれらを実行します。"
 
@@ -643,9 +1097,12 @@ msgid "cmd/rille tutorial"
 msgstr ""
 
 #: manual/tutorial/cmd/rille.md:3
+#: manual/tutorial/config.md:3
 #: manual/tutorial/graph.md:6
+#: manual/tutorial/resolve.md:3
 #: manual/tutorial/source.md:7
 #: manual/tutorial/syntax.md:3
+#: manual/tutorial/walk.md:3
 msgid "I want to"
 msgstr "やりたいこと"
 
@@ -666,32 +1123,93 @@ msgid "check that a source tree parses"
 msgstr ""
 
 #: manual/tutorial/cmd/rille.md:9
+#: manual/tutorial/config.md:9
 #: manual/tutorial/graph.md:14
+#: manual/tutorial/resolve.md:10
 #: manual/tutorial/source.md:13
 #: manual/tutorial/syntax.md:9
+#: manual/tutorial/walk.md:10
 msgid "Quick start"
 msgstr "クイックスタート"
 
 #: manual/tutorial/cmd/rille.md:15
+#: manual/tutorial/graph.md:30
+#: manual/tutorial/syntax.md:20
+#: manual/tutorial/walk.md:31
+msgid "Everyday tasks"
+msgstr "日常的なタスク"
+
+#: manual/tutorial/cmd/rille.md:17
+msgid "Draw a decision graph"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:25
+#: manual/tutorial/config.md:24
 #: manual/tutorial/graph.md:55
+#: manual/tutorial/resolve.md:24
 #: manual/tutorial/source.md:23
 #: manual/tutorial/syntax.md:35
+#: manual/tutorial/walk.md:43
 msgid "Common pitfalls"
 msgstr "よくある落とし穴"
 
-#: manual/tutorial/cmd/rille.md:17
+#: manual/tutorial/cmd/rille.md:27
 msgid "`--package` is the path below the module's source directory (`interval` for `library/src/interval` of a module whose `moon.mod` says `source = \"src\"`), not a full package name."
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:21
+#: manual/tutorial/cmd/rille.md:31
+#: manual/tutorial/config.md:30
 #: manual/tutorial/graph.md:62
+#: manual/tutorial/resolve.md:31
 #: manual/tutorial/source.md:30
 #: manual/tutorial/syntax.md:40
+#: manual/tutorial/walk.md:49
 msgid "Next steps"
 msgstr "次のステップ"
 
-#: manual/tutorial/cmd/rille.md:23
+#: manual/tutorial/cmd/rille.md:33
 msgid "The [graph API](../../api/graph.md) describes what `rille graph` prints."
+msgstr ""
+
+#: manual/tutorial/config.md:1
+msgid "config tutorial"
+msgstr ""
+
+#: manual/tutorial/config.md:3
+#: manual/tutorial/graph.md:6
+#: manual/tutorial/resolve.md:3
+#: manual/tutorial/source.md:7
+#: manual/tutorial/syntax.md:3
+#: manual/tutorial/walk.md:3
+msgid "Use"
+msgstr "使うもの"
+
+#: manual/tutorial/config.md:5
+msgid "know a module's name and source directory"
+msgstr ""
+
+#: manual/tutorial/config.md:6
+msgid "map `@alias` to a package path"
+msgstr ""
+
+#: manual/tutorial/config.md:7
+msgid "choose the files a target compiles"
+msgstr ""
+
+#: manual/tutorial/config.md:7
+msgid "`PackageConfig::includes` with `is_code_file`"
+msgstr ""
+
+#: manual/tutorial/config.md:26
+msgid "`llvm` is a target name of its own: a file marked `[\"llvm\"]` is not taken for `native`."
+msgstr ""
+
+#: manual/tutorial/config.md:28
+msgid "Only `moon.mod` and `moon.pkg` are read; the old `.json` manifests are not."
+msgstr ""
+
+#: manual/tutorial/config.md:32
+msgid "The [command line](cmd/rille.md) uses this package to read a module from disk."
 msgstr ""
 
 #: manual/tutorial/graph.md:1
@@ -701,12 +1219,6 @@ msgstr ""
 #: manual/tutorial/graph.md:3
 msgid "This page shows how to read a decision graph in a program: walk its tests in order, follow edges, and print the JSON form."
 msgstr ""
-
-#: manual/tutorial/graph.md:6
-#: manual/tutorial/source.md:7
-#: manual/tutorial/syntax.md:3
-msgid "Use"
-msgstr "使うもの"
 
 #: manual/tutorial/graph.md:8
 msgid "list the tests in order"
@@ -727,11 +1239,6 @@ msgstr ""
 #: manual/tutorial/graph.md:12
 msgid "build a graph by hand (tests, tools)"
 msgstr ""
-
-#: manual/tutorial/graph.md:30
-#: manual/tutorial/syntax.md:20
-msgid "Everyday tasks"
-msgstr "日常的なタスク"
 
 #: manual/tutorial/graph.md:32
 msgid "Print each test with its position"
@@ -759,6 +1266,42 @@ msgstr ""
 
 #: manual/tutorial/graph.md:64
 msgid "The [API](../api/graph.md) lists every field; the [design](../design/graph.md) states the invariants and how ids are made."
+msgstr ""
+
+#: manual/tutorial/resolve.md:1
+msgid "resolve tutorial"
+msgstr ""
+
+#: manual/tutorial/resolve.md:5
+msgid "give rille the packages of a module"
+msgstr ""
+
+#: manual/tutorial/resolve.md:5
+msgid "`Workspace` with a `load` function"
+msgstr ""
+
+#: manual/tutorial/resolve.md:6
+msgid "find what `f(...)` calls"
+msgstr ""
+
+#: manual/tutorial/resolve.md:7
+msgid "find what `@p.f(...)` calls"
+msgstr ""
+
+#: manual/tutorial/resolve.md:8
+msgid "find what `x.m(...)` calls when `x : T` is written"
+msgstr ""
+
+#: manual/tutorial/resolve.md:26
+msgid "A name defined in two files that are both compiled for the target is `Ambiguous`: choose the target before loading (`PackageConfig::includes`)."
+msgstr ""
+
+#: manual/tutorial/resolve.md:28
+msgid "`Int::max`, `Array::push` and other types of `core` are outside the module: `MissingMethod` or `OutsideModule`."
+msgstr ""
+
+#: manual/tutorial/resolve.md:33
+msgid "The [walk](walk.md) uses the resolver for every call it meets."
 msgstr ""
 
 #: manual/tutorial/source.md:1
@@ -827,6 +1370,50 @@ msgstr ""
 
 #: manual/tutorial/syntax.md:42
 msgid "The [design](../design/syntax.md) explains why the parser stays inside this package."
+msgstr ""
+
+#: manual/tutorial/walk.md:1
+msgid "walk tutorial"
+msgstr ""
+
+#: manual/tutorial/walk.md:5
+msgid "draw a function's decision graph"
+msgstr ""
+
+#: manual/tutorial/walk.md:6
+msgid "list its tests in order"
+msgstr ""
+
+#: manual/tutorial/walk.md:7
+msgid "see which calls were followed"
+msgstr ""
+
+#: manual/tutorial/walk.md:7
+msgid "`Call(resolution=Expanded(_), ..)` nodes"
+msgstr ""
+
+#: manual/tutorial/walk.md:8
+msgid "draw from the command line"
+msgstr ""
+
+#: manual/tutorial/walk.md:33
+msgid "Draw a function of floating"
+msgstr ""
+
+#: manual/tutorial/walk.md:41
+msgid "prints the JSON document."
+msgstr ""
+
+#: manual/tutorial/walk.md:45
+msgid "`--depth 0` draws the entry's own body only; every call is `depth_limit` or unresolved."
+msgstr ""
+
+#: manual/tutorial/walk.md:47
+msgid "A callee expanded at two calls appears twice, with two ids and one site."
+msgstr ""
+
+#: manual/tutorial/walk.md:51
+msgid "The [design](../design/walk.md) lists what becomes a node and the order of nodes."
 msgstr ""
 
 #~ msgid "core API"

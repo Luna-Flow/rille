@@ -1,0 +1,48 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/config"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn is_code_file(String) -> Bool
+
+pub fn module_info(String) -> ModuleInfo raise ConfigError
+
+pub fn package_config(String) -> PackageConfig raise ConfigError
+
+// Errors
+pub suberror ConfigError {
+  Syntax(file~ : String, message~ : String)
+  NoModuleName
+}
+pub impl Show for ConfigError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct ModuleInfo {
+  name : String
+  source_dir : String
+}
+
+#derive(@debug.Debug)
+pub struct PackageConfig {
+  imports : Map[String, String]
+  targets : Map[String, TargetCondition]
+  unknown_targets : Array[String]
+}
+pub fn PackageConfig::includes(Self, String, String) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TargetCondition {
+  Target(String)
+  Not(Array[TargetCondition])
+  All(Array[TargetCondition])
+  Any(Array[TargetCondition])
+}
+pub fn TargetCondition::holds(Self, String) -> Bool
+
+// Type aliases
+
+// Traits

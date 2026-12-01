@@ -17,3 +17,20 @@ All notable changes to this repository are recorded here. The format follows
   `diagnostics` gives the parser's reports as `Diagnostic` values with
   spans. `rille parse <dir>...` reports the files that do not parse and the
   parse rate.
+- `syntax::parse`: rille's view of a file (functions, record types,
+  `using` items; bodies reduced to tests, exits, calls and bindings with
+  their texts and spans).
+- `config`: `moon.mod` and `moon.pkg` through `moonbitlang/moon_config`
+  (module name, imports, target conditions as `TargetCondition`).
+- `resolve`: names to definitions by what the source writes (package
+  functions, `@pkg.f`, `Type::method`, methods on values whose type is
+  written, `using`); everything else an `Unresolved` reason.
+- `walk::draw`: the decision graph of a function, following resolved calls
+  to a depth limit with back edges; `rille graph` prints it as JSON.
+- `config::PackageConfig::unknown_targets`, `resolve::PackageSource::unknown_target_files`,
+  `resolve::Definition::target`, `resolve::Resolver::file_target` and
+  `graph::TargetChoice`: a file whose target condition rille does not
+  understand is read for every target and every call resolved through it is
+  marked (`target_unknown` in the JSON).
+- Labelled arguments for the string parameters of `walk::draw` and of the
+  `resolve::Resolver` methods.

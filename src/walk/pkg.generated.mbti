@@ -1,0 +1,24 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/walk"
+
+import {
+  "Luna-Flow/rille/graph",
+  "Luna-Flow/rille/resolve",
+}
+
+// Values
+pub fn draw(@resolve.Workspace, package_path~ : String, entry~ : String, depth~ : Int32) -> @graph.Graph raise DrawError
+
+// Errors
+pub suberror DrawError {
+  Entry(@graph.Unresolved)
+  ExternEntry(@graph.FnKey)
+  Build(@graph.GraphError)
+}
+pub impl Show for DrawError
+
+// Types and methods
+
+// Type aliases
+
+// Traits

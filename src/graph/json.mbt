@@ -100,9 +100,13 @@ fn kind_fields(kind : NodeKind, m : Map[String, Json]) -> Unit {
       }
     Raise(value~) => m["value"] = text_json(value)
     Abort(args~) => m["args"] = text_json(args)
-    Call(callee~, resolution~) => {
+    Call(callee~, resolution~, target~) => {
       m["callee"] = text_json(callee)
       m["resolution"] = resolution_json(resolution)
+      match target {
+        Known => ()
+        Unknown(file~) => m["target_unknown"] = text_json(file)
+      }
     }
     Closure(text~) => m["text"] = text_json(text)
     Try | Panic => ()
