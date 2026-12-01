@@ -31,14 +31,13 @@ The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later.
 | Layer | Package | Responsibility |
 | --- | --- | --- |
 | Vocabulary | `source` | `SourceFile`, `Span` |
+| Syntax | `syntax` | the only importer of `moonbitlang/parser`; diagnostics in rille's terms |
 | Model | `graph` | node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form |
 | Edge | `cmd/rille` | arguments, files, printing |
 
-The later layers of v0 are `syntax` (the only package that imports
-`moonbitlang/parser`; it turns the parser's tree into rille's own view with
-spans), `resolve` (names to definitions, unresolved as a value), `walk`
-(syntax view to graph through `GraphBuilder`) and `render` (Mermaid, DOT and
-text). Dependencies point downward: `graph` and `syntax` depend on `source`
+The later layers of v0 are `resolve` (names to definitions, unresolved as a
+value), `walk` (syntax view to graph through `GraphBuilder`) and `render`
+(Mermaid, DOT and text). Dependencies point downward: `graph` and `syntax` depend on `source`
 only, and nothing in the core reads a file or prints.
 
 ## Pages
@@ -46,12 +45,14 @@ only, and nothing in the core reads a file or prints.
 | Package | Tutorial | API | Design |
 | --- | --- | --- | --- |
 | `source`: files and spans | [tutorial](tutorial/source.md) | [API](api/source.md) | [design](design/source.md) |
+| `syntax`: the parser, behind rille's own values | [tutorial](tutorial/syntax.md) | [API](api/syntax.md) | [design](design/syntax.md) |
 | `graph`: the decision graph and its JSON form | [tutorial](tutorial/graph.md) | [API](api/graph.md) | [design](design/graph.md) |
 | `cmd/rille`: the command line | [tutorial](tutorial/cmd/rille.md) | [API](api/cmd/rille.md) | [design](design/cmd/rille.md) |
 
 ## Exported items
 
 - `source`: `SourceFile`, `Span`
+- `syntax`: `Diagnostic`, `diagnostics`
 - `graph`: `FnKey`, `SiteId`, `NodeId`, `NodeKind`, `EdgeKind`,
   `Resolution`, `Unresolved`, `Node`, `Edge`, `Graph`, `GraphBuilder`,
   `GraphError`, `schema_version`

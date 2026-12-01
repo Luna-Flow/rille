@@ -18,6 +18,7 @@ msgstr ""
 #: manual/api/cmd/rille.md:3
 #: manual/api/graph.md:3
 #: manual/api/source.md:3
+#: manual/api/syntax.md:3
 msgid "Purpose"
 msgstr "用途"
 
@@ -28,6 +29,7 @@ msgstr ""
 #: manual/api/cmd/rille.md:9
 #: manual/api/graph.md:11
 #: manual/api/source.md:10
+#: manual/api/syntax.md:12
 msgid "Importing"
 msgstr "导入"
 
@@ -40,12 +42,21 @@ msgid "Command line"
 msgstr ""
 
 #: manual/api/cmd/rille.md:26
-msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage. In this version the commands are parsed and echoed; drawing and parsing come with the next layers."
+msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
 msgstr ""
 
-#: manual/api/cmd/rille.md:32
+#: manual/api/cmd/rille.md:31
+msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
+msgstr ""
+
+#: manual/api/cmd/rille.md:40
+msgid "`graph` is parsed and echoed; drawing comes with the walker."
+msgstr ""
+
+#: manual/api/cmd/rille.md:42
 #: manual/api/graph.md:295
 #: manual/api/source.md:64
+#: manual/api/syntax.md:49
 msgid "Complete public interface"
 msgstr ""
 
@@ -177,6 +188,26 @@ msgstr ""
 msgid "The start as `file:line:col`, the form editors and terminals link to."
 msgstr ""
 
+#: manual/api/syntax.md:1
+msgid "syntax API"
+msgstr ""
+
+#: manual/api/syntax.md:5
+msgid "`syntax` is the only package of rille that imports the MoonBit parser (`moonbitlang/parser` 0.4.9). It turns what the parser returns into rille's own values with `Span`s, so that no other layer sees a parser type and a parser upgrade touches this package only. In this version it reports the parser's diagnostics; the view of functions and expressions that the walker reads comes with the walker."
+msgstr ""
+
+#: manual/api/syntax.md:20
+msgid "Diagnostics"
+msgstr ""
+
+#: manual/api/syntax.md:24
+msgid "A report of the parser."
+msgstr ""
+
+#: manual/api/syntax.md:39
+msgid "Parses the file and returns the parser's reports in its order; an empty array means the file parsed cleanly."
+msgstr ""
+
 #: manual/design/cmd/rille.md:1
 msgid "cmd/rille design"
 msgstr ""
@@ -184,6 +215,7 @@ msgstr ""
 #: manual/design/cmd/rille.md:3
 #: manual/design/graph.md:3
 #: manual/design/source.md:3
+#: manual/design/syntax.md:3
 msgid "Design goal"
 msgstr "设计目标"
 
@@ -194,6 +226,7 @@ msgstr ""
 #: manual/design/cmd/rille.md:9
 #: manual/design/graph.md:20
 #: manual/design/source.md:17
+#: manual/design/syntax.md:16
 msgid "Design decisions"
 msgstr "设计决策"
 
@@ -208,11 +241,12 @@ msgstr ""
 #: manual/design/cmd/rille.md:17
 #: manual/design/graph.md:65
 #: manual/design/source.md:25
+#: manual/design/syntax.md:24
 msgid "Boundaries"
 msgstr "边界"
 
 #: manual/design/cmd/rille.md:19
-msgid "The executable is built for the native target only once it reads files."
+msgid "The executable reads files through `moonbitlang/x/fs` and is built for the native target only (`supported_targets = \"native\"`), so its tests run with `moon test --target native`."
 msgstr ""
 
 #: manual/design/graph.md:1
@@ -225,6 +259,7 @@ msgstr ""
 
 #: manual/design/graph.md:11
 #: manual/design/source.md:10
+#: manual/design/syntax.md:9
 msgid "Constraints"
 msgstr "约束"
 
@@ -364,6 +399,34 @@ msgstr ""
 msgid "`source` does not read files; reading is done by the executable."
 msgstr ""
 
+#: manual/design/syntax.md:1
+msgid "syntax design"
+msgstr ""
+
+#: manual/design/syntax.md:5
+msgid "rille reads MoonBit source with the official parser, which is young and changes its tree between versions. One package holds that dependency and gives the rest of rille values of its own."
+msgstr ""
+
+#: manual/design/syntax.md:11
+msgid "Only `syntax` imports `moonbitlang/parser` and `moonbitlang/lexer`; its public interface mentions no type of theirs."
+msgstr ""
+
+#: manual/design/syntax.md:13
+msgid "Positions become `@source.Span`: lines from the parser, columns in code points from its character counts (`cnum - bol + 1`)."
+msgstr ""
+
+#: manual/design/syntax.md:18
+msgid "Strict parse rate"
+msgstr ""
+
+#: manual/design/syntax.md:20
+msgid "A file counts as parsed only if the parser returns no report. On floating (`library/src` and `tooling/src`) every file parses: 770 of 770 at main 11d18ce3 and 711 of 711 at f403bd66."
+msgstr ""
+
+#: manual/design/syntax.md:26
+msgid "No file is read here; the executable reads files and passes their text."
+msgstr ""
+
 #: manual/index.md:1
 msgid "rille"
 msgstr ""
@@ -407,7 +470,7 @@ msgid "Layer"
 msgstr ""
 
 #: manual/index.md:31
-#: manual/index.md:46
+#: manual/index.md:45
 msgid "Package"
 msgstr "包"
 
@@ -420,62 +483,86 @@ msgid "Vocabulary"
 msgstr ""
 
 #: manual/index.md:34
-msgid "Model"
+msgid "Syntax"
 msgstr ""
 
 #: manual/index.md:34
+msgid "the only importer of `moonbitlang/parser`; diagnostics in rille's terms"
+msgstr ""
+
+#: manual/index.md:35
+msgid "Model"
+msgstr ""
+
+#: manual/index.md:35
 msgid "node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form"
 msgstr ""
 
-#: manual/index.md:35
+#: manual/index.md:36
 msgid "Edge"
 msgstr ""
 
-#: manual/index.md:35
+#: manual/index.md:36
 msgid "arguments, files, printing"
 msgstr ""
 
-#: manual/index.md:37
-msgid "The later layers of v0 are `syntax` (the only package that imports `moonbitlang/parser`; it turns the parser's tree into rille's own view with spans), `resolve` (names to definitions, unresolved as a value), `walk` (syntax view to graph through `GraphBuilder`) and `render` (Mermaid, DOT and text). Dependencies point downward: `graph` and `syntax` depend on `source` only, and nothing in the core reads a file or prints."
+#: manual/index.md:38
+msgid "The later layers of v0 are `resolve` (names to definitions, unresolved as a value), `walk` (syntax view to graph through `GraphBuilder`) and `render` (Mermaid, DOT and text). Dependencies point downward: `graph` and `syntax` depend on `source` only, and nothing in the core reads a file or prints."
 msgstr ""
 
-#: manual/index.md:44
+#: manual/index.md:43
 msgid "Pages"
 msgstr "页面"
 
-#: manual/index.md:46
+#: manual/index.md:45
 msgid "Tutorial"
 msgstr "教程"
 
-#: manual/index.md:46
+#: manual/index.md:45
 msgid "API"
 msgstr "API"
 
-#: manual/index.md:46
+#: manual/index.md:45
 msgid "Design"
 msgstr "设计"
 
-#: manual/index.md:48
+#: manual/index.md:47
 msgid "`source`: files and spans"
 msgstr ""
 
-#: manual/index.md:48
+#: manual/index.md:47
 #, fuzzy
 #| msgid "[tutorial](tutorial/core.md)"
 msgid "[tutorial](tutorial/source.md)"
 msgstr "[教程](tutorial/core.md)"
 
-#: manual/index.md:48
+#: manual/index.md:47
 #, fuzzy
 #| msgid "[API](api/core.md)"
 msgid "[API](api/source.md)"
 msgstr "[API](api/core.md)"
 
-#: manual/index.md:48
+#: manual/index.md:47
 #, fuzzy
 #| msgid "[design](design/core.md)"
 msgid "[design](design/source.md)"
 msgstr "[设计](design/core.md)"
+
+#: manual/index.md:48
+msgid "`syntax`: the parser, behind rille's own values"
+msgstr ""
+
+#: manual/index.md:48
+msgid "[tutorial](tutorial/syntax.md)"
+msgstr ""
+
+#: manual/index.md:48
+msgid "[API](api/syntax.md)"
+msgstr ""
+
+#: manual/index.md:48
+msgid "[design](design/syntax.md)"
+msgstr ""
 
 #: manual/index.md:49
 msgid "`graph`: the decision graph and its JSON form"
@@ -525,29 +612,29 @@ msgstr "[设计](design/core.md)"
 msgid "Exported items"
 msgstr ""
 
-#: manual/index.md:59
+#: manual/index.md:60
 msgid "Where to read next"
 msgstr "接下来读什么"
 
-#: manual/index.md:61
+#: manual/index.md:62
 #, fuzzy
 #| msgid "To draw a graph: the [tutorial](tutorial/core.md)."
 msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr "初次接触本包：阅读[教程](tutorial/core.md)。"
 
-#: manual/index.md:62
+#: manual/index.md:63
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md)."
 msgstr ""
 
-#: manual/index.md:64
+#: manual/index.md:65
 msgid "To run the tool: the [command line](tutorial/cmd/rille.md)."
 msgstr ""
 
-#: manual/index.md:66
+#: manual/index.md:67
 msgid "Validation"
 msgstr "验证"
 
-#: manual/index.md:73
+#: manual/index.md:74
 msgid "`just ready` runs these together with formatting, `moon info` and coverage."
 msgstr "`just ready` 会连同格式化、`moon info` 和覆盖率一起运行这些检查。"
 
@@ -558,6 +645,7 @@ msgstr ""
 #: manual/tutorial/cmd/rille.md:3
 #: manual/tutorial/graph.md:6
 #: manual/tutorial/source.md:7
+#: manual/tutorial/syntax.md:3
 msgid "I want to"
 msgstr "我想要"
 
@@ -580,12 +668,14 @@ msgstr ""
 #: manual/tutorial/cmd/rille.md:9
 #: manual/tutorial/graph.md:14
 #: manual/tutorial/source.md:13
+#: manual/tutorial/syntax.md:9
 msgid "Quick start"
 msgstr "快速开始"
 
 #: manual/tutorial/cmd/rille.md:15
 #: manual/tutorial/graph.md:55
 #: manual/tutorial/source.md:23
+#: manual/tutorial/syntax.md:35
 msgid "Common pitfalls"
 msgstr "常见陷阱"
 
@@ -596,6 +686,7 @@ msgstr ""
 #: manual/tutorial/cmd/rille.md:21
 #: manual/tutorial/graph.md:62
 #: manual/tutorial/source.md:30
+#: manual/tutorial/syntax.md:40
 msgid "Next steps"
 msgstr "下一步"
 
@@ -613,6 +704,7 @@ msgstr ""
 
 #: manual/tutorial/graph.md:6
 #: manual/tutorial/source.md:7
+#: manual/tutorial/syntax.md:3
 msgid "Use"
 msgstr "使用"
 
@@ -637,6 +729,7 @@ msgid "build a graph by hand (tests, tools)"
 msgstr ""
 
 #: manual/tutorial/graph.md:30
+#: manual/tutorial/syntax.md:20
 msgid "Everyday tasks"
 msgstr "日常任务"
 
@@ -702,6 +795,38 @@ msgstr ""
 
 #: manual/tutorial/source.md:32
 msgid "The [graph API](../api/graph.md) uses `Span` on every node."
+msgstr ""
+
+#: manual/tutorial/syntax.md:1
+msgid "syntax tutorial"
+msgstr ""
+
+#: manual/tutorial/syntax.md:5
+msgid "know whether a file parses"
+msgstr ""
+
+#: manual/tutorial/syntax.md:6
+msgid "show where it fails"
+msgstr ""
+
+#: manual/tutorial/syntax.md:7
+msgid "check a whole source tree"
+msgstr ""
+
+#: manual/tutorial/syntax.md:22
+msgid "Check a source tree"
+msgstr ""
+
+#: manual/tutorial/syntax.md:29
+msgid "prints one line per failing file and the totals:"
+msgstr ""
+
+#: manual/tutorial/syntax.md:37
+msgid "A file \"parses\" only when the parser reports nothing at all; a warning of the parser counts as a failure."
+msgstr ""
+
+#: manual/tutorial/syntax.md:42
+msgid "The [design](../design/syntax.md) explains why the parser stays inside this package."
 msgstr ""
 
 #~ msgid "core API"

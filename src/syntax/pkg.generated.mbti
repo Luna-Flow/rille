@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/syntax"
+
+import {
+  "Luna-Flow/rille/source",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn diagnostics(@source.SourceFile) -> Array[Diagnostic]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Diagnostic {
+  span : @source.Span
+  message : String
+}
+
+// Type aliases
+
+// Traits

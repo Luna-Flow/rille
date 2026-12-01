@@ -13,3 +13,9 @@ keywords = [ "luna-flow", "moonbit", "static-analysis", "decision-graph" ]
 description = "Decision graphs of MoonBit functions: every test, arm and call in order, from the source."
 
 source = "src"
+
+import {
+  "moonbitlang/parser@0.4.9",
+  "moonbitlang/x@0.5.9",
+  "moonbitlang/lexer@0.4.5",
+}

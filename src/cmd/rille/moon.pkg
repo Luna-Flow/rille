@@ -1,5 +1,13 @@
 import {
+  "Luna-Flow/rille/syntax",
   "moonbitlang/core/env",
+  "moonbitlang/x/fs",
 }
 
+import {
+  "Luna-Flow/rille/source",
+} for "wbtest"
+
 pkgtype(kind: "executable")
+
+supported_targets = "native"
