@@ -138,8 +138,8 @@ msgid "The `name`, `version` and `source` of a `moon.mod` text; `version` is `No
 msgstr ""
 
 #: manual/api/config.md:35
-#: manual/index.md:31
-#: manual/index.md:49
+#: manual/index.md:41
+#: manual/index.md:59
 msgid "Package"
 msgstr ""
 
@@ -543,12 +543,12 @@ msgstr ""
 
 #: manual/design/cmd/rille.md:58
 #: manual/design/config.md:26
-#: manual/design/graph.md:65
+#: manual/design/graph.md:86
 #: manual/design/render.md:41
 #: manual/design/resolve.md:49
 #: manual/design/source.md:25
 #: manual/design/syntax.md:40
-#: manual/design/walk.md:68
+#: manual/design/walk.md:70
 msgid "Boundaries"
 msgstr ""
 
@@ -702,11 +702,31 @@ msgstr ""
 msgid "Each kind has the fields it needs and no other: an `Arm` has a pattern, its guard is an `ArmGuard` test of its own with the guard's text, a `Call` has a callee and a `Resolution`, and an unresolved call carries its reason as an `Unresolved` value. No node has an empty field that belongs to another kind."
 msgstr ""
 
-#: manual/design/graph.md:67
-msgid "The model has no types of MoonBit values: it records what is written."
+#: manual/design/graph.md:66
+msgid "Arm guards are tests"
 msgstr ""
 
 #: manual/design/graph.md:68
+msgid "A guard `p if g => b` is decided after the pattern matched, and when it fails the next arm is tried: it is a test, and the list of tests must hold it to be the list of all decisions. It is a node of its own (`ArmGuard`, under the arm's `guard` edge) rather than a flag on the arm, so that one node is one decision, the arm still means \"the pattern matched\", and an arm without a guard is not a test. The JSON schema moved to `rille.graph/1` with it."
+msgstr ""
+
+#: manual/design/graph.md:76
+msgid "The document names its producer"
+msgstr ""
+
+#: manual/design/graph.md:78
+msgid "A graph is an input of later analysis, so the document says what made it and from what: `Producer` (rille's name, version and commit, and the commit of the module's checkout) and the graph's `target`. A commit is `Known` or `Unknown` with a reason, never a guess. The model does not find these values; the executable does, and `Graph::document` places them after `schema`. `Graph::to_json` stays the graph alone, so tests and tools that build graphs by hand need no producer."
+msgstr ""
+
+#: manual/design/graph.md:88
+msgid "The model has no types of MoonBit values: it records what is written."
+msgstr ""
+
+#: manual/design/graph.md:89
+msgid "Texts are kept whole; cutting them is the renderers' choice."
+msgstr ""
+
+#: manual/design/graph.md:90
 msgid "Renderers other than JSON live in their own layer."
 msgstr ""
 
@@ -1001,18 +1021,18 @@ msgid "One decision per predicate"
 msgstr ""
 
 #: manual/design/walk.md:51
-msgid "The walk makes each decision once on a path, the property rille's graphs are read for. rille's own graphs show it: drawn with `--depth 0`, none of the 83 functions of the core packages tests the same condition text twice, and a reading of the graphs of `Walker::walk_call`, `Walker::call` and `Resolver::type_home` finds no value tested twice under different texts (each was restructured to that end: the callee is matched once and an exit is decided only for a name with no definition; a call's body is matched once and handed to `walk_body`; a type's alias is matched once)."
-msgstr ""
-
-#: manual/design/walk.md:60
-msgid "Tested by mutation"
+msgid "The walk makes each decision once on a path, the property rille's graphs are read for. rille's own graphs show it: drawn with `--depth 0`, none of the 103 functions of the core packages tests the same condition text twice (the only repeated texts are four `for .. in` loops that pass over the same collection twice), and a reading of the graphs of `Walker::walk_call`, `Walker::call` and `Resolver::type_home` finds no value tested twice under different texts (each was restructured to that end: the callee is matched once and an exit is decided only for a name with no definition; a call's body is matched once and handed to `walk_body`; a type's alias is matched once)."
 msgstr ""
 
 #: manual/design/walk.md:62
+msgid "Tested by mutation"
+msgstr ""
+
+#: manual/design/walk.md:64
 msgid "Eight mutations of the walk were each killed by a test: dropping arm guards, skipping `else` branches, dropping the continuation after `guard`, ignoring the path (no back edges), the depth limit off by one, walking arguments after the call, dropping the unknown-target mark, and taking `abort`, `panic` or `fail` for an exit when the package defines it."
 msgstr ""
 
-#: manual/design/walk.md:70
+#: manual/design/walk.md:72
 msgid "The walk reads syntax only; what `resolve` cannot resolve stays a call node with its reason."
 msgstr ""
 
@@ -1034,286 +1054,290 @@ msgid "Overview"
 msgstr ""
 
 #: manual/index.md:7
-msgid "`rille` draws the decision graph of a MoonBit function from its source: the tests the function makes, its early exits and its calls, in the order the flow meets them, each with the text as written and its position. Calls into functions of the same module are followed to a depth limit. The graph is a JSON document with stable ids, and the same graph can be printed as Mermaid, Graphviz DOT or a plain text tree."
+msgid "`rille` draws the decision graph of a MoonBit function from its source: the tests the function makes, its early exits and its calls, in the order the flow meets them, each with the text as written and its position. Calls into functions of the same module are followed to a depth limit. The graph is a JSON document with stable ids, and the same graph can be printed as a list of tests, Mermaid, Graphviz DOT or a plain text tree. Every output names its producer: the version and commit of rille and the commit of the module it read."
 msgstr ""
 
-#: manual/index.md:14
+#: manual/index.md:16
 msgid "The tool reads syntax only. It never guesses: a call it cannot resolve from what is written stays in the graph, marked unresolved, with the reason."
 msgstr ""
 
-#: manual/index.md:17
+#: manual/index.md:19
 msgid "Install"
 msgstr ""
 
-#: manual/index.md:19
-msgid "`rille` is used from a checkout:"
-msgstr ""
-
-#: manual/index.md:27
-msgid "The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later."
+#: manual/index.md:21
+msgid "`rille` runs from the Mooncakes registry under `moonx`, sandboxed by a policy that allows reading the module (see the [command line tutorial](tutorial/cmd/rille.md)):"
 msgstr ""
 
 #: manual/index.md:29
+msgid "or from a checkout:"
+msgstr ""
+
+#: manual/index.md:37
+msgid "The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later."
+msgstr ""
+
+#: manual/index.md:39
 msgid "Layers"
 msgstr ""
 
-#: manual/index.md:31
+#: manual/index.md:41
 msgid "Layer"
 msgstr ""
 
-#: manual/index.md:31
+#: manual/index.md:41
 msgid "Responsibility"
 msgstr ""
 
-#: manual/index.md:33
+#: manual/index.md:43
 msgid "Vocabulary"
 msgstr ""
 
-#: manual/index.md:34
+#: manual/index.md:44
 msgid "Syntax"
 msgstr ""
 
-#: manual/index.md:34
+#: manual/index.md:44
 msgid "the only importer of `moonbitlang/parser`: diagnostics and rille's view of a file"
 msgstr ""
 
-#: manual/index.md:35
+#: manual/index.md:45
 msgid "Configuration"
 msgstr ""
 
-#: manual/index.md:35
-msgid "`moon.mod` and `moon.pkg`: module name, imports, target files"
+#: manual/index.md:45
+msgid "`moon.mod` and `moon.pkg`: module name and version, imports, target files"
 msgstr ""
 
-#: manual/index.md:36
+#: manual/index.md:46
 msgid "Model"
 msgstr ""
 
-#: manual/index.md:36
-msgid "node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form"
-msgstr ""
-
-#: manual/index.md:37
-msgid "Resolution"
-msgstr ""
-
-#: manual/index.md:37
-msgid "names to definitions; unresolved as a value with its reason"
-msgstr ""
-
-#: manual/index.md:38
-msgid "Walk"
-msgstr ""
-
-#: manual/index.md:38
-msgid "the view of a body to a graph, through `GraphBuilder`"
-msgstr ""
-
-#: manual/index.md:39
-msgid "Rendering"
-msgstr ""
-
-#: manual/index.md:39
-msgid "text tree, test list, Mermaid and DOT, from the graph alone"
-msgstr ""
-
-#: manual/index.md:40
-msgid "Edge"
-msgstr ""
-
-#: manual/index.md:40
-msgid "arguments, files, printing"
-msgstr ""
-
-#: manual/index.md:42
-msgid "Dependencies point downward: `source` depends on nothing; `syntax`, `config` and `graph` on `source` at most; `resolve` on `syntax` and `graph`; `walk` on `resolve`; `render` on `graph`; only `cmd/rille` reads files or prints."
+#: manual/index.md:46
+msgid "node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, `Producer`, JSON form"
 msgstr ""
 
 #: manual/index.md:47
+msgid "Resolution"
+msgstr ""
+
+#: manual/index.md:47
+msgid "names to definitions; unresolved as a value with its reason"
+msgstr ""
+
+#: manual/index.md:48
+msgid "Walk"
+msgstr ""
+
+#: manual/index.md:48
+msgid "the view of a body to a graph, through `GraphBuilder`"
+msgstr ""
+
+#: manual/index.md:49
+msgid "Rendering"
+msgstr ""
+
+#: manual/index.md:49
+msgid "text tree, test list, Mermaid and DOT, from the graph alone"
+msgstr ""
+
+#: manual/index.md:50
+msgid "Edge"
+msgstr ""
+
+#: manual/index.md:50
+msgid "arguments, files (the module, its git commit), printing"
+msgstr ""
+
+#: manual/index.md:52
+msgid "Dependencies point downward: `source` depends on nothing; `syntax`, `config` and `graph` on `source` at most; `resolve` on `syntax` and `graph`; `walk` on `resolve`; `render` on `graph`; only `cmd/rille` reads files or prints."
+msgstr ""
+
+#: manual/index.md:57
 msgid "Pages"
 msgstr ""
 
-#: manual/index.md:49
+#: manual/index.md:59
 msgid "Tutorial"
 msgstr ""
 
-#: manual/index.md:49
+#: manual/index.md:59
 msgid "API"
 msgstr ""
 
-#: manual/index.md:49
+#: manual/index.md:59
 msgid "Design"
 msgstr ""
 
-#: manual/index.md:51
+#: manual/index.md:61
 msgid "`source`: files and spans"
 msgstr ""
 
-#: manual/index.md:51
+#: manual/index.md:61
 msgid "[tutorial](tutorial/source.md)"
 msgstr ""
 
-#: manual/index.md:51
+#: manual/index.md:61
 msgid "[API](api/source.md)"
 msgstr ""
 
-#: manual/index.md:51
+#: manual/index.md:61
 msgid "[design](design/source.md)"
 msgstr ""
 
-#: manual/index.md:52
+#: manual/index.md:62
 msgid "`syntax`: the parser, behind rille's own values"
 msgstr ""
 
-#: manual/index.md:52
+#: manual/index.md:62
 msgid "[tutorial](tutorial/syntax.md)"
 msgstr ""
 
-#: manual/index.md:52
+#: manual/index.md:62
 msgid "[API](api/syntax.md)"
 msgstr ""
 
-#: manual/index.md:52
+#: manual/index.md:62
 msgid "[design](design/syntax.md)"
 msgstr ""
 
-#: manual/index.md:53
+#: manual/index.md:63
 msgid "`config`: `moon.mod` and `moon.pkg`"
 msgstr ""
 
-#: manual/index.md:53
+#: manual/index.md:63
 msgid "[tutorial](tutorial/config.md)"
 msgstr ""
 
-#: manual/index.md:53
+#: manual/index.md:63
 msgid "[API](api/config.md)"
 msgstr ""
 
-#: manual/index.md:53
+#: manual/index.md:63
 msgid "[design](design/config.md)"
 msgstr ""
 
-#: manual/index.md:54
+#: manual/index.md:64
 msgid "`graph`: the decision graph and its JSON form"
 msgstr ""
 
-#: manual/index.md:54
+#: manual/index.md:64
 msgid "[tutorial](tutorial/graph.md)"
 msgstr ""
 
-#: manual/index.md:54
+#: manual/index.md:64
 msgid "[API](api/graph.md)"
 msgstr ""
 
-#: manual/index.md:54
+#: manual/index.md:64
 msgid "[design](design/graph.md)"
 msgstr ""
 
-#: manual/index.md:55
+#: manual/index.md:65
 msgid "`resolve`: names to definitions"
 msgstr ""
 
-#: manual/index.md:55
+#: manual/index.md:65
 msgid "[tutorial](tutorial/resolve.md)"
 msgstr ""
 
-#: manual/index.md:55
+#: manual/index.md:65
 msgid "[API](api/resolve.md)"
 msgstr ""
 
-#: manual/index.md:55
+#: manual/index.md:65
 msgid "[design](design/resolve.md)"
 msgstr ""
 
-#: manual/index.md:56
+#: manual/index.md:66
 msgid "`walk`: a function's decision graph"
 msgstr ""
 
-#: manual/index.md:56
+#: manual/index.md:66
 msgid "[tutorial](tutorial/walk.md)"
 msgstr ""
 
-#: manual/index.md:56
+#: manual/index.md:66
 msgid "[API](api/walk.md)"
 msgstr ""
 
-#: manual/index.md:56
+#: manual/index.md:66
 msgid "[design](design/walk.md)"
 msgstr ""
 
-#: manual/index.md:57
+#: manual/index.md:67
 msgid "`render`: text, Mermaid and DOT"
 msgstr ""
 
-#: manual/index.md:57
+#: manual/index.md:67
 msgid "[tutorial](tutorial/render.md)"
 msgstr ""
 
-#: manual/index.md:57
+#: manual/index.md:67
 msgid "[API](api/render.md)"
 msgstr ""
 
-#: manual/index.md:57
+#: manual/index.md:67
 msgid "[design](design/render.md)"
 msgstr ""
 
-#: manual/index.md:58
+#: manual/index.md:68
 msgid "`cmd/rille`: the command line"
 msgstr ""
 
-#: manual/index.md:58
+#: manual/index.md:68
 msgid "[tutorial](tutorial/cmd/rille.md)"
 msgstr ""
 
-#: manual/index.md:58
+#: manual/index.md:68
 msgid "[API](api/cmd/rille.md)"
 msgstr ""
 
-#: manual/index.md:58
+#: manual/index.md:68
 msgid "[design](design/cmd/rille.md)"
 msgstr ""
 
-#: manual/index.md:60
-msgid "Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating."
+#: manual/index.md:70
+msgid "Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
 msgstr ""
 
-#: manual/index.md:63
+#: manual/index.md:74
 msgid "Exported items"
 msgstr ""
 
-#: manual/index.md:79
+#: manual/index.md:90
 msgid "Where to read next"
 msgstr ""
 
-#: manual/index.md:81
+#: manual/index.md:92
 msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr ""
 
-#: manual/index.md:82
+#: manual/index.md:93
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md)."
 msgstr ""
 
-#: manual/index.md:84
+#: manual/index.md:95
 msgid "To draw a function in a program: the [walk tutorial](tutorial/walk.md)."
 msgstr ""
 
-#: manual/index.md:85
+#: manual/index.md:96
 msgid "To see which calls rille follows: the [resolve design](design/resolve.md)."
 msgstr ""
 
-#: manual/index.md:86
+#: manual/index.md:97
 msgid "To see how rille was checked against hand-drawn graphs: the [verification](verification.md)."
 msgstr ""
 
-#: manual/index.md:88
-msgid "To run the tool: the [command line](tutorial/cmd/rille.md)."
+#: manual/index.md:99
+msgid "To run the tool and cite what produced a graph: the [command line](tutorial/cmd/rille.md)."
 msgstr ""
 
-#: manual/index.md:90
+#: manual/index.md:102
 msgid "Validation"
 msgstr ""
 
-#: manual/index.md:97
+#: manual/index.md:109
 msgid "`just ready` runs these together with formatting, `moon info` and coverage."
 msgstr ""
 
@@ -1350,7 +1374,7 @@ msgstr ""
 
 #: manual/tutorial/cmd/rille.md:9
 #: manual/tutorial/config.md:9
-#: manual/tutorial/graph.md:14
+#: manual/tutorial/graph.md:15
 #: manual/tutorial/render.md:10
 #: manual/tutorial/resolve.md:10
 #: manual/tutorial/source.md:13
@@ -1360,7 +1384,7 @@ msgid "Quick start"
 msgstr ""
 
 #: manual/tutorial/cmd/rille.md:15
-#: manual/tutorial/graph.md:30
+#: manual/tutorial/graph.md:31
 #: manual/tutorial/render.md:28
 #: manual/tutorial/syntax.md:20
 #: manual/tutorial/walk.md:32
@@ -1389,7 +1413,7 @@ msgstr ""
 
 #: manual/tutorial/cmd/rille.md:51
 #: manual/tutorial/config.md:24
-#: manual/tutorial/graph.md:55
+#: manual/tutorial/graph.md:58
 #: manual/tutorial/render.md:51
 #: manual/tutorial/resolve.md:24
 #: manual/tutorial/source.md:23
@@ -1404,7 +1428,7 @@ msgstr ""
 
 #: manual/tutorial/cmd/rille.md:57
 #: manual/tutorial/config.md:30
-#: manual/tutorial/graph.md:62
+#: manual/tutorial/graph.md:68
 #: manual/tutorial/render.md:59
 #: manual/tutorial/resolve.md:31
 #: manual/tutorial/source.md:30
@@ -1484,34 +1508,42 @@ msgid "save the graph"
 msgstr ""
 
 #: manual/tutorial/graph.md:12
+msgid "save it with what produced it"
+msgstr ""
+
+#: manual/tutorial/graph.md:13
 msgid "build a graph by hand (tests, tools)"
 msgstr ""
 
-#: manual/tutorial/graph.md:32
+#: manual/tutorial/graph.md:33
 msgid "Print each test with its position"
 msgstr ""
 
-#: manual/tutorial/graph.md:40
+#: manual/tutorial/graph.md:41
 msgid "Follow the calls that were expanded"
 msgstr ""
 
-#: manual/tutorial/graph.md:50
+#: manual/tutorial/graph.md:51
 msgid "Save the graph"
 msgstr ""
 
-#: manual/tutorial/graph.md:52
-msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/1`; equal graphs give equal text."
+#: manual/tutorial/graph.md:53
+msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/1`; equal graphs give equal text. `graph.document(producer)` adds the `producer` object that `rille graph` prints, so the file says which rille and which commit of the module it came from."
 msgstr ""
 
-#: manual/tutorial/graph.md:57
-msgid "A node id names a node only in its own graph; use `site` to match the same place of the source across graphs or entries."
+#: manual/tutorial/graph.md:60
+msgid "A node id names a node only in its own graph; use `site` to match the same place of the source across graphs or entries, or across two calls of the same callee within one graph."
 msgstr ""
 
-#: manual/tutorial/graph.md:59
+#: manual/tutorial/graph.md:63
+msgid "The guard of an arm is not on the `Arm` node: it is its child of kind `ArmGuard` under the `guard` edge, and it is a test."
+msgstr ""
+
+#: manual/tutorial/graph.md:65
 msgid "`GraphBuilder::add` raises `ClosedParent` when a node is added to a parent whose subtree was left: build depth first."
 msgstr ""
 
-#: manual/tutorial/graph.md:64
+#: manual/tutorial/graph.md:70
 msgid "The [API](../api/graph.md) lists every field; the [design](../design/graph.md) states the invariants and how ids are made."
 msgstr ""
 

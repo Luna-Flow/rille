@@ -51,7 +51,7 @@ msgstr "命令行"
 
 #: manual/api/cmd/rille.md:31
 msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. The human formats cut texts at 80 characters; `--width N` (N > 0) cuts at N and `--no-truncate` keeps them whole; JSON is never cut. `help` describes each format. An entry given as a bare `name` that no function has, while methods `T::name` exist, fails with status 5 and names them: `no definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
-msgstr ""
+msgstr "`graph` 需要 `--module` 和 `--entry`；`--package` 默认为根包，`--depth` 默认为 1，`--format` 默认为 `json`，`--target` 默认为 `native`。人类可读的格式把文本截在 80 个字符处；`--width N`（N > 0）截在 N 处，`--no-truncate` 保留完整文本；JSON 从不截断。`help` 描述每种格式。以裸 `name` 给出的入口，若没有函数具有该名称而存在方法 `T::name`，则以状态 5 失败并列出这些方法：`no definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`。未知的命令或选项、缺少值，或者深度不是自然数时，会打印一条消息和用法。"
 
 #: manual/api/cmd/rille.md:41
 msgid "The exit status says which kind of failure stopped a run; a failure prints `rille: <message>` first:"
@@ -67,20 +67,16 @@ msgid "Meaning"
 msgstr "含义"
 
 #: manual/api/cmd/rille.md:46
-#, fuzzy
-#| msgid "success (also `help`)"
 msgid "success (also `help` and `version`)"
-msgstr "成功（`help` 也是）"
+msgstr "成功（`help` 和 `version` 也是）"
 
 #: manual/api/cmd/rille.md:47
 msgid "a defect of rille itself"
 msgstr "rille 自身的缺陷"
 
 #: manual/api/cmd/rille.md:48
-#, fuzzy
-#| msgid "usage error: unknown command or option, missing value, bad `--depth` or `--format`"
 msgid "usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width`"
-msgstr "用法错误：未知的命令或选项、缺少值、`--depth` 或 `--format` 不正确"
+msgstr "用法错误：未知的命令或选项、缺少值、`--depth`、`--format` 或 `--width` 不正确"
 
 #: manual/api/cmd/rille.md:49
 msgid "a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`)"
@@ -108,11 +104,11 @@ msgstr "`graph` 读取 `--module` 处的模块（它的 `moon.mod`，以及解�
 
 #: manual/api/cmd/rille.md:73
 msgid "Every output of `graph` names what produced it: the JSON document has a `producer` object (see [`Producer`](../graph.md#producer)), and the other formats start with one comment line (`#` in `text` and `tests`, `%%` in `mermaid`, `//` in `dot`):"
-msgstr ""
+msgstr "`graph` 的每种输出都写明其生成者：JSON 文档有一个 `producer` 对象（见 [`Producer`](../graph.md#producer)），其他格式以一行注释开头（`text` 和 `tests` 中为 `#`，`mermaid` 中为 `%%`，`dot` 中为 `//`）："
 
 #: manual/api/cmd/rille.md:82
 msgid "`version` (also `--version`) prints `rille <version> (commit <hash>)`; a build from a source checkout has no commit embedded and says `commit unknown: not embedded: built from a source checkout`. The module's commit is the `HEAD` of the git checkout at the module root or above it, read from git's files; when no `.git` can be read (none, or a sandbox policy that does not allow it) the output says so instead."
-msgstr ""
+msgstr "`version`（也可用 `--version`）打印 `rille <version> (commit <hash>)`；从源码检出的仓库构建的版本没有嵌入提交，会显示 `commit unknown: not embedded: built from a source checkout`。模块的提交是位于模块根目录或其上层目录的 git 检出的仓库的 `HEAD`，从 git 的文件中读取；当无法读取任何 `.git` 时（不存在，或沙箱策略不允许读取），输出会说明这一点。"
 
 #: manual/api/cmd/rille.md:89
 #: manual/api/config.md:101
@@ -138,14 +134,12 @@ msgid "Module"
 msgstr "模块"
 
 #: manual/api/config.md:31
-#, fuzzy
-#| msgid "The `name` and `source` of a `moon.mod` text; `source_dir` is `\"\"` when not written. Raises `Syntax` when the text does not parse and `NoModuleName` when it has no `name`."
 msgid "The `name`, `version` and `source` of a `moon.mod` text; `version` is `None` and `source_dir` is `\"\"` when not written. Raises `Syntax` when the text does not parse and `NoModuleName` when it has no `name`."
-msgstr "一段 `moon.mod` 文本中的 `name` 和 `source`；未写出时 `source_dir` 为 `\"\"`。文本无法语法分析时抛出 `Syntax`，没有 `name` 时抛出 `NoModuleName`。"
+msgstr "一段 `moon.mod` 文本中的 `name`、`version` 和 `source`；未写出时 `version` 为 `None`，`source_dir` 为 `\"\"`。文本无法语法分析时抛出 `Syntax`，没有 `name` 时抛出 `NoModuleName`。"
 
 #: manual/api/config.md:35
-#: manual/index.md:31
-#: manual/index.md:49
+#: manual/index.md:41
+#: manual/index.md:59
 msgid "Package"
 msgstr "包"
 
@@ -206,10 +200,8 @@ msgid "What a node stands for, with the source text that belongs to that kind."
 msgstr "节点代表什么，以及属于该种类的源码文本。"
 
 #: manual/api/graph.md:96
-#, fuzzy
-#| msgid "Texts are as written in the source. `arm_guard` is `None` for an arm without a guard, `For`'s `cond` for a `for` without a condition and `Return`'s `value` for a bare `return`. `is_test` holds for `If`, `Guard`, `Match`, `While`, `For`, `ForIn` and `Try`; `is_exit` for `Return`, `Raise`, `Abort` and `Panic`. `name` is the name in output: `fn`, `if`, `guard`, `match`, `arm`, `while`, `for`, `for_in`, `try`, `return`, `raise`, `abort`, `panic`, `call`, `closure`."
 msgid "Texts are as written in the source. `For`'s `cond` is `None` for a `for` without a condition and `Return`'s `value` for a bare `return`. The guard of an arm, `p if g => b`, is an `ArmGuard(cond=g)` of its own, the child of the `Arm` under the `guard` edge: a test made after the pattern matched, which sends the flow to the next arm when it fails. An arm without a guard has no such child and is not a test. `is_test` holds for `If`, `Guard`, `Match`, `ArmGuard`, `While`, `For`, `ForIn` and `Try`; `is_exit` for `Return`, `Raise`, `Abort` and `Panic`. `name` is the name in output: `fn`, `if`, `guard`, `match`, `arm`, `arm_guard`, `while`, `for`, `for_in`, `try`, `return`, `raise`, `abort`, `panic`, `call`, `closure`."
-msgstr "文本与源码中所写的一致。没有守卫的分支，其 `arm_guard` 为 `None`；没有条件的 `for`，其 `For` 的 `cond`，以及裸 `return` 的 `Return` 的 `value`，也是如此。`is_test` 对 `If`、`Guard`、`Match`、`While`、`For`、`ForIn` 和 `Try` 成立；`is_exit` 对 `Return`、`Raise`、`Abort` 和 `Panic` 成立。`name` 是输出中的名称：`fn`、`if`、`guard`、`match`、`arm`、`while`、`for`、`for_in`、`try`、`return`、`raise`、`abort`、`panic`、`call`、`closure`。"
+msgstr "文本与源码中所写的一致。没有条件的 `for`，其 `For` 的 `cond` 为 `None`；裸 `return` 的 `Return` 的 `value` 也是如此。分支的守卫 `p if g => b` 自成一个 `ArmGuard(cond=g)`，是 `Arm` 在 `guard` 边下的子节点：它是模式匹配之后进行的判定，失败时把控制流送往下一个分支。没有守卫的分支没有这样的子节点，也不是判定。`is_test` 对 `If`、`Guard`、`Match`、`ArmGuard`、`While`、`For`、`ForIn` 和 `Try` 成立；`is_exit` 对 `Return`、`Raise`、`Abort` 和 `Panic` 成立。`name` 是输出中的名称：`fn`、`if`、`guard`、`match`、`arm`、`arm_guard`、`while`、`for`、`for_in`、`try`、`return`、`raise`、`abort`、`panic`、`call`、`closure`。"
 
 #: manual/api/graph.md:109
 msgid "The part of the parent an edge leads into."
@@ -217,7 +209,7 @@ msgstr "边所通向的父节点的部分。"
 
 #: manual/api/graph.md:125
 msgid "`Body` leads to a step of a body, `Cond` to a step inside a condition or a scrutinee, `Then` and `Else` to the steps of the branches, `Arm` to an arm or handler, `Guard` from an arm to its `ArmGuard`, `Call` from a call to the callee's `Function` node and `Return` to a step inside a returned, raised or aborted value."
-msgstr ""
+msgstr "`Body` 通向函数体中的一步，`Cond` 通向条件或被匹配值内部的一步，`Then` 和 `Else` 通向各分支的步骤，`Arm` 通向一个分支或处理器，`Guard` 从分支通向其 `ArmGuard`，`Call` 从调用通向被调用者的 `Function` 节点，`Return` 通向被返回、抛出或中止的值内部的一步。"
 
 #: manual/api/graph.md:133
 msgid "What became of a call."
@@ -252,10 +244,8 @@ msgid "`edges` gives the edges to the children in source order; edges of one kin
 msgstr "`edges` 按源码顺序给出通向子节点的边；同一种类的边构成一个序列（`if` 的 `then` 边就是其 then 分支的各个步骤）。"
 
 #: manual/api/graph.md:232
-#, fuzzy
-#| msgid "`nodes` gives every node in pre-order, the order in which the flow meets them; `tests` the test nodes in that order. `node` finds a node by id in constant time; `children` follows a node's edges."
 msgid "`target` is the target whose files the graph was drawn from. `nodes` gives every node in pre-order, the order in which the flow meets them; `tests` the test nodes in that order. `node` finds a node by id in constant time; `children` follows a node's edges."
-msgstr "`nodes` 按先序给出每个节点，即控制流经过它们的顺序；`tests` 按同样顺序给出判定节点。`node` 以常数时间按 id 查找节点；`children` 沿节点的边前进。"
+msgstr "`target` 是绘制该图时所取文件对应的目标。`nodes` 按先序给出每个节点，即控制流经过它们的顺序；`tests` 按同样顺序给出判定节点。`node` 以常数时间按 id 查找节点；`children` 沿节点的边前进。"
 
 #: manual/api/graph.md:248
 msgid "`new` makes a builder whose root is the `Function` node of `root`. `add` adds a child under an edge and returns its id; the parent must be on the open path (the last node added or one of its ancestors), and adding to an ancestor closes the nodes below it. `finish` returns the graph built so far; the builder may go on without changing it."
@@ -271,25 +261,23 @@ msgstr "JSON 形式"
 
 #: manual/api/graph.md:290
 msgid "The document of schema `rille.graph/1`, with fields in a fixed order. As printed by rille (`Graph::document`) it has `producer` after `schema`; `Graph::to_json` gives the same document without it."
-msgstr ""
+msgstr "模式 `rille.graph/1` 的文档，字段顺序固定。由 rille 打印时（`Graph::document`），`producer` 位于 `schema` 之后；`Graph::to_json` 给出不含它的同一文档。"
 
 #: manual/api/graph.md:325
-#, fuzzy
-#| msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, while, and for when written); `scrutinee` (match); `pattern` and `guard` when written (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
 msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, arm_guard, while, and for when written); `scrutinee` (match); `pattern` (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
-msgstr "`kind` 之后是该种类的文本：`function`（fn）；`cond`（if、guard、while，以及写出条件时的 for）；`scrutinee`（match）；写出时的 `pattern` 和 `guard`（arm）；`binders` 和 `iterable`（for_in）；`value`（写出时的 return，以及 raise）；`args`（abort）；`callee`、`resolution`，以及对 `Unknown` 的 `TargetChoice` 带有文件的 `target_unknown`（call）；`text`（closure）。`resolution` 的 `status` 为 `expanded`、`back_edge` 或 `depth_limit` 时带 `target`；为 `local` 时带 `name`；为 `unresolved` 时带 `reason`（即 `Unresolved::code`）、`message`，以及在该原因有候选时的 `candidates`。"
+msgstr "`kind` 之后是该种类的文本：`function`（fn）；`cond`（if、guard、arm_guard、while，以及写出条件时的 for）；`scrutinee`（match）；`pattern`（arm）；`binders` 和 `iterable`（for_in）；`value`（写出时的 return，以及 raise）；`args`（abort）；`callee`、`resolution`，以及对 `Unknown` 的 `TargetChoice` 带有文件的 `target_unknown`（call）；`text`（closure）。`resolution` 的 `status` 为 `expanded`、`back_edge` 或 `depth_limit` 时带 `target`；为 `local` 时带 `name`；为 `unresolved` 时带 `reason`（即 `Unresolved::code`）、`message`，以及在该原因有候选时的 `candidates`。"
 
 #: manual/api/graph.md:335
 msgid "Producer"
-msgstr ""
+msgstr "生成者"
 
 #: manual/api/graph.md:356
 msgid "What produced a graph: the tool's `name` and `version`, the `commit` it was built from, and the `module_commit` checked out at the analysed module's root (its `HEAD`; uncommitted changes in the working tree are not seen). A commit that is not known is `Unknown` with the reason, never a guess."
-msgstr ""
+msgstr "图的生成者：工具的 `name` 和 `version`、构建它所用的 `commit`，以及被分析模块根目录处检出的 `module_commit`（其 `HEAD`；工作树中未提交的更改不可见）。未知的提交是带有原因的 `Unknown`，从不猜测。"
 
 #: manual/api/graph.md:361
 msgid "`tool_text` is `rille 0.1.0 (commit <hash>)` or `rille 0.1.0 (commit unknown: <reason>)`. `summary` adds the module and its commit, the package, entry, depth and target of the graph, on one line; the renderers print it as a comment. `to_json` is the `producer` object, fields in this order: `name`, `version`, `commit`, `module` and `module_commit`; a commit that is not known is `null` and is followed by `commit_unknown` or `module_commit_unknown` with the reason. `document` is what `rille graph --format json` prints: the graph's JSON form with `producer` after `schema`."
-msgstr ""
+msgstr "`tool_text` 为 `rille 0.1.0 (commit <hash>)` 或 `rille 0.1.0 (commit unknown: <reason>)`。`summary` 在一行中再加上模块及其提交，以及图的包、入口、深度和目标；渲染器把它打印为注释。`to_json` 是 `producer` 对象，字段顺序为：`name`、`version`、`commit`、`module` 和 `module_commit`；未知的提交为 `null`，其后跟随带有原因的 `commit_unknown` 或 `module_commit_unknown`。`document` 是 `rille graph --format json` 所打印的内容：图的 JSON 形式，`producer` 位于 `schema` 之后。"
 
 #: manual/api/render.md:1
 msgid "render API"
@@ -309,15 +297,15 @@ msgstr "文本"
 
 #: manual/api/render.md:46
 msgid "Each renderer puts a source text on one line and cuts it as its `cut` says: `Width(n)` after `n` characters with `...`, `Full` not at all. A renderer's `cut` is `Width(default_width)` (80) unless given. The cut belongs to the presentation: the JSON form of [`graph`](graph.md) never cuts."
-msgstr ""
+msgstr "每个渲染器把源代码文本放在一行上，并按其 `cut` 截断：`Width(n)` 在 `n` 个字符后截断并加上 `...`，`Full` 不截断。未指定时，渲染器的 `cut` 为 `Width(default_width)`（80）。截断属于呈现：[`graph`](graph.md) 的 JSON 形式从不截断。"
 
 #: manual/api/render.md:59
 msgid "The producer line"
-msgstr ""
+msgstr "生成者行"
 
 #: manual/api/render.md:61
 msgid "Each renderer takes an optional `producer`. With one, the first line of the output is a comment of the format that holds `Producer::summary` (the tool, its version and commit, the module and its commit, the package, entry, depth and target): `# ` in `text_tree` and `test_list`, `%% ` in `mermaid`, `// ` in `dot`. The rest of the output is the same as without it. The executable always passes one."
-msgstr ""
+msgstr "每个渲染器接受一个可选的 `producer`。给出时，输出的第一行是该格式的一行注释，内容为 `Producer::summary`（工具、其版本和提交，模块及其提交，包、入口、深度和目标）：`text_tree` 和 `test_list` 中为 `# `，`mermaid` 中为 `%% `，`dot` 中为 `// `。输出的其余部分与不给出时相同。可执行程序总是传入一个。"
 
 #: manual/api/render.md:74
 msgid "One node per line, indented by depth. A child is prefixed by the kind of its edge unless that is `body`; a call says what became of it (`-> key`, `back edge to key`, `not followed (depth): key`, `local name`, `unresolved: reason`, and `[target condition of file unknown]` when marked); each line ends with the node's line, a function's with its `file:line:col`."
@@ -352,10 +340,8 @@ msgid "Workspaces"
 msgstr "工作区"
 
 #: manual/api/resolve.md:35
-#, fuzzy
-#| msgid "`load` gives the sources of a package by its full path, or `None` for a package outside the module or one that cannot be read. `files` are the package's code files for the target; `imports` maps aliases to paths; `unknown_target_files` names the files of `files` whose target condition rille does not understand (`@config.PackageConfig::unknown_targets`), which were read for every target. The executable loads from disk; tests pass a map."
 msgid "`target` is the target the loader chooses files for (`native`, `js`, ...); a graph drawn from the workspace records it. `load` gives the sources of a package by its full path, or `None` for a package outside the module or one that cannot be read. `files` are the package's code files for the target; `imports` maps aliases to paths; `unknown_target_files` names the files of `files` whose target condition rille does not understand (`@config.PackageConfig::unknown_targets`), which were read for every target. The executable loads from disk; tests pass a map."
-msgstr "`load` 按完整路径给出一个包的源码；对模块之外的包或无法读取的包返回 `None`。`files` 是该包针对目标的代码文件；`imports` 把别名映射到路径；`unknown_target_files` 列出 `files` 中目标条件为 rille 所不理解的文件（`@config.PackageConfig::unknown_targets`），这些文件对每个目标都被读取。可执行程序从磁盘加载；测试传入一个映射。"
+msgstr "`target` 是加载器为之选择文件的目标（`native`、`js` 等）；从工作区绘制的图会记录它。`load` 按完整路径给出一个包的源码；对模块之外的包或无法读取的包返回 `None`。`files` 是该包针对目标的代码文件；`imports` 把别名映射到路径；`unknown_target_files` 列出 `files` 中目标条件为 rille 所不理解的文件（`@config.PackageConfig::unknown_targets`），这些文件对每个目标都被读取。可执行程序从磁盘加载；测试传入一个映射。"
 
 #: manual/api/resolve.md:45
 msgid "Resolving"
@@ -450,10 +436,8 @@ msgid "`receiver_path` is the receiver when it is a name followed by fields (`a.
 msgstr "当接收者是名称后跟字段时，`receiver_path` 就是该接收者（`a.lo_.is_zero()` 给出 `[\"a\", \"lo_\"]`），否则为空。"
 
 #: manual/api/syntax.md:162
-#, fuzzy
-#| msgid "An arm of a `match` or a handler of a `try`, and an expression together with its text."
 msgid "An arm of a `match` or a handler of a `try`, and an expression together with its text and its span (the span gives an arm guard its line)."
-msgstr "`match` 的一个分支或 `try` 的一个处理器，以及一个表达式连同其文本。"
+msgstr "`match` 的一个分支或 `try` 的一个处理器，以及一个表达式连同其文本和跨度（跨度为分支守卫提供行号）。"
 
 #: manual/api/syntax.md:178
 msgid "Diagnostics"
@@ -484,10 +468,8 @@ msgid "`draw(workspace, package_path~, entry~, depth~)` draws the function `entr
 msgstr "`draw(workspace, package_path~, entry~, depth~)` 绘制包 `package_path`（完整路径）中的函数 `entry`（`name` 或 `Type::name`），并展开其下最多 `depth` 层的已解析调用。解析到目标条件未知的文件中的定义的调用，或因这样的定义而产生歧义的调用，带有 `target = Unknown(file~)`。相同的输入，相同的图。"
 
 #: manual/api/walk.md:59
-#, fuzzy
-#| msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
 msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). When no function has the name, `candidates` are the package's methods of that name (`T::name`), sorted, and its text asks `did you mean `T::name`?`; none is chosen. `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
-msgstr "`Entry`：入口无法解析（没有定义、有两个或更多定义，或者是模块之外的包）。`ExternEntry`：入口没有函数体。`Build`：构建器拒绝了一个节点，这会是遍历的缺陷。"
+msgstr "`Entry`：入口无法解析（没有定义、有两个或更多定义，或者是模块之外的包）。当没有函数具有该名称时，`candidates` 是包中该名称的方法（`T::name`），已排序，其文本询问 `did you mean `T::name`?`；不会选择其中任何一个。`ExternEntry`：入口没有函数体。`Build`：构建器拒绝了一个节点，这会是遍历的缺陷。"
 
 #: manual/design/cmd/rille.md:1
 msgid "cmd/rille design"
@@ -537,36 +519,36 @@ msgstr "调用 rille 的智能体先读退出状态，再读文本。`run` 把�
 
 #: manual/design/cmd/rille.md:27
 msgid "Every output names its producer"
-msgstr ""
+msgstr "每种输出都写明其生成者"
 
 #: manual/design/cmd/rille.md:29
 msgid "A graph becomes the input of later analysis, so it must say what produced it and from which source. `--version` prints the version and the commit, and every output of `graph` carries a `Producer`: the `producer` object of the JSON document, a comment line at the top of the other formats."
-msgstr ""
+msgstr "图会成为后续分析的输入，因此它必须说明其生成者以及来自哪份源码。`--version` 打印版本和提交，`graph` 的每种输出都带有一个 `Producer`：在 JSON 文档中是 `producer` 对象，在其他格式中是顶部的一行注释。"
 
 #: manual/design/cmd/rille.md:34
 msgid "The version is a constant of the source, `rille_version`; a test reads `moon.mod` and fails when the two differ, so it cannot go stale silently."
-msgstr ""
+msgstr "版本是源码中的常量 `rille_version`；一个测试读取 `moon.mod`，两者不一致时失败，因此它不会悄无声息地过时。"
 
 #: manual/design/cmd/rille.md:36
 msgid "The commit cannot be in the source of that commit. `build_commit.mbt` holds `None` in the repository, and the output says `commit unknown: not embedded: built from a source checkout`. The publish workflow runs `scripts/stamp-build-commit.sh` right after checkout (its prepare step), before build, check, tests and `moon publish`: the script refuses a working tree with changes and writes the checkout's commit into the file, so a published version names the commit it was published from. A test checks that a stamped commit is the checkout's `HEAD`, so a stamped file committed by mistake fails at the next commit. moon has no build-time hook that a registry build would also run."
-msgstr ""
+msgstr "提交不可能写在该提交自身的源码中。`build_commit.mbt` 在仓库中为 `None`，输出显示 `commit unknown: not embedded: built from a source checkout`。发布工作流在检出之后立即运行 `scripts/stamp-build-commit.sh`（其准备步骤），先于构建、检查、测试和 `moon publish`：该脚本拒绝有更改的工作树，并把检出的提交写入该文件，因此已发布的版本会写明它发布时所在的提交。一个测试检查写入的提交是否为检出的仓库的 `HEAD`，因此误提交的已写入文件会在下一次提交时失败。moon 没有注册表构建也会运行的构建期钩子。"
 
 #: manual/design/cmd/rille.md:46
 msgid "The module's commit is read from git's files at the module root or the nearest directory above it that has a `.git` (`.git` directory or `gitdir:` file of a worktree, `HEAD`, loose refs, `commondir`, `packed-refs`); git is not run. The search stops at the first `.git` whose reading is denied: under a sandbox policy that allows only the module, that is the checkout's own `.git`, the output says it is denied, and the sandbox reports one blocked read instead of one per directory up to `/`. The commit is `HEAD`'s: changes in the working tree are not seen."
-msgstr ""
+msgstr "模块的提交从 git 的文件中读取，位置是模块根目录或其上层最近的含有 `.git` 的目录（`.git` 目录或工作树的 `gitdir:` 文件、`HEAD`、松散引用、`commondir`、`packed-refs`）；不运行 git。搜索在第一个读取被拒绝的 `.git` 处停止：在只允许读取模块的沙箱策略下，这就是检出的仓库自身的 `.git`，输出说明读取被拒绝，沙箱只报告一次被阻止的读取，而不是对直到 `/` 的每个目录各报告一次。提交是 `HEAD` 的提交：工作树中的更改不可见。"
 
 #: manual/design/cmd/rille.md:55
 msgid "The graph records the target its files were chosen for, since the same entry can have different graphs on different targets."
-msgstr ""
+msgstr "图会记录其文件所针对的目标，因为同一个入口在不同目标上可能有不同的图。"
 
 #: manual/design/cmd/rille.md:58
 #: manual/design/config.md:26
-#: manual/design/graph.md:65
+#: manual/design/graph.md:86
 #: manual/design/render.md:41
 #: manual/design/resolve.md:49
 #: manual/design/source.md:25
 #: manual/design/syntax.md:40
-#: manual/design/walk.md:68
+#: manual/design/walk.md:70
 msgid "Boundaries"
 msgstr "边界"
 
@@ -717,16 +699,34 @@ msgid "Kinds carry their text"
 msgstr "种类携带其文本"
 
 #: manual/design/graph.md:60
-#, fuzzy
-#| msgid "Each kind has the fields it needs and no other: an `Arm` has a pattern and maybe a guard, a `Call` has a callee and a `Resolution`, and an unresolved call carries its reason as an `Unresolved` value. No node has an empty field that belongs to another kind."
 msgid "Each kind has the fields it needs and no other: an `Arm` has a pattern, its guard is an `ArmGuard` test of its own with the guard's text, a `Call` has a callee and a `Resolution`, and an unresolved call carries its reason as an `Unresolved` value. No node has an empty field that belongs to another kind."
-msgstr "每个种类恰好拥有它需要的字段：`Arm` 有一个模式，可能还有一个守卫；`Call` 有被调用者和一个 `Resolution`；未解析的调用以一个 `Unresolved` 值携带其原因。没有节点带有属于其他种类的空字段。"
+msgstr "每个种类恰好拥有它需要的字段：`Arm` 有一个模式，其守卫是一个独立的 `ArmGuard` 判定，带有守卫的文本；`Call` 有被调用者和一个 `Resolution`；未解析的调用以一个 `Unresolved` 值携带其原因。没有节点带有属于其他种类的空字段。"
 
-#: manual/design/graph.md:67
+#: manual/design/graph.md:66
+msgid "Arm guards are tests"
+msgstr "分支守卫是判定"
+
+#: manual/design/graph.md:68
+msgid "A guard `p if g => b` is decided after the pattern matched, and when it fails the next arm is tried: it is a test, and the list of tests must hold it to be the list of all decisions. It is a node of its own (`ArmGuard`, under the arm's `guard` edge) rather than a flag on the arm, so that one node is one decision, the arm still means \"the pattern matched\", and an arm without a guard is not a test. The JSON schema moved to `rille.graph/1` with it."
+msgstr "守卫 `p if g => b` 在模式匹配之后才判定，失败时尝试下一个分支：它是一个判定，判定列表必须包含它，才能是全部决策的列表。它是一个独立的节点（`ArmGuard`，位于分支的 `guard` 边下），而不是分支上的标志，这样一个节点就是一个决策，分支仍然表示“模式已匹配”，没有守卫的分支也不是判定。JSON 模式随之改为 `rille.graph/1`。"
+
+#: manual/design/graph.md:76
+msgid "The document names its producer"
+msgstr "文档写明其生成者"
+
+#: manual/design/graph.md:78
+msgid "A graph is an input of later analysis, so the document says what made it and from what: `Producer` (rille's name, version and commit, and the commit of the module's checkout) and the graph's `target`. A commit is `Known` or `Unknown` with a reason, never a guess. The model does not find these values; the executable does, and `Graph::document` places them after `schema`. `Graph::to_json` stays the graph alone, so tests and tools that build graphs by hand need no producer."
+msgstr "图是后续分析的输入，因此文档说明它由什么生成、从什么生成：`Producer`（rille 的名称、版本和提交，以及模块检出的仓库的提交）和图的 `target`。提交是 `Known`，或是带有原因的 `Unknown`，从不猜测。模型不查找这些值；由可执行程序查找，并由 `Graph::document` 把它们放在 `schema` 之后。`Graph::to_json` 仍然只有图本身，因此手工构建图的测试和工具不需要生成者。"
+
+#: manual/design/graph.md:88
 msgid "The model has no types of MoonBit values: it records what is written."
 msgstr "模型不包含 MoonBit 值的类型：它记录的是所写的内容。"
 
-#: manual/design/graph.md:68
+#: manual/design/graph.md:89
+msgid "Texts are kept whole; cutting them is the renderers' choice."
+msgstr "文本保持完整；是否截断由渲染器选择。"
+
+#: manual/design/graph.md:90
 msgid "Renderers other than JSON live in their own layer."
 msgstr "JSON 以外的渲染器位于它们自己的层中。"
 
@@ -772,7 +772,7 @@ msgstr "文本单行显示"
 
 #: manual/design/render.md:32
 msgid "Labels put source texts on one line and cut them at a width, by default `default_width` (80 characters), with `...` (a private helper, `one_line`, shared by the four renderers). The cut is a matter of presentation: a renderer takes `cut=Width(n)` for another width and `cut=Full` for none (`--width N`, `--no-truncate`). `Cut` is a closed type rather than an optional width, so that a call says which of the two it means. The JSON form is the data and is never cut; the conditions of `--format tests --no-truncate` are those of the JSON form, with runs of white space made one space."
-msgstr ""
+msgstr "标签把源代码文本放在一行上，并在一个宽度处截断，默认是 `default_width`（80 个字符），截断处加上 `...`（由四个渲染器共用的私有辅助函数 `one_line` 完成）。截断属于呈现：渲染器以 `cut=Width(n)` 取另一个宽度，以 `cut=Full` 不截断（`--width N`、`--no-truncate`）。`Cut` 是一个封闭类型而不是可选的宽度，这样调用处会写明它指的是两者中的哪一个。JSON 形式是数据，从不截断；`--format tests --no-truncate` 的条件与 JSON 形式中的相同，只是连续的空白被合并为一个空格。"
 
 #: manual/design/render.md:43
 msgid "No layout of its own: Mermaid and Graphviz lay the diagrams out."
@@ -959,22 +959,16 @@ msgid "`cond`, `else`; the rest of the block follows as siblings"
 msgstr "`cond`、`else`；块的其余部分作为兄弟节点跟在后面"
 
 #: manual/design/walk.md:22
-#, fuzzy
-#| msgid "`Match(scrutinee=x)`; one `Arm(pattern=p, arm_guard=g)` per case"
 msgid "`Match(scrutinee=x)`; one `Arm(pattern=p)` per case, and under an arm with a guard an `ArmGuard(cond=g)`"
-msgstr "`Match(scrutinee=x)`；每个情形一个 `Arm(pattern=p, arm_guard=g)`"
+msgstr "`Match(scrutinee=x)`；每个情形一个 `Arm(pattern=p)`，有守卫的分支下有一个 `ArmGuard(cond=g)`"
 
 #: manual/design/walk.md:22
-#, fuzzy
-#| msgid "`cond`, `arm`; an arm has `guard` and `body`"
 msgid "`cond`, `arm`; an arm has `guard` (its `ArmGuard`, whose `cond` holds the steps of `g`) and `body`"
-msgstr "`cond`、`arm`；分支有 `guard` 和 `body`"
+msgstr "`cond`、`arm`；分支有 `guard`（其 `ArmGuard`，其 `cond` 容纳 `g` 的步骤）和 `body`"
 
 #: manual/design/walk.md:26
-#, fuzzy
-#| msgid "`Try`; one `Arm` per handler"
 msgid "`Try`; one `Arm` per handler, with its `ArmGuard` as for `match`"
-msgstr "`Try`；每个处理器一个 `Arm`"
+msgstr "`Try`；每个处理器一个 `Arm`，其 `ArmGuard` 与 `match` 相同"
 
 #: manual/design/walk.md:28
 msgid "`Abort`, `Panic`, `Raise`, when the package defines no function of that name"
@@ -1027,18 +1021,18 @@ msgid "One decision per predicate"
 msgstr "每个谓词只做一次决策"
 
 #: manual/design/walk.md:51
-msgid "The walk makes each decision once on a path, the property rille's graphs are read for. rille's own graphs show it: drawn with `--depth 0`, none of the 83 functions of the core packages tests the same condition text twice, and a reading of the graphs of `Walker::walk_call`, `Walker::call` and `Resolver::type_home` finds no value tested twice under different texts (each was restructured to that end: the callee is matched once and an exit is decided only for a name with no definition; a call's body is matched once and handed to `walk_body`; a type's alias is matched once)."
-msgstr "遍历在一条路径上对每个决策只做一次，这正是阅读 rille 的图所要看的性质。rille 自己的图体现了这一点：用 `--depth 0` 绘制时，核心包的 83 个函数中没有一个对同一条件文本判定两次；阅读 `Walker::walk_call`、`Walker::call` 和 `Resolver::type_home` 的图，也找不到以不同文本判定两次的值（为此每个函数都经过了重构：被调用者只匹配一次，且只对没有定义的名称判定是否为退出；调用的函数体只匹配一次并交给 `walk_body`；类型的别名只匹配一次）。"
+msgid "The walk makes each decision once on a path, the property rille's graphs are read for. rille's own graphs show it: drawn with `--depth 0`, none of the 103 functions of the core packages tests the same condition text twice (the only repeated texts are four `for .. in` loops that pass over the same collection twice), and a reading of the graphs of `Walker::walk_call`, `Walker::call` and `Resolver::type_home` finds no value tested twice under different texts (each was restructured to that end: the callee is matched once and an exit is decided only for a name with no definition; a call's body is matched once and handed to `walk_body`; a type's alias is matched once)."
+msgstr "遍历在一条路径上对每个决策只做一次，这正是阅读 rille 的图所要看的性质。rille 自己的图体现了这一点：用 `--depth 0` 绘制时，核心包的 103 个函数中没有一个对同一条件文本判定两次（唯一重复的文本是四个对同一集合遍历两次的 `for .. in` 循环）；阅读 `Walker::walk_call`、`Walker::call` 和 `Resolver::type_home` 的图，也找不到以不同文本判定两次的值（为此每个函数都经过了重构：被调用者只匹配一次，且只对没有定义的名称判定是否为退出；调用的函数体只匹配一次并交给 `walk_body`；类型的别名只匹配一次）。"
 
-#: manual/design/walk.md:60
+#: manual/design/walk.md:62
 msgid "Tested by mutation"
 msgstr "用变异测试检验"
 
-#: manual/design/walk.md:62
+#: manual/design/walk.md:64
 msgid "Eight mutations of the walk were each killed by a test: dropping arm guards, skipping `else` branches, dropping the continuation after `guard`, ignoring the path (no back edges), the depth limit off by one, walking arguments after the call, dropping the unknown-target mark, and taking `abort`, `panic` or `fail` for an exit when the package defines it."
 msgstr "对遍历的八种变异各自被一个测试杀死：丢弃分支守卫、跳过 `else` 分支、丢弃 `guard` 之后的后续部分、忽略路径（没有回边）、深度限制差一、在调用之后遍历参数、丢弃未知目标标记，以及在包定义了 `abort`、`panic` 或 `fail` 时仍把它们当作退出。"
 
-#: manual/design/walk.md:70
+#: manual/design/walk.md:72
 msgid "The walk reads syntax only; what `resolve` cannot resolve stays a call node with its reason."
 msgstr "遍历只读取语法；`resolve` 无法解析的调用保持为调用节点并附带原因。"
 
@@ -1060,286 +1054,290 @@ msgid "Overview"
 msgstr "概览"
 
 #: manual/index.md:7
-msgid "`rille` draws the decision graph of a MoonBit function from its source: the tests the function makes, its early exits and its calls, in the order the flow meets them, each with the text as written and its position. Calls into functions of the same module are followed to a depth limit. The graph is a JSON document with stable ids, and the same graph can be printed as Mermaid, Graphviz DOT or a plain text tree."
-msgstr "`rille` 从源码绘制 MoonBit 函数的决策图：函数所做的判定、它的提前退出和它的调用，按控制流经过它们的顺序排列，各自带有所写的文本和位置。对同一模块中函数的调用会被跟进到深度限制为止。图是一个带稳定 id 的 JSON 文档，同一个图也可以打印为 Mermaid、Graphviz DOT 或纯文本树。"
+msgid "`rille` draws the decision graph of a MoonBit function from its source: the tests the function makes, its early exits and its calls, in the order the flow meets them, each with the text as written and its position. Calls into functions of the same module are followed to a depth limit. The graph is a JSON document with stable ids, and the same graph can be printed as a list of tests, Mermaid, Graphviz DOT or a plain text tree. Every output names its producer: the version and commit of rille and the commit of the module it read."
+msgstr "`rille` 从源码绘制 MoonBit 函数的决策图：函数所做的判定、它的提前退出和它的调用，按控制流经过它们的顺序排列，各自带有所写的文本和位置。对同一模块中函数的调用会被跟进到深度限制为止。图是一个带稳定 id 的 JSON 文档，同一个图也可以打印为判定列表、Mermaid、Graphviz DOT 或纯文本树。每种输出都写明其生成者：rille 的版本和提交，以及它所读取的模块的提交。"
 
-#: manual/index.md:14
+#: manual/index.md:16
 msgid "The tool reads syntax only. It never guesses: a call it cannot resolve from what is written stays in the graph, marked unresolved, with the reason."
 msgstr "本工具只读取语法。它从不猜测：无法根据所写内容解析的调用会留在图中，标记为未解析，并附带原因。"
 
-#: manual/index.md:17
+#: manual/index.md:19
 msgid "Install"
 msgstr "安装"
 
-#: manual/index.md:19
-msgid "`rille` is used from a checkout:"
-msgstr "`rille` 在检出的仓库中使用："
+#: manual/index.md:21
+msgid "`rille` runs from the Mooncakes registry under `moonx`, sandboxed by a policy that allows reading the module (see the [command line tutorial](tutorial/cmd/rille.md)):"
+msgstr "`rille` 可在 `moonx` 下从 Mooncakes 注册表运行，由允许读取该模块的策略置于沙箱中（见[命令行教程](tutorial/cmd/rille.md)）："
 
-#: manual/index.md:27
+#: manual/index.md:29
+msgid "or from a checkout:"
+msgstr "或者从检出的仓库运行："
+
+#: manual/index.md:37
 msgid "The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later."
 msgstr "本模块需要 `moonc` 1.0.0-rc1 或更高版本的 MoonBit 工具链。"
 
-#: manual/index.md:29
+#: manual/index.md:39
 msgid "Layers"
 msgstr "层"
 
-#: manual/index.md:31
+#: manual/index.md:41
 msgid "Layer"
 msgstr "层"
 
-#: manual/index.md:31
+#: manual/index.md:41
 msgid "Responsibility"
 msgstr "职责"
 
-#: manual/index.md:33
+#: manual/index.md:43
 msgid "Vocabulary"
 msgstr "词汇"
 
-#: manual/index.md:34
+#: manual/index.md:44
 msgid "Syntax"
 msgstr "语法"
 
-#: manual/index.md:34
+#: manual/index.md:44
 msgid "the only importer of `moonbitlang/parser`: diagnostics and rille's view of a file"
 msgstr "`moonbitlang/parser` 的唯一导入者：诊断和 rille 对文件的视图"
 
-#: manual/index.md:35
+#: manual/index.md:45
 msgid "Configuration"
 msgstr "配置"
 
-#: manual/index.md:35
-msgid "`moon.mod` and `moon.pkg`: module name, imports, target files"
-msgstr "`moon.mod` 和 `moon.pkg`：模块名、导入、目标文件"
+#: manual/index.md:45
+msgid "`moon.mod` and `moon.pkg`: module name and version, imports, target files"
+msgstr "`moon.mod` 和 `moon.pkg`：模块名和版本、导入、目标文件"
 
-#: manual/index.md:36
+#: manual/index.md:46
 msgid "Model"
 msgstr "模型"
 
-#: manual/index.md:36
-msgid "node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form"
-msgstr "节点和边的种类、`FnKey`、`SiteId`、`NodeId`、`Graph`、`GraphBuilder`、JSON 形式"
+#: manual/index.md:46
+msgid "node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, `Producer`, JSON form"
+msgstr "节点和边的种类、`FnKey`、`SiteId`、`NodeId`、`Graph`、`GraphBuilder`、`Producer`、JSON 形式"
 
-#: manual/index.md:37
+#: manual/index.md:47
 msgid "Resolution"
 msgstr "解析"
 
-#: manual/index.md:37
+#: manual/index.md:47
 msgid "names to definitions; unresolved as a value with its reason"
 msgstr "名称到定义；未解析作为带原因的值"
 
-#: manual/index.md:38
+#: manual/index.md:48
 msgid "Walk"
 msgstr "遍历"
 
-#: manual/index.md:38
+#: manual/index.md:48
 msgid "the view of a body to a graph, through `GraphBuilder`"
 msgstr "把函数体的视图通过 `GraphBuilder` 转为图"
 
-#: manual/index.md:39
+#: manual/index.md:49
 msgid "Rendering"
 msgstr "渲染"
 
-#: manual/index.md:39
+#: manual/index.md:49
 msgid "text tree, test list, Mermaid and DOT, from the graph alone"
 msgstr "文本树、判定列表、Mermaid 和 DOT，只由图生成"
 
-#: manual/index.md:40
+#: manual/index.md:50
 msgid "Edge"
 msgstr "边缘"
 
-#: manual/index.md:40
-msgid "arguments, files, printing"
-msgstr "参数、文件、打印"
+#: manual/index.md:50
+msgid "arguments, files (the module, its git commit), printing"
+msgstr "参数、文件（模块及其 git 提交）、打印"
 
-#: manual/index.md:42
+#: manual/index.md:52
 msgid "Dependencies point downward: `source` depends on nothing; `syntax`, `config` and `graph` on `source` at most; `resolve` on `syntax` and `graph`; `walk` on `resolve`; `render` on `graph`; only `cmd/rille` reads files or prints."
 msgstr "依赖指向下层：`source` 不依赖任何包；`syntax`、`config` 和 `graph` 至多依赖 `source`；`resolve` 依赖 `syntax` 和 `graph`；`walk` 依赖 `resolve`；`render` 依赖 `graph`；只有 `cmd/rille` 读取文件或打印。"
 
-#: manual/index.md:47
+#: manual/index.md:57
 msgid "Pages"
 msgstr "页面"
 
-#: manual/index.md:49
+#: manual/index.md:59
 msgid "Tutorial"
 msgstr "教程"
 
-#: manual/index.md:49
+#: manual/index.md:59
 msgid "API"
 msgstr "API"
 
-#: manual/index.md:49
+#: manual/index.md:59
 msgid "Design"
 msgstr "设计"
 
-#: manual/index.md:51
+#: manual/index.md:61
 msgid "`source`: files and spans"
 msgstr "`source`：文件与跨度"
 
-#: manual/index.md:51
+#: manual/index.md:61
 msgid "[tutorial](tutorial/source.md)"
 msgstr "[教程](tutorial/source.md)"
 
-#: manual/index.md:51
+#: manual/index.md:61
 msgid "[API](api/source.md)"
 msgstr "[API](api/source.md)"
 
-#: manual/index.md:51
+#: manual/index.md:61
 msgid "[design](design/source.md)"
 msgstr "[设计](design/source.md)"
 
-#: manual/index.md:52
+#: manual/index.md:62
 msgid "`syntax`: the parser, behind rille's own values"
 msgstr "`syntax`：语法分析器，隐藏在 rille 自有的值之后"
 
-#: manual/index.md:52
+#: manual/index.md:62
 msgid "[tutorial](tutorial/syntax.md)"
 msgstr "[教程](tutorial/syntax.md)"
 
-#: manual/index.md:52
+#: manual/index.md:62
 msgid "[API](api/syntax.md)"
 msgstr "[API](api/syntax.md)"
 
-#: manual/index.md:52
+#: manual/index.md:62
 msgid "[design](design/syntax.md)"
 msgstr "[设计](design/syntax.md)"
 
-#: manual/index.md:53
+#: manual/index.md:63
 msgid "`config`: `moon.mod` and `moon.pkg`"
 msgstr "`config`：`moon.mod` 和 `moon.pkg`"
 
-#: manual/index.md:53
+#: manual/index.md:63
 msgid "[tutorial](tutorial/config.md)"
 msgstr "[教程](tutorial/config.md)"
 
-#: manual/index.md:53
+#: manual/index.md:63
 msgid "[API](api/config.md)"
 msgstr "[API](api/config.md)"
 
-#: manual/index.md:53
+#: manual/index.md:63
 msgid "[design](design/config.md)"
 msgstr "[设计](design/config.md)"
 
-#: manual/index.md:54
+#: manual/index.md:64
 msgid "`graph`: the decision graph and its JSON form"
 msgstr "`graph`：决策图及其 JSON 形式"
 
-#: manual/index.md:54
+#: manual/index.md:64
 msgid "[tutorial](tutorial/graph.md)"
 msgstr "[教程](tutorial/graph.md)"
 
-#: manual/index.md:54
+#: manual/index.md:64
 msgid "[API](api/graph.md)"
 msgstr "[API](api/graph.md)"
 
-#: manual/index.md:54
+#: manual/index.md:64
 msgid "[design](design/graph.md)"
 msgstr "[设计](design/graph.md)"
 
-#: manual/index.md:55
+#: manual/index.md:65
 msgid "`resolve`: names to definitions"
 msgstr "`resolve`：名称到定义"
 
-#: manual/index.md:55
+#: manual/index.md:65
 msgid "[tutorial](tutorial/resolve.md)"
 msgstr "[教程](tutorial/resolve.md)"
 
-#: manual/index.md:55
+#: manual/index.md:65
 msgid "[API](api/resolve.md)"
 msgstr "[API](api/resolve.md)"
 
-#: manual/index.md:55
+#: manual/index.md:65
 msgid "[design](design/resolve.md)"
 msgstr "[设计](design/resolve.md)"
 
-#: manual/index.md:56
+#: manual/index.md:66
 msgid "`walk`: a function's decision graph"
 msgstr "`walk`：函数的决策图"
 
-#: manual/index.md:56
+#: manual/index.md:66
 msgid "[tutorial](tutorial/walk.md)"
 msgstr "[教程](tutorial/walk.md)"
 
-#: manual/index.md:56
+#: manual/index.md:66
 msgid "[API](api/walk.md)"
 msgstr "[API](api/walk.md)"
 
-#: manual/index.md:56
+#: manual/index.md:66
 msgid "[design](design/walk.md)"
 msgstr "[设计](design/walk.md)"
 
-#: manual/index.md:57
+#: manual/index.md:67
 msgid "`render`: text, Mermaid and DOT"
 msgstr "`render`：文本、Mermaid 和 DOT"
 
-#: manual/index.md:57
+#: manual/index.md:67
 msgid "[tutorial](tutorial/render.md)"
 msgstr "[教程](tutorial/render.md)"
 
-#: manual/index.md:57
+#: manual/index.md:67
 msgid "[API](api/render.md)"
 msgstr "[API](api/render.md)"
 
-#: manual/index.md:57
+#: manual/index.md:67
 msgid "[design](design/render.md)"
 msgstr "[设计](design/render.md)"
 
-#: manual/index.md:58
+#: manual/index.md:68
 msgid "`cmd/rille`: the command line"
 msgstr "`cmd/rille`：命令行"
 
-#: manual/index.md:58
+#: manual/index.md:68
 msgid "[tutorial](tutorial/cmd/rille.md)"
 msgstr "[教程](tutorial/cmd/rille.md)"
 
-#: manual/index.md:58
+#: manual/index.md:68
 msgid "[API](api/cmd/rille.md)"
 msgstr "[API](api/cmd/rille.md)"
 
-#: manual/index.md:58
+#: manual/index.md:68
 msgid "[design](design/cmd/rille.md)"
 msgstr "[设计](design/cmd/rille.md)"
 
-#: manual/index.md:60
-msgid "Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating."
-msgstr "指南：[与手绘图的对照验证](verification.md)，即 v0 在 floating 的两个决策图上的验收。"
+#: manual/index.md:70
+msgid "Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
+msgstr "指南：[与手绘图的对照验证](verification.md)，即 v0 在 floating 的两个决策图上的验收，在分支守卫成为判定时重新运行。"
 
-#: manual/index.md:63
+#: manual/index.md:74
 msgid "Exported items"
 msgstr "导出的条目"
 
-#: manual/index.md:79
+#: manual/index.md:90
 msgid "Where to read next"
 msgstr "接下来读什么"
 
-#: manual/index.md:81
+#: manual/index.md:92
 msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr "在程序中读取图：阅读 [graph 教程](tutorial/graph.md)。"
 
-#: manual/index.md:82
+#: manual/index.md:93
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md)."
 msgstr "了解 id 如何生成以及哪些不变量成立：阅读 [graph 设计](design/graph.md)。"
 
-#: manual/index.md:84
+#: manual/index.md:95
 msgid "To draw a function in a program: the [walk tutorial](tutorial/walk.md)."
 msgstr "在程序中绘制函数：阅读 [walk 教程](tutorial/walk.md)。"
 
-#: manual/index.md:85
+#: manual/index.md:96
 msgid "To see which calls rille follows: the [resolve design](design/resolve.md)."
 msgstr "了解 rille 跟进哪些调用：阅读 [resolve 设计](design/resolve.md)。"
 
-#: manual/index.md:86
+#: manual/index.md:97
 msgid "To see how rille was checked against hand-drawn graphs: the [verification](verification.md)."
 msgstr "了解 rille 如何与手绘图对照检查：阅读[验证](verification.md)。"
 
-#: manual/index.md:88
-msgid "To run the tool: the [command line](tutorial/cmd/rille.md)."
-msgstr "运行本工具：阅读[命令行](tutorial/cmd/rille.md)。"
+#: manual/index.md:99
+msgid "To run the tool and cite what produced a graph: the [command line](tutorial/cmd/rille.md)."
+msgstr "运行本工具并引用图的生成者：阅读[命令行](tutorial/cmd/rille.md)。"
 
-#: manual/index.md:90
+#: manual/index.md:102
 msgid "Validation"
 msgstr "验证"
 
-#: manual/index.md:97
+#: manual/index.md:109
 msgid "`just ready` runs these together with formatting, `moon info` and coverage."
 msgstr "`just ready` 会连同格式化、`moon info` 和覆盖率一起运行这些检查。"
 
@@ -1376,7 +1374,7 @@ msgstr "检查源码树能否通过语法分析"
 
 #: manual/tutorial/cmd/rille.md:9
 #: manual/tutorial/config.md:9
-#: manual/tutorial/graph.md:14
+#: manual/tutorial/graph.md:15
 #: manual/tutorial/render.md:10
 #: manual/tutorial/resolve.md:10
 #: manual/tutorial/source.md:13
@@ -1386,7 +1384,7 @@ msgid "Quick start"
 msgstr "快速开始"
 
 #: manual/tutorial/cmd/rille.md:15
-#: manual/tutorial/graph.md:30
+#: manual/tutorial/graph.md:31
 #: manual/tutorial/render.md:28
 #: manual/tutorial/syntax.md:20
 #: manual/tutorial/walk.md:32
@@ -1407,15 +1405,15 @@ msgstr "策略中的相对路径相对于策略文件解析。没有对模块的
 
 #: manual/tutorial/cmd/rille.md:38
 msgid "Cite what produced a graph"
-msgstr ""
+msgstr "引用图的生成者"
 
 #: manual/tutorial/cmd/rille.md:44
 msgid "prints `rille <version> (commit ...)`. Every graph starts with the same information and the commit of the module it read: the `producer` object in JSON, the first comment line in the other formats. To let a sandboxed run read the module's commit, the policy must also allow reading the checkout's `.git` (for a worktree, its `.git` file and the main repository's `.git`)."
-msgstr ""
+msgstr "打印 `rille <version> (commit ...)`。每个图都以相同的信息以及它所读取的模块的提交开头：JSON 中是 `producer` 对象，其他格式中是第一行注释。要让沙箱中的运行读取模块的提交，策略还必须允许读取检出的仓库的 `.git`（对于工作树，是其 `.git` 文件和主仓库的 `.git`）。"
 
 #: manual/tutorial/cmd/rille.md:51
 #: manual/tutorial/config.md:24
-#: manual/tutorial/graph.md:55
+#: manual/tutorial/graph.md:58
 #: manual/tutorial/render.md:51
 #: manual/tutorial/resolve.md:24
 #: manual/tutorial/source.md:23
@@ -1430,7 +1428,7 @@ msgstr "`--package` 是模块源码目录之下的路径（对于 `moon.mod` 写
 
 #: manual/tutorial/cmd/rille.md:57
 #: manual/tutorial/config.md:30
-#: manual/tutorial/graph.md:62
+#: manual/tutorial/graph.md:68
 #: manual/tutorial/render.md:59
 #: manual/tutorial/resolve.md:31
 #: manual/tutorial/source.md:30
@@ -1458,10 +1456,8 @@ msgid "Use"
 msgstr "使用"
 
 #: manual/tutorial/config.md:5
-#, fuzzy
-#| msgid "know a module's name and source directory"
 msgid "know a module's name, version and source directory"
-msgstr "获取模块的名称和源码目录"
+msgstr "获取模块的名称、版本和源码目录"
 
 #: manual/tutorial/config.md:6
 msgid "map `@alias` to a package path"
@@ -1512,36 +1508,42 @@ msgid "save the graph"
 msgstr "保存图"
 
 #: manual/tutorial/graph.md:12
+msgid "save it with what produced it"
+msgstr "连同其生成者一起保存"
+
+#: manual/tutorial/graph.md:13
 msgid "build a graph by hand (tests, tools)"
 msgstr "手工构建图（测试、工具）"
 
-#: manual/tutorial/graph.md:32
+#: manual/tutorial/graph.md:33
 msgid "Print each test with its position"
 msgstr "打印每个判定及其位置"
 
-#: manual/tutorial/graph.md:40
+#: manual/tutorial/graph.md:41
 msgid "Follow the calls that were expanded"
 msgstr "跟进被展开的调用"
 
-#: manual/tutorial/graph.md:50
+#: manual/tutorial/graph.md:51
 msgid "Save the graph"
 msgstr "保存图"
 
-#: manual/tutorial/graph.md:52
-#, fuzzy
-#| msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/0`; equal graphs give equal text."
-msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/1`; equal graphs give equal text."
-msgstr "`graph.to_json().stringify(indent=2)` 给出模式为 `rille.graph/0` 的文档；相等的图给出相等的文本。"
+#: manual/tutorial/graph.md:53
+msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/1`; equal graphs give equal text. `graph.document(producer)` adds the `producer` object that `rille graph` prints, so the file says which rille and which commit of the module it came from."
+msgstr "`graph.to_json().stringify(indent=2)` 给出模式 `rille.graph/1` 的文档；相等的图给出相等的文本。`graph.document(producer)` 加上 `rille graph` 所打印的 `producer` 对象，这样文件就说明了它来自哪个 rille 以及模块的哪个提交。"
 
-#: manual/tutorial/graph.md:57
-msgid "A node id names a node only in its own graph; use `site` to match the same place of the source across graphs or entries."
-msgstr "节点 id 只在其所属的图中命名节点；要在不同的图或入口之间对应源码中的同一位置，请使用 `site`。"
+#: manual/tutorial/graph.md:60
+msgid "A node id names a node only in its own graph; use `site` to match the same place of the source across graphs or entries, or across two calls of the same callee within one graph."
+msgstr "节点 id 只在其所属的图中命名节点；要在不同的图或入口之间，或在同一个图中对同一被调用者的两次调用之间对应源码中的同一位置，请使用 `site`。"
 
-#: manual/tutorial/graph.md:59
+#: manual/tutorial/graph.md:63
+msgid "The guard of an arm is not on the `Arm` node: it is its child of kind `ArmGuard` under the `guard` edge, and it is a test."
+msgstr "分支的守卫不在 `Arm` 节点上：它是该节点在 `guard` 边下种类为 `ArmGuard` 的子节点，并且是一个判定。"
+
+#: manual/tutorial/graph.md:65
 msgid "`GraphBuilder::add` raises `ClosedParent` when a node is added to a parent whose subtree was left: build depth first."
 msgstr "当节点被添加到一个其子树已经离开的父节点时，`GraphBuilder::add` 抛出 `ClosedParent`：请按深度优先构建。"
 
-#: manual/tutorial/graph.md:64
+#: manual/tutorial/graph.md:70
 msgid "The [API](../api/graph.md) lists every field; the [design](../design/graph.md) states the invariants and how ids are made."
 msgstr "[API](../api/graph.md) 列出了每个字段；[设计](../design/graph.md)陈述了不变量以及 id 如何生成。"
 
@@ -1598,10 +1600,8 @@ msgid "Render in a program"
 msgstr "在程序中渲染"
 
 #: manual/tutorial/render.md:53
-#, fuzzy
-#| msgid "Texts are cut to one line of 80 characters in the list, the tree and the diagrams unless a renderer is given `width=None` (`--no-truncate`) or another width; the JSON form has them in full."
 msgid "Texts are cut to one line of 80 characters in the list, the tree and the diagrams unless a renderer is given `cut=Full` (`--no-truncate`) or another `cut=Width(n)`; the JSON form has them in full."
-msgstr "在树和图示中，文本被截为一行 80 个字符；JSON 形式保留完整文本。"
+msgstr "在测试列表、树和图示中，文本被截为一行 80 个字符，除非给渲染器传入 `cut=Full`（`--no-truncate`）或另一个 `cut=Width(n)`；JSON 形式保留完整文本。"
 
 #: manual/tutorial/render.md:56
 msgid "A deep graph of floating has hundreds of nodes; draw with `--depth 1` or `2`, or read `--format tests` first."
@@ -2419,103 +2419,114 @@ msgstr "两个手绘表中的每个判定都被 rille 找到，顺序相同，�
 
 #: manual/verification.md:138
 msgid "Re-run with arm guards as tests (`rille.graph/1`)"
-msgstr ""
+msgstr "以分支守卫为判定重新运行（`rille.graph/1`）"
 
 #: manual/verification.md:140
 msgid "From `rille.graph/1` on, the guard of an arm is a test of kind `arm_guard`. The five commands above were run again on the same archive of floating `f403bd66`, with rille at `main` before the change and with the change, and the two test lists compared after dropping the test numbers."
-msgstr ""
+msgstr "从 `rille.graph/1` 起，分支的守卫是种类为 `arm_guard` 的判定。上面五条命令在 floating `f403bd66` 的同一归档上再次运行，rille 分别为改动之前的 `main` 和包含该改动的版本，并在去掉判定编号后比较两份判定列表。"
 
 #: manual/verification.md:145
 msgid "Command"
-msgstr ""
+msgstr "命令"
 
 #: manual/verification.md:145
 msgid "Tests before"
-msgstr ""
+msgstr "之前的判定"
 
 #: manual/verification.md:145
 msgid "Tests after"
-msgstr ""
+msgstr "之后的判定"
 
 #: manual/verification.md:145
 msgid "Added"
-msgstr ""
+msgstr "新增"
 
 #: manual/verification.md:149
 msgid "`arm_guard self.is_zero()` at 1700"
-msgstr ""
+msgstr "`arm_guard self.is_zero()` 位于 1700"
 
 #: manual/verification.md:150
 msgid "`Binary::pown_ctx`, depth 2"
-msgstr ""
+msgstr "`Binary::pown_ctx`，深度 2"
 
 #: manual/verification.md:150
 msgid "the same at 1700; `arm_guard self.is_zero() \\|\\| other.is_zero()` at 965 in `Binary::mul_ctx`"
-msgstr ""
+msgstr "1700 处相同；`Binary::mul_ctx` 中 965 处的 `arm_guard self.is_zero() \\|\\| other.is_zero()`"
 
 #: manual/verification.md:151
 msgid "`arm_guard self.is_zero()` at 1779"
-msgstr ""
+msgstr "`arm_guard self.is_zero()` 位于 1779"
 
 #: manual/verification.md:153
 msgid "Apart from the added rows, every list is the same as before, line for line and in the same order: no test moved, disappeared or changed its text."
-msgstr ""
+msgstr "除新增的行外，每份列表都与之前相同，逐行一致且顺序相同：没有判定移动、消失或改变文本。"
 
 #: manual/verification.md:156
 msgid "New classification of the rows the change touches:"
-msgstr ""
+msgstr "改动所涉及的行的新分类："
 
 #: manual/verification.md:158
 msgid "Row"
-msgstr ""
+msgstr "行"
 
 #: manual/verification.md:158
 msgid "Before"
-msgstr ""
+msgstr "之前"
 
 #: manual/verification.md:158
 msgid "After"
-msgstr ""
+msgstr "之后"
 
 #: manual/verification.md:160
 msgid "`pown_ctx` depth 0, P4 `x = 0` at 1700"
-msgstr ""
+msgstr "`pown_ctx` 深度 0，P4 `x = 0` 位于 1700"
 
 #: manual/verification.md:160
 msgid "granularity: the arm `FpClass::Finite if self.is_zero()` was a node under T4, not a test"
-msgstr ""
+msgstr "粒度：分支 `FpClass::Finite if self.is_zero()` 是 T4 下的一个节点，不是判定"
 
 #: manual/verification.md:160
 msgid "same: T7 `arm_guard self.is_zero()` at 1700"
-msgstr ""
+msgstr "相同：T7 `arm_guard self.is_zero()` 位于 1700"
 
 #: manual/verification.md:161
 msgid "`pow_nat_ctx`, P3, P4"
-msgstr ""
+msgstr "`pow_nat_ctx`，P3、P4"
 
 #: manual/verification.md:161
 msgid "same; P4 is now also a test of its own, T15 at 1779"
-msgstr ""
+msgstr "相同；P4 现在也是一个独立的判定，即位于 1779 的 T15"
 
 #: manual/verification.md:162
 msgid "the guard at 965 in `Binary::mul_ctx`"
-msgstr ""
+msgstr "`Binary::mul_ctx` 中 965 处的守卫"
 
 #: manual/verification.md:162
 msgid "granularity: a helper the hand graph does not table (now 78 such tests instead of 77)"
-msgstr ""
+msgstr "粒度：手绘图未列入表中的辅助函数（这样的判定现在为 78 个，而不是 77 个）"
 
 #: manual/verification.md:164
 msgid "The interval product has no arm guards, so its rows do not change. Result after the re-run:"
-msgstr ""
+msgstr "区间乘法没有分支守卫，因此其各行不变。重新运行后的结果："
 
 #: manual/verification.md:169
 msgid "interval product"
-msgstr ""
+msgstr "区间乘法"
 
 #: manual/verification.md:170
 msgid "binary power"
-msgstr ""
+msgstr "二进制幂"
+
+#~ msgid "`rille` is used from a checkout:"
+#~ msgstr "`rille` 在检出的仓库中使用："
+
+#~ msgid "arguments, files, printing"
+#~ msgstr "参数、文件、打印"
+
+#, fuzzy
+#~| msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/0`; equal graphs give equal text."
+#~ msgid "`graph.to_json().stringify(indent=2)` gives the document of schema `rille.graph/1`; equal graphs give equal text."
+#~ msgstr "`graph.to_json().stringify(indent=2)` 给出模式为 `rille.graph/0` 的文档；相等的图给出相等的文本。"
 
 #~ msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
 #~ msgstr "`graph` 需要 `--module` 和 `--entry`；`--package` 默认为根包，`--depth` 默认为 1，`--format` 默认为 `json`，`--target` 默认为 `native`。未知的命令或选项、缺少值，或深度不是自然数时，会打印一条消息和用法说明。"

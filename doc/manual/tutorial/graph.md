@@ -9,6 +9,7 @@ order, follow edges, and print the JSON form.
 | follow a node's children | `Graph::children` |
 | find a node by id | `Graph::node` |
 | save the graph | `Graph::to_json` |
+| save it with what produced it | `Graph::document` |
 | build a graph by hand (tests, tools) | `GraphBuilder` |
 
 ## Quick start
@@ -50,12 +51,17 @@ for node in graph.nodes() {
 ### Save the graph
 
 `graph.to_json().stringify(indent=2)` gives the document of schema
-`rille.graph/1`; equal graphs give equal text.
+`rille.graph/1`; equal graphs give equal text. `graph.document(producer)`
+adds the `producer` object that `rille graph` prints, so the file says which
+rille and which commit of the module it came from.
 
 ## Common pitfalls
 
 - A node id names a node only in its own graph; use `site` to match the
-  same place of the source across graphs or entries.
+  same place of the source across graphs or entries, or across two calls
+  of the same callee within one graph.
+- The guard of an arm is not on the `Arm` node: it is its child of kind
+  `ArmGuard` under the `guard` edge, and it is a test.
 - `GraphBuilder::add` raises `ClosedParent` when a node is added to a parent
   whose subtree was left: build depth first.
 

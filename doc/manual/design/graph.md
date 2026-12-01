@@ -58,11 +58,33 @@ coverage and costs attach to.
 ### Kinds carry their text
 
 Each kind has the fields it needs and no other: an `Arm` has a pattern, its
-guard is an `ArmGuard` test of its own with the guard's text, a `Call` has a callee and a `Resolution`, and an unresolved
-call carries its reason as an `Unresolved` value. No node has an empty field
+guard is an `ArmGuard` test of its own with the guard's text, a `Call` has
+a callee and a `Resolution`, and an unresolved call carries its reason as an
+`Unresolved` value. No node has an empty field
 that belongs to another kind.
+
+### Arm guards are tests
+
+A guard `p if g => b` is decided after the pattern matched, and when it
+fails the next arm is tried: it is a test, and the list of tests must hold
+it to be the list of all decisions. It is a node of its own (`ArmGuard`,
+under the arm's `guard` edge) rather than a flag on the arm, so that one
+node is one decision, the arm still means "the pattern matched", and an
+arm without a guard is not a test. The JSON schema moved to
+`rille.graph/1` with it.
+
+### The document names its producer
+
+A graph is an input of later analysis, so the document says what made it
+and from what: `Producer` (rille's name, version and commit, and the commit
+of the module's checkout) and the graph's `target`. A commit is `Known` or
+`Unknown` with a reason, never a guess. The model does not find these
+values; the executable does, and `Graph::document` places them after
+`schema`. `Graph::to_json` stays the graph alone, so tests and tools that
+build graphs by hand need no producer.
 
 ## Boundaries
 
 - The model has no types of MoonBit values: it records what is written.
+- Texts are kept whole; cutting them is the renderers' choice.
 - Renderers other than JSON live in their own layer.
