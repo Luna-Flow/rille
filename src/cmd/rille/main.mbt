@@ -21,9 +21,10 @@ fn run_graph(
   format : Format,
   target : String,
 ) -> Unit {
-  let workspace = module_workspace(module_root, target) catch {
-    e => {
-      println("rille: \{e}")
+  let workspace = match module_workspace(module_root, target) {
+    Ok(workspace) => workspace
+    Err(message) => {
+      println("rille: \{message}")
       return
     }
   }
@@ -49,9 +50,7 @@ fn run_graph(
 
 ///|
 fn main {
-  let args = @env.args()
-  let rest = if args.length() > 0 { args[1:] } else { args[:] }
-  match parse_args(rest) {
+  match parse_args(program_args(@env.args())) {
     Ok(Help) => println(usage)
     Ok(Graph(module_root~, package_path~, entry~, depth~, format~, target~)) =>
       run_graph(module_root, package_path, entry, depth, format, target)

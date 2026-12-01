@@ -118,9 +118,33 @@ rille parse <dir>...
 rille help
 ```
 
-Run it from a checkout with `moon run --target native src/cmd/rille -- <arguments>`
-(the executable reads files and is built for the native target only; `moon run`
-without `--target` builds for wasm).
+Run it from a checkout with `moon run src/cmd/rille -- <arguments>` (any
+target: wasm-gc by default, also `--target native`, `wasm` or `js`).
+
+### On wasm, sandboxed
+
+The linear-memory wasm build runs under `moonrun` with a policy that allows
+only what rille needs: reading the module it draws.
+
+```bash
+moon build --target wasm --release src/cmd/rille
+cat > policy.json <<'JSON'
+{ "fs": { "read": ["/path/to/floating/library"] } }
+JSON
+moonrun --policy policy.json _build/wasm/release/build/cmd/rille/rille.wasm \
+  graph --module /path/to/floating/library --package interval --entry mul_interval_impl --format tests
+```
+
+A policy turns every other access off (writing, network, environment,
+processes). When it does not allow reading the module, rille says so:
+`rille: cannot read <root>/moon.mod (under moonrun or moonx, the policy must
+allow reading the module)`. `moonx` runs a package of the Mooncakes registry
+on the same runtime, with the same policy file, once rille is published
+(publishing is the maintainer's):
+
+```bash
+moonx --experimental-policy policy.json Luna-Flow/rille/cmd/rille@<version> graph ...
+```
 
 ## rille on rille
 

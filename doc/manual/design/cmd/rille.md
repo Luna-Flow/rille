@@ -16,6 +16,12 @@ text are private too: they are not part of any library interface.
 
 ## Boundaries
 
-The executable reads files through `moonbitlang/x/fs` and is built for the
-native target only (`supported_targets = "native"`), so its tests run with
-`moon test --target native`.
+The executable reads files through `moonbitlang/x/fs`, which has an
+implementation for every backend: it builds and runs on native, wasm,
+wasm-gc and js, and its tests run on each. On the linear-memory wasm backend
+it runs under `moonrun --policy` (and, once published, `moonx
+--experimental-policy`), which denies every host access the policy does not
+name; rille needs read access to the module and nothing else. Node.js passes
+its own path and the script's before the arguments, so the js build drops
+two leading arguments and the others one (`program_args_js.mbt`,
+`program_args.mbt`).

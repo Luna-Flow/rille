@@ -47,12 +47,17 @@ fn mbt_files_in(dir : String) -> Array[String] {
 ///|
 /// The workspace of the module at `root`: a package is read from disk the
 /// first time the resolver asks for it. Files are named relative to `root`.
+/// Fails with a message when `moon.mod` cannot be read or has no name.
 fn module_workspace(
   root : String,
   target : String,
-) -> @resolve.Workspace raise @config.ConfigError {
-  let moon_mod = read_text(root + "/moon.mod").unwrap_or("")
-  let info = @config.module_info(moon_mod)
+) -> Result[@resolve.Workspace, String] {
+  guard read_text(root + "/moon.mod") is Some(moon_mod) else {
+    return Err(
+      "cannot read \{root}/moon.mod (under moonrun or moonx, the policy must allow reading the module)",
+    )
+  }
+  let info = @config.module_info(moon_mod) catch { e => return Err("\{e}") }
   let name = info.name
   let source_prefix = if info.source_dir == "" {
     ""
@@ -95,5 +100,5 @@ fn module_workspace(
       unknown_target_files,
     })
   }
-  { module_name: name, load, }
+  Ok({ module_name: name, load, })
 }

@@ -43,3 +43,8 @@ All notable changes to this repository are recorded here. The format follows
   floating's interval product and binary power (every difference
   classified); README: what v0 does and does not do, the calls that stay
   unresolved, the JSON schema, and rille's graph of its own `Walker::call`.
+- `cmd/rille` builds and runs on every target (native, wasm, wasm-gc, js),
+  so its tests run in CI's default target; on wasm it runs sandboxed under
+  `moonrun --policy` (and `moonx --experimental-policy` once published)
+  with read access to the module only. An unreadable `moon.mod` is now
+  reported as such.

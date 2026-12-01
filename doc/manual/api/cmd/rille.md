@@ -8,10 +8,13 @@ nothing; this page documents its command line.
 
 ## Importing
 
-The package is an executable and is not imported. Run it from a checkout:
+The package is an executable and is not imported. It builds for every
+target; on wasm it runs under `moonrun --policy` with read access to the
+module (see the [tutorial](../../tutorial/cmd/rille.md)). Run it from a
+checkout:
 
 ```bash
-moon run --target native src/cmd/rille -- help
+moon run src/cmd/rille -- help
 ```
 
 ## Command line
