@@ -1,0 +1,430 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Luna-Flow documentation\n"
+"Report-Msgid-Bugs-To: https://github.com/Luna-Flow\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: conf.json:summary
+msgid "Starter repository with the build, test, CI and documentation setup shared by every Luna-Flow MoonBit library."
+msgstr ""
+
+#: manual/api/core.md:1
+msgid "core API"
+msgstr ""
+
+#: manual/api/core.md:5
+msgid "Purpose"
+msgstr ""
+
+#: manual/api/core.md:7
+msgid "The root package of `Luna-Flow/luna-template` exports one function, `hello`, which returns a fixed greeting. It exists so that a new repository has one public item to build, test and document. Its public surface is recorded in `src/pkg.generated.mbti`; the reasons behind it are in the [design](../design/core.md)."
+msgstr ""
+
+#: manual/api/core.md:13
+msgid "Importing"
+msgstr ""
+
+#: manual/api/core.md:15
+msgid "Add the package to your `moon.pkg`:"
+msgstr ""
+
+#: manual/api/core.md:23
+msgid "The examples on this page call it as `@luna-template`. A package with many items would bring them into scope here with one `using @pkg { ... }` block."
+msgstr ""
+
+#: manual/api/core.md:26
+msgid "Greeting"
+msgstr ""
+
+#: manual/api/core.md:32
+msgid "Returns the fixed greeting `hello from Luna-Flow`."
+msgstr ""
+
+#: manual/api/core.md:38
+msgid "`hello` takes no arguments and returns the same 20-character string on every call. It has no preconditions, never raises and never aborts, and it runs in constant time. Because it has no inputs and no effects, it satisfies the law"
+msgstr ""
+
+#: manual/api/core.md:46
+msgid "on every backend, so any call can be replaced by the literal. The [design note](../design/core.md) explains why a constant function was chosen and why a single test checks it completely."
+msgstr ""
+
+#: manual/design/core.md:1
+msgid "core design"
+msgstr ""
+
+#: manual/design/core.md:5
+msgid "Design goal"
+msgstr ""
+
+#: manual/design/core.md:7
+msgid "The root package exists so that a repository created from the template is complete on its first commit. Continuous integration needs code to build on every backend, `moon info` needs a public item to record in the interface file, the test suite needs a behaviour to check, and each chapter of the manual needs an item to describe. `hello` is the smallest item that serves all four, and its behaviour can be stated exactly in one equation."
+msgstr ""
+
+#: manual/design/core.md:14
+msgid "Constraints"
+msgstr ""
+
+#: manual/design/core.md:16
+msgid "The package must build and test on every backend (`wasm-gc`, `wasm`, `js` and `native`) without target-specific code."
+msgstr ""
+
+#: manual/design/core.md:18
+msgid "It must not depend on other packages, so that a new repository starts with an empty dependency list."
+msgstr ""
+
+#: manual/design/core.md:20
+msgid "Every new repository deletes it, so it must be trivial to remove."
+msgstr ""
+
+#: manual/design/core.md:22
+msgid "Mathematical background"
+msgstr ""
+
+#: manual/design/core.md:26
+msgid "Read a MoonBit type as the set of its values. The type `Unit` has exactly one value, so it is the one-point set $\\mathbf{1} = \\{\\star\\}$, and a function that takes no arguments and has no effects is a function $f : \\mathbf{1} \\to S$. Such a function is determined by its single value."
+msgstr ""
+
+#: manual/design/core.md:37
+msgid "The two maps are inverse to each other. For every $s \\in S$ and every $f : \\mathbf{1} \\to S$:"
+msgstr ""
+
+#: manual/design/core.md:49
+msgid "So $\\operatorname{Hom}(\\mathbf{1}, S) \\cong S$: specifying a pure function without arguments is the same as specifying one value.[^unit] The attachment writes the argument out in full."
+msgstr ""
+
+#: manual/design/core.md:53
+msgid ""
+"In category theory the bijection is natural in $S$, so the functor $\\operatorname{Hom}(\\mathbf{1}, -)$ is isomorphic to the identity functor on sets: a set is recovered, up to isomorphism, from the maps out of $\\mathbf{1}$. In particular $\\mathbf{1}$ is a generator: two different maps $g \\n"
+"eq h : S \\to T$ differ at some point $\\star \\mapsto s$."
+msgstr ""
+
+#: manual/design/core.md:59
+msgid "[Constant functions and the unit type](../../attachments/design_core_constant-functions.typ)"
+msgstr ""
+
+#: manual/design/core.md:61
+msgid "Design decisions"
+msgstr ""
+
+#: manual/design/core.md:63
+msgid "A constant function as the only item"
+msgstr ""
+
+#: manual/design/core.md:65
+msgid "The problem is to give a new repository one public item whose behaviour can be documented and tested completely, on every backend, without tying the template to a mathematical domain. Three shapes were considered: a constant function `hello() -> String`, a function of an argument such as `greet(name) -> String`, and a constant value `pub let greeting : String`."
+msgstr ""
+
+#: manual/design/core.md:71
+msgid "The constant function was chosen. By the background above, its whole specification is the single equation $\\texttt{hello}() = \\texttt{\"hello from Luna-Flow\"}$, so the API page can state it exactly and the tests can check it exactly. A function of an argument has one equation per input string, infinitely many, so any test only samples it. A constant value is just as simple, but it would model a `pub let` item rather than the function signatures that real packages mostly export."
+msgstr ""
+
+#: manual/design/core.md:79
+msgid "One snapshot test is exhaustive"
+msgstr ""
+
+#: manual/design/core.md:81
+msgid "A test suite proves correctness only when it covers every input. For `hello` the input set is $\\mathbf{1}$, so the count of cases is"
+msgstr ""
+
+#: manual/design/core.md:88
+msgid "and a single passing `inspect(@luna-template.hello(), content=c)` shows $\\texttt{hello}(\\star) = c$, hence $\\texttt{hello} = \\Psi(c)$ by the bijection above: the function equals its specification. The argument uses that `hello` is pure (the determinism invariant below) and holds for the backend the test runs on; `just test-all` repeats it on all four. The package therefore has one test and no property tests; adding more would check nothing new."
+msgstr ""
+
+#: manual/design/core.md:96
+msgid "The root package is documented as `core`"
+msgstr ""
+
+#: manual/design/core.md:98
+msgid "The standard names a page after the package path under the source root. The root package has the empty path, so the template uses the name `core`, as `luna-generic` does. A repository that adds `src/<path>` documents it as `<path>.md` in each chapter."
+msgstr ""
+
+#: manual/design/core.md:103
+msgid "Correctness / invariants"
+msgstr ""
+
+#: manual/design/core.md:105
+msgid "**Determinism.** `hello` reads no state and performs no effects, so $\\texttt{hello}() = \\texttt{hello}()$ for any two calls, on any backend."
+msgstr ""
+
+#: manual/design/core.md:107
+msgid "**Length.** The result has $5 + 1 + 4 + 1 + 9 = 20$ UTF-16 code units, for `hello`, the two spaces, `from` and `Luna-Flow`. The test asserts this."
+msgstr ""
+
+#: manual/design/core.md:109
+msgid "**Portability.** The package has no target-specific files, so `wasm-gc`, `wasm`, `js` and `native` build the same code; `just check-all` and `just test-all` check all four."
+msgstr ""
+
+#: manual/design/core.md:112
+msgid "**Cost.** A call returns a string literal and takes constant time."
+msgstr ""
+
+#: manual/design/core.md:114
+msgid "Alternatives rejected"
+msgstr ""
+
+#: manual/design/core.md:116
+msgid "**An empty package.** It leaves the interface file, the tests and the API page with nothing to check, so mistakes in the setup go unnoticed until the first real item arrives."
+msgstr ""
+
+#: manual/design/core.md:119
+msgid "**A small numeric example.** It would tie the template to one domain and to the Luna-Flow packages that domain needs, and every new repository would have to remove those dependencies first."
+msgstr ""
+
+#: manual/design/core.md:122
+msgid "**A greeting with an argument.** As derived above, it cannot be tested exhaustively, which would make the model test suite misleading."
+msgstr ""
+
+#: manual/design/core.md:125
+msgid "Boundaries"
+msgstr ""
+
+#: manual/design/core.md:127
+msgid "The package does not read input, print, or depend on any other package. It does not localise the greeting: the manual is translated, but `hello` always returns the English text. It is not meant to be depended on; a repository created from the template replaces it with its own packages."
+msgstr ""
+
+#: manual/index.md:1
+msgid "template"
+msgstr ""
+
+#: manual/index.md:5
+msgid "This manual documents version `v0.1.0` of `Luna-Flow/luna-template`."
+msgstr ""
+
+#: manual/index.md:7
+msgid "Overview"
+msgstr ""
+
+#: manual/index.md:9
+msgid "The `template` repository is the starter repository that every new Luna-Flow MoonBit library is created from. It contains the build, test, CI and documentation setup that the organisation expects, and one small root package with a single function, `hello`, so that each of those pieces has something real to check from the first commit."
+msgstr ""
+
+#: manual/index.md:15
+msgid "This manual documents that package and is a model of the [documentation standard](https://lunaflow.cn/en/contribute/documentation_standard/): when you start a new repository, keep the structure of these pages and replace their content."
+msgstr ""
+
+#: manual/index.md:20
+msgid "Install"
+msgstr ""
+
+#: manual/index.md:26
+msgid "Then import `\"Luna-Flow/luna-template\"` in your `moon.pkg`; the package is available as `@luna-template`. The module needs the MoonBit toolchain 0.10.20 or later (`moonc` ≥ 0.10.20). Local workflows run through `just`; the manual is checked with `lunadoc`, which needs Node.js, and Typst attachments need `typst`."
+msgstr ""
+
+#: manual/index.md:32
+msgid "Pages"
+msgstr ""
+
+#: manual/index.md:36
+msgid "The repository is one MoonBit package at `src`, documented as `core`. A package at `src/<path>` would be documented as `api/<path>.md`, `tutorial/<path>.md` and `design/<path>.md`."
+msgstr ""
+
+#: manual/index.md:40
+msgid "Part"
+msgstr ""
+
+#: manual/index.md:40
+msgid "Tutorial"
+msgstr ""
+
+#: manual/index.md:40
+msgid "API"
+msgstr ""
+
+#: manual/index.md:40
+msgid "Design"
+msgstr ""
+
+#: manual/index.md:42
+msgid "`core`: the fixed greeting `hello`"
+msgstr ""
+
+#: manual/index.md:42
+msgid "[tutorial](tutorial/core.md)"
+msgstr ""
+
+#: manual/index.md:42
+msgid "[API](api/core.md)"
+msgstr ""
+
+#: manual/index.md:42
+msgid "[design](design/core.md)"
+msgstr ""
+
+#: manual/index.md:44
+msgid "Exported functions"
+msgstr ""
+
+#: manual/index.md:46
+msgid "Greeting: `hello`"
+msgstr ""
+
+#: manual/index.md:48
+msgid "Where to read next"
+msgstr ""
+
+#: manual/index.md:50
+msgid "The [tutorial](tutorial/core.md) installs the module, calls `hello` and pins its value in a test. The [API](api/core.md) states its exact signature and law, and the [design](design/core.md) explains why the package is a constant function and why one test checks it completely."
+msgstr ""
+
+#: manual/index.md:55
+msgid "New to the package: read the [tutorial](tutorial/core.md)."
+msgstr ""
+
+#: manual/index.md:56
+msgid "Using it in a library: keep the [API](api/core.md) at hand."
+msgstr ""
+
+#: manual/index.md:57
+msgid "Contributing, or creating a new repository from this template: read the [design](design/core.md) and [CONTRIBUTING.md](../../CONTRIBUTING.md)."
+msgstr ""
+
+#: manual/index.md:60
+msgid "Validation"
+msgstr ""
+
+#: manual/index.md:62
+msgid "Recommended release checks:"
+msgstr ""
+
+#: manual/index.md:69
+msgid "`just ready` runs these together with formatting, `moon info` and coverage."
+msgstr ""
+
+#: manual/tutorial/core.md:1
+msgid "core tutorial"
+msgstr ""
+
+#: manual/tutorial/core.md:5
+msgid "This tutorial takes you from adding `luna-template` to a project to using its greeting in your own code and tests. By the end you can call `hello`, build messages from it, pass it around as a function value and pin its value in a test."
+msgstr ""
+
+#: manual/tutorial/core.md:10
+msgid "I want to"
+msgstr ""
+
+#: manual/tutorial/core.md:10
+msgid "Use"
+msgstr ""
+
+#: manual/tutorial/core.md:12
+msgid "get the greeting"
+msgstr ""
+
+#: manual/tutorial/core.md:13
+msgid "build a message from it"
+msgstr ""
+
+#: manual/tutorial/core.md:13
+msgid "string interpolation, `\"\\{@luna-template.hello()}, Ada!\"`"
+msgstr ""
+
+#: manual/tutorial/core.md:14
+msgid "pin it in a test"
+msgstr ""
+
+#: manual/tutorial/core.md:15
+msgid "pass it as a message source"
+msgstr ""
+
+#: manual/tutorial/core.md:15
+msgid "the function value `@luna-template.hello` of type `() -> String`"
+msgstr ""
+
+#: manual/tutorial/core.md:17
+msgid "Quick start"
+msgstr ""
+
+#: manual/tutorial/core.md:19
+msgid "Add the module to your project:"
+msgstr ""
+
+#: manual/tutorial/core.md:25
+msgid "Import the package in the `moon.pkg` of an executable package:"
+msgstr ""
+
+#: manual/tutorial/core.md:35
+msgid "The smallest useful program prints the greeting:"
+msgstr ""
+
+#: manual/tutorial/core.md:43
+msgid "`moon run` prints:"
+msgstr ""
+
+#: manual/tutorial/core.md:49
+msgid "Everyday tasks"
+msgstr ""
+
+#: manual/tutorial/core.md:53
+msgid "Build a message from the greeting"
+msgstr ""
+
+#: manual/tutorial/core.md:55
+msgid "`hello` returns an ordinary `String`, so you can interpolate it like any other value:"
+msgstr ""
+
+#: manual/tutorial/core.md:68
+msgid "Pin the greeting in a test"
+msgstr ""
+
+#: manual/tutorial/core.md:70
+msgid "A snapshot test records the exact value. Because `hello` has no inputs, this one test covers its whole behaviour:"
+msgstr ""
+
+#: manual/tutorial/core.md:79
+msgid "`moon test` reports:"
+msgstr ""
+
+#: manual/tutorial/core.md:85
+msgid "When an intended change alters the text, `moon test --update` rewrites the `content` argument for you."
+msgstr ""
+
+#: manual/tutorial/core.md:88
+msgid "Check properties instead of the exact text"
+msgstr ""
+
+#: manual/tutorial/core.md:90
+msgid "When your code only relies on part of the greeting, test that part, so the test states what you depend on:"
+msgstr ""
+
+#: manual/tutorial/core.md:102
+msgid "Pass the greeting as a function value"
+msgstr ""
+
+#: manual/tutorial/core.md:104
+msgid "`hello` has the type `() -> String`, so you can hand it to code that expects a message source, and substitute another source in tests:"
+msgstr ""
+
+#: manual/tutorial/core.md:126
+msgid "Going further"
+msgstr ""
+
+#: manual/tutorial/core.md:128
+msgid "The package has no traits or types to extend, so going further means treating the greeting as data. Pass `@luna-template.hello` wherever your code needs a `() -> String`, as in `banner` above, and pass a different closure in tests: `banner(() => \"x\")` exercises the same code without the dependency. Calling `hello` costs constant time, so there is no need to cache its result. There is no error handling to do either: `hello` cannot fail."
+msgstr ""
+
+#: manual/tutorial/core.md:135
+msgid "Common pitfalls"
+msgstr ""
+
+#: manual/tutorial/core.md:137
+msgid "In a blackbox test (`*_test.mbt`), write `@luna-template.hello()`. An unqualified `hello()` triggers the `test_unqualified_package` warning, and Luna-Flow repositories keep `moon check` free of warnings."
+msgstr ""
+
+#: manual/tutorial/core.md:140
+msgid "`inspect` prints a `String` without quotes, so the snapshot is `content=\"hello from Luna-Flow\"`, not `content=\"\\\"hello from Luna-Flow\\\"\"`."
+msgstr ""
+
+#: manual/tutorial/core.md:142
+msgid "The greeting is not translated. The manual is available in several languages, but `hello` always returns the English text."
+msgstr ""
+
+#: manual/tutorial/core.md:145
+msgid "Next steps"
+msgstr ""
+
+#: manual/tutorial/core.md:147
+msgid "The [API reference](../api/core.md) states the exact signature and law of `hello`, and the [design note](../design/core.md) explains why the package is a constant function and why one test is enough. To see the same page structure applied to real algebra, read the manual of [luna-generic](https://lunaflow.cn/en/luna-generic/)."
+msgstr ""
