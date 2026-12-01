@@ -121,6 +121,19 @@ pub(all) enum Resolution {
 }
 
 ///|
+/// Whether the file of a call's definition was chosen by a target condition
+/// rille understands.
+#derive(Eq, Debug)
+pub(all) enum TargetChoice {
+  /// The file has no condition, or one rille understands.
+  Known
+  /// The file's condition in `moon.pkg` has a form rille does not
+  /// understand, so it was read for every target; the resolution may be
+  /// wrong or ambiguous because of it.
+  Unknown(file~ : String)
+}
+
+///|
 /// The kind of a node, with the source text that belongs to it.
 #derive(Eq, Debug)
 pub(all) enum NodeKind {
@@ -151,8 +164,9 @@ pub(all) enum NodeKind {
   Abort(args~ : String)
   /// `panic()`.
   Panic
-  /// A call: the callee as written, and what became of it.
-  Call(callee~ : String, resolution~ : Resolution)
+  /// A call: the callee as written, what became of it, and whether the
+  /// file of its definition was chosen by a known target condition.
+  Call(callee~ : String, resolution~ : Resolution, target~ : TargetChoice)
   /// A closure or a local function, by its text; its body is not walked.
   Closure(text~ : String)
 }

@@ -9,13 +9,106 @@ import {
 // Values
 pub fn diagnostics(@source.SourceFile) -> Array[Diagnostic]
 
+pub fn parse(@source.SourceFile) -> ParsedFile
+
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
+pub(all) struct Arm {
+  pattern : String
+  binders : Array[Binder]
+  arm_guard : Guarded?
+  body : Expr
+  span : @source.Span
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Binder {
+  name : String
+  written_type : TypeName?
+}
+
+#derive(@debug.Debug)
+pub(all) enum Body {
+  Code(Expr)
+  Extern
+}
+
+#derive(@debug.Debug)
+pub(all) enum Callee {
+  Name(String)
+  Qualified(package_alias~ : String, name~ : String)
+  TypeMethod(TypeName, method_name~ : String)
+  Method(receiver~ : Expr, receiver_path~ : Array[String], method_name~ : String)
+  Value(Expr)
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Diagnostic {
   span : @source.Span
   message : String
+}
+
+#derive(@debug.Debug)
+pub(all) enum Expr {
+  If(cond~ : Expr, cond_text~ : String, then_~ : Expr, else_~ : Expr?, span~ : @source.Span)
+  Guard(cond~ : Expr, cond_text~ : String, binders~ : Array[Binder], otherwise~ : Expr?, rest~ : Expr, span~ : @source.Span)
+  Match(scrutinee~ : Expr, scrutinee_text~ : String, arms~ : Array[Arm], span~ : @source.Span)
+  While(cond~ : Expr, cond_text~ : String, body~ : Expr, else_~ : Expr?, span~ : @source.Span)
+  For(init~ : Array[(Binder, Expr)], cond~ : Guarded?, update~ : Array[Expr], body~ : Expr, else_~ : Expr?, span~ : @source.Span)
+  ForIn(binders~ : Array[Binder], binders_text~ : String, iterable~ : Expr, iterable_text~ : String, body~ : Expr, else_~ : Expr?, span~ : @source.Span)
+  Try(body~ : Expr, handlers~ : Array[Arm], else_arms~ : Array[Arm], span~ : @source.Span)
+  Return(value~ : Guarded?, span~ : @source.Span)
+  Raise(value~ : Expr, value_text~ : String, span~ : @source.Span)
+  Call(callee~ : Callee, callee_text~ : String, args~ : Array[Guarded], span~ : @source.Span)
+  Let(binders~ : Array[Binder], value~ : Expr, body~ : Expr)
+  LocalFns(names~ : Array[(String, @source.Span)], body~ : Expr)
+  Closure(text~ : String, span~ : @source.Span)
+  Steps(Array[Expr])
+}
+
+#derive(@debug.Debug)
+pub(all) struct FunctionDef {
+  owner : Owner
+  name : String
+  params : Array[Binder]
+  body : Body
+  span : @source.Span
+}
+
+#derive(@debug.Debug)
+pub(all) struct Guarded {
+  expr : Expr
+  text : String
+}
+
+#derive(@debug.Debug)
+pub(all) enum Item {
+  Function(FunctionDef)
+  Record(name~ : String, fields~ : Array[(String, TypeName)])
+  UsingValue(package_alias~ : String, local_name~ : String, name~ : String)
+  UsingType(package_alias~ : String, local_name~ : String, name~ : String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Owner {
+  Free
+  Inherent(TypeName)
+  TraitImpl(TypeName)
+}
+
+#derive(@debug.Debug)
+pub(all) struct ParsedFile {
+  path : String
+  items : Array[Item]
+  diagnostics : Array[Diagnostic]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TypeName {
+  package_alias : String?
+  name : String
 }
 
 // Type aliases

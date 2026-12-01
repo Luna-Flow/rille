@@ -37,7 +37,12 @@ FAIL b.mbt: 2 report(s); first at 2:7: unexpected token
 files 2 parsed 1 failed 1 (rate 50.0 %)
 ```
 
-`graph` is parsed and echoed; drawing comes with the walker.
+`graph` reads the module at `--module` (its `moon.mod`, and for each
+package the resolver asks for, its `moon.pkg` and the code files the target
+compiles), draws the entry with [`walk`](../walk.md) and prints the JSON
+document of [`graph`](../graph.md). Spans name files relative to the module
+root (`src/interval/interval.mbt`). The other formats come with the
+renderers.
 
 ## Complete public interface
 

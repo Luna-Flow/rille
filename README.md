@@ -13,8 +13,8 @@ It is written in MoonBit and serves the feedback loop of
 [floating](https://github.com/Luna-Flow/floating), where route reviews start
 from decision graphs that are drawn by hand today.
 
-Status: v0 under construction. This version has the graph model, its JSON
-form and the parser layer with `rille parse`; the walker and the renderers
+Status: v0 under construction. This version draws graphs as JSON
+(`rille graph`) and checks parse rates (`rille parse`); the renderers
 follow.
 
 ## Layers
@@ -22,14 +22,17 @@ follow.
 | Layer | Package | Responsibility |
 | --- | --- | --- |
 | Vocabulary | `source` | `SourceFile`, `Span` |
-| Syntax | `syntax` | the only importer of `moonbitlang/parser`; diagnostics in rille's terms |
+| Syntax | `syntax` | the only importer of `moonbitlang/parser`: diagnostics and rille's view of a file |
+| Configuration | `config` | `moon.mod` and `moon.pkg`: module name, imports, target files |
 | Model | `graph` | node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form |
+| Resolution | `resolve` | names to definitions; unresolved as a value with its reason |
+| Walk | `walk` | the view of a body to a graph, through `GraphBuilder` |
 | Edge | `cmd/rille` | arguments, files, printing |
 
-The later layers of v0 are `resolve` (names to definitions, unresolved as a
-value), `walk` (syntax view to graph through `GraphBuilder`) and `render`
-(Mermaid, DOT and text). Dependencies point downward: `graph` and `syntax` depend on `source`
-only, and nothing in the core reads a file or prints.
+Dependencies point downward: `source` depends on nothing; `syntax`,
+`config` and `graph` on `source` at most; `resolve` on `syntax` and
+`graph`; `walk` on `resolve`; only `cmd/rille` reads files or prints. The
+renderers (`render`: Mermaid, DOT and text) come next.
 
 ## Command line
 

@@ -103,7 +103,7 @@ pub(all) enum NodeKind {
   Raise(value~ : String)
   Abort(args~ : String)
   Panic
-  Call(callee~ : String, resolution~ : Resolution)
+  Call(callee~ : String, resolution~ : Resolution, target~ : TargetChoice)
   Closure(text~ : String)
 }
 pub fn NodeKind::is_exit(Self) -> Bool
@@ -126,6 +126,12 @@ pub struct SiteId {
 }
 pub fn SiteId::to_string(Self) -> String
 pub impl Show for SiteId
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TargetChoice {
+  Known
+  Unknown(file~ : String)
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Unresolved {

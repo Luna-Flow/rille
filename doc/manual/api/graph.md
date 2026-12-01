@@ -84,7 +84,7 @@ pub(all) enum NodeKind {
   Raise(value~ : String)
   Abort(args~ : String)
   Panic
-  Call(callee~ : String, resolution~ : Resolution)
+  Call(callee~ : String, resolution~ : Resolution, target~ : TargetChoice)
   Closure(text~ : String)
 }
 pub fn NodeKind::is_exit(Self) -> Bool
@@ -135,6 +135,22 @@ pub(all) enum Resolution {
 `Expanded`: the callee's body is the child under the `call` edge.
 `BackEdge`: the callee is already on the path from the root. `DepthLimit`:
 resolved, not followed. `Local`: a local function or closure binding.
+
+### `TargetChoice`
+
+Whether the file of a call's definition was chosen by a target condition
+rille understands.
+
+```mbti
+pub(all) enum TargetChoice {
+  Known
+  Unknown(file~ : String)
+}
+```
+
+`Unknown(file~)`: the file's condition in `moon.pkg` has a form rille does
+not understand, so it was read for every target and the resolution may be
+wrong or ambiguous because of it.
 
 ### `Unresolved`
 
@@ -286,8 +302,9 @@ The document of schema `rille.graph/0`, with fields in a fixed order:
 After `kind` come the texts of the kind: `function` (fn); `cond` (if,
 guard, while, and for when written); `scrutinee` (match); `pattern` and
 `guard` when written (arm); `binders` and `iterable` (for_in); `value`
-(return when written, raise); `args` (abort); `callee` and `resolution`
-(call); `text` (closure). A `resolution` has `status` `expanded`,
+(return when written, raise); `args` (abort); `callee`, `resolution` and,
+for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call);
+`text` (closure). A `resolution` has `status` `expanded`,
 `back_edge` or `depth_limit` with `target`; `local` with `name`; or
 `unresolved` with `reason` (the `Unresolved::code`), `message` and, where
 the reason has them, `candidates`.
@@ -401,7 +418,7 @@ pub(all) enum NodeKind {
   Raise(value~ : String)
   Abort(args~ : String)
   Panic
-  Call(callee~ : String, resolution~ : Resolution)
+  Call(callee~ : String, resolution~ : Resolution, target~ : TargetChoice)
   Closure(text~ : String)
 }
 pub fn NodeKind::is_exit(Self) -> Bool
@@ -424,6 +441,12 @@ pub struct SiteId {
 }
 pub fn SiteId::to_string(Self) -> String
 pub impl Show for SiteId
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TargetChoice {
+  Known
+  Unknown(file~ : String)
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Unresolved {

@@ -12,6 +12,16 @@
 moon run src/cmd/rille -- help
 ```
 
+## Everyday tasks
+
+### Draw a decision graph
+
+```bash
+moon build --target native --release src/cmd/rille
+_build/native/release/build/cmd/rille/rille.exe graph --module ../floating/library \
+  --package binary --entry Binary::pown_ctx --depth 2 > pown.json
+```
+
 ## Common pitfalls
 
 - `--package` is the path below the module's source directory (`interval`

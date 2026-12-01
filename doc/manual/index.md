@@ -31,14 +31,17 @@ The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later.
 | Layer | Package | Responsibility |
 | --- | --- | --- |
 | Vocabulary | `source` | `SourceFile`, `Span` |
-| Syntax | `syntax` | the only importer of `moonbitlang/parser`; diagnostics in rille's terms |
+| Syntax | `syntax` | the only importer of `moonbitlang/parser`: diagnostics and rille's view of a file |
+| Configuration | `config` | `moon.mod` and `moon.pkg`: module name, imports, target files |
 | Model | `graph` | node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form |
+| Resolution | `resolve` | names to definitions; unresolved as a value with its reason |
+| Walk | `walk` | the view of a body to a graph, through `GraphBuilder` |
 | Edge | `cmd/rille` | arguments, files, printing |
 
-The later layers of v0 are `resolve` (names to definitions, unresolved as a
-value), `walk` (syntax view to graph through `GraphBuilder`) and `render`
-(Mermaid, DOT and text). Dependencies point downward: `graph` and `syntax` depend on `source`
-only, and nothing in the core reads a file or prints.
+Dependencies point downward: `source` depends on nothing; `syntax`,
+`config` and `graph` on `source` at most; `resolve` on `syntax` and
+`graph`; `walk` on `resolve`; only `cmd/rille` reads files or prints. The
+renderers (`render`: Mermaid, DOT and text) come next.
 
 ## Pages
 
@@ -46,22 +49,34 @@ only, and nothing in the core reads a file or prints.
 | --- | --- | --- | --- |
 | `source`: files and spans | [tutorial](tutorial/source.md) | [API](api/source.md) | [design](design/source.md) |
 | `syntax`: the parser, behind rille's own values | [tutorial](tutorial/syntax.md) | [API](api/syntax.md) | [design](design/syntax.md) |
+| `config`: `moon.mod` and `moon.pkg` | [tutorial](tutorial/config.md) | [API](api/config.md) | [design](design/config.md) |
 | `graph`: the decision graph and its JSON form | [tutorial](tutorial/graph.md) | [API](api/graph.md) | [design](design/graph.md) |
+| `resolve`: names to definitions | [tutorial](tutorial/resolve.md) | [API](api/resolve.md) | [design](design/resolve.md) |
+| `walk`: a function's decision graph | [tutorial](tutorial/walk.md) | [API](api/walk.md) | [design](design/walk.md) |
 | `cmd/rille`: the command line | [tutorial](tutorial/cmd/rille.md) | [API](api/cmd/rille.md) | [design](design/cmd/rille.md) |
 
 ## Exported items
 
 - `source`: `SourceFile`, `Span`
-- `syntax`: `Diagnostic`, `diagnostics`
+- `syntax`: `parse`, `ParsedFile`, `Item`, `FunctionDef`, `Owner`, `Body`,
+  `TypeName`, `Binder`, `Expr`, `Callee`, `Arm`, `Guarded`, `Diagnostic`,
+  `diagnostics`
+- `config`: `module_info`, `ModuleInfo`, `package_config`, `PackageConfig`,
+  `TargetCondition`, `is_code_file`, `ConfigError`
 - `graph`: `FnKey`, `SiteId`, `NodeId`, `NodeKind`, `EdgeKind`,
   `Resolution`, `Unresolved`, `Node`, `Edge`, `Graph`, `GraphBuilder`,
   `GraphError`, `schema_version`
+- `resolve`: `Workspace`, `PackageSource`, `Resolver`, `Definition`,
+  `WrittenType`
+- `walk`: `draw`, `DrawError`
 
 ## Where to read next
 
 - To read a graph in a program: the [graph tutorial](tutorial/graph.md).
 - To see how ids are made and which invariants hold: the
   [graph design](design/graph.md).
+- To draw a function in a program: the [walk tutorial](tutorial/walk.md).
+- To see which calls rille follows: the [resolve design](design/resolve.md).
 - To run the tool: the [command line](tutorial/cmd/rille.md).
 
 ## Validation

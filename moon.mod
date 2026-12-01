@@ -18,4 +18,5 @@ import {
   "moonbitlang/parser@0.4.9",
   "moonbitlang/x@0.5.9",
   "moonbitlang/lexer@0.4.5",
+  "moonbitlang/moon_config@0.4.6",
 }
