@@ -54,14 +54,55 @@ msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root 
 msgstr ""
 
 #: manual/api/cmd/rille.md:34
-msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
+msgid "The exit status says which kind of failure stopped a run; a failure prints `rille: <message>` first:"
+msgstr ""
+
+#: manual/api/cmd/rille.md:37
+msgid "Status"
+msgstr ""
+
+#: manual/api/cmd/rille.md:37
+#: manual/verification.md:29
+msgid "Meaning"
+msgstr ""
+
+#: manual/api/cmd/rille.md:39
+msgid "success (also `help`)"
+msgstr ""
+
+#: manual/api/cmd/rille.md:40
+msgid "a defect of rille itself"
+msgstr ""
+
+#: manual/api/cmd/rille.md:41
+msgid "usage error: unknown command or option, missing value, bad `--depth` or `--format`"
+msgstr ""
+
+#: manual/api/cmd/rille.md:42
+msgid "a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`)"
 msgstr ""
 
 #: manual/api/cmd/rille.md:43
+msgid "a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status)"
+msgstr ""
+
+#: manual/api/cmd/rille.md:44
+msgid "the entry cannot be drawn: no definition, two or more, an `extern` stub"
+msgstr ""
+
+#: manual/api/cmd/rille.md:46
+msgid "A package other than the entry's that cannot be read does not fail the run: calls into it stay unresolved (`outside_module`)."
+msgstr ""
+
+#: manual/api/cmd/rille.md:49
+msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
+msgstr ""
+
+#: manual/api/cmd/rille.md:58
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr ""
 
-#: manual/api/cmd/rille.md:51
+#: manual/api/cmd/rille.md:66
 #: manual/api/config.md:100
 #: manual/api/graph.md:312
 #: manual/api/render.md:101
@@ -433,6 +474,14 @@ msgid "`parse_args` is a private, pure function from the argument list to a comm
 msgstr ""
 
 #: manual/design/cmd/rille.md:17
+msgid "One status per kind of failure"
+msgstr ""
+
+#: manual/design/cmd/rille.md:19
+msgid "An agent that calls rille reads the exit status before the text. `run` is the whole command as a function from the arguments to the text to print or a `CliError`; each kind of `CliError` has one status (usage 2, unreadable 3, invalid configuration or sources 4, entry 5, defect 1), and `main` only prints and exits. The tests in `run_wbtest.mbt` run `run` against fixture modules in `testdata/cli` on every target; the statuses of the real process were checked on native, js (Node.js) and wasm under `moonrun --policy`."
+msgstr ""
+
+#: manual/design/cmd/rille.md:27
 #: manual/design/config.md:26
 #: manual/design/graph.md:65
 #: manual/design/render.md:36
@@ -443,7 +492,7 @@ msgstr ""
 msgid "Boundaries"
 msgstr ""
 
-#: manual/design/cmd/rille.md:19
+#: manual/design/cmd/rille.md:29
 msgid "The executable reads files through `moonbitlang/x/fs`, which has an implementation for every backend: it builds and runs on native, wasm, wasm-gc and js, and its tests run on each. On the linear-memory wasm backend it runs under `moonrun --policy` (and, once published, `moonx --experimental-policy`), which denies every host access the policy does not name; rille needs read access to the module and nothing else. Node.js passes its own path and the script's before the arguments, so the js build drops two leading arguments and the others one (`program_args_js.mbt`, `program_args.mbt`)."
 msgstr ""
 
@@ -1647,10 +1696,6 @@ msgstr ""
 #: manual/verification.md:98
 #: manual/verification.md:115
 msgid "Class"
-msgstr ""
-
-#: manual/verification.md:29
-msgid "Meaning"
 msgstr ""
 
 #: manual/verification.md:31

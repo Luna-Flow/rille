@@ -54,14 +54,55 @@ msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root 
 msgstr "`graph` 需要 `--module` 和 `--entry`；`--package` 默认为根包，`--depth` 默认为 1，`--format` 默认为 `json`，`--target` 默认为 `native`。未知的命令或选项、缺少值，或深度不是自然数时，会打印一条消息和用法说明。"
 
 #: manual/api/cmd/rille.md:34
+msgid "The exit status says which kind of failure stopped a run; a failure prints `rille: <message>` first:"
+msgstr "退出状态说明运行因哪一类失败而停止；失败时会先输出 `rille: <message>`："
+
+#: manual/api/cmd/rille.md:37
+msgid "Status"
+msgstr "状态"
+
+#: manual/api/cmd/rille.md:37
+#: manual/verification.md:29
+msgid "Meaning"
+msgstr "含义"
+
+#: manual/api/cmd/rille.md:39
+msgid "success (also `help`)"
+msgstr "成功（`help` 也是）"
+
+#: manual/api/cmd/rille.md:40
+msgid "a defect of rille itself"
+msgstr "rille 自身的缺陷"
+
+#: manual/api/cmd/rille.md:41
+msgid "usage error: unknown command or option, missing value, bad `--depth` or `--format`"
+msgstr "用法错误：未知的命令或选项、缺少值、`--depth` 或 `--format` 不正确"
+
+#: manual/api/cmd/rille.md:42
+msgid "a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`)"
+msgstr "命令需要的文件或目录无法读取：不存在，或被沙箱策略拒绝（`moon.mod`、入口包的 `moon.pkg`、`rille parse` 的目录或文件）"
+
+#: manual/api/cmd/rille.md:43
+msgid "a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status)"
+msgstr "`moon.mod` 或 `moon.pkg` 无法解析或缺少 `name`，或者 `rille parse` 发现了带有语法分析器报告的文件（先输出报告，再返回该状态）"
+
+#: manual/api/cmd/rille.md:44
+msgid "the entry cannot be drawn: no definition, two or more, an `extern` stub"
+msgstr "入口无法绘制：没有定义、有两个或更多定义、是 `extern` 桩"
+
+#: manual/api/cmd/rille.md:46
+msgid "A package other than the entry's that cannot be read does not fail the run: calls into it stay unresolved (`outside_module`)."
+msgstr "入口包以外的包无法读取时，运行不会失败：对它的调用保持未解析（`outside_module`）。"
+
+#: manual/api/cmd/rille.md:49
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
 msgstr "`parse` 读取这些目录下的每个 `.mbt` 文件，用 [`syntax`](../syntax.md) 对每个文件做语法分析，对有报告的文件每个打印一行（报告的数目和第一条报告），最后打印总计："
 
-#: manual/api/cmd/rille.md:43
+#: manual/api/cmd/rille.md:58
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr "`graph` 读取 `--module` 处的模块（它的 `moon.mod`，以及解析器所请求的每个包的 `moon.pkg` 和该目标编译的代码文件），用 [`walk`](../walk.md) 绘制入口函数，并打印 [`graph`](../graph.md) 的 JSON 文档，或者在指定 `--format` 时打印 [`render`](../render.md) 的一种渲染形式：`text`（`text_tree`）、`tests`（`test_list`）、`mermaid` 或 `dot`。跨度中的文件名相对于模块根目录（`src/interval/interval.mbt`）。"
 
-#: manual/api/cmd/rille.md:51
+#: manual/api/cmd/rille.md:66
 #: manual/api/config.md:100
 #: manual/api/graph.md:312
 #: manual/api/render.md:101
@@ -433,6 +474,14 @@ msgid "`parse_args` is a private, pure function from the argument list to a comm
 msgstr "`parse_args` 是一个私有的纯函数，从参数列表得到命令或消息，在 `args_wbtest.mbt` 中测试。命令类型和用法文本也是私有的：它们不属于任何库接口。"
 
 #: manual/design/cmd/rille.md:17
+msgid "One status per kind of failure"
+msgstr "每类失败一个状态"
+
+#: manual/design/cmd/rille.md:19
+msgid "An agent that calls rille reads the exit status before the text. `run` is the whole command as a function from the arguments to the text to print or a `CliError`; each kind of `CliError` has one status (usage 2, unreadable 3, invalid configuration or sources 4, entry 5, defect 1), and `main` only prints and exits. The tests in `run_wbtest.mbt` run `run` against fixture modules in `testdata/cli` on every target; the statuses of the real process were checked on native, js (Node.js) and wasm under `moonrun --policy`."
+msgstr "调用 rille 的智能体先读退出状态，再读文本。`run` 把整个命令表示为一个函数：从参数到要输出的文本或一个 `CliError`；每类 `CliError` 对应一个状态（用法 2、无法读取 3、配置或源文件无效 4、入口 5、缺陷 1），`main` 只负责输出和退出。`run_wbtest.mbt` 中的测试在每个目标上针对 `testdata/cli` 中的夹具模块运行 `run`；真实进程的退出状态已在 native、js（Node.js）以及 `moonrun --policy` 下的 wasm 上核对过。"
+
+#: manual/design/cmd/rille.md:27
 #: manual/design/config.md:26
 #: manual/design/graph.md:65
 #: manual/design/render.md:36
@@ -443,7 +492,7 @@ msgstr "`parse_args` 是一个私有的纯函数，从参数列表得到命令�
 msgid "Boundaries"
 msgstr "边界"
 
-#: manual/design/cmd/rille.md:19
+#: manual/design/cmd/rille.md:29
 msgid "The executable reads files through `moonbitlang/x/fs`, which has an implementation for every backend: it builds and runs on native, wasm, wasm-gc and js, and its tests run on each. On the linear-memory wasm backend it runs under `moonrun --policy` (and, once published, `moonx --experimental-policy`), which denies every host access the policy does not name; rille needs read access to the module and nothing else. Node.js passes its own path and the script's before the arguments, so the js build drops two leading arguments and the others one (`program_args_js.mbt`, `program_args.mbt`)."
 msgstr "可执行程序通过 `moonbitlang/x/fs` 读取文件，该包为每个后端都提供了实现：它可在 native、wasm、wasm-gc 和 js 上构建并运行，其测试也在每个目标上运行。在线性内存 wasm 后端上，它在 `moonrun --policy` 下运行（发布后也可在 `moonx --experimental-policy` 下运行），策略未列出的一切宿主访问都被拒绝；rille 只需要对模块的读权限。Node.js 会在参数之前传入它自身的路径和脚本的路径，因此 js 构建去掉两个前导参数，其他目标去掉一个（`program_args_js.mbt`、`program_args.mbt`）。"
 
@@ -1648,10 +1697,6 @@ msgstr "每处差异归入以下类别之一："
 #: manual/verification.md:115
 msgid "Class"
 msgstr "类别"
-
-#: manual/verification.md:29
-msgid "Meaning"
-msgstr "含义"
 
 #: manual/verification.md:31
 #: manual/verification.md:126

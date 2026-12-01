@@ -14,6 +14,16 @@ prints their result; nothing below it reads a file or prints.
 or a message, tested in `args_wbtest.mbt`. The command type and the usage
 text are private too: they are not part of any library interface.
 
+### One status per kind of failure
+
+An agent that calls rille reads the exit status before the text. `run` is
+the whole command as a function from the arguments to the text to print or a
+`CliError`; each kind of `CliError` has one status (usage 2, unreadable 3,
+invalid configuration or sources 4, entry 5, defect 1), and `main` only
+prints and exits. The tests in `run_wbtest.mbt` run `run` against fixture
+modules in `testdata/cli` on every target; the statuses of the real process
+were checked on native, js (Node.js) and wasm under `moonrun --policy`.
+
 ## Boundaries
 
 The executable reads files through `moonbitlang/x/fs`, which has an

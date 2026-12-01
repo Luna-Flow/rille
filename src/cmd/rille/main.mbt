@@ -1,18 +1,25 @@
 ///|
-fn run_parse(dirs : Array[String]) -> Unit {
+/// `rille parse`: the report of the files below `dirs`; `SourceErrors` with
+/// the report when a file has parser reports.
+fn run_parse(dirs : Array[String]) -> String raise CliError {
   let results = []
   for dir in dirs {
     for path in mbt_files_below(dir) {
-      match read_text(path) {
-        Some(text) => results.push((path, @syntax.diagnostics({ path, text, })))
-        None => println("rille: cannot read \{path}")
+      guard read_text(path) is Some(text) else {
+        raise Unreadable("cannot read \{path}")
       }
+      results.push((path, @syntax.diagnostics({ path, text, })))
     }
   }
-  println(parse_report(results))
+  let report = parse_report(results)
+  if results.iter().any(r => r.1.length() > 0) {
+    raise SourceErrors(report)
+  }
+  report
 }
 
 ///|
+/// `rille graph`: the rendering of the entry's graph.
 fn run_graph(
   module_root : String,
   package_path : String,
@@ -20,47 +27,56 @@ fn run_graph(
   depth : Int32,
   format : Format,
   target : String,
-) -> Unit {
-  let workspace = match module_workspace(module_root, target) {
-    Ok(workspace) => workspace
-    Err(message) => {
-      println("rille: \{message}")
-      return
-    }
-  }
+) -> String raise CliError {
+  let workspace = module_workspace(module_root, package_path, target)
   let full = if package_path == "" {
     workspace.module_name
   } else {
     workspace.module_name + "/" + package_path
   }
   let graph = @walk.draw(workspace, package_path=full, entry~, depth~) catch {
-    e => {
-      println("rille: \{e}")
-      return
-    }
+    Entry(reason) => raise Entry(reason.message())
+    ExternEntry(key) => raise Entry("\{key} is an extern stub")
+    Build(e) => raise Internal("graph: \{e}")
   }
   match format {
-    Json => println(graph.to_json().stringify(indent=2))
-    Mermaid => print_text(@render.mermaid(graph))
-    Dot => print_text(@render.dot(graph))
-    Text => print_text(@render.text_tree(graph))
-    Tests => print_text(@render.test_list(graph))
+    Json => graph.to_json().stringify(indent=2) + "\n"
+    Mermaid => @render.mermaid(graph)
+    Dot => @render.dot(graph)
+    Text => @render.text_tree(graph)
+    Tests => @render.test_list(graph)
+  }
+}
+
+///|
+/// One run of rille: the text to print, or why it failed.
+fn run(args : ArrayView[String]) -> String raise CliError {
+  match parse_args(args) {
+    Ok(Help) => usage + "\n"
+    Ok(Graph(module_root~, package_path~, entry~, depth~, format~, target~)) =>
+      run_graph(module_root, package_path, entry, depth, format, target)
+    Ok(Parse(dirs~)) => run_parse(dirs) + "\n"
+    Err(message) => raise Usage("\{message}\n\{usage}")
   }
 }
 
 ///|
 fn main {
-  match parse_args(program_args(@env.args())) {
-    Ok(Help) => println(usage)
-    Ok(Graph(module_root~, package_path~, entry~, depth~, format~, target~)) =>
-      run_graph(module_root, package_path, entry, depth, format, target)
-    Ok(Parse(dirs~)) => run_parse(dirs)
-    Err(message) => println("rille: \{message}\n\{usage}")
+  let output = run(program_args(@env.args())) catch {
+    SourceErrors(report) as e => {
+      print_text(report)
+      @env.exit(e.exit_status())
+    }
+    e => {
+      println("rille: \{e.message()}")
+      @env.exit(e.exit_status())
+    }
   }
+  print_text(output)
 }
 
 ///|
-/// Prints a rendering, which ends with a newline, without a second one.
+/// Prints a text that ends with a newline without adding a second one.
 fn print_text(text : String) -> Unit {
   if text.has_suffix("\n") {
     println(text.clamped_view(end=text.length() - 1))
