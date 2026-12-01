@@ -131,10 +131,15 @@ Changes of the schema:
 ```text
 rille graph --module <root> --package <path> --entry <name>
             [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
+            [--width N | --no-truncate]
 rille parse <dir>...
 rille version
 rille help
 ```
+
+`rille help` describes each format. The human formats (`tests`, `text`,
+`mermaid`, `dot`) cut texts at 80 characters; `--width N` cuts at N and
+`--no-truncate` keeps them whole. JSON is the data and is never cut.
 
 Every output names what produced it: `producer` in JSON, and a first
 comment line in the other formats (`#` in `text` and `tests`, `%%` in
@@ -166,10 +171,10 @@ exits with a status that says which kind it is:
 | --- | --- |
 | 0 | success (also `help` and `version`) |
 | 1 | a defect of rille itself |
-| 2 | usage error: unknown command or option, missing value, bad `--depth` or `--format` |
+| 2 | usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width` |
 | 3 | a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`) |
 | 4 | a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status) |
-| 5 | the entry cannot be drawn: no definition, two or more, an `extern` stub |
+| 5 | the entry cannot be drawn: no definition (a bare name that only methods have names them: `did you mean `Binary::add_ctx`?`), two or more, an `extern` stub |
 
 A package other than the entry's that cannot be read does not fail the run:
 calls into it stay `unresolved` (`outside_module`).

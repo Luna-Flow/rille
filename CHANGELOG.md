@@ -26,6 +26,14 @@ All notable changes to this repository are recorded here. The format follows
   `scripts/stamp-build-commit.sh` in the publish workflow; a build from a
   checkout says it has none. The module's commit is the `HEAD` of its git
   checkout, read from git's files.
+- `rille graph --width N` and `--no-truncate`: the human formats cut texts
+  at 80 characters by default (unchanged), at N, or not at all; JSON is
+  never cut. The `render` functions take `cut~ : render::Cut` (`Width(n)`
+  or `Full`, default `Width(render::default_width)`). `rille help`
+  describes each format.
+- An entry given as a bare name that no function has names the package's
+  methods of that name in the error (`did you mean `Binary::add_ctx`?`);
+  the exit status stays 5. `walk::DrawError::Entry` carries `candidates`.
 - `graph::Graph` records its `target` (JSON `target` after `depth`);
   `GraphBuilder::new` takes `target~`, `resolve::Workspace` has a `target`,
   and `config::ModuleInfo` reads `version`.

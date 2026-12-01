@@ -50,14 +50,16 @@ test "draw a function" {
 
 ```mbti
 pub suberror DrawError {
-  Entry(@graph.Unresolved)
+  Entry(@graph.Unresolved, candidates~ : Array[@graph.FnKey])
   ExternEntry(@graph.FnKey)
   Build(@graph.GraphError)
 }
 ```
 
 `Entry`: the entry could not be resolved (no definition, two or more, or a
-package outside the module). `ExternEntry`: the entry has no body. `Build`:
+package outside the module). When no function has the name, `candidates`
+are the package's methods of that name (`T::name`), sorted, and its text
+asks `did you mean `T::name`?`; none is chosen. `ExternEntry`: the entry has no body. `Build`:
 the builder refused a node, which would be a defect of the walk.
 
 ## Complete public interface
@@ -77,7 +79,7 @@ pub fn draw(@resolve.Workspace, package_path~ : String, entry~ : String, depth~ 
 
 // Errors
 pub suberror DrawError {
-  Entry(@graph.Unresolved)
+  Entry(@graph.Unresolved, candidates~ : Array[@graph.FnKey])
   ExternEntry(@graph.FnKey)
   Build(@graph.GraphError)
 }

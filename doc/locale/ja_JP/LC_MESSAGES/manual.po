@@ -49,77 +49,79 @@ msgstr "このパッケージは実行ファイルであり、インポートは
 msgid "Command line"
 msgstr "コマンドライン"
 
-#: manual/api/cmd/rille.md:30
-msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
-msgstr "`graph` には `--module` と `--entry` が必要である。`--package` の既定値はルートパッケージ、`--depth` は 1、`--format` は `json`、`--target` は `native` である。未知のコマンドやオプション、値の欠落、自然数でない深さに対しては、メッセージと使い方を出力する。"
+#: manual/api/cmd/rille.md:31
+msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. The human formats cut texts at 80 characters; `--width N` (N > 0) cuts at N and `--no-truncate` keeps them whole; JSON is never cut. `help` describes each format. An entry given as a bare `name` that no function has, while methods `T::name` exist, fails with status 5 and names them: `no definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
+msgstr ""
 
-#: manual/api/cmd/rille.md:35
+#: manual/api/cmd/rille.md:41
 msgid "The exit status says which kind of failure stopped a run; a failure prints `rille: <message>` first:"
 msgstr "終了ステータスは、実行がどの種類の失敗で止まったかを示す。失敗時はまず `rille: <message>` を出力する："
 
-#: manual/api/cmd/rille.md:38
+#: manual/api/cmd/rille.md:44
 msgid "Status"
 msgstr "ステータス"
 
-#: manual/api/cmd/rille.md:38
+#: manual/api/cmd/rille.md:44
 #: manual/verification.md:29
 msgid "Meaning"
 msgstr "意味"
 
-#: manual/api/cmd/rille.md:40
+#: manual/api/cmd/rille.md:46
 #, fuzzy
 #| msgid "success (also `help`)"
 msgid "success (also `help` and `version`)"
 msgstr "成功（`help` も含む）"
 
-#: manual/api/cmd/rille.md:41
+#: manual/api/cmd/rille.md:47
 msgid "a defect of rille itself"
 msgstr "rille 自身の欠陥"
 
-#: manual/api/cmd/rille.md:42
-msgid "usage error: unknown command or option, missing value, bad `--depth` or `--format`"
+#: manual/api/cmd/rille.md:48
+#, fuzzy
+#| msgid "usage error: unknown command or option, missing value, bad `--depth` or `--format`"
+msgid "usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width`"
 msgstr "使い方の誤り：未知のコマンドやオプション、値の欠落、不正な `--depth` または `--format`"
 
-#: manual/api/cmd/rille.md:43
+#: manual/api/cmd/rille.md:49
 msgid "a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`)"
 msgstr "コマンドに必要なファイルやディレクトリを読めない：存在しないか、サンドボックスのポリシーで拒否された（`moon.mod`、エントリのパッケージの `moon.pkg`、`rille parse` のディレクトリやファイル）"
 
-#: manual/api/cmd/rille.md:44
+#: manual/api/cmd/rille.md:50
 msgid "a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status)"
 msgstr "`moon.mod` または `moon.pkg` を構文解析できないか `name` がない、あるいは `rille parse` が構文解析器の報告を持つファイルを見つけた（報告を出力してからこのステータスで終わる）"
 
-#: manual/api/cmd/rille.md:45
+#: manual/api/cmd/rille.md:51
 msgid "the entry cannot be drawn: no definition, two or more, an `extern` stub"
 msgstr "エントリを描けない：定義がない、定義が 2 つ以上ある、`extern` スタブである"
 
-#: manual/api/cmd/rille.md:47
+#: manual/api/cmd/rille.md:53
 msgid "A package other than the entry's that cannot be read does not fail the run: calls into it stay unresolved (`outside_module`)."
 msgstr "エントリ以外のパッケージを読めなくても実行は失敗しない：そのパッケージへの呼び出しは未解決（`outside_module`）のまま残る。"
 
-#: manual/api/cmd/rille.md:50
+#: manual/api/cmd/rille.md:56
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
 msgstr "`parse` はディレクトリ以下のすべての `.mbt` ファイルを読み、それぞれを [`syntax`](../syntax.md) で構文解析し、報告のあるファイルごとに 1 行（報告の数と最初の報告）を出力し、最後に合計を出力する。"
 
-#: manual/api/cmd/rille.md:59
+#: manual/api/cmd/rille.md:65
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr "`graph` は `--module` のモジュール（その `moon.mod` と、リゾルバが求める各パッケージの `moon.pkg` およびターゲットがコンパイルするコードファイル）を読み、エントリを [`walk`](../walk.md) で描画し、[`graph`](../graph.md) の JSON 文書を出力する。`--format` を指定すると、[`render`](../render.md) の表現のいずれか、すなわち `text`（`text_tree`）、`tests`（`test_list`）、`mermaid`、`dot` を出力する。スパンはモジュールルートからの相対パスでファイルを示す（`src/interval/interval.mbt`）。"
 
-#: manual/api/cmd/rille.md:67
+#: manual/api/cmd/rille.md:73
 msgid "Every output of `graph` names what produced it: the JSON document has a `producer` object (see [`Producer`](../graph.md#producer)), and the other formats start with one comment line (`#` in `text` and `tests`, `%%` in `mermaid`, `//` in `dot`):"
 msgstr ""
 
-#: manual/api/cmd/rille.md:76
+#: manual/api/cmd/rille.md:82
 msgid "`version` (also `--version`) prints `rille <version> (commit <hash>)`; a build from a source checkout has no commit embedded and says `commit unknown: not embedded: built from a source checkout`. The module's commit is the `HEAD` of the git checkout at the module root or above it, read from git's files; when no `.git` can be read (none, or a sandbox policy that does not allow it) the output says so instead."
 msgstr ""
 
-#: manual/api/cmd/rille.md:83
+#: manual/api/cmd/rille.md:89
 #: manual/api/config.md:101
 #: manual/api/graph.md:383
-#: manual/api/render.md:110
+#: manual/api/render.md:133
 #: manual/api/resolve.md:133
 #: manual/api/source.md:64
 #: manual/api/syntax.md:207
-#: manual/api/walk.md:63
+#: manual/api/walk.md:65
 msgid "Complete public interface"
 msgstr "公開インターフェース全体"
 
@@ -305,31 +307,35 @@ msgstr "例では `fn f(x) { if x > 0 { return 1 } ... }` の次のグラフを�
 msgid "Text"
 msgstr "テキスト"
 
-#: manual/api/render.md:36
+#: manual/api/render.md:46
+msgid "Each renderer puts a source text on one line and cuts it as its `cut` says: `Width(n)` after `n` characters with `...`, `Full` not at all. A renderer's `cut` is `Width(default_width)` (80) unless given. The cut belongs to the presentation: the JSON form of [`graph`](graph.md) never cuts."
+msgstr ""
+
+#: manual/api/render.md:59
 msgid "The producer line"
 msgstr ""
 
-#: manual/api/render.md:38
+#: manual/api/render.md:61
 msgid "Each renderer takes an optional `producer`. With one, the first line of the output is a comment of the format that holds `Producer::summary` (the tool, its version and commit, the module and its commit, the package, entry, depth and target): `# ` in `text_tree` and `test_list`, `%% ` in `mermaid`, `// ` in `dot`. The rest of the output is the same as without it. The executable always passes one."
 msgstr ""
 
-#: manual/api/render.md:51
+#: manual/api/render.md:74
 msgid "One node per line, indented by depth. A child is prefixed by the kind of its edge unless that is `body`; a call says what became of it (`-> key`, `back edge to key`, `not followed (depth): key`, `local name`, `unresolved: reason`, and `[target condition of file unknown]` when marked); each line ends with the node's line, a function's with its `file:line:col`."
 msgstr "1 行に 1 ノードを、深さに応じてインデントして出力する。子には、エッジの種類が `body` でなければその種類を前置する。呼び出しにはその結果を示す（`-> key`、`back edge to key`、`not followed (depth): key`、`local name`、`unresolved: reason`、および印が付いていれば `[target condition of file unknown]`）。各行の末尾にはノードの行番号を、関数の行には `file:line:col` を付ける。"
 
-#: manual/api/render.md:77
+#: manual/api/render.md:100
 msgid "The tests only, one per line, tab-separated: number, kind, `file:line`, text, and the function the test is in. It is the list a hand-drawn table of tests gives, and what the oracle comparison reads."
 msgstr "判定のみを 1 行に 1 つ、タブ区切りで出力する：番号、種類、`file:line`、テキスト、判定を含む関数。手描きの判定表が与える一覧であり、オラクルとの比較が読むものである。"
 
-#: manual/api/render.md:87
+#: manual/api/render.md:110
 msgid "Diagrams"
 msgstr "図"
 
-#: manual/api/render.md:95
+#: manual/api/render.md:118
 msgid "A Mermaid `flowchart TD`. Nodes are `n0`, `n1`, ... in pre-order; tests are rhombi, exits stadiums, function bodies rounded boxes, other nodes boxes; edges are labelled with their kind. `\"`, `<`, `>` and `#` in labels are written as Mermaid entities."
 msgstr "Mermaid の `flowchart TD`。ノードは先行順に `n0`、`n1`、... と名付ける。判定はひし形、脱出はスタジアム形、関数本体は角の丸い箱、その他のノードは箱で表す。エッジにはその種類をラベルとして付ける。ラベル中の `\"`、`<`、`>`、`#` は Mermaid のエンティティとして書く。"
 
-#: manual/api/render.md:106
+#: manual/api/render.md:129
 msgid "A Graphviz `digraph`. Nodes are `n0`, `n1`, ... in pre-order; tests are diamonds, exits ellipses, function bodies rounded boxes and unresolved calls dashed boxes; edges are labelled with their kind."
 msgstr "Graphviz の `digraph`。ノードは先行順に `n0`、`n1`、... と名付ける。判定はひし形、脱出は楕円、関数本体は角の丸い箱、未解決の呼び出しは破線の箱で表す。エッジにはその種類をラベルとして付ける。"
 
@@ -478,7 +484,9 @@ msgid "`draw(workspace, package_path~, entry~, depth~)` draws the function `entr
 msgstr "`draw(workspace, package_path~, entry~, depth~)` は、パッケージ `package_path`（フルパス）の関数 `entry`（`name` または `Type::name`）を描画し、解決された呼び出しをその下 `depth` 段まで展開する。ターゲット条件が不明なファイルの定義に解決された呼び出し、またはそのような定義のために曖昧な呼び出しは `target = Unknown(file~)` を持つ。同じ入力からは同じグラフが得られる。"
 
 #: manual/api/walk.md:59
-msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
+#, fuzzy
+#| msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
+msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). When no function has the name, `candidates` are the package's methods of that name (`T::name`), sorted, and its text asks `did you mean `T::name`?`; none is chosen. `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
 msgstr "`Entry`：エントリを解決できなかった（定義がない、2 つ以上ある、またはモジュール外のパッケージである）。`ExternEntry`：エントリに本体がない。`Build`：ビルダーがノードを拒否した。これは走査の欠陥である。"
 
 #: manual/design/cmd/rille.md:1
@@ -554,7 +562,7 @@ msgstr ""
 #: manual/design/cmd/rille.md:58
 #: manual/design/config.md:26
 #: manual/design/graph.md:65
-#: manual/design/render.md:36
+#: manual/design/render.md:41
 #: manual/design/resolve.md:49
 #: manual/design/source.md:25
 #: manual/design/syntax.md:40
@@ -763,10 +771,10 @@ msgid "Texts on one line"
 msgstr "テキストは 1 行"
 
 #: manual/design/render.md:32
-msgid "Labels cut source texts to one line of at most 80 characters (a private helper, `one_line`, shared by the four renderers); the JSON form keeps them in full."
-msgstr "ラベルはソーステキストを最大 80 文字の 1 行に切り詰める（4 つのレンダラが共有する非公開の補助関数 `one_line`）。JSON 形式は全文を保つ。"
+msgid "Labels put source texts on one line and cut them at a width, by default `default_width` (80 characters), with `...` (a private helper, `one_line`, shared by the four renderers). The cut is a matter of presentation: a renderer takes `cut=Width(n)` for another width and `cut=Full` for none (`--width N`, `--no-truncate`). `Cut` is a closed type rather than an optional width, so that a call says which of the two it means. The JSON form is the data and is never cut; the conditions of `--format tests --no-truncate` are those of the JSON form, with runs of white space made one space."
+msgstr ""
 
-#: manual/design/render.md:38
+#: manual/design/render.md:43
 msgid "No layout of its own: Mermaid and Graphviz lay the diagrams out."
 msgstr "独自のレイアウトは持たない：図のレイアウトは Mermaid と Graphviz が行う。"
 
@@ -1423,7 +1431,7 @@ msgstr "`--package` はモジュールのソースディレクトリ以下のパ
 #: manual/tutorial/cmd/rille.md:57
 #: manual/tutorial/config.md:30
 #: manual/tutorial/graph.md:62
-#: manual/tutorial/render.md:58
+#: manual/tutorial/render.md:59
 #: manual/tutorial/resolve.md:31
 #: manual/tutorial/source.md:30
 #: manual/tutorial/syntax.md:40
@@ -1590,14 +1598,16 @@ msgid "Render in a program"
 msgstr "プログラムでレンダリングする"
 
 #: manual/tutorial/render.md:53
-msgid "Texts are cut to one line of 80 characters in the tree and the diagrams; the JSON form has them in full."
+#, fuzzy
+#| msgid "Texts are cut to one line of 80 characters in the list, the tree and the diagrams unless a renderer is given `width=None` (`--no-truncate`) or another width; the JSON form has them in full."
+msgid "Texts are cut to one line of 80 characters in the list, the tree and the diagrams unless a renderer is given `cut=Full` (`--no-truncate`) or another `cut=Width(n)`; the JSON form has them in full."
 msgstr "ツリーと図ではテキストを 80 文字の 1 行に切り詰める。JSON 形式は全文を持つ。"
 
-#: manual/tutorial/render.md:55
+#: manual/tutorial/render.md:56
 msgid "A deep graph of floating has hundreds of nodes; draw with `--depth 1` or `2`, or read `--format tests` first."
 msgstr "floating の深いグラフは数百のノードを持つ。`--depth 1` か `2` で描画するか、まず `--format tests` を読むこと。"
 
-#: manual/tutorial/render.md:60
+#: manual/tutorial/render.md:61
 msgid "The [design](../design/render.md) says why the renderers are separate from the model."
 msgstr "レンダラがモデルから分離されている理由は[設計](../design/render.md)で述べる。"
 
@@ -2506,6 +2516,12 @@ msgstr ""
 #: manual/verification.md:170
 msgid "binary power"
 msgstr ""
+
+#~ msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
+#~ msgstr "`graph` には `--module` と `--entry` が必要である。`--package` の既定値はルートパッケージ、`--depth` は 1、`--format` は `json`、`--target` は `native` である。未知のコマンドやオプション、値の欠落、自然数でない深さに対しては、メッセージと使い方を出力する。"
+
+#~ msgid "Labels cut source texts to one line of at most 80 characters (a private helper, `one_line`, shared by the four renderers); the JSON form keeps them in full."
+#~ msgstr "ラベルはソーステキストを最大 80 文字の 1 行に切り詰める（4 つのレンダラが共有する非公開の補助関数 `one_line`）。JSON 形式は全文を保つ。"
 
 #, fuzzy
 #~| msgid "The document of schema `rille.graph/0`, with fields in a fixed order:"

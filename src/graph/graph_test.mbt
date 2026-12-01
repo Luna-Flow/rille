@@ -361,3 +361,23 @@ test "document names its producer" {
     content="rille 0.1.0 (commit abc); module m (commit unknown: no git checkout); package m; entry f; depth 1; target native",
   )
 }
+
+///|
+// oracle: A (the text is the one given; JSON never cuts)
+test "json carries the full text" {
+  let cond = "x > 0 && ".repeat(30) + "y"
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=0,
+    target="native",
+    root=@graph.FnKey::new("m", "f"),
+    span=span(1),
+  )
+  let id = b.add(root, Body, If(cond~), span(2))
+  guard b.finish().node(id).unwrap().to_json() is Object(fields) else {
+    fail("not an object")
+  }
+  assert_eq(fields.get("cond"), Some(Json::string(cond)))
+}

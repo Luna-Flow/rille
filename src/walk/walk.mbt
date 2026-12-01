@@ -9,8 +9,10 @@
 ///|
 /// Drawing a graph failed.
 pub suberror DrawError {
-  /// The entry could not be resolved in its package.
-  Entry(@graph.Unresolved)
+  /// The entry could not be resolved in its package. `candidates` are the
+  /// package's methods `T::name` when no function is named as the entry
+  /// (only a bare `name` can have them); none of them is chosen.
+  Entry(@graph.Unresolved, candidates~ : Array[@graph.FnKey])
   /// The entry is an `extern` stub: it has no body to walk.
   ExternEntry(@graph.FnKey)
   /// The builder refused a node: a defect of the walk.
@@ -20,7 +22,17 @@ pub suberror DrawError {
 ///|
 pub impl Show for DrawError with fn output(self, logger) {
   match self {
-    Entry(reason) => logger.write_string(reason.message())
+    Entry(reason, candidates~) => {
+      logger.write_string(reason.message())
+      match candidates {
+        [] => ()
+        [one] => logger.write_string("; did you mean `\{one.name}`?")
+        _ => {
+          let names = candidates.map(c => "`\{c.name}`").join(", ")
+          logger.write_string("; did you mean one of \{names}?")
+        }
+      }
+    }
     ExternEntry(key) => logger.write_string("\{key} is an extern stub")
     Build(e) => logger.write_string("graph: \{e}")
   }
@@ -454,7 +466,14 @@ pub fn draw(
   let resolver = @resolve.Resolver::new(workspace)
   let def = match resolver.function(home=package_path, name=entry) {
     Ok(def) => def
-    Err(reason) => raise Entry(reason)
+    Err(reason) => {
+      let candidates = match reason {
+        NoDefinition(..) =>
+          resolver.methods_named(home=package_path, method_name=entry)
+        _ => []
+      }
+      raise Entry(reason, candidates~)
+    }
   }
   guard def.body is Code(body) else { raise ExternEntry(def.key) }
   let (builder, root) = @graph.GraphBuilder::new(

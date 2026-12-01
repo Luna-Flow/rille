@@ -38,6 +38,7 @@ moonrun --policy policy.json _build/wasm/release/build/cmd/rille/rille.wasm \
 ```text
 rille graph --module <root> --package <path> --entry <name>
             [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
+            [--width N | --no-truncate]
 rille parse <dir>...
 rille version
 rille help
@@ -46,12 +47,16 @@ rille help
 - `--module`: the module root. `--package`: the package path below the
   module's source directory (`interval` for `src/interval` when `moon.mod`
   says `source = "src"`; `""` or omitted for the root package).
-- `--entry`: a function `name` or a method `Type::name`.
+- `--entry`: a function `name` or a method `Type::name`. A bare name that
+  only methods have fails and names them (`did you mean `Binary::add_ctx`?`).
 - `--depth`: how many call levels below the entry to expand (default 1).
   Start with 0 or 1; depth 2 of a large function has hundreds of nodes.
 - `--format`: `tests` (one line per test, best first read), `text` (indented
   tree with every call), `json` (the full graph, below), `mermaid`, `dot`.
 - `--target`: which target-specific files to read (default `native`).
+- `--width N`, `--no-truncate`: the human formats cut texts at 80
+  characters; `--no-truncate` keeps them whole (use it to diff a list
+  against a hand graph). JSON is never cut.
 - `parse`: checks that every `.mbt` file below the directories parses.
 - `version` (or `--version`): rille's version and the commit it was built
   from.

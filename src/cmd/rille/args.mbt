@@ -15,7 +15,7 @@ priv enum Format {
 /// A parsed command line.
 priv enum Command {
   /// `rille graph --module <root> --package <path> --entry <name> [--depth N]
-  /// [--format F] [--target T]`
+  /// [--format F] [--target T] [--width N | --no-truncate]`
   Graph(
     module_root~ : String,
     package_path~ : String,
@@ -23,6 +23,7 @@ priv enum Command {
     depth~ : Int32,
     format~ : Format,
     target~ : String,
+    cut~ : @render.Cut,
   )
   /// `rille parse <dir>...`: parse every `.mbt` file below the directories.
   Parse(dirs~ : Array[String])
@@ -38,7 +39,7 @@ let usage : String =
   #|usage:
   #|  rille graph --module <root> --package <path> --entry <name>
   #|              [--depth N] [--format json|mermaid|dot|text|tests]
-  #|              [--target T]
+  #|              [--target T] [--width N | --no-truncate]
   #|  rille parse <dir>...
   #|  rille version
   #|  rille help
@@ -48,6 +49,15 @@ let usage : String =
   #|        the root package) of the module at <root>. Calls are followed
   #|        <N> levels deep (default 1). <T> picks target-specific files
   #|        (default native).
+  #|        Formats (default json):
+  #|          json     the whole graph, schema rille.graph/1; texts never cut
+  #|          tests    the tests only, one per line, tab-separated: number,
+  #|                   kind, file:line, condition, function
+  #|          text     an indented tree of every node, calls included
+  #|          mermaid  a Mermaid flowchart
+  #|          dot      a Graphviz digraph
+  #|        The human formats cut texts at 80 characters; --width N cuts at
+  #|        N, --no-truncate not at all (no effect on json).
   #|        Every output names its producer: a "producer" object in json, a
   #|        first comment line in the other formats.
   #|parse   parse every .mbt file below each <dir>; print the failures and
@@ -101,9 +111,15 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let mut depth = 1
       let mut format = Json
       let mut target = "native"
+      let mut cut : @render.Cut = Width(@render.default_width)
       let mut i = 0
       while i < rest.length() {
         let flag = rest[i]
+        if flag == "--no-truncate" {
+          cut = Full
+          i += 1
+          continue
+        }
         if i + 1 >= rest.length() {
           return Err("graph: \{flag} needs a value")
         }
@@ -123,6 +139,11 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
               None => return Err("graph: unknown format \{value}")
             }
           "--target" => target = value
+          "--width" =>
+            cut = match parse_natural(value) {
+              Some(n) if n > 0 => Width(n)
+              _ => return Err("graph: --width needs a number > 0")
+            }
           _ => return Err("graph: unknown option \{flag}")
         }
         i += 2
@@ -137,6 +158,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
               depth~,
               format~,
               target~,
+              cut~,
             ),
           )
         (None, _) => Err("graph: --module is required")

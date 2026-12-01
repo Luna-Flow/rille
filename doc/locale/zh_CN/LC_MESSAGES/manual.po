@@ -49,77 +49,79 @@ msgstr "本包是可执行程序，不被导入。它可在所有目标上构建
 msgid "Command line"
 msgstr "命令行"
 
-#: manual/api/cmd/rille.md:30
-msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
-msgstr "`graph` 需要 `--module` 和 `--entry`；`--package` 默认为根包，`--depth` 默认为 1，`--format` 默认为 `json`，`--target` 默认为 `native`。未知的命令或选项、缺少值，或深度不是自然数时，会打印一条消息和用法说明。"
+#: manual/api/cmd/rille.md:31
+msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. The human formats cut texts at 80 characters; `--width N` (N > 0) cuts at N and `--no-truncate` keeps them whole; JSON is never cut. `help` describes each format. An entry given as a bare `name` that no function has, while methods `T::name` exist, fails with status 5 and names them: `no definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
+msgstr ""
 
-#: manual/api/cmd/rille.md:35
+#: manual/api/cmd/rille.md:41
 msgid "The exit status says which kind of failure stopped a run; a failure prints `rille: <message>` first:"
 msgstr "退出状态说明运行因哪一类失败而停止；失败时会先输出 `rille: <message>`："
 
-#: manual/api/cmd/rille.md:38
+#: manual/api/cmd/rille.md:44
 msgid "Status"
 msgstr "状态"
 
-#: manual/api/cmd/rille.md:38
+#: manual/api/cmd/rille.md:44
 #: manual/verification.md:29
 msgid "Meaning"
 msgstr "含义"
 
-#: manual/api/cmd/rille.md:40
+#: manual/api/cmd/rille.md:46
 #, fuzzy
 #| msgid "success (also `help`)"
 msgid "success (also `help` and `version`)"
 msgstr "成功（`help` 也是）"
 
-#: manual/api/cmd/rille.md:41
+#: manual/api/cmd/rille.md:47
 msgid "a defect of rille itself"
 msgstr "rille 自身的缺陷"
 
-#: manual/api/cmd/rille.md:42
-msgid "usage error: unknown command or option, missing value, bad `--depth` or `--format`"
+#: manual/api/cmd/rille.md:48
+#, fuzzy
+#| msgid "usage error: unknown command or option, missing value, bad `--depth` or `--format`"
+msgid "usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width`"
 msgstr "用法错误：未知的命令或选项、缺少值、`--depth` 或 `--format` 不正确"
 
-#: manual/api/cmd/rille.md:43
+#: manual/api/cmd/rille.md:49
 msgid "a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`)"
 msgstr "命令需要的文件或目录无法读取：不存在，或被沙箱策略拒绝（`moon.mod`、入口包的 `moon.pkg`、`rille parse` 的目录或文件）"
 
-#: manual/api/cmd/rille.md:44
+#: manual/api/cmd/rille.md:50
 msgid "a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status)"
 msgstr "`moon.mod` 或 `moon.pkg` 无法解析或缺少 `name`，或者 `rille parse` 发现了带有语法分析器报告的文件（先输出报告，再返回该状态）"
 
-#: manual/api/cmd/rille.md:45
+#: manual/api/cmd/rille.md:51
 msgid "the entry cannot be drawn: no definition, two or more, an `extern` stub"
 msgstr "入口无法绘制：没有定义、有两个或更多定义、是 `extern` 桩"
 
-#: manual/api/cmd/rille.md:47
+#: manual/api/cmd/rille.md:53
 msgid "A package other than the entry's that cannot be read does not fail the run: calls into it stay unresolved (`outside_module`)."
 msgstr "入口包以外的包无法读取时，运行不会失败：对它的调用保持未解析（`outside_module`）。"
 
-#: manual/api/cmd/rille.md:50
+#: manual/api/cmd/rille.md:56
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
 msgstr "`parse` 读取这些目录下的每个 `.mbt` 文件，用 [`syntax`](../syntax.md) 对每个文件做语法分析，对有报告的文件每个打印一行（报告的数目和第一条报告），最后打印总计："
 
-#: manual/api/cmd/rille.md:59
+#: manual/api/cmd/rille.md:65
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr "`graph` 读取 `--module` 处的模块（它的 `moon.mod`，以及解析器所请求的每个包的 `moon.pkg` 和该目标编译的代码文件），用 [`walk`](../walk.md) 绘制入口函数，并打印 [`graph`](../graph.md) 的 JSON 文档，或者在指定 `--format` 时打印 [`render`](../render.md) 的一种渲染形式：`text`（`text_tree`）、`tests`（`test_list`）、`mermaid` 或 `dot`。跨度中的文件名相对于模块根目录（`src/interval/interval.mbt`）。"
 
-#: manual/api/cmd/rille.md:67
+#: manual/api/cmd/rille.md:73
 msgid "Every output of `graph` names what produced it: the JSON document has a `producer` object (see [`Producer`](../graph.md#producer)), and the other formats start with one comment line (`#` in `text` and `tests`, `%%` in `mermaid`, `//` in `dot`):"
 msgstr ""
 
-#: manual/api/cmd/rille.md:76
+#: manual/api/cmd/rille.md:82
 msgid "`version` (also `--version`) prints `rille <version> (commit <hash>)`; a build from a source checkout has no commit embedded and says `commit unknown: not embedded: built from a source checkout`. The module's commit is the `HEAD` of the git checkout at the module root or above it, read from git's files; when no `.git` can be read (none, or a sandbox policy that does not allow it) the output says so instead."
 msgstr ""
 
-#: manual/api/cmd/rille.md:83
+#: manual/api/cmd/rille.md:89
 #: manual/api/config.md:101
 #: manual/api/graph.md:383
-#: manual/api/render.md:110
+#: manual/api/render.md:133
 #: manual/api/resolve.md:133
 #: manual/api/source.md:64
 #: manual/api/syntax.md:207
-#: manual/api/walk.md:63
+#: manual/api/walk.md:65
 msgid "Complete public interface"
 msgstr "完整的公开接口"
 
@@ -305,31 +307,35 @@ msgstr "示例使用 `fn f(x) { if x > 0 { return 1 } ... }` 的这个图："
 msgid "Text"
 msgstr "文本"
 
-#: manual/api/render.md:36
+#: manual/api/render.md:46
+msgid "Each renderer puts a source text on one line and cuts it as its `cut` says: `Width(n)` after `n` characters with `...`, `Full` not at all. A renderer's `cut` is `Width(default_width)` (80) unless given. The cut belongs to the presentation: the JSON form of [`graph`](graph.md) never cuts."
+msgstr ""
+
+#: manual/api/render.md:59
 msgid "The producer line"
 msgstr ""
 
-#: manual/api/render.md:38
+#: manual/api/render.md:61
 msgid "Each renderer takes an optional `producer`. With one, the first line of the output is a comment of the format that holds `Producer::summary` (the tool, its version and commit, the module and its commit, the package, entry, depth and target): `# ` in `text_tree` and `test_list`, `%% ` in `mermaid`, `// ` in `dot`. The rest of the output is the same as without it. The executable always passes one."
 msgstr ""
 
-#: manual/api/render.md:51
+#: manual/api/render.md:74
 msgid "One node per line, indented by depth. A child is prefixed by the kind of its edge unless that is `body`; a call says what became of it (`-> key`, `back edge to key`, `not followed (depth): key`, `local name`, `unresolved: reason`, and `[target condition of file unknown]` when marked); each line ends with the node's line, a function's with its `file:line:col`."
 msgstr "每行一个节点，按深度缩进。子节点以其边的种类为前缀，除非该种类是 `body`；调用会说明其处理结果（`-> key`、`back edge to key`、`not followed (depth): key`、`local name`、`unresolved: reason`，以及被标记时的 `[target condition of file unknown]`）；每行以节点所在行号结尾，函数则以其 `file:line:col` 结尾。"
 
-#: manual/api/render.md:77
+#: manual/api/render.md:100
 msgid "The tests only, one per line, tab-separated: number, kind, `file:line`, text, and the function the test is in. It is the list a hand-drawn table of tests gives, and what the oracle comparison reads."
 msgstr "只列出判定，每行一个，以制表符分隔：编号、种类、`file:line`、文本，以及判定所在的函数。它就是手绘判定表给出的列表，也是与基准比较时读取的内容。"
 
-#: manual/api/render.md:87
+#: manual/api/render.md:110
 msgid "Diagrams"
 msgstr "图示"
 
-#: manual/api/render.md:95
+#: manual/api/render.md:118
 msgid "A Mermaid `flowchart TD`. Nodes are `n0`, `n1`, ... in pre-order; tests are rhombi, exits stadiums, function bodies rounded boxes, other nodes boxes; edges are labelled with their kind. `\"`, `<`, `>` and `#` in labels are written as Mermaid entities."
 msgstr "一个 Mermaid `flowchart TD`。节点按先序命名为 `n0`、`n1`、……；判定是菱形，退出是体育场形，函数体是圆角框，其他节点是方框；边以其种类为标签。标签中的 `\"`、`<`、`>` 和 `#` 写作 Mermaid 实体。"
 
-#: manual/api/render.md:106
+#: manual/api/render.md:129
 msgid "A Graphviz `digraph`. Nodes are `n0`, `n1`, ... in pre-order; tests are diamonds, exits ellipses, function bodies rounded boxes and unresolved calls dashed boxes; edges are labelled with their kind."
 msgstr "一个 Graphviz `digraph`。节点按先序命名为 `n0`、`n1`、……；判定是菱形，退出是椭圆，函数体是圆角框，未解析的调用是虚线框；边以其种类为标签。"
 
@@ -478,7 +484,9 @@ msgid "`draw(workspace, package_path~, entry~, depth~)` draws the function `entr
 msgstr "`draw(workspace, package_path~, entry~, depth~)` 绘制包 `package_path`（完整路径）中的函数 `entry`（`name` 或 `Type::name`），并展开其下最多 `depth` 层的已解析调用。解析到目标条件未知的文件中的定义的调用，或因这样的定义而产生歧义的调用，带有 `target = Unknown(file~)`。相同的输入，相同的图。"
 
 #: manual/api/walk.md:59
-msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
+#, fuzzy
+#| msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
+msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). When no function has the name, `candidates` are the package's methods of that name (`T::name`), sorted, and its text asks `did you mean `T::name`?`; none is chosen. `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
 msgstr "`Entry`：入口无法解析（没有定义、有两个或更多定义，或者是模块之外的包）。`ExternEntry`：入口没有函数体。`Build`：构建器拒绝了一个节点，这会是遍历的缺陷。"
 
 #: manual/design/cmd/rille.md:1
@@ -554,7 +562,7 @@ msgstr ""
 #: manual/design/cmd/rille.md:58
 #: manual/design/config.md:26
 #: manual/design/graph.md:65
-#: manual/design/render.md:36
+#: manual/design/render.md:41
 #: manual/design/resolve.md:49
 #: manual/design/source.md:25
 #: manual/design/syntax.md:40
@@ -763,10 +771,10 @@ msgid "Texts on one line"
 msgstr "文本单行显示"
 
 #: manual/design/render.md:32
-msgid "Labels cut source texts to one line of at most 80 characters (a private helper, `one_line`, shared by the four renderers); the JSON form keeps them in full."
-msgstr "标签把源码文本截为一行，最多 80 个字符（由四个渲染器共用的私有辅助函数 `one_line` 完成）；JSON 形式保留完整文本。"
+msgid "Labels put source texts on one line and cut them at a width, by default `default_width` (80 characters), with `...` (a private helper, `one_line`, shared by the four renderers). The cut is a matter of presentation: a renderer takes `cut=Width(n)` for another width and `cut=Full` for none (`--width N`, `--no-truncate`). `Cut` is a closed type rather than an optional width, so that a call says which of the two it means. The JSON form is the data and is never cut; the conditions of `--format tests --no-truncate` are those of the JSON form, with runs of white space made one space."
+msgstr ""
 
-#: manual/design/render.md:38
+#: manual/design/render.md:43
 msgid "No layout of its own: Mermaid and Graphviz lay the diagrams out."
 msgstr "没有自己的布局：图示由 Mermaid 和 Graphviz 布局。"
 
@@ -1423,7 +1431,7 @@ msgstr "`--package` 是模块源码目录之下的路径（对于 `moon.mod` 写
 #: manual/tutorial/cmd/rille.md:57
 #: manual/tutorial/config.md:30
 #: manual/tutorial/graph.md:62
-#: manual/tutorial/render.md:58
+#: manual/tutorial/render.md:59
 #: manual/tutorial/resolve.md:31
 #: manual/tutorial/source.md:30
 #: manual/tutorial/syntax.md:40
@@ -1590,14 +1598,16 @@ msgid "Render in a program"
 msgstr "在程序中渲染"
 
 #: manual/tutorial/render.md:53
-msgid "Texts are cut to one line of 80 characters in the tree and the diagrams; the JSON form has them in full."
+#, fuzzy
+#| msgid "Texts are cut to one line of 80 characters in the list, the tree and the diagrams unless a renderer is given `width=None` (`--no-truncate`) or another width; the JSON form has them in full."
+msgid "Texts are cut to one line of 80 characters in the list, the tree and the diagrams unless a renderer is given `cut=Full` (`--no-truncate`) or another `cut=Width(n)`; the JSON form has them in full."
 msgstr "在树和图示中，文本被截为一行 80 个字符；JSON 形式保留完整文本。"
 
-#: manual/tutorial/render.md:55
+#: manual/tutorial/render.md:56
 msgid "A deep graph of floating has hundreds of nodes; draw with `--depth 1` or `2`, or read `--format tests` first."
 msgstr "floating 的深层图有数百个节点；请用 `--depth 1` 或 `2` 绘制，或先阅读 `--format tests`。"
 
-#: manual/tutorial/render.md:60
+#: manual/tutorial/render.md:61
 msgid "The [design](../design/render.md) says why the renderers are separate from the model."
 msgstr "[设计](../design/render.md)说明了渲染器为什么与模型分开。"
 
@@ -2506,6 +2516,12 @@ msgstr ""
 #: manual/verification.md:170
 msgid "binary power"
 msgstr ""
+
+#~ msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
+#~ msgstr "`graph` 需要 `--module` 和 `--entry`；`--package` 默认为根包，`--depth` 默认为 1，`--format` 默认为 `json`，`--target` 默认为 `native`。未知的命令或选项、缺少值，或深度不是自然数时，会打印一条消息和用法说明。"
+
+#~ msgid "Labels cut source texts to one line of at most 80 characters (a private helper, `one_line`, shared by the four renderers); the JSON form keeps them in full."
+#~ msgstr "标签把源码文本截为一行，最多 80 个字符（由四个渲染器共用的私有辅助函数 `one_line` 完成）；JSON 形式保留完整文本。"
 
 #, fuzzy
 #~| msgid "The document of schema `rille.graph/0`, with fields in a fixed order:"
