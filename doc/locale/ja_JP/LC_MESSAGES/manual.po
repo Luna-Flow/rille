@@ -54,14 +54,55 @@ msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root 
 msgstr "`graph` には `--module` と `--entry` が必要である。`--package` の既定値はルートパッケージ、`--depth` は 1、`--format` は `json`、`--target` は `native` である。未知のコマンドやオプション、値の欠落、自然数でない深さに対しては、メッセージと使い方を出力する。"
 
 #: manual/api/cmd/rille.md:34
+msgid "The exit status says which kind of failure stopped a run; a failure prints `rille: <message>` first:"
+msgstr "終了ステータスは、実行がどの種類の失敗で止まったかを示す。失敗時はまず `rille: <message>` を出力する："
+
+#: manual/api/cmd/rille.md:37
+msgid "Status"
+msgstr "ステータス"
+
+#: manual/api/cmd/rille.md:37
+#: manual/verification.md:29
+msgid "Meaning"
+msgstr "意味"
+
+#: manual/api/cmd/rille.md:39
+msgid "success (also `help`)"
+msgstr "成功（`help` も含む）"
+
+#: manual/api/cmd/rille.md:40
+msgid "a defect of rille itself"
+msgstr "rille 自身の欠陥"
+
+#: manual/api/cmd/rille.md:41
+msgid "usage error: unknown command or option, missing value, bad `--depth` or `--format`"
+msgstr "使い方の誤り：未知のコマンドやオプション、値の欠落、不正な `--depth` または `--format`"
+
+#: manual/api/cmd/rille.md:42
+msgid "a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`)"
+msgstr "コマンドに必要なファイルやディレクトリを読めない：存在しないか、サンドボックスのポリシーで拒否された（`moon.mod`、エントリのパッケージの `moon.pkg`、`rille parse` のディレクトリやファイル）"
+
+#: manual/api/cmd/rille.md:43
+msgid "a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status)"
+msgstr "`moon.mod` または `moon.pkg` を構文解析できないか `name` がない、あるいは `rille parse` が構文解析器の報告を持つファイルを見つけた（報告を出力してからこのステータスで終わる）"
+
+#: manual/api/cmd/rille.md:44
+msgid "the entry cannot be drawn: no definition, two or more, an `extern` stub"
+msgstr "エントリを描けない：定義がない、定義が 2 つ以上ある、`extern` スタブである"
+
+#: manual/api/cmd/rille.md:46
+msgid "A package other than the entry's that cannot be read does not fail the run: calls into it stay unresolved (`outside_module`)."
+msgstr "エントリ以外のパッケージを読めなくても実行は失敗しない：そのパッケージへの呼び出しは未解決（`outside_module`）のまま残る。"
+
+#: manual/api/cmd/rille.md:49
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
 msgstr "`parse` はディレクトリ以下のすべての `.mbt` ファイルを読み、それぞれを [`syntax`](../syntax.md) で構文解析し、報告のあるファイルごとに 1 行（報告の数と最初の報告）を出力し、最後に合計を出力する。"
 
-#: manual/api/cmd/rille.md:43
+#: manual/api/cmd/rille.md:58
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr "`graph` は `--module` のモジュール（その `moon.mod` と、リゾルバが求める各パッケージの `moon.pkg` およびターゲットがコンパイルするコードファイル）を読み、エントリを [`walk`](../walk.md) で描画し、[`graph`](../graph.md) の JSON 文書を出力する。`--format` を指定すると、[`render`](../render.md) の表現のいずれか、すなわち `text`（`text_tree`）、`tests`（`test_list`）、`mermaid`、`dot` を出力する。スパンはモジュールルートからの相対パスでファイルを示す（`src/interval/interval.mbt`）。"
 
-#: manual/api/cmd/rille.md:51
+#: manual/api/cmd/rille.md:66
 #: manual/api/config.md:100
 #: manual/api/graph.md:312
 #: manual/api/render.md:101
@@ -433,6 +474,14 @@ msgid "`parse_args` is a private, pure function from the argument list to a comm
 msgstr "`parse_args` は、引数リストからコマンドまたはメッセージへの非公開の純粋関数であり、`args_wbtest.mbt` でテストする。コマンド型と使い方のテキストも非公開であり、どのライブラリのインターフェースにも含まれない。"
 
 #: manual/design/cmd/rille.md:17
+msgid "One status per kind of failure"
+msgstr "失敗の種類ごとに 1 つのステータス"
+
+#: manual/design/cmd/rille.md:19
+msgid "An agent that calls rille reads the exit status before the text. `run` is the whole command as a function from the arguments to the text to print or a `CliError`; each kind of `CliError` has one status (usage 2, unreadable 3, invalid configuration or sources 4, entry 5, defect 1), and `main` only prints and exits. The tests in `run_wbtest.mbt` run `run` against fixture modules in `testdata/cli` on every target; the statuses of the real process were checked on native, js (Node.js) and wasm under `moonrun --policy`."
+msgstr "rille を呼ぶエージェントは、テキストより先に終了ステータスを読む。`run` はコマンド全体を、引数から出力するテキストまたは `CliError` への関数として表す。`CliError` の種類ごとにステータスは 1 つ（使い方 2、読み取り不能 3、設定またはソースの不正 4、エントリ 5、欠陥 1）で、`main` は出力と終了だけを行う。`run_wbtest.mbt` のテストは、すべてのターゲットで `testdata/cli` のフィクスチャモジュールに対して `run` を実行する。実プロセスのステータスは native、js（Node.js）、`moonrun --policy` 下の wasm で確認した。"
+
+#: manual/design/cmd/rille.md:27
 #: manual/design/config.md:26
 #: manual/design/graph.md:65
 #: manual/design/render.md:36
@@ -443,7 +492,7 @@ msgstr "`parse_args` は、引数リストからコマンドまたはメッセ�
 msgid "Boundaries"
 msgstr "境界"
 
-#: manual/design/cmd/rille.md:19
+#: manual/design/cmd/rille.md:29
 msgid "The executable reads files through `moonbitlang/x/fs`, which has an implementation for every backend: it builds and runs on native, wasm, wasm-gc and js, and its tests run on each. On the linear-memory wasm backend it runs under `moonrun --policy` (and, once published, `moonx --experimental-policy`), which denies every host access the policy does not name; rille needs read access to the module and nothing else. Node.js passes its own path and the script's before the arguments, so the js build drops two leading arguments and the others one (`program_args_js.mbt`, `program_args.mbt`)."
 msgstr "実行ファイルは `moonbitlang/x/fs` を通してファイルを読む。このパッケージはすべてのバックエンド向けの実装を持つため、実行ファイルは native、wasm、wasm-gc、js でビルド・実行でき、テストもそれぞれで実行される。線形メモリの wasm バックエンドでは `moonrun --policy`（公開後は `moonx --experimental-policy` も）の下で動作し、ポリシーが挙げないホストへのアクセスはすべて拒否される。rille に必要なのはモジュールの読み取り権限だけである。Node.js は引数の前に自身のパスとスクリプトのパスを渡すため、js ビルドは先頭の引数を 2 つ、それ以外のビルドは 1 つ取り除く（`program_args_js.mbt`、`program_args.mbt`）。"
 
@@ -1648,10 +1697,6 @@ msgstr "各差異は次のいずれかに分類する："
 #: manual/verification.md:115
 msgid "Class"
 msgstr "分類"
-
-#: manual/verification.md:29
-msgid "Meaning"
-msgstr "意味"
 
 #: manual/verification.md:31
 #: manual/verification.md:126

@@ -1,8 +1,9 @@
 // File-system access: the only IO of rille besides printing.
 
 ///|
-/// Every `.mbt` file below `dir`, sorted by path.
-fn mbt_files_below(dir : String) -> Array[String] {
+/// Every `.mbt` file below `dir`, sorted by path; `Unreadable` when `dir` or
+/// a directory below it cannot be read.
+fn mbt_files_below(dir : String) -> Array[String] raise CliError {
   let out = []
   collect_mbt_files(dir, out)
   out.sort()
@@ -10,8 +11,10 @@ fn mbt_files_below(dir : String) -> Array[String] {
 }
 
 ///|
-fn collect_mbt_files(dir : String, out : Array[String]) -> Unit {
-  let entries = @fs.read_dir(dir) catch { _ => return }
+fn collect_mbt_files(dir : String, out : Array[String]) -> Unit raise CliError {
+  let entries = @fs.read_dir(dir) catch {
+    _ => raise Unreadable("cannot read the directory \{dir}")
+  }
   for name in entries {
     let path = dir + "/" + name
     let is_dir = @fs.is_dir(path) catch { _ => false }
@@ -46,24 +49,46 @@ fn mbt_files_in(dir : String) -> Array[String] {
 
 ///|
 /// The workspace of the module at `root`: a package is read from disk the
-/// first time the resolver asks for it. Files are named relative to `root`.
-/// Fails with a message when `moon.mod` cannot be read or has no name.
+/// first time the resolver asks for it, and files are named relative to
+/// `root`. The module's `moon.mod` and the `moon.pkg` of the entry's package
+/// `package_path` are read first, so that a missing or denied file
+/// (`Unreadable`) and a broken one (`Invalid`) are told apart. A package
+/// other than the entry's that cannot be read later stays out of the graph:
+/// calls into it are unresolved (`outside_module`).
 fn module_workspace(
   root : String,
+  package_path : String,
   target : String,
-) -> Result[@resolve.Workspace, String] {
+) -> @resolve.Workspace raise CliError {
+  let policy_note = "(under moonrun or moonx, the policy must allow reading the module)"
   guard read_text(root + "/moon.mod") is Some(moon_mod) else {
-    return Err(
-      "cannot read \{root}/moon.mod (under moonrun or moonx, the policy must allow reading the module)",
-    )
+    raise Unreadable("cannot read \{root}/moon.mod \{policy_note}")
   }
-  let info = @config.module_info(moon_mod) catch { e => return Err("\{e}") }
+  let info = @config.module_info(moon_mod) catch {
+    e => raise Invalid("\{root}/moon.mod: \{e}")
+  }
   let name = info.name
   let source_prefix = if info.source_dir == "" {
     ""
   } else {
     info.source_dir + "/"
   }
+  let dir_of = (rel : String) => {
+    if rel == "" {
+      source_prefix
+    } else {
+      source_prefix + rel + "/"
+    }
+  }
+  let entry_pkg = root + "/" + dir_of(package_path) + "moon.pkg"
+  guard read_text(entry_pkg) is Some(entry_moon_pkg) else {
+    raise Unreadable("cannot read \{entry_pkg} \{policy_note}")
+  }
+  ignore(
+    @config.package_config(entry_moon_pkg) catch {
+      e => raise Invalid("\{entry_pkg}: \{e}")
+    },
+  )
   let load = (path : String) => {
     let rel = if path == name {
       ""
@@ -72,11 +97,7 @@ fn module_workspace(
     } else {
       return None
     }
-    let shown_dir = if rel == "" {
-      source_prefix
-    } else {
-      source_prefix + rel + "/"
-    }
+    let shown_dir = dir_of(rel)
     let dir = root + "/" + shown_dir
     guard read_text(dir + "moon.pkg") is Some(moon_pkg) else { return None }
     let config = @config.package_config(moon_pkg) catch { _ => return None }
@@ -100,5 +121,5 @@ fn module_workspace(
       unknown_target_files,
     })
   }
-  Ok({ module_name: name, load, })
+  { module_name: name, load, }
 }

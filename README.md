@@ -121,6 +121,23 @@ rille help
 Run it from a checkout with `moon run src/cmd/rille -- <arguments>` (any
 target: wasm-gc by default, also `--target native`, `wasm` or `js`).
 
+### Exit status
+
+Output goes to standard output; a failure prints `rille: <message>` and
+exits with a status that says which kind it is:
+
+| Status | Meaning |
+| --- | --- |
+| 0 | success (also `help`) |
+| 1 | a defect of rille itself |
+| 2 | usage error: unknown command or option, missing value, bad `--depth` or `--format` |
+| 3 | a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`) |
+| 4 | a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status) |
+| 5 | the entry cannot be drawn: no definition, two or more, an `extern` stub |
+
+A package other than the entry's that cannot be read does not fail the run:
+calls into it stay `unresolved` (`outside_module`).
+
 ### On wasm, sandboxed
 
 The linear-memory wasm build runs under `moonrun` with a policy that allows

@@ -48,3 +48,8 @@ All notable changes to this repository are recorded here. The format follows
   `moonrun --policy` (and `moonx --experimental-policy` once published)
   with read access to the module only. An unreadable `moon.mod` is now
   reported as such.
+- `rille` exits non-zero on every failure, with one status per kind:
+  2 usage, 3 unreadable input (missing or denied by a policy), 4 broken
+  `moon.mod`/`moon.pkg` or sources with parser reports, 5 an entry that
+  cannot be drawn, 1 a defect. `rille parse` now reports an unreadable
+  directory instead of skipping it.

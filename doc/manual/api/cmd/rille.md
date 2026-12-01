@@ -31,6 +31,21 @@ package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An
 unknown command or option, a missing value or a depth that is not a natural
 number prints a message and the usage.
 
+The exit status says which kind of failure stopped a run; a failure prints
+`rille: <message>` first:
+
+| Status | Meaning |
+| --- | --- |
+| 0 | success (also `help`) |
+| 1 | a defect of rille itself |
+| 2 | usage error: unknown command or option, missing value, bad `--depth` or `--format` |
+| 3 | a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`) |
+| 4 | a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status) |
+| 5 | the entry cannot be drawn: no definition, two or more, an `extern` stub |
+
+A package other than the entry's that cannot be read does not fail the run:
+calls into it stay unresolved (`outside_module`).
+
 `parse` reads every `.mbt` file below the directories, parses each with
 [`syntax`](../syntax.md), and prints one line per file with reports (the
 number of reports and the first one) and then the totals:
