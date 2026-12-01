@@ -67,6 +67,8 @@ prints.
 | `render`: text, Mermaid and DOT | [tutorial](tutorial/render.md) | [API](api/render.md) | [design](design/render.md) |
 | `cmd/rille`: the command line | [tutorial](tutorial/cmd/rille.md) | [API](api/cmd/rille.md) | [design](design/cmd/rille.md) |
 
+Design note under review: [structural identity and invocation
+context](design/identity.md) (sites and ids, filtering in presentation).
 Guide: [verification against hand-drawn graphs](verification.md), the
 acceptance of v0 on two decision graphs of floating, re-run when arm guards
 became tests.
@@ -91,7 +93,9 @@ became tests.
 
 - To read a graph in a program: the [graph tutorial](tutorial/graph.md).
 - To see how ids are made and which invariants hold: the
-  [graph design](design/graph.md).
+  [graph design](design/graph.md); for the proposed use of sites and ids
+  across call sites (under review): the
+  [identity note](design/identity.md).
 - To draw a function in a program: the [walk tutorial](tutorial/walk.md).
 - To see which calls rille follows: the [resolve design](design/resolve.md).
 - To see how rille was checked against hand-drawn graphs: the
