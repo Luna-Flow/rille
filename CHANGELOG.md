@@ -6,6 +6,12 @@ All notable changes to this repository are recorded here. The format follows
 
 ## Unreleased
 
+### Changed
+
+- The publish workflow calls the shared `moon-publish.yml` of `Luna-Flow/.github`
+  at `@v1`, with a `dry_run` input. The issue templates are removed; the
+  organisation default applies.
+
 ## 0.0.1 - 2026-12-01
 
 ### Added
