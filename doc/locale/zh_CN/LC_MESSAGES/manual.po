@@ -1046,8 +1046,8 @@ msgid "rille"
 msgstr "rille"
 
 #: manual/index.md:3
-msgid "This manual documents the `0.0.1` release of `Luna-Flow/rille`."
-msgstr "本手册记录 `Luna-Flow/rille` 的 `0.0.1` 版本。"
+msgid "This manual documents the `0.0.2` release of `Luna-Flow/rille`."
+msgstr "本手册记录 `Luna-Flow/rille` 的 `0.0.2` 版本。"
 
 #: manual/index.md:5
 msgid "Overview"

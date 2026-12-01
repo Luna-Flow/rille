@@ -6,6 +6,8 @@ All notable changes to this repository are recorded here. The format follows
 
 ## Unreleased
 
+## 0.0.2 - 2026-12-02
+
 ### Changed
 
 - The guard of an arm (`p if g => b`, in a `match` or a `catch`) is a test:
