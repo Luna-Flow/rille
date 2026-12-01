@@ -22,6 +22,8 @@ pub(all) struct PackageSource {
 /// for a package outside the module or one that cannot be read.
 pub(all) struct Workspace {
   module_name : String
+  /// The target the loader chooses files for, such as `native`.
+  target : String
   load : (String) -> PackageSource?
 }
 

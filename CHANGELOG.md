@@ -16,6 +16,19 @@ All notable changes to this repository are recorded here. The format follows
   `syntax::Guarded` has a `span`. The JSON schema is `rille.graph/1`: an
   `arm` node has no `guard` field any more, and a guard's steps move from
   `<arm>/guard<k>` to `<arm>/guard0/cond<k>`.
+- Every output names its producer. `rille version` and `rille --version`
+  print the version and the commit rille was built from. The JSON document
+  (`graph::Graph::document`) has a `producer` object after `schema` (name,
+  version, commit, module, module commit; an unknown commit is `null` with
+  a `*_unknown` reason), and `text`, `tests`, `mermaid` and `dot` start
+  with a comment line (`render` functions take an optional `producer`). The
+  commit is written into `src/cmd/rille/build_commit.mbt` by
+  `scripts/stamp-build-commit.sh` in the publish workflow; a build from a
+  checkout says it has none. The module's commit is the `HEAD` of its git
+  checkout, read from git's files.
+- `graph::Graph` records its `target` (JSON `target` after `depth`);
+  `GraphBuilder::new` takes `target~`, `resolve::Workspace` has a `target`,
+  and `config::ModuleInfo` reads `version`.
 
 - The publish workflow calls the shared `moon-publish.yml` of `Luna-Flow/.github`
   at `@v1`, with a `dry_run` input. The issue templates are removed; the

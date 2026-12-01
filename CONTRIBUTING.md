@@ -198,7 +198,11 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 
 ## Release checklist
 
-- Update `version` in `moon.mod`.
+- Update `version` in `moon.mod` and `rille_version` in
+  `src/cmd/rille/build_info.mbt` (a test checks that they are equal).
 - Make sure the README, the CHANGELOG and the manual describe the release.
 - Run `just ready`.
 - Trigger the `publish-package` workflow with the exact `moon.mod` version.
+  Its test command runs `scripts/stamp-build-commit.sh` first, which writes
+  the published commit into `src/cmd/rille/build_commit.mbt` in the
+  workflow's checkout; never commit a stamped file.

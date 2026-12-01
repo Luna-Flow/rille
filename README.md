@@ -81,8 +81,13 @@ the [graph API](doc/manual/api/graph.md#json-form) states it in full.
 ```text
 {
   "schema": "rille.graph/1",
+  "producer": { "name": "rille", "version": <rille version>,
+                "commit": <hash> | null, "commit_unknown": <reason, when null>,
+                "module": <module name>,
+                "module_commit": <hash> | null, "module_commit_unknown": <reason, when null> },
   "module": <module name>, "package": <full package path>,
-  "entry": <name or Type::name>, "depth": <N>, "root": <node id>,
+  "entry": <name or Type::name>, "depth": <N>, "target": <target>,
+  "root": <node id>,
   "nodes": [                                   pre-order: the order the flow meets them
     {
       "id": <node id>,                         path of edges from the root: m::f/body0/then1
@@ -115,7 +120,10 @@ Changes of the schema:
   `catch`) is a test of its own, a node of kind `arm_guard` with `cond`
   under the arm's `guard` edge; the steps inside the guard hang under its
   `cond` edge. The `arm` node no longer has a `guard` field. So the list of
-  tests, and `--format tests`, holds every guard in source order.
+  tests, and `--format tests`, holds every guard in source order. The
+  document names its producer (`producer`: rille's version and commit, the
+  module and the commit checked out at its root) and the `target` its files
+  were chosen for.
 - `rille.graph/0`: the first schema (0.0.1).
 
 ## Command line
@@ -124,8 +132,20 @@ Changes of the schema:
 rille graph --module <root> --package <path> --entry <name>
             [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
 rille parse <dir>...
+rille version
 rille help
 ```
+
+Every output names what produced it: `producer` in JSON, and a first
+comment line in the other formats (`#` in `text` and `tests`, `%%` in
+`mermaid`, `//` in `dot`) with rille's version and commit, the module and
+its commit, the package, entry, depth and target. `rille version` (or
+`--version`) prints the version and the commit rille was built from. A
+build from a source checkout says `commit unknown: not embedded`; a
+published build names its commit, written in by the publish workflow
+([`scripts/stamp-build-commit.sh`](scripts/stamp-build-commit.sh)). The
+module's commit is the `HEAD` of its git checkout, read from git's files; a
+sandboxed run sees it only when its policy allows reading the `.git`.
 
 Run it from a checkout with `moon run src/cmd/rille -- <arguments>` (any
 target: wasm-gc by default, also `--target native`, `wasm` or `js`).
@@ -144,7 +164,7 @@ exits with a status that says which kind it is:
 
 | Status | Meaning |
 | --- | --- |
-| 0 | success (also `help`) |
+| 0 | success (also `help` and `version`) |
 | 1 | a defect of rille itself |
 | 2 | usage error: unknown command or option, missing value, bad `--depth` or `--format` |
 | 3 | a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`) |

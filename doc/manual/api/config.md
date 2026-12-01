@@ -23,12 +23,13 @@ import {
 pub fn module_info(String) -> ModuleInfo raise ConfigError
 pub struct ModuleInfo {
   name : String
+  version : String?
   source_dir : String
 }
 ```
 
-The `name` and `source` of a `moon.mod` text; `source_dir` is `""` when not
-written. Raises `Syntax` when the text does not parse and `NoModuleName`
+The `name`, `version` and `source` of a `moon.mod` text; `version` is `None`
+and `source_dir` is `""` when not written. Raises `Syntax` when the text does not parse and `NoModuleName`
 when it has no `name`.
 
 ## Package
@@ -126,6 +127,7 @@ pub impl Show for ConfigError
 #derive(Eq, @debug.Debug)
 pub struct ModuleInfo {
   name : String
+  version : String?
   source_dir : String
 }
 

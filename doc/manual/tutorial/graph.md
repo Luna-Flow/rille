@@ -17,7 +17,7 @@ order, follow edges, and print the JSON form.
 test "tests in order" {
   let span : @source.Span = { file: "a.mbt", start_line: 1, start_col: 1, end_line: 1, end_col: 2 }
   let (b, root) = @graph.GraphBuilder::new(
-    module_name="m", package_path="m", entry="f", depth=0,
+    module_name="m", package_path="m", entry="f", depth=0, target="native",
     root=@graph.FnKey::new("m", "f"), span~,
   )
   let a = b.add(root, Body, If(cond="a"), span)

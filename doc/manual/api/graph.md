@@ -218,6 +218,7 @@ pub struct Graph {
   package_path : String
   entry : String
   depth : Int
+  target : String
   // private fields
 }
 pub fn Graph::children(Self, Node) -> Iter[(EdgeKind, Node)]
@@ -228,7 +229,8 @@ pub fn Graph::root(Self) -> Node
 pub fn Graph::tests(Self) -> Iter[Node]
 ```
 
-`nodes` gives every node in pre-order, the order in which the flow meets
+`target` is the target whose files the graph was drawn from. `nodes` gives
+every node in pre-order, the order in which the flow meets
 them; `tests` the test nodes in that order. `node` finds a node by id in
 constant time; `children` follows a node's edges.
 
@@ -238,7 +240,7 @@ constant time; `children` follows a node's edges.
 pub struct GraphBuilder {
   // private fields
 }
-pub fn GraphBuilder::new(module_name~ : String, package_path~ : String, entry~ : String, depth~ : Int, root~ : FnKey, span~ : @source.Span) -> (Self, NodeId)
+pub fn GraphBuilder::new(module_name~ : String, package_path~ : String, entry~ : String, depth~ : Int, target~ : String, root~ : FnKey, span~ : @source.Span) -> (Self, NodeId)
 pub fn GraphBuilder::add(Self, NodeId, EdgeKind, NodeKind, @source.Span) -> NodeId raise GraphError
 pub fn GraphBuilder::finish(Self) -> Graph
 ```
@@ -252,7 +254,7 @@ the builder may go on without changing it.
 ```moonbit
 test "build a graph" {
   let (b, root) = @graph.GraphBuilder::new(
-    module_name="m", package_path="m", entry="f", depth=0,
+    module_name="m", package_path="m", entry="f", depth=0, target="native",
     root=@graph.FnKey::new("m", "f"),
     span={ file: "a.mbt", start_line: 1, start_col: 1, end_line: 3, end_col: 2 },
   )
@@ -285,15 +287,26 @@ pub fn Graph::to_json(Self) -> @json.Json
 pub fn Node::to_json(Self) -> @json.Json
 ```
 
-The document of schema `rille.graph/1`, with fields in a fixed order:
+The document of schema `rille.graph/1`, with fields in a fixed order. As
+printed by rille (`Graph::document`) it has `producer` after `schema`;
+`Graph::to_json` gives the same document without it.
 
 ```json
 {
   "schema": "rille.graph/1",
+  "producer": {
+    "name": "rille",
+    "version": "0.1.0",
+    "commit": null,
+    "commit_unknown": "not embedded: built from a source checkout",
+    "module": "Luna-Flow/floating",
+    "module_commit": "f403bd66..."
+  },
   "module": "Luna-Flow/floating",
   "package": "Luna-Flow/floating/interval",
   "entry": "mul_interval_impl",
   "depth": 2,
+  "target": "native",
   "root": "Luna-Flow/floating/interval::mul_interval_impl",
   "nodes": [
     {
@@ -319,6 +332,54 @@ for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call);
 `unresolved` with `reason` (the `Unresolved::code`), `message` and, where
 the reason has them, `candidates`.
 
+## Producer
+
+### `Producer`, `Commit`
+
+```mbti
+pub(all) struct Producer {
+  name : String
+  version : String
+  commit : Commit
+  module_commit : Commit
+}
+pub(all) enum Commit {
+  Known(String)
+  Unknown(reason~ : String)
+}
+pub fn Producer::tool_text(Self) -> String
+pub fn Producer::summary(Self, Graph) -> String
+pub fn Producer::to_json(Self, Graph) -> @json.Json
+pub fn Graph::document(Self, Producer) -> @json.Json
+```
+
+What produced a graph: the tool's `name` and `version`, the `commit` it was
+built from, and the `module_commit` checked out at the analysed module's
+root (its `HEAD`; uncommitted changes in the working tree are not seen). A
+commit that is not known is `Unknown` with the reason, never a guess.
+
+`tool_text` is `rille 0.1.0 (commit <hash>)` or `rille 0.1.0 (commit
+unknown: <reason>)`. `summary` adds the module and its commit, the package,
+entry, depth and target of the graph, on one line; the renderers print it
+as a comment. `to_json` is the `producer` object, fields in this order:
+`name`, `version`, `commit`, `module` and `module_commit`; a commit that is
+not known is `null` and is followed by `commit_unknown` or
+`module_commit_unknown` with the reason. `document` is what `rille graph
+--format json` prints: the graph's JSON form with `producer` after
+`schema`.
+
+```moonbit
+test "producer" {
+  let producer : @graph.Producer = {
+    name: "rille",
+    version: "0.1.0",
+    commit: Unknown(reason="not embedded"),
+    module_commit: Known("3bea539c"),
+  }
+  inspect(producer.tool_text(), content="rille 0.1.0 (commit unknown: not embedded)")
+}
+```
+
 ## Complete public interface
 
 <!-- generated-api-start -->
@@ -343,6 +404,12 @@ pub suberror GraphError {
 pub impl Show for GraphError
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Commit {
+  Known(String)
+  Unknown(reason~ : String)
+}
+
 #derive(Eq, @debug.Debug)
 pub struct Edge {
   kind : EdgeKind
@@ -376,9 +443,11 @@ pub struct Graph {
   package_path : String
   entry : String
   depth : Int32
+  target : String
   // private fields
 }
 pub fn Graph::children(Self, Node) -> Iter[(EdgeKind, Node)]
+pub fn Graph::document(Self, Producer) -> @json.Json
 pub fn Graph::length(Self) -> Int32
 pub fn Graph::node(Self, NodeId) -> Node?
 pub fn Graph::nodes(Self) -> Iter[Node]
@@ -392,7 +461,7 @@ pub struct GraphBuilder {
 }
 pub fn GraphBuilder::add(Self, NodeId, EdgeKind, NodeKind, @source.Span) -> NodeId raise GraphError
 pub fn GraphBuilder::finish(Self) -> Graph
-pub fn GraphBuilder::new(module_name~ : String, package_path~ : String, entry~ : String, depth~ : Int32, root~ : FnKey, span~ : @source.Span) -> (Self, NodeId)
+pub fn GraphBuilder::new(module_name~ : String, package_path~ : String, entry~ : String, depth~ : Int32, target~ : String, root~ : FnKey, span~ : @source.Span) -> (Self, NodeId)
 
 #derive(@debug.Debug)
 pub struct Node {
@@ -435,6 +504,17 @@ pub(all) enum NodeKind {
 pub fn NodeKind::is_exit(Self) -> Bool
 pub fn NodeKind::is_test(Self) -> Bool
 pub fn NodeKind::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Producer {
+  name : String
+  version : String
+  commit : Commit
+  module_commit : Commit
+}
+pub fn Producer::summary(Self, Graph) -> String
+pub fn Producer::to_json(Self, Graph) -> @json.Json
+pub fn Producer::tool_text(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Resolution {

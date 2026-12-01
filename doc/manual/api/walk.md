@@ -33,6 +33,7 @@ test "draw a function" {
   let text = "fn f(x : Int) -> Int { if x > 0 { g(x) } else { 0 } }\nfn g(x : Int) -> Int { x }\n"
   let ws : @resolve.Workspace = {
     module_name: "m",
+    target: "native",
     load: path => if path == "m" {
       Some({ path, files: [{ path: "a.mbt", text }], imports: Map([]), unknown_target_files: [] })
     } else {

@@ -22,7 +22,7 @@ The examples use this graph of `fn f(x) { if x > 0 { return 1 } ... }`:
 fn small_graph() -> @graph.Graph raise @graph.GraphError {
   let span : @source.Span = { file: "a.mbt", start_line: 1, start_col: 1, end_line: 1, end_col: 2 }
   let (b, root) = @graph.GraphBuilder::new(
-    module_name="m", package_path="m", entry="f", depth=0,
+    module_name="m", package_path="m", entry="f", depth=0, target="native",
     root=@graph.FnKey::new("m", "f"), span~,
   )
   let test_if = b.add(root, Body, If(cond="x > 0"), { ..span, start_line: 2 })
@@ -33,10 +33,19 @@ fn small_graph() -> @graph.Graph raise @graph.GraphError {
 
 ## Text
 
+### The producer line
+
+Each renderer takes an optional `producer`. With one, the first line of the
+output is a comment of the format that holds `Producer::summary` (the tool,
+its version and commit, the module and its commit, the package, entry,
+depth and target): `# ` in `text_tree` and `test_list`, `%% ` in `mermaid`,
+`// ` in `dot`. The rest of the output is the same as without it. The
+executable always passes one.
+
 ### `text_tree`
 
 ```mbti
-pub fn text_tree(@graph.Graph) -> String
+pub fn text_tree(@graph.Graph, producer? : @graph.Producer) -> String
 ```
 
 One node per line, indented by depth. A child is prefixed by the kind of its
@@ -62,7 +71,7 @@ test "text tree" {
 ### `test_list`
 
 ```mbti
-pub fn test_list(@graph.Graph) -> String
+pub fn test_list(@graph.Graph, producer? : @graph.Producer) -> String
 ```
 
 The tests only, one per line, tab-separated: number, kind, `file:line`,
@@ -80,7 +89,7 @@ test "test list" {
 ### `mermaid`
 
 ```mbti
-pub fn mermaid(@graph.Graph) -> String
+pub fn mermaid(@graph.Graph, producer? : @graph.Producer) -> String
 ```
 
 A Mermaid `flowchart TD`. Nodes are `n0`, `n1`, ... in pre-order; tests are
@@ -91,7 +100,7 @@ written as Mermaid entities.
 ### `dot`
 
 ```mbti
-pub fn dot(@graph.Graph) -> String
+pub fn dot(@graph.Graph, producer? : @graph.Producer) -> String
 ```
 
 A Graphviz `digraph`. Nodes are `n0`, `n1`, ... in pre-order; tests are
@@ -110,13 +119,13 @@ import {
 }
 
 // Values
-pub fn dot(@graph.Graph) -> String
+pub fn dot(@graph.Graph, producer? : @graph.Producer) -> String
 
-pub fn mermaid(@graph.Graph) -> String
+pub fn mermaid(@graph.Graph, producer? : @graph.Producer) -> String
 
-pub fn test_list(@graph.Graph) -> String
+pub fn test_list(@graph.Graph, producer? : @graph.Producer) -> String
 
-pub fn text_tree(@graph.Graph) -> String
+pub fn text_tree(@graph.Graph, producer? : @graph.Producer) -> String
 
 // Errors
 

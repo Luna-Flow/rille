@@ -6,13 +6,13 @@ import {
 }
 
 // Values
-pub fn dot(@graph.Graph) -> String
+pub fn dot(@graph.Graph, producer? : @graph.Producer) -> String
 
-pub fn mermaid(@graph.Graph) -> String
+pub fn mermaid(@graph.Graph, producer? : @graph.Producer) -> String
 
-pub fn test_list(@graph.Graph) -> String
+pub fn test_list(@graph.Graph, producer? : @graph.Producer) -> String
 
-pub fn text_tree(@graph.Graph) -> String
+pub fn text_tree(@graph.Graph, producer? : @graph.Producer) -> String
 
 // Errors
 

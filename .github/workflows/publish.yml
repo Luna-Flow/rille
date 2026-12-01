@@ -27,4 +27,9 @@ jobs:
     with:
       release_version: ${{ inputs.release_version }}
       dry_run: ${{ inputs.dry_run }}
+      # The shared workflow has no step before its tests and `moon publish`
+      # other than this command: stamp the published commit into
+      # src/cmd/rille/build_commit.mbt first (the stamped file is packaged,
+      # never committed), then run the default tests.
+      test_command: "sh scripts/stamp-build-commit.sh && moon test --enable-coverage --frozen"
     secrets: inherit

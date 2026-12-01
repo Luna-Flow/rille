@@ -23,6 +23,7 @@ moon run src/cmd/rille -- help
 rille graph --module <root> --package <path> --entry <name>
             [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
 rille parse <dir>...
+rille version
 rille help
 ```
 
@@ -36,7 +37,7 @@ The exit status says which kind of failure stopped a run; a failure prints
 
 | Status | Meaning |
 | --- | --- |
-| 0 | success (also `help`) |
+| 0 | success (also `help` and `version`) |
 | 1 | a defect of rille itself |
 | 2 | usage error: unknown command or option, missing value, bad `--depth` or `--format` |
 | 3 | a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`) |
@@ -62,6 +63,22 @@ document of [`graph`](../graph.md), or with `--format` one of the
 renderings of [`render`](../render.md): `text` (`text_tree`), `tests`
 (`test_list`), `mermaid` or `dot`. Spans name files relative to the module
 root (`src/interval/interval.mbt`).
+
+Every output of `graph` names what produced it: the JSON document has a
+`producer` object (see [`Producer`](../graph.md#producer)), and the other
+formats start with one comment line (`#` in `text` and `tests`, `%%` in
+`mermaid`, `//` in `dot`):
+
+```text
+# rille 0.0.1 (commit unknown: not embedded: built from a source checkout); module Luna-Flow/floating (commit a3e2f0b2...); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
+```
+
+`version` (also `--version`) prints `rille <version> (commit <hash>)`; a
+build from a source checkout has no commit embedded and says `commit
+unknown: not embedded: built from a source checkout`. The module's commit
+is the `HEAD` of the git checkout at the module root or above it, read from
+git's files; when no `.git` can be read (none, or a sandbox policy that
+does not allow it) the output says so instead.
 
 ## Complete public interface
 

@@ -23,6 +23,7 @@ pub impl Show for ConfigError
 #derive(Eq, @debug.Debug)
 pub struct ModuleInfo {
   name : String
+  version : String?
   source_dir : String
 }
 

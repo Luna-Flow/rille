@@ -15,7 +15,7 @@ fn workspace(
       unknown_target_files: [],
     }
   }
-  { module_name: "m", load: path => map.get(path), }
+  { module_name: "m", target: "native", load: path => map.get(path), }
 }
 
 ///|
@@ -525,7 +525,11 @@ test "calls into files of unknown target condition are marked" {
     },
   }
   inspect(
-    draw({ module_name: "m", load: path => map.get(path), }, "f", 0),
+    draw(
+      { module_name: "m", target: "native", load: path => map.get(path), },
+      "f",
+      0,
+    ),
     content=(
       #|fn @1 `f`
       #|  body: call @2 `g` depth-limit m::g [target unknown: b.mbt]

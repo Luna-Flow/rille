@@ -2,7 +2,7 @@
 
 | I want to | Use |
 | --- | --- |
-| know a module's name and source directory | `module_info` |
+| know a module's name, version and source directory | `module_info` |
 | map `@alias` to a package path | `package_config(...).imports` |
 | choose the files a target compiles | `PackageConfig::includes` with `is_code_file` |
 

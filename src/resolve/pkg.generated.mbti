@@ -44,6 +44,7 @@ pub fn Resolver::type_method(Self, WrittenType, method_name~ : String) -> Result
 
 pub(all) struct Workspace {
   module_name : String
+  target : String
   load : (String) -> PackageSource?
 }
 

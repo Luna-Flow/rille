@@ -34,6 +34,23 @@ fn read_text(path : String) -> String? {
 }
 
 ///|
+/// The text of the file at `path`, or whether it is missing or reading it
+/// was denied. A denial is told by the message of the error (`Permission
+/// denied`, `Operation not permitted`), which is what the file system and
+/// moonrun's sandbox give; any other error counts as missing.
+fn read_file(path : String) -> FileRead {
+  Text(@fs.read_file_to_string(path)) catch {
+    IOError(message) =>
+      if message.contains("Permission denied") ||
+        message.contains("Operation not permitted") {
+        Denied
+      } else {
+        Missing
+      }
+  }
+}
+
+///|
 /// The `.mbt` files directly in `dir` (not below), sorted by name.
 fn mbt_files_in(dir : String) -> Array[String] {
   let out = []
@@ -121,5 +138,5 @@ fn module_workspace(
       unknown_target_files,
     })
   }
-  { module_name: name, load, }
+  { module_name: name, target, load, }
 }

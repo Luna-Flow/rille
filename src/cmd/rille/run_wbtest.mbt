@@ -17,8 +17,17 @@ test "success and help exit 0" {
     "graph", "--module", "testdata/cli/ok", "--entry", "f", "--format", "tests",
   ])
   assert_eq(status, 0)
-  inspect(output, content="T1\tif\tsrc/a.mbt:3\tx > 0\tf\n")
+  // the first line names the producer; the commit of the module is the one
+  // of the checkout the tests run in
+  let lines = output.split("\n").map(l => l.to_owned()).collect()
+  assert_true(lines[0].has_prefix("# \{version_text()}; module t/ok (commit "))
+  assert_true(
+    lines[0].has_suffix("); package t/ok; entry f; depth 1; target native"),
+  )
+  inspect(lines[1:].join("\n"), content="T1\tif\tsrc/a.mbt:3\tx > 0\tf\n")
   assert_eq(status_of(["help"]).0, 0)
+  assert_eq(status_of(["version"]), (0, version_text() + "\n"))
+  assert_eq(status_of(["--version"]), (0, version_text() + "\n"))
   assert_eq(
     status_of(["parse", "testdata/cli/ok/src"]).1,
     "files 2 parsed 2 failed 0 (rate 100.0 %)\n",

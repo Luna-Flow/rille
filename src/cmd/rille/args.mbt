@@ -28,6 +28,8 @@ priv enum Command {
   Parse(dirs~ : Array[String])
   /// `rille help`
   Help
+  /// `rille version`, `rille --version`
+  Version
 }
 
 ///|
@@ -38,6 +40,7 @@ let usage : String =
   #|              [--depth N] [--format json|mermaid|dot|text|tests]
   #|              [--target T]
   #|  rille parse <dir>...
+  #|  rille version
   #|  rille help
   #|
   #|graph   decision graph of <name> (`fn` name or `Type::method`) in the
@@ -45,8 +48,12 @@ let usage : String =
   #|        the root package) of the module at <root>. Calls are followed
   #|        <N> levels deep (default 1). <T> picks target-specific files
   #|        (default native).
+  #|        Every output names its producer: a "producer" object in json, a
+  #|        first comment line in the other formats.
   #|parse   parse every .mbt file below each <dir>; print the failures and
   #|        the count of files parsed and failed.
+  #|version the version of rille and the commit it was built from (also
+  #|        --version).
 
 ///|
 fn parse_natural(text : String) -> Int32? {
@@ -80,6 +87,7 @@ fn parse_format(text : String) -> Format? {
 fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
   match args {
     [] | ["help", ..] | ["--help", ..] | ["-h", ..] => Ok(Help)
+    ["version", ..] | ["--version", ..] => Ok(Version)
     ["parse", .. dirs] =>
       if dirs.length() == 0 {
         Err("parse: give at least one directory")

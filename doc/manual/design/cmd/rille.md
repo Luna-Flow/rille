@@ -24,6 +24,36 @@ prints and exits. The tests in `run_wbtest.mbt` run `run` against fixture
 modules in `testdata/cli` on every target; the statuses of the real process
 were checked on native, js (Node.js) and wasm under `moonrun --policy`.
 
+### Every output names its producer
+
+A graph becomes the input of later analysis, so it must say what produced
+it and from which source. `--version` prints the version and the commit,
+and every output of `graph` carries a `Producer`: the `producer` object of
+the JSON document, a comment line at the top of the other formats.
+
+- The version is a constant of the source, `rille_version`; a test reads
+  `moon.mod` and fails when the two differ, so it cannot go stale silently.
+- The commit cannot be in the source of that commit. `build_commit.mbt`
+  holds `None` in the repository, and the output says `commit unknown: not
+  embedded: built from a source checkout`. The publish workflow runs
+  `scripts/stamp-build-commit.sh` before the tests and `moon publish`: the
+  script refuses a working tree with changes and writes the checkout's
+  commit into the file, so a published version names the commit it was
+  published from. A test checks that a stamped commit is the checkout's
+  `HEAD`, so a stamped file committed by mistake fails at the next commit.
+  moon has no build-time hook that a registry build would also run.
+- The module's commit is read from git's files at the module root or the
+  nearest directory above it that has a `.git` (`.git` directory or
+  `gitdir:` file of a worktree, `HEAD`, loose refs, `commondir`,
+  `packed-refs`); git is not run. The search stops at the first `.git`
+  whose reading is denied: under a sandbox policy that allows only the
+  module, that is the checkout's own `.git`, the output says it is denied,
+  and the sandbox reports one blocked read instead of one per directory up
+  to `/`. The commit is
+  `HEAD`'s: changes in the working tree are not seen.
+- The graph records the target its files were chosen for, since the same
+  entry can have different graphs on different targets.
+
 ## Boundaries
 
 The executable reads files through `moonbitlang/x/fs`, which has an

@@ -39,12 +39,13 @@ fn run_graph(
     ExternEntry(key) => raise Entry("\{key} is an extern stub")
     Build(e) => raise Internal("graph: \{e}")
   }
+  let producer = producer(module_root)
   match format {
-    Json => graph.to_json().stringify(indent=2) + "\n"
-    Mermaid => @render.mermaid(graph)
-    Dot => @render.dot(graph)
-    Text => @render.text_tree(graph)
-    Tests => @render.test_list(graph)
+    Json => graph.document(producer).stringify(indent=2) + "\n"
+    Mermaid => @render.mermaid(graph, producer~)
+    Dot => @render.dot(graph, producer~)
+    Text => @render.text_tree(graph, producer~)
+    Tests => @render.test_list(graph, producer~)
   }
 }
 
@@ -53,6 +54,7 @@ fn run_graph(
 fn run(args : ArrayView[String]) -> String raise CliError {
   match parse_args(args) {
     Ok(Help) => usage + "\n"
+    Ok(Version) => version_text() + "\n"
     Ok(Graph(module_root~, package_path~, entry~, depth~, format~, target~)) =>
       run_graph(module_root, package_path, entry, depth, format, target)
     Ok(Parse(dirs~)) => run_parse(dirs) + "\n"
