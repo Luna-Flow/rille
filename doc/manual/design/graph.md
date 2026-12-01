@@ -52,8 +52,9 @@ is a map lookup.
 None of them uses a line number or a counter over the whole graph. An edit
 above a function moves its lines but no id; an edit inside a function
 changes the ids of the nodes after the edit in that function only. A callee
-expanded at two calls has two node ids and one site: the site is what
-coverage and costs attach to.
+expanded at two calls has two node ids and one site. Which later data
+attaches to the site and which to the id is the subject of the design note
+[structural identity and invocation context](identity.md).
 
 ### Kinds carry their text
 
