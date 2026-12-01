@@ -18,7 +18,7 @@ moon run src/cmd/rille -- help
 
 ```text
 rille graph --module <root> --package <path> --entry <name>
-            [--depth N] [--format json|mermaid|dot|text] [--target T]
+            [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
 rille parse <dir>...
 rille help
 ```
@@ -40,9 +40,10 @@ files 2 parsed 1 failed 1 (rate 50.0 %)
 `graph` reads the module at `--module` (its `moon.mod`, and for each
 package the resolver asks for, its `moon.pkg` and the code files the target
 compiles), draws the entry with [`walk`](../walk.md) and prints the JSON
-document of [`graph`](../graph.md). Spans name files relative to the module
-root (`src/interval/interval.mbt`). The other formats come with the
-renderers.
+document of [`graph`](../graph.md), or with `--format` one of the
+renderings of [`render`](../render.md): `text` (`text_tree`), `tests`
+(`test_list`), `mermaid` or `dot`. Spans name files relative to the module
+root (`src/interval/interval.mbt`).
 
 ## Complete public interface
 

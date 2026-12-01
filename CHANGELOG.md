@@ -34,3 +34,5 @@ All notable changes to this repository are recorded here. The format follows
   marked (`target_unknown` in the JSON).
 - Labelled arguments for the string parameters of `walk::draw` and of the
   `resolve::Resolver` methods.
+- `render`: `text_tree`, `test_list`, `mermaid`, `dot` and `one_line`;
+  `rille graph --format text|tests|mermaid|dot`.

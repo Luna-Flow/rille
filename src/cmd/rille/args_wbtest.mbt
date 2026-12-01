@@ -58,3 +58,12 @@ test "argument errors" {
   assert_true(parse_args([]) is Ok(Help))
   assert_true(parse_args(["parse", "a", "b"]) is Ok(Parse(dirs=["a", "b"])))
 }
+
+///|
+// oracle: A (hand-written expected format)
+test "the tests format" {
+  assert_true(
+    parse_args(["graph", "--module", "m", "--entry", "f", "--format", "tests"])
+    is Ok(Graph(format=Tests, ..)),
+  )
+}

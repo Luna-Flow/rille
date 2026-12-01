@@ -7,6 +7,8 @@ priv enum Format {
   Mermaid
   Dot
   Text
+  /// The tests only, one per line.
+  Tests
 }
 
 ///|
@@ -33,7 +35,8 @@ priv enum Command {
 let usage : String =
   #|usage:
   #|  rille graph --module <root> --package <path> --entry <name>
-  #|              [--depth N] [--format json|mermaid|dot|text] [--target T]
+  #|              [--depth N] [--format json|mermaid|dot|text|tests]
+  #|              [--target T]
   #|  rille parse <dir>...
   #|  rille help
   #|
@@ -67,6 +70,7 @@ fn parse_format(text : String) -> Format? {
     "mermaid" => Some(Mermaid)
     "dot" => Some(Dot)
     "text" => Some(Text)
+    "tests" => Some(Tests)
     _ => None
   }
 }

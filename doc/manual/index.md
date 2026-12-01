@@ -36,12 +36,13 @@ The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later.
 | Model | `graph` | node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form |
 | Resolution | `resolve` | names to definitions; unresolved as a value with its reason |
 | Walk | `walk` | the view of a body to a graph, through `GraphBuilder` |
+| Rendering | `render` | text tree, test list, Mermaid and DOT, from the graph alone |
 | Edge | `cmd/rille` | arguments, files, printing |
 
 Dependencies point downward: `source` depends on nothing; `syntax`,
 `config` and `graph` on `source` at most; `resolve` on `syntax` and
-`graph`; `walk` on `resolve`; only `cmd/rille` reads files or prints. The
-renderers (`render`: Mermaid, DOT and text) come next.
+`graph`; `walk` on `resolve`; `render` on `graph`; only `cmd/rille` reads files or
+prints.
 
 ## Pages
 
@@ -53,6 +54,7 @@ renderers (`render`: Mermaid, DOT and text) come next.
 | `graph`: the decision graph and its JSON form | [tutorial](tutorial/graph.md) | [API](api/graph.md) | [design](design/graph.md) |
 | `resolve`: names to definitions | [tutorial](tutorial/resolve.md) | [API](api/resolve.md) | [design](design/resolve.md) |
 | `walk`: a function's decision graph | [tutorial](tutorial/walk.md) | [API](api/walk.md) | [design](design/walk.md) |
+| `render`: text, Mermaid and DOT | [tutorial](tutorial/render.md) | [API](api/render.md) | [design](design/render.md) |
 | `cmd/rille`: the command line | [tutorial](tutorial/cmd/rille.md) | [API](api/cmd/rille.md) | [design](design/cmd/rille.md) |
 
 ## Exported items
@@ -69,6 +71,7 @@ renderers (`render`: Mermaid, DOT and text) come next.
 - `resolve`: `Workspace`, `PackageSource`, `Resolver`, `Definition`,
   `WrittenType`
 - `walk`: `draw`, `DrawError`
+- `render`: `text_tree`, `test_list`, `mermaid`, `dot`, `one_line`
 
 ## Where to read next
 

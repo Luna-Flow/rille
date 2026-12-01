@@ -13,9 +13,9 @@ It is written in MoonBit and serves the feedback loop of
 [floating](https://github.com/Luna-Flow/floating), where route reviews start
 from decision graphs that are drawn by hand today.
 
-Status: v0 under construction. This version draws graphs as JSON
-(`rille graph`) and checks parse rates (`rille parse`); the renderers
-follow.
+Status: v0 under construction. This version draws graphs (`rille graph`,
+as JSON, a text tree, a test list, Mermaid or DOT) and checks parse rates
+(`rille parse`).
 
 ## Layers
 
@@ -27,18 +27,19 @@ follow.
 | Model | `graph` | node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form |
 | Resolution | `resolve` | names to definitions; unresolved as a value with its reason |
 | Walk | `walk` | the view of a body to a graph, through `GraphBuilder` |
+| Rendering | `render` | text tree, test list, Mermaid and DOT, from the graph alone |
 | Edge | `cmd/rille` | arguments, files, printing |
 
 Dependencies point downward: `source` depends on nothing; `syntax`,
 `config` and `graph` on `source` at most; `resolve` on `syntax` and
-`graph`; `walk` on `resolve`; only `cmd/rille` reads files or prints. The
-renderers (`render`: Mermaid, DOT and text) come next.
+`graph`; `walk` on `resolve`; `render` on `graph`; only `cmd/rille` reads files or
+prints.
 
 ## Command line
 
 ```text
 rille graph --module <root> --package <path> --entry <name>
-            [--depth N] [--format json|mermaid|dot|text] [--target T]
+            [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
 rille parse <dir>...
 rille help
 ```
