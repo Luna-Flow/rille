@@ -964,7 +964,7 @@ msgid "rille"
 msgstr ""
 
 #: manual/index.md:3
-msgid "This manual documents the unreleased version `v0.1.0` of `Luna-Flow/rille`."
+msgid "This manual documents the `0.0.1` release of `Luna-Flow/rille`."
 msgstr ""
 
 #: manual/index.md:5

@@ -6,6 +6,8 @@ All notable changes to this repository are recorded here. The format follows
 
 ## Unreleased
 
+## 0.0.1 - 2026-12-01
+
 ### Added
 
 - Module `Luna-Flow/rille`, created from `Luna-Flow/template`, in layers:

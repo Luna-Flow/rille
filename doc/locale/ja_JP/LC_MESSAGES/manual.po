@@ -964,8 +964,8 @@ msgid "rille"
 msgstr "rille"
 
 #: manual/index.md:3
-msgid "This manual documents the unreleased version `v0.1.0` of `Luna-Flow/rille`."
-msgstr "このマニュアルは `Luna-Flow/rille` の未リリースのバージョン `v0.1.0` を記述する。"
+msgid "This manual documents the `0.0.1` release of `Luna-Flow/rille`."
+msgstr "このマニュアルは `Luna-Flow/rille` の `0.0.1` リリースを記述する。"
 
 #: manual/index.md:5
 msgid "Overview"
