@@ -1,7 +1,7 @@
 #!/bin/sh
 # Writes the commit of the checkout into src/cmd/rille/build_commit.mbt, so
 # that `rille --version` and every output of a published build name it.
-# Run from the module root just before `moon publish` (the publish workflow
+# Run before building a release (the publish workflow's prepare step
 # does). Refuses a working tree with changes: the stamped commit would not
 # be the source that is built. Do not commit the stamped file.
 set -eu
