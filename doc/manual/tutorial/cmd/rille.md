@@ -9,7 +9,7 @@
 ## Quick start
 
 ```bash
-moon run src/cmd/rille -- help
+moon run --target native src/cmd/rille -- help
 ```
 
 ## Everyday tasks

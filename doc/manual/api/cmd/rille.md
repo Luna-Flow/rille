@@ -11,7 +11,7 @@ nothing; this page documents its command line.
 The package is an executable and is not imported. Run it from a checkout:
 
 ```bash
-moon run src/cmd/rille -- help
+moon run --target native src/cmd/rille -- help
 ```
 
 ## Command line

@@ -75,15 +75,6 @@ test "test list" {
 }
 ```
 
-### `one_line`
-
-```mbti
-pub fn one_line(String, limit? : Int) -> String
-```
-
-Source text on one line: runs of white space become one space, and the text
-is cut after `limit` characters (default 80) with `...`.
-
 ## Diagrams
 
 ### `mermaid`
@@ -122,8 +113,6 @@ import {
 pub fn dot(@graph.Graph) -> String
 
 pub fn mermaid(@graph.Graph) -> String
-
-pub fn one_line(String, limit? : Int32) -> String
 
 pub fn test_list(@graph.Graph) -> String
 

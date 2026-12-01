@@ -34,5 +34,8 @@ All notable changes to this repository are recorded here. The format follows
   marked (`target_unknown` in the JSON).
 - Labelled arguments for the string parameters of `walk::draw` and of the
   `resolve::Resolver` methods.
-- `render`: `text_tree`, `test_list`, `mermaid`, `dot` and `one_line`;
+- `render`: `text_tree`, `test_list`, `mermaid` and `dot`;
   `rille graph --format text|tests|mermaid|dot`.
+- `walk` and `resolve` make each decision once per path (found by drawing
+  rille's own graphs); `resolve::Resolver::defines` is removed, the walk
+  decides an exit only for a name with no definition.

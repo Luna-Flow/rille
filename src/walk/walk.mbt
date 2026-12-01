@@ -141,14 +141,13 @@ fn Walker::walk(
         self.walk(pair.1, frame, parent, edge)
       }
       let inner = frame.bind(init.map(pair => pair.0))
-      let text = match cond {
-        Some(c) => Some(c.text)
-        None => None
-      }
-      let node = self.add(parent, edge, For(cond=text), span)
-      match cond {
-        Some(c) => self.walk(c.expr, inner, node, Cond)
-        None => ()
+      let node = match cond {
+        Some(c) => {
+          let node = self.add(parent, edge, For(cond=Some(c.text)), span)
+          self.walk(c.expr, inner, node, Cond)
+          node
+        }
+        None => self.add(parent, edge, For(cond=None), span)
       }
       self.walk(body, inner, node, Body)
       for u in update {
@@ -185,17 +184,12 @@ fn Walker::walk(
         self.walk_arm(arm, frame, node, Else)
       }
     }
-    Return(value~, span~) => {
-      let text = match value {
-        Some(v) => Some(v.text)
-        None => None
-      }
-      let node = self.add(parent, edge, Return(value=text), span)
-      match value {
-        Some(v) => self.walk(v.expr, frame, node, Return)
-        None => ()
-      }
+    Return(value=Some(v), span~) => {
+      let node = self.add(parent, edge, Return(value=Some(v.text)), span)
+      self.walk(v.expr, frame, node, Return)
     }
+    Return(value=None, span~) =>
+      ignore(self.add(parent, edge, Return(value=None), span))
     Raise(value~, value_text~, span~) => {
       let node = self.add(parent, edge, Raise(value=value_text), span)
       self.walk(value, frame, node, Return)
@@ -231,36 +225,28 @@ fn Walker::walk_arm(
   parent : @graph.NodeId,
   edge : @graph.EdgeKind,
 ) -> Unit raise @graph.GraphError {
-  let arm_guard = match arm.arm_guard {
-    Some(g) => Some(g.text)
-    None => None
-  }
-  let node = self.add(
-    parent,
-    edge,
-    Arm(pattern=arm.pattern, arm_guard~),
-    arm.span,
-  )
   let inner = frame.bind(arm.binders)
-  match arm.arm_guard {
-    Some(g) => self.walk(g.expr, inner, node, Guard)
-    None => ()
+  let node = match arm.arm_guard {
+    Some(g) => {
+      let node = self.add(
+        parent,
+        edge,
+        Arm(pattern=arm.pattern, arm_guard=Some(g.text)),
+        arm.span,
+      )
+      self.walk(g.expr, inner, node, Guard)
+      node
+    }
+    None =>
+      self.add(parent, edge, Arm(pattern=arm.pattern, arm_guard=None), arm.span)
   }
   self.walk(arm.body, inner, node, Body)
 }
 
 ///|
-/// The exit a call of `name` makes, when the package does not define it.
-fn Walker::exit_of(
-  self : Walker,
-  frame : Frame,
-  name : String,
-  args : String,
-) -> @graph.NodeKind? {
-  if frame.lookup(name) is Some(_) ||
-    self.resolver.defines(home=frame.def.home, name~) {
-    return None
-  }
+/// The exit that a call of a name with no definition makes: `abort`,
+/// `panic` and `fail`, the functions of `core` that leave the function.
+fn exit_of(name : String, args : String) -> @graph.NodeKind? {
   match name {
     "abort" => Some(Abort(args~))
     "panic" => Some(Panic)
@@ -270,6 +256,9 @@ fn Walker::exit_of(
 }
 
 ///|
+/// A call: the steps of its receiver or callee value, of its arguments, then
+/// the call node. A name with no definition that is `abort`, `panic` or
+/// `fail` is an exit instead, with the steps of its arguments under it.
 fn Walker::walk_call(
   self : Walker,
   callee : @syntax.Callee,
@@ -280,28 +269,27 @@ fn Walker::walk_call(
   parent : @graph.NodeId,
   edge : @graph.EdgeKind,
 ) -> Unit raise @graph.GraphError {
-  // `abort`, `panic` and `fail` leave the function: the exit node first,
-  // the steps inside its arguments under it.
-  if callee is Name(name) {
-    let text = args.map(a => a.text).join(", ")
-    match self.exit_of(frame, name, text) {
-      Some(kind) => {
-        let node = self.add(parent, edge, kind, span)
-        for a in args {
-          self.walk(a.expr, frame, node, Return)
-        }
-        return
-      }
-      None => ()
-    }
-  }
   let home = frame.def.home
   let resolved : Result[@resolve.Definition, @graph.Resolution] = match callee {
     Name(name) =>
-      if frame.lookup(name) is Some(_) {
-        Err(Local(name~))
-      } else {
-        self.resolver.function(home~, name~).map_err(r => Unresolved(r))
+      match frame.lookup(name) {
+        Some(_) => Err(Local(name~))
+        None =>
+          match self.resolver.function(home~, name~) {
+            Ok(def) => Ok(def)
+            Err(NoDefinition(..) as reason) =>
+              match exit_of(name, args.map(a => a.text).join(", ")) {
+                Some(kind) => {
+                  let node = self.add(parent, edge, kind, span)
+                  for a in args {
+                    self.walk(a.expr, frame, node, Return)
+                  }
+                  return
+                }
+                None => Err(Unresolved(reason))
+              }
+            Err(reason) => Err(Unresolved(reason))
+          }
       }
     Qualified(package_alias~, name~) =>
       self.resolver
@@ -341,34 +329,48 @@ fn Walker::walk_call(
     self.walk(a.expr, frame, parent, edge)
   }
   match resolved {
-    Err(resolution) => {
-      // An ambiguous name may come from a file read for every target
-      // because its condition is unknown: say so.
-      let target : @graph.TargetChoice = match resolution {
-        Unresolved(Ambiguous(definitions~, ..)) => {
-          let mut choice : @graph.TargetChoice = Known
-          for d in definitions {
-            let t = self.resolver.file_target(file=d.1.file)
-            if t is Unknown(_) {
-              choice = t
-              break
-            }
-          }
-          choice
-        }
-        _ => Known
-      }
+    Ok(def) => self.call(def, callee_text, span, frame, parent, edge)
+    // An ambiguous name may come from a file read for every target because
+    // its condition is unknown: say so.
+    Err(Unresolved(Ambiguous(definitions~, ..)) as resolution) =>
       ignore(
         self.add(
           parent,
           edge,
-          Call(callee=callee_text, resolution~, target~),
+          Call(
+            callee=callee_text,
+            resolution~,
+            target=self.target_of(definitions),
+          ),
           span,
         ),
       )
-    }
-    Ok(def) => self.call(def, callee_text, span, frame, parent, edge)
+    Err(resolution) =>
+      ignore(
+        self.add(
+          parent,
+          edge,
+          Call(callee=callee_text, resolution~, target=Known),
+          span,
+        ),
+      )
   }
+}
+
+///|
+/// `Unknown` with the first definition whose file has an unknown target
+/// condition, else `Known`.
+fn Walker::target_of(
+  self : Walker,
+  definitions : Array[(@graph.FnKey, @source.Span)],
+) -> @graph.TargetChoice {
+  for d in definitions {
+    match self.resolver.file_target(file=d.1.file) {
+      Unknown(_) as unknown => return unknown
+      Known => ()
+    }
+  }
+  Known
 }
 
 ///|
@@ -392,8 +394,8 @@ fn Walker::type_of(
 }
 
 ///|
-/// A resolved call: expanded if the callee is not on the path and the depth
-/// allows.
+/// A resolved call: expanded if the callee has a body, is not on the path
+/// and the depth allows.
 fn Walker::call(
   self : Walker,
   def : @resolve.Definition,
@@ -403,33 +405,35 @@ fn Walker::call(
   parent : @graph.NodeId,
   edge : @graph.EdgeKind,
 ) -> Unit raise @graph.GraphError {
-  let resolution : @graph.Resolution = match def.body {
-    Extern => Unresolved(ExternStub(def.key))
-    Code(_) =>
-      if frame.stack.iter().any(k => k == def.key) {
-        BackEdge(def.key)
-      } else if frame.depth >= self.max_depth {
-        DepthLimit(def.key)
-      } else {
-        Expanded(def.key)
-      }
+  let call = (resolution : @graph.Resolution) => {
+    self.add(
+      parent,
+      edge,
+      Call(callee=callee_text, resolution~, target=def.target),
+      span,
+    )
   }
-  let node = self.add(
-    parent,
-    edge,
-    Call(callee=callee_text, resolution~, target=def.target),
-    span,
-  )
-  if resolution is Expanded(_) {
-    let body = self.add(node, Call, Function(def.key), def.span)
-    self.walk_body(def, body, frame.stack, frame.depth + 1)
+  match def.body {
+    Extern => ignore(call(Unresolved(ExternStub(def.key))))
+    Code(body) =>
+      if frame.stack.iter().any(k => k == def.key) {
+        ignore(call(BackEdge(def.key)))
+      } else if frame.depth >= self.max_depth {
+        ignore(call(DepthLimit(def.key)))
+      } else {
+        let node = call(Expanded(def.key))
+        let function = self.add(node, Call, Function(def.key), def.span)
+        self.walk_body(def, body, function, frame.stack, frame.depth + 1)
+      }
   }
 }
 
 ///|
+/// Walks the body `body` of `def` under its `Function` node.
 fn Walker::walk_body(
   self : Walker,
   def : @resolve.Definition,
+  body : @syntax.Expr,
   node : @graph.NodeId,
   stack : @list.List[@graph.FnKey],
   depth : Int32,
@@ -440,10 +444,7 @@ fn Walker::walk_body(
     stack: stack.prepend(def.key),
     depth,
   }
-  match def.body {
-    Code(body) => self.walk(body, frame.bind(def.params), node, Body)
-    Extern => ()
-  }
+  self.walk(body, frame.bind(def.params), node, Body)
 }
 
 ///|
@@ -461,9 +462,7 @@ pub fn draw(
     Ok(def) => def
     Err(reason) => raise Entry(reason)
   }
-  if def.body is Extern {
-    raise ExternEntry(def.key)
-  }
+  guard def.body is Code(body) else { raise ExternEntry(def.key) }
   let (builder, root) = @graph.GraphBuilder::new(
     module_name=resolver.module_name(),
     package_path~,
@@ -473,7 +472,7 @@ pub fn draw(
     span=def.span,
   )
   let walker : Walker = { resolver, builder, max_depth: depth, }
-  walker.walk_body(def, root, @list.List([]), 0) catch {
+  walker.walk_body(def, body, root, @list.List([]), 0) catch {
     e => raise Build(e)
   }
   builder.finish()

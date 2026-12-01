@@ -169,12 +169,3 @@ test "dot" {
     ),
   )
 }
-
-///|
-// oracle: A (hand-counted cuts)
-test "one line" {
-  inspect(@render.one_line("  a\n   b\t c  "), content="a b c")
-  inspect(@render.one_line("abcdef", limit=3), content="abc...")
-  inspect(@render.one_line("abc", limit=3), content="abc")
-  inspect(@render.one_line(""), content="")
-}
