@@ -121,6 +121,13 @@ rille help
 Run it from a checkout with `moon run src/cmd/rille -- <arguments>` (any
 target: wasm-gc by default, also `--target native`, `wasm` or `js`).
 
+### As an agent skill
+
+[`skill/SKILL.md`](skill/SKILL.md) tells an agent when to call rille, how to
+run it sandboxed, and how to read its output, unresolved calls and exit
+statuses; [`skill/policy.example.json`](skill/policy.example.json) is the
+policy it runs under.
+
 ### Exit status
 
 Output goes to standard output; a failure prints `rille: <message>` and
