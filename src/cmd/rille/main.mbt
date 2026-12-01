@@ -1,14 +1,4 @@
 ///|
-fn format_name(format : Format) -> String {
-  match format {
-    Json => "json"
-    Mermaid => "mermaid"
-    Dot => "dot"
-    Text => "text"
-  }
-}
-
-///|
 fn run_parse(dirs : Array[String]) -> Unit {
   let results = []
   for dir in dirs {
@@ -50,8 +40,10 @@ fn run_graph(
   }
   match format {
     Json => println(graph.to_json().stringify(indent=2))
-    Mermaid | Dot | Text =>
-      println("rille: format \{format_name(format)} comes with the renderers")
+    Mermaid => print_text(@render.mermaid(graph))
+    Dot => print_text(@render.dot(graph))
+    Text => print_text(@render.text_tree(graph))
+    Tests => print_text(@render.test_list(graph))
   }
 }
 
@@ -65,5 +57,15 @@ fn main {
       run_graph(module_root, package_path, entry, depth, format, target)
     Ok(Parse(dirs~)) => run_parse(dirs)
     Err(message) => println("rille: \{message}\n\{usage}")
+  }
+}
+
+///|
+/// Prints a rendering, which ends with a newline, without a second one.
+fn print_text(text : String) -> Unit {
+  if text.has_suffix("\n") {
+    println(text.clamped_view(end=text.length() - 1))
+  } else {
+    println(text)
   }
 }

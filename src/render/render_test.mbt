@@ -1,0 +1,180 @@
+///|
+fn at(line : Int32) -> @source.Span {
+  {
+    file: "src/a.mbt",
+    start_line: line,
+    start_col: 3,
+    end_line: line,
+    end_col: 9,
+  }
+}
+
+///|
+/// f(x): guard x != 0 else { panic() }
+///       if x > "0" { g(x) } else { return h(x) }
+/// g(x): match x { 1 => () ; _ if x > 2 => () }
+/// h is unresolved; its definition file has an unknown target condition.
+fn sample() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let g = @graph.FnKey::new("m", "g")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=1,
+    root=f,
+    span=at(1),
+  )
+  let guard_node = b.add(root, Body, Guard(cond="x != 0"), at(2))
+  ignore(b.add(guard_node, Else, Panic, at(2)))
+  let test_if = b.add(root, Body, If(cond="x > \"0\""), at(3))
+  let call_g = b.add(
+    test_if,
+    Then,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    at(3),
+  )
+  let body_g = b.add(call_g, Call, Function(g), at(7))
+  let m = b.add(body_g, Body, Match(scrutinee="x"), at(8))
+  ignore(b.add(m, Arm, Arm(pattern="1", arm_guard=None), at(9)))
+  ignore(b.add(m, Arm, Arm(pattern="_", arm_guard=Some("x > 2")), at(10)))
+  let ret = b.add(test_if, Else, Return(value=Some("h(\n    x)")), at(4))
+  ignore(
+    b.add(
+      ret,
+      Return,
+      Call(
+        callee="h",
+        resolution=Unresolved(NoDefinition(name="h", package_path="m")),
+        target=Unknown(file="src/b.mbt"),
+      ),
+      at(4),
+    ),
+  )
+  b.finish()
+}
+
+///|
+// oracle: A (hand-written tree of the sample)
+test "text tree" {
+  inspect(
+    @render.text_tree(sample()),
+    content=(
+      #|fn f  [src/a.mbt:1:3]
+      #|  T1 guard x != 0  :2
+      #|    else: panic  :2
+      #|  T2 if x > "0"  :3
+      #|    then: call g  -> m::g  :3
+      #|      call: fn g  [src/a.mbt:7:3]
+      #|        T3 match x  :8
+      #|          arm: arm 1  :9
+      #|          arm: arm _ if x > 2  :10
+      #|    else: return h( x)  :4
+      #|      return: call h  unresolved: no definition of `h` in m [target condition of src/b.mbt unknown]  :4
+      #|
+    ),
+  )
+}
+
+///|
+// oracle: A (hand-written list of the sample's tests)
+test "test list" {
+  inspect(
+    @render.test_list(sample()),
+    content=(
+      #|T1	guard	src/a.mbt:2	x != 0	f
+      #|T2	if	src/a.mbt:3	x > "0"	f
+      #|T3	match	src/a.mbt:8	x	g
+      #|
+    ),
+  )
+}
+
+///|
+// oracle: A (hand-written Mermaid of the sample)
+test "mermaid" {
+  inspect(
+    @render.mermaid(sample()),
+    content=(
+      #|flowchart TD
+      #|  n0("fn f :1")
+      #|  n1{"T1 guard x != 0 :2"}
+      #|  n2(["panic :2"])
+      #|  n3{"T2 if x #gt; #quot;0#quot; :3"}
+      #|  n4["call g :3"]
+      #|  n5("fn g :7")
+      #|  n6{"T3 match x :8"}
+      #|  n7["arm 1 :9"]
+      #|  n8["arm _ if x #gt; 2 :10"]
+      #|  n9(["return h( x) :4"])
+      #|  n10["call h :4"]
+      #|  n0 -->|body| n1
+      #|  n0 -->|body| n3
+      #|  n1 -->|else| n2
+      #|  n3 -->|then| n4
+      #|  n3 -->|else| n9
+      #|  n4 -->|call| n5
+      #|  n5 -->|body| n6
+      #|  n6 -->|arm| n7
+      #|  n6 -->|arm| n8
+      #|  n9 -->|return| n10
+      #|
+    ),
+  )
+}
+
+///|
+// oracle: A (hand-written DOT of the sample)
+test "dot" {
+  inspect(
+    @render.dot(sample()),
+    content=(
+      #|digraph rille {
+      #|  rankdir=TB;
+      #|  node [shape=box, fontname="Helvetica", fontsize=10];
+      #|  n0 [label="fn f
+      #|:1", style=rounded];
+      #|  n1 [label="T1 guard x != 0
+      #|:2", shape=diamond];
+      #|  n2 [label="panic
+      #|:2", shape=ellipse];
+      #|  n3 [label="T2 if x > \"0\"
+      #|:3", shape=diamond];
+      #|  n4 [label="call g
+      #|:3"];
+      #|  n5 [label="fn g
+      #|:7", style=rounded];
+      #|  n6 [label="T3 match x
+      #|:8", shape=diamond];
+      #|  n7 [label="arm 1
+      #|:9"];
+      #|  n8 [label="arm _ if x > 2
+      #|:10"];
+      #|  n9 [label="return h( x)
+      #|:4", shape=ellipse];
+      #|  n10 [label="call h
+      #|:4", style=dashed];
+      #|  n0 -> n1 [label="body"];
+      #|  n0 -> n3 [label="body"];
+      #|  n1 -> n2 [label="else"];
+      #|  n3 -> n4 [label="then"];
+      #|  n3 -> n9 [label="else"];
+      #|  n4 -> n5 [label="call"];
+      #|  n5 -> n6 [label="body"];
+      #|  n6 -> n7 [label="arm"];
+      #|  n6 -> n8 [label="arm"];
+      #|  n9 -> n10 [label="return"];
+      #|}
+      #|
+    ),
+  )
+}
+
+///|
+// oracle: A (hand-counted cuts)
+test "one line" {
+  inspect(@render.one_line("  a\n   b\t c  "), content="a b c")
+  inspect(@render.one_line("abcdef", limit=3), content="abc...")
+  inspect(@render.one_line("abc", limit=3), content="abc")
+  inspect(@render.one_line(""), content="")
+}

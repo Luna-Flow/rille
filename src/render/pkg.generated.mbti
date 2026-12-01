@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/render"
+
+import {
+  "Luna-Flow/rille/graph",
+}
+
+// Values
+pub fn dot(@graph.Graph) -> String
+
+pub fn mermaid(@graph.Graph) -> String
+
+pub fn one_line(String, limit? : Int32) -> String
+
+pub fn test_list(@graph.Graph) -> String
+
+pub fn text_tree(@graph.Graph) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

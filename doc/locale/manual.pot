@@ -18,6 +18,7 @@ msgstr ""
 #: manual/api/cmd/rille.md:3
 #: manual/api/config.md:3
 #: manual/api/graph.md:3
+#: manual/api/render.md:3
 #: manual/api/resolve.md:3
 #: manual/api/source.md:3
 #: manual/api/syntax.md:3
@@ -32,6 +33,7 @@ msgstr ""
 #: manual/api/cmd/rille.md:9
 #: manual/api/config.md:10
 #: manual/api/graph.md:11
+#: manual/api/render.md:11
 #: manual/api/resolve.md:9
 #: manual/api/source.md:10
 #: manual/api/syntax.md:12
@@ -56,12 +58,13 @@ msgid "`parse` reads every `.mbt` file below the directories, parses each with [
 msgstr ""
 
 #: manual/api/cmd/rille.md:40
-msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md). Spans name files relative to the module root (`src/interval/interval.mbt`). The other formats come with the renderers."
+msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr ""
 
-#: manual/api/cmd/rille.md:47
+#: manual/api/cmd/rille.md:48
 #: manual/api/config.md:100
 #: manual/api/graph.md:312
+#: manual/api/render.md:110
 #: manual/api/resolve.md:131
 #: manual/api/source.md:64
 #: manual/api/syntax.md:206
@@ -87,7 +90,7 @@ msgstr ""
 
 #: manual/api/config.md:34
 #: manual/index.md:31
-#: manual/index.md:48
+#: manual/index.md:49
 msgid "Package"
 msgstr ""
 
@@ -209,6 +212,46 @@ msgstr ""
 
 #: manual/api/graph.md:302
 msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, while, and for when written); `scrutinee` (match); `pattern` and `guard` when written (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
+msgstr ""
+
+#: manual/api/render.md:1
+msgid "render API"
+msgstr ""
+
+#: manual/api/render.md:5
+msgid "`render` prints a decision graph: an indented text tree, the list of its tests, a Mermaid flowchart and Graphviz DOT. Each renderer is a pure function from a `@graph.Graph` to a `String`; the JSON form is in [`graph`](graph.md). All of them number the tests `T1`, `T2`, ... in the order the flow meets them."
+msgstr ""
+
+#: manual/api/render.md:19
+msgid "The examples use this graph of `fn f(x) { if x > 0 { return 1 } ... }`:"
+msgstr ""
+
+#: manual/api/render.md:34
+msgid "Text"
+msgstr ""
+
+#: manual/api/render.md:42
+msgid "One node per line, indented by depth. A child is prefixed by the kind of its edge unless that is `body`; a call says what became of it (`-> key`, `back edge to key`, `not followed (depth): key`, `local name`, `unresolved: reason`, and `[target condition of file unknown]` when marked); each line ends with the node's line, a function's with its `file:line:col`."
+msgstr ""
+
+#: manual/api/render.md:68
+msgid "The tests only, one per line, tab-separated: number, kind, `file:line`, text, and the function the test is in. It is the list a hand-drawn table of tests gives, and what the oracle comparison reads."
+msgstr ""
+
+#: manual/api/render.md:84
+msgid "Source text on one line: runs of white space become one space, and the text is cut after `limit` characters (default 80) with `...`."
+msgstr ""
+
+#: manual/api/render.md:87
+msgid "Diagrams"
+msgstr ""
+
+#: manual/api/render.md:95
+msgid "A Mermaid `flowchart TD`. Nodes are `n0`, `n1`, ... in pre-order; tests are rhombi, exits stadiums, function bodies rounded boxes, other nodes boxes; edges are labelled with their kind. `\"`, `<`, `>` and `#` in labels are written as Mermaid entities."
+msgstr ""
+
+#: manual/api/render.md:106
+msgid "A Graphviz `digraph`. Nodes are `n0`, `n1`, ... in pre-order; tests are diamonds, exits ellipses, function bodies rounded boxes and unresolved calls dashed boxes; edges are labelled with their kind."
 msgstr ""
 
 #: manual/api/resolve.md:1
@@ -362,6 +405,7 @@ msgstr ""
 #: manual/design/cmd/rille.md:3
 #: manual/design/config.md:3
 #: manual/design/graph.md:3
+#: manual/design/render.md:3
 #: manual/design/resolve.md:3
 #: manual/design/source.md:3
 #: manual/design/syntax.md:3
@@ -376,6 +420,7 @@ msgstr ""
 #: manual/design/cmd/rille.md:9
 #: manual/design/config.md:16
 #: manual/design/graph.md:20
+#: manual/design/render.md:17
 #: manual/design/resolve.md:17
 #: manual/design/source.md:17
 #: manual/design/syntax.md:16
@@ -394,6 +439,7 @@ msgstr ""
 #: manual/design/cmd/rille.md:17
 #: manual/design/config.md:26
 #: manual/design/graph.md:65
+#: manual/design/render.md:30
 #: manual/design/resolve.md:49
 #: manual/design/source.md:25
 #: manual/design/syntax.md:40
@@ -415,6 +461,7 @@ msgstr ""
 
 #: manual/design/config.md:10
 #: manual/design/graph.md:11
+#: manual/design/render.md:9
 #: manual/design/resolve.md:9
 #: manual/design/source.md:10
 #: manual/design/syntax.md:9
@@ -556,6 +603,46 @@ msgstr ""
 
 #: manual/design/graph.md:68
 msgid "Renderers other than JSON live in their own layer."
+msgstr ""
+
+#: manual/design/render.md:1
+msgid "render design"
+msgstr ""
+
+#: manual/design/render.md:5
+msgid "The same graph serves three readers: a person in a terminal, a page of the manual, and a hand-drawn table to compare with. `render` gives each one form of the graph, all made from the graph alone, so they never disagree."
+msgstr ""
+
+#: manual/design/render.md:11
+msgid "Pure functions from `@graph.Graph` to `String`; no IO."
+msgstr ""
+
+#: manual/design/render.md:12
+msgid "Only the public interface of `graph` is used: what a renderer shows is in the JSON form too."
+msgstr ""
+
+#: manual/design/render.md:14
+msgid "Deterministic: nodes are named and listed in pre-order, so equal graphs print equal text."
+msgstr ""
+
+#: manual/design/render.md:19
+msgid "One numbering of tests"
+msgstr ""
+
+#: manual/design/render.md:21
+msgid "Every renderer numbers the tests `T1`, `T2`, ... in pre-order, the order a hand-drawn table lists them, so a line of `test_list`, a node of the tree and a box of a diagram can be matched by their number."
+msgstr ""
+
+#: manual/design/render.md:25
+msgid "Short names in diagrams"
+msgstr ""
+
+#: manual/design/render.md:27
+msgid "Node ids are paths and long; the diagrams name nodes `n0`, `n1`, ... in pre-order, and the label carries the kind, the text and the line."
+msgstr ""
+
+#: manual/design/render.md:32
+msgid "No layout of its own: Mermaid and Graphviz lay the diagrams out."
 msgstr ""
 
 #: manual/design/resolve.md:1
@@ -895,178 +982,202 @@ msgid "the view of a body to a graph, through `GraphBuilder`"
 msgstr ""
 
 #: manual/index.md:39
-msgid "Edge"
+msgid "Rendering"
 msgstr ""
 
 #: manual/index.md:39
+msgid "text tree, test list, Mermaid and DOT, from the graph alone"
+msgstr ""
+
+#: manual/index.md:40
+msgid "Edge"
+msgstr ""
+
+#: manual/index.md:40
 msgid "arguments, files, printing"
 msgstr ""
 
-#: manual/index.md:41
-msgid "Dependencies point downward: `source` depends on nothing; `syntax`, `config` and `graph` on `source` at most; `resolve` on `syntax` and `graph`; `walk` on `resolve`; only `cmd/rille` reads files or prints. The renderers (`render`: Mermaid, DOT and text) come next."
+#: manual/index.md:42
+msgid "Dependencies point downward: `source` depends on nothing; `syntax`, `config` and `graph` on `source` at most; `resolve` on `syntax` and `graph`; `walk` on `resolve`; `render` on `graph`; only `cmd/rille` reads files or prints."
 msgstr ""
 
-#: manual/index.md:46
+#: manual/index.md:47
 msgid "Pages"
 msgstr ""
 
-#: manual/index.md:48
+#: manual/index.md:49
 msgid "Tutorial"
 msgstr ""
 
-#: manual/index.md:48
+#: manual/index.md:49
 msgid "API"
 msgstr ""
 
-#: manual/index.md:48
+#: manual/index.md:49
 msgid "Design"
 msgstr ""
 
-#: manual/index.md:50
+#: manual/index.md:51
 msgid "`source`: files and spans"
 msgstr ""
 
-#: manual/index.md:50
+#: manual/index.md:51
 msgid "[tutorial](tutorial/source.md)"
 msgstr ""
 
-#: manual/index.md:50
+#: manual/index.md:51
 msgid "[API](api/source.md)"
 msgstr ""
 
-#: manual/index.md:50
+#: manual/index.md:51
 msgid "[design](design/source.md)"
 msgstr ""
 
-#: manual/index.md:51
+#: manual/index.md:52
 msgid "`syntax`: the parser, behind rille's own values"
 msgstr ""
 
-#: manual/index.md:51
+#: manual/index.md:52
 msgid "[tutorial](tutorial/syntax.md)"
 msgstr ""
 
-#: manual/index.md:51
+#: manual/index.md:52
 msgid "[API](api/syntax.md)"
 msgstr ""
 
-#: manual/index.md:51
+#: manual/index.md:52
 msgid "[design](design/syntax.md)"
 msgstr ""
 
-#: manual/index.md:52
+#: manual/index.md:53
 msgid "`config`: `moon.mod` and `moon.pkg`"
 msgstr ""
 
-#: manual/index.md:52
+#: manual/index.md:53
 msgid "[tutorial](tutorial/config.md)"
 msgstr ""
 
-#: manual/index.md:52
+#: manual/index.md:53
 msgid "[API](api/config.md)"
 msgstr ""
 
-#: manual/index.md:52
+#: manual/index.md:53
 msgid "[design](design/config.md)"
 msgstr ""
 
-#: manual/index.md:53
+#: manual/index.md:54
 msgid "`graph`: the decision graph and its JSON form"
 msgstr ""
 
-#: manual/index.md:53
+#: manual/index.md:54
 msgid "[tutorial](tutorial/graph.md)"
 msgstr ""
 
-#: manual/index.md:53
+#: manual/index.md:54
 msgid "[API](api/graph.md)"
 msgstr ""
 
-#: manual/index.md:53
+#: manual/index.md:54
 msgid "[design](design/graph.md)"
 msgstr ""
 
-#: manual/index.md:54
+#: manual/index.md:55
 msgid "`resolve`: names to definitions"
 msgstr ""
 
-#: manual/index.md:54
+#: manual/index.md:55
 msgid "[tutorial](tutorial/resolve.md)"
 msgstr ""
 
-#: manual/index.md:54
+#: manual/index.md:55
 msgid "[API](api/resolve.md)"
 msgstr ""
 
-#: manual/index.md:54
+#: manual/index.md:55
 msgid "[design](design/resolve.md)"
 msgstr ""
 
-#: manual/index.md:55
+#: manual/index.md:56
 msgid "`walk`: a function's decision graph"
 msgstr ""
 
-#: manual/index.md:55
+#: manual/index.md:56
 msgid "[tutorial](tutorial/walk.md)"
 msgstr ""
 
-#: manual/index.md:55
+#: manual/index.md:56
 msgid "[API](api/walk.md)"
 msgstr ""
 
-#: manual/index.md:55
+#: manual/index.md:56
 msgid "[design](design/walk.md)"
 msgstr ""
 
-#: manual/index.md:56
-msgid "`cmd/rille`: the command line"
+#: manual/index.md:57
+msgid "`render`: text, Mermaid and DOT"
 msgstr ""
 
-#: manual/index.md:56
-msgid "[tutorial](tutorial/cmd/rille.md)"
+#: manual/index.md:57
+msgid "[tutorial](tutorial/render.md)"
 msgstr ""
 
-#: manual/index.md:56
-msgid "[API](api/cmd/rille.md)"
+#: manual/index.md:57
+msgid "[API](api/render.md)"
 msgstr ""
 
-#: manual/index.md:56
-msgid "[design](design/cmd/rille.md)"
+#: manual/index.md:57
+msgid "[design](design/render.md)"
 msgstr ""
 
 #: manual/index.md:58
+msgid "`cmd/rille`: the command line"
+msgstr ""
+
+#: manual/index.md:58
+msgid "[tutorial](tutorial/cmd/rille.md)"
+msgstr ""
+
+#: manual/index.md:58
+msgid "[API](api/cmd/rille.md)"
+msgstr ""
+
+#: manual/index.md:58
+msgid "[design](design/cmd/rille.md)"
+msgstr ""
+
+#: manual/index.md:60
 msgid "Exported items"
 msgstr ""
 
-#: manual/index.md:73
+#: manual/index.md:76
 msgid "Where to read next"
 msgstr ""
 
-#: manual/index.md:75
+#: manual/index.md:78
 msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr ""
 
-#: manual/index.md:76
+#: manual/index.md:79
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md)."
 msgstr ""
 
-#: manual/index.md:78
+#: manual/index.md:81
 msgid "To draw a function in a program: the [walk tutorial](tutorial/walk.md)."
 msgstr ""
 
-#: manual/index.md:79
+#: manual/index.md:82
 msgid "To see which calls rille follows: the [resolve design](design/resolve.md)."
 msgstr ""
 
-#: manual/index.md:80
+#: manual/index.md:83
 msgid "To run the tool: the [command line](tutorial/cmd/rille.md)."
 msgstr ""
 
-#: manual/index.md:82
+#: manual/index.md:85
 msgid "Validation"
 msgstr ""
 
-#: manual/index.md:89
+#: manual/index.md:92
 msgid "`just ready` runs these together with formatting, `moon info` and coverage."
 msgstr ""
 
@@ -1077,6 +1188,7 @@ msgstr ""
 #: manual/tutorial/cmd/rille.md:3
 #: manual/tutorial/config.md:3
 #: manual/tutorial/graph.md:6
+#: manual/tutorial/render.md:3
 #: manual/tutorial/resolve.md:3
 #: manual/tutorial/source.md:7
 #: manual/tutorial/syntax.md:3
@@ -1103,6 +1215,7 @@ msgstr ""
 #: manual/tutorial/cmd/rille.md:9
 #: manual/tutorial/config.md:9
 #: manual/tutorial/graph.md:14
+#: manual/tutorial/render.md:10
 #: manual/tutorial/resolve.md:10
 #: manual/tutorial/source.md:13
 #: manual/tutorial/syntax.md:9
@@ -1112,6 +1225,7 @@ msgstr ""
 
 #: manual/tutorial/cmd/rille.md:15
 #: manual/tutorial/graph.md:30
+#: manual/tutorial/render.md:28
 #: manual/tutorial/syntax.md:20
 #: manual/tutorial/walk.md:31
 msgid "Everyday tasks"
@@ -1124,6 +1238,7 @@ msgstr ""
 #: manual/tutorial/cmd/rille.md:25
 #: manual/tutorial/config.md:24
 #: manual/tutorial/graph.md:55
+#: manual/tutorial/render.md:51
 #: manual/tutorial/resolve.md:24
 #: manual/tutorial/source.md:23
 #: manual/tutorial/syntax.md:35
@@ -1138,6 +1253,7 @@ msgstr ""
 #: manual/tutorial/cmd/rille.md:31
 #: manual/tutorial/config.md:30
 #: manual/tutorial/graph.md:62
+#: manual/tutorial/render.md:58
 #: manual/tutorial/resolve.md:31
 #: manual/tutorial/source.md:30
 #: manual/tutorial/syntax.md:40
@@ -1155,6 +1271,7 @@ msgstr ""
 
 #: manual/tutorial/config.md:3
 #: manual/tutorial/graph.md:6
+#: manual/tutorial/render.md:3
 #: manual/tutorial/resolve.md:3
 #: manual/tutorial/source.md:7
 #: manual/tutorial/syntax.md:3
@@ -1244,6 +1361,70 @@ msgstr ""
 
 #: manual/tutorial/graph.md:64
 msgid "The [API](../api/graph.md) lists every field; the [design](../design/graph.md) states the invariants and how ids are made."
+msgstr ""
+
+#: manual/tutorial/render.md:1
+msgid "render tutorial"
+msgstr ""
+
+#: manual/tutorial/render.md:5
+msgid "read a graph in a terminal"
+msgstr ""
+
+#: manual/tutorial/render.md:5
+msgid "`text_tree`, or `rille graph --format text`"
+msgstr ""
+
+#: manual/tutorial/render.md:6
+msgid "compare the tests with a hand-drawn table"
+msgstr ""
+
+#: manual/tutorial/render.md:6
+msgid "`test_list`, or `--format tests`"
+msgstr ""
+
+#: manual/tutorial/render.md:7
+msgid "put a graph in a Markdown page"
+msgstr ""
+
+#: manual/tutorial/render.md:7
+msgid "`mermaid`, or `--format mermaid`"
+msgstr ""
+
+#: manual/tutorial/render.md:8
+msgid "draw a graph as SVG or PDF"
+msgstr ""
+
+#: manual/tutorial/render.md:8
+msgid "`dot`, or `--format dot`, then Graphviz"
+msgstr ""
+
+#: manual/tutorial/render.md:18
+msgid "prints the tests of the interval product in order:"
+msgstr ""
+
+#: manual/tutorial/render.md:26
+msgid "(first three lines, at floating f403bd66)."
+msgstr ""
+
+#: manual/tutorial/render.md:30
+msgid "Draw an SVG"
+msgstr ""
+
+#: manual/tutorial/render.md:37
+msgid "Render in a program"
+msgstr ""
+
+#: manual/tutorial/render.md:53
+msgid "Texts are cut to one line of 80 characters in the tree and the diagrams; the JSON form has them in full."
+msgstr ""
+
+#: manual/tutorial/render.md:55
+msgid "A deep graph of floating has hundreds of nodes; draw with `--depth 1` or `2`, or read `--format tests` first."
+msgstr ""
+
+#: manual/tutorial/render.md:60
+msgid "The [design](../design/render.md) says why the renderers are separate from the model."
 msgstr ""
 
 #: manual/tutorial/resolve.md:1

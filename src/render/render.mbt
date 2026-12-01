@@ -1,0 +1,270 @@
+// Renderings of a graph: an indented text tree, the list of tests, Mermaid
+// and Graphviz DOT. Each is a pure function of the graph to a `String`.
+
+///|
+/// Source text on one line: runs of white space become one space, and the
+/// text is cut after `limit` characters with `...`.
+pub fn one_line(text : String, limit~ : Int32 = 80) -> String {
+  let buf = StringBuilder()
+  let mut pending_space = false
+  let mut count = 0
+  for c in text {
+    if c == ' ' || c == '\n' || c == '\t' || c == '\r' {
+      pending_space = count > 0
+      continue
+    }
+    if count >= limit {
+      buf.write_string("...")
+      return buf.to_string()
+    }
+    if pending_space {
+      buf.write_char(' ')
+      count += 1
+      pending_space = false
+    }
+    buf.write_char(c)
+    count += 1
+  }
+  buf.to_string()
+}
+
+///|
+/// The test numbers `T1`, `T2`, ... of the tests, in pre-order.
+fn test_numbers(graph : @graph.Graph) -> Map[@graph.NodeId, Int32] {
+  let numbers = Map([])
+  for node in graph.tests() {
+    numbers[node.id] = numbers.length() + 1
+  }
+  numbers
+}
+
+///|
+/// The text of a node's kind: condition, pattern and guard, callee, value.
+fn kind_text(kind : @graph.NodeKind) -> String {
+  match kind {
+    Function(key) => key.name
+    If(cond~) | Guard(cond~) | While(cond~) => one_line(cond)
+    Match(scrutinee~) => one_line(scrutinee)
+    Arm(pattern~, arm_guard~) =>
+      match arm_guard {
+        Some(g) => "\{one_line(pattern)} if \{one_line(g)}"
+        None => one_line(pattern)
+      }
+    For(cond~) =>
+      match cond {
+        Some(c) => one_line(c)
+        None => ""
+      }
+    ForIn(binders~, iterable~) =>
+      "\{one_line(binders)} in \{one_line(iterable)}"
+    Return(value~) =>
+      match value {
+        Some(v) => one_line(v)
+        None => ""
+      }
+    Raise(value~) => one_line(value)
+    Abort(args~) => one_line(args)
+    Call(callee~, ..) => one_line(callee)
+    Closure(text~) => one_line(text)
+    Try | Panic => ""
+  }
+}
+
+///|
+/// What became of a call, in words; empty for other kinds.
+fn call_note(kind : @graph.NodeKind) -> String {
+  guard kind is Call(resolution~, target~, ..) else { return "" }
+  let note = match resolution {
+    Expanded(key) => "-> \{key}"
+    BackEdge(key) => "back edge to \{key}"
+    DepthLimit(key) => "not followed (depth): \{key}"
+    Local(name~) => "local \{name}"
+    Unresolved(reason) => "unresolved: \{reason.message()}"
+  }
+  match target {
+    Known => note
+    Unknown(file~) => "\{note} [target condition of \{file} unknown]"
+  }
+}
+
+///|
+/// The label of a node: test number, kind name, text.
+fn label(node : @graph.Node, numbers : Map[@graph.NodeId, Int32]) -> String {
+  let number = match numbers.get(node.id) {
+    Some(n) => "T\{n} "
+    None => ""
+  }
+  let text = kind_text(node.kind)
+  if text == "" {
+    "\{number}\{node.kind.name()}"
+  } else {
+    "\{number}\{node.kind.name()} \{text}"
+  }
+}
+
+///|
+/// The graph as an indented text tree, one node per line. Tests are
+/// numbered `T1`, `T2`, ... in the order the flow meets them; a child is
+/// prefixed by the kind of its edge unless that is `body`; calls say what
+/// became of them; each line ends with the node's line, and a function's
+/// line with its `file:line:col`.
+pub fn text_tree(graph : @graph.Graph) -> String {
+  let numbers = test_numbers(graph)
+  let buf = StringBuilder()
+  fn visit(node : @graph.Node, edge : @graph.EdgeKind?, depth : Int32) -> Unit {
+    buf.write_string(" ".repeat(depth * 2))
+    match edge {
+      Some(Body) | None => ()
+      Some(e) => buf.write_string("\{e.name()}: ")
+    }
+    buf.write_string(label(node, numbers))
+    let note = call_note(node.kind)
+    if note != "" {
+      buf.write_string("  \{note}")
+    }
+    match node.kind {
+      Function(_) => buf.write_string("  [\{node.span.start_text()}]\n")
+      _ => buf.write_string("  :\{node.span.start_line}\n")
+    }
+    for child in graph.children(node) {
+      visit(child.1, Some(child.0), depth + 1)
+    }
+  }
+  visit(graph.root(), None, 0)
+  buf.to_string()
+}
+
+///|
+/// The tests only, one per line in order, tab-separated: number, kind,
+/// `file:line`, text, and the function the test is in. This is the list a
+/// hand-drawn table of tests gives.
+pub fn test_list(graph : @graph.Graph) -> String {
+  let numbers = test_numbers(graph)
+  let buf = StringBuilder()
+  fn visit(node : @graph.Node, function : String) -> Unit {
+    let owner = match node.kind {
+      Function(key) => key.name
+      _ => function
+    }
+    match numbers.get(node.id) {
+      Some(n) =>
+        buf.write_string(
+          "T\{n}\t\{node.kind.name()}\t\{node.span.file}:\{node.span.start_line}\t\{one_line(kind_text(node.kind), limit=200)}\t\{owner}\n",
+        )
+      None => ()
+    }
+    for child in graph.children(node) {
+      visit(child.1, owner)
+    }
+  }
+  visit(graph.root(), "")
+  buf.to_string()
+}
+
+///|
+/// Names `n0`, `n1`, ... of the nodes in pre-order.
+fn short_names(graph : @graph.Graph) -> Map[@graph.NodeId, String] {
+  let names = Map([])
+  for node in graph.nodes() {
+    names[node.id] = "n\{names.length()}"
+  }
+  names
+}
+
+///|
+fn mermaid_escape(text : String) -> String {
+  let buf = StringBuilder()
+  for c in text {
+    match c {
+      '"' => buf.write_string("#quot;")
+      '<' => buf.write_string("#lt;")
+      '>' => buf.write_string("#gt;")
+      '#' => buf.write_string("#35;")
+      _ => buf.write_char(c)
+    }
+  }
+  buf.to_string()
+}
+
+///|
+/// The graph as a Mermaid flowchart. Nodes are named `n0`, `n1`, ... in
+/// pre-order; tests are rhombi, exits stadiums, function bodies rounded
+/// boxes, everything else boxes; each label ends with the node's line.
+pub fn mermaid(graph : @graph.Graph) -> String {
+  let numbers = test_numbers(graph)
+  let names = short_names(graph)
+  let buf = StringBuilder()
+  buf.write_string("flowchart TD\n")
+  for node in graph.nodes() {
+    let name = names.get(node.id).unwrap_or("")
+    let text = mermaid_escape(
+      "\{label(node, numbers)} :\{node.span.start_line}",
+    )
+    let shaped = if node.kind.is_test() {
+      "{\"\{text}\"}"
+    } else if node.kind.is_exit() {
+      "([\"\{text}\"])"
+    } else if node.kind is Function(_) {
+      "(\"\{text}\")"
+    } else {
+      "[\"\{text}\"]"
+    }
+    buf.write_string("  \{name}\{shaped}\n")
+  }
+  for node in graph.nodes() {
+    let from = names.get(node.id).unwrap_or("")
+    for edge in node.edges() {
+      let to = names.get(edge.to).unwrap_or("")
+      buf.write_string("  \{from} -->|\{edge.kind.name()}| \{to}\n")
+    }
+  }
+  buf.to_string()
+}
+
+///|
+fn dot_escape(text : String) -> String {
+  let buf = StringBuilder()
+  for c in text {
+    match c {
+      '"' => buf.write_string("\\\"")
+      '\\' => buf.write_string("\\\\")
+      _ => buf.write_char(c)
+    }
+  }
+  buf.to_string()
+}
+
+///|
+/// The graph as Graphviz DOT. Nodes are named `n0`, `n1`, ... in pre-order;
+/// tests are diamonds, exits ellipses, function bodies rounded boxes, and
+/// unresolved calls dashed boxes; each label ends with the node's line.
+pub fn dot(graph : @graph.Graph) -> String {
+  let numbers = test_numbers(graph)
+  let names = short_names(graph)
+  let buf = StringBuilder()
+  buf.write_string(
+    "digraph rille {\n  rankdir=TB;\n  node [shape=box, fontname=\"Helvetica\", fontsize=10];\n",
+  )
+  for node in graph.nodes() {
+    let name = names.get(node.id).unwrap_or("")
+    let text = dot_escape("\{label(node, numbers)}\n:\{node.span.start_line}")
+    let style = match node.kind {
+      If(..) | Guard(..) | Match(..) | While(..) | For(..) | ForIn(..) | Try =>
+        ", shape=diamond"
+      Return(..) | Raise(..) | Abort(..) | Panic => ", shape=ellipse"
+      Function(_) => ", style=rounded"
+      Call(resolution=Unresolved(_), ..) => ", style=dashed"
+      Arm(..) | Call(..) | Closure(..) => ""
+    }
+    buf.write_string("  \{name} [label=\"\{text}\"\{style}];\n")
+  }
+  for node in graph.nodes() {
+    let from = names.get(node.id).unwrap_or("")
+    for edge in node.edges() {
+      let to = names.get(edge.to).unwrap_or("")
+      buf.write_string("  \{from} -> \{to} [label=\"\{edge.kind.name()}\"];\n")
+    }
+  }
+  buf.write_string("}\n")
+  buf.to_string()
+}

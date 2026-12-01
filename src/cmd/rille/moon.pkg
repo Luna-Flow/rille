@@ -4,6 +4,7 @@ import {
   "Luna-Flow/rille/config",
   "Luna-Flow/rille/resolve",
   "Luna-Flow/rille/walk",
+  "Luna-Flow/rille/render",
   "moonbitlang/core/env",
   "moonbitlang/x/fs",
 }
