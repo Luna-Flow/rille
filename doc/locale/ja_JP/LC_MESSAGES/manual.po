@@ -478,7 +478,7 @@ msgstr "cmd/rille の設計"
 #: manual/design/cmd/rille.md:3
 #: manual/design/config.md:3
 #: manual/design/graph.md:3
-#: manual/design/identity.md:12
+#: manual/design/identity.md:13
 #: manual/design/render.md:3
 #: manual/design/resolve.md:3
 #: manual/design/source.md:3
@@ -545,7 +545,7 @@ msgstr "同じエントリでもターゲットによってグラフが異なり
 #: manual/design/cmd/rille.md:58
 #: manual/design/config.md:26
 #: manual/design/graph.md:87
-#: manual/design/identity.md:118
+#: manual/design/identity.md:117
 #: manual/design/render.md:41
 #: manual/design/resolve.md:49
 #: manual/design/source.md:25
@@ -657,12 +657,12 @@ msgid "Three names for three things"
 msgstr "3 つのものに 3 つの名前"
 
 #: manual/design/graph.md:46
-#: manual/design/identity.md:27
+#: manual/design/identity.md:28
 msgid "Name"
 msgstr "名前"
 
 #: manual/design/graph.md:46
-#: manual/design/identity.md:27
+#: manual/design/identity.md:28
 msgid "Made from"
 msgstr "構成要素"
 
@@ -695,10 +695,8 @@ msgid "the shape of the graph up to the node does not change"
 msgstr "ノードまでのグラフの形が変わらない"
 
 #: manual/design/graph.md:52
-#, fuzzy
-#| msgid "None of them uses a line number or a counter over the whole graph. An edit above a function moves its lines but no id; an edit inside a function changes the ids of the nodes after the edit in that function only. A callee expanded at two calls has two node ids and one site: the site is what coverage and costs attach to."
 msgid "None of them uses a line number or a counter over the whole graph. An edit above a function moves its lines but no id; an edit inside a function changes the ids of the nodes after the edit in that function only. A callee expanded at two calls has two node ids and one site. Which later data attaches to the site and which to the id is the subject of the design note [structural identity and invocation context](identity.md)."
-msgstr "いずれも行番号やグラフ全体にわたるカウンタを使わない。関数より上の編集はその行を動かすが ID は動かさない。関数内の編集は、その関数内で編集箇所より後のノードの ID だけを変える。2 つの呼び出しで展開された呼び出し先は、2 つのノード ID と 1 つのサイトを持つ。カバレッジとコストが付くのはサイトである。"
+msgstr "いずれも行番号やグラフ全体にわたるカウンタを使わない。関数より上の編集はその行を動かすが ID は動かさない。関数内の編集は、その関数内で編集箇所より後のノードの ID だけを変える。2 つの呼び出しで展開された呼び出し先は、2 つのノード ID と 1 つのサイトを持つ。後のデータのうちどれがサイトに付き、どれが ID に付くかは、設計ノート[構造上の同一性と呼び出し文脈](identity.md)の主題である。"
 
 #: manual/design/graph.md:59
 msgid "Kinds carry their text"
@@ -738,231 +736,227 @@ msgstr "JSON 以外のレンダラは独自の層にある。"
 
 #: manual/design/identity.md:1
 msgid "Structural identity and invocation context"
-msgstr ""
+msgstr "構造上の同一性と呼び出し文脈"
 
 #: manual/design/identity.md:3
-msgid "Status: design note for review, written after rille 0.0.2; nothing on this page is implemented. It answers priority 2 of the maintainer's comment on [discussion 14](https://github.com/Luna-Flow/rille/discussions/14): keep the structure of a decision apart from its occurrence in a calling context, share the structure across call sites without losing what belongs to each call, and filter (accessors, for example) only in presentation. No code of this priority is written before the note is reviewed."
-msgstr ""
+msgid "Status: design note, written after rille 0.0.2 and reviewed by the maintainer (decisions at the end); nothing on this page is implemented yet. It answers priority 2 of the maintainer's comment on [discussion 14](https://github.com/Luna-Flow/rille/discussions/14): keep the structure of a decision apart from its occurrence in a calling context, share the structure across call sites without losing what belongs to each call, and filter (accessors, for example) only in presentation. The decisions at the end of the page settle the choices it lays out."
+msgstr "ステータス：設計ノート。rille 0.0.2 の後に書かれ、メンテナがレビューした（決定はページ末尾）。このページの内容はまだ何も実装されていない。これは [discussion 14](https://github.com/Luna-Flow/rille/discussions/14) へのメンテナのコメントにある優先事項 2 に答える。すなわち、決定の構造を呼び出し文脈におけるその出現から切り離し、各呼び出しに属するものを失わずに構造を呼び出し箇所の間で共有し、フィルタリング（たとえばアクセサの）は表示でのみ行う。ページ末尾の決定が、このページで示す選択肢に決着を付ける。"
 
-#: manual/design/identity.md:14
+#: manual/design/identity.md:15
 msgid "When `Binary::sub_ctx` is drawn at depth 1 (floating `a3e2f0b2`), it calls `Binary::add_ctx` twice, and the graph expands `add_ctx` at both calls: 39 tests, but only 30 distinct places in the source; 9 places appear twice. The reader of round 2b could not see that T24 to T31 (the call at line 939) and T32 to T39 (the call at line 941) are the same tests. Deduplicating the graph would hide that the two calls are different: they pass different arguments, so they can reach different branches and cost differently. The graph must keep both occurrences; the reader must be told that they share their structure."
-msgstr ""
+msgstr "`Binary::sub_ctx` を深さ 1 で描くと（floating `a3e2f0b2`）、それは `Binary::add_ctx` を 2 回呼び出し、グラフは両方の呼び出しで `add_ctx` を展開する。判定は 39 個だが、ソース上の異なる箇所は 30 個しかなく、9 個の箇所が 2 回現れる。ラウンド 2b の読み手には、T24 から T31（939 行目の呼び出し）と T32 から T39（941 行目の呼び出し）が同じ判定であることが分からなかった。グラフの重複を除くと、2 つの呼び出しが異なることが隠れてしまう。両者は異なる引数を渡すので、異なる分岐に到達しうるし、コストも異なりうる。グラフは両方の出現を保たなければならず、読み手にはそれらが構造を共有していることを伝えなければならない。"
 
-#: manual/design/identity.md:23
+#: manual/design/identity.md:24
 msgid "The two names that exist today"
-msgstr ""
+msgstr "現在ある 2 つの名前"
 
-#: manual/design/identity.md:25
+#: manual/design/identity.md:26
 msgid "Every node already has two names (see the [graph design](graph.md)):"
-msgstr ""
+msgstr "すべてのノードはすでに 2 つの名前を持つ（[graph の設計](graph.md)を参照）："
 
-#: manual/design/identity.md:27
+#: manual/design/identity.md:28
 msgid "Same for"
-msgstr ""
+msgstr "同じになる対象"
 
-#: manual/design/identity.md:29
+#: manual/design/identity.md:30
 msgid "the function and the path of edges from its body to the node"
-msgstr ""
+msgstr "関数と、その本体からノードまでのエッジの経路"
 
-#: manual/design/identity.md:29
+#: manual/design/identity.md:30
 msgid "every occurrence of that place of the source, in any graph, from any caller"
-msgstr ""
+msgstr "ソースのその箇所のすべての出現（どのグラフでも、どの呼び出し元からでも）"
 
-#: manual/design/identity.md:30
+#: manual/design/identity.md:31
 msgid "the path of edges from the root of the graph"
-msgstr ""
+msgstr "グラフのルートからのエッジの経路"
 
-#: manual/design/identity.md:30
+#: manual/design/identity.md:31
 msgid "one occurrence: this place reached through this chain of calls"
-msgstr ""
+msgstr "1 つの出現：この呼び出しの連鎖を通って到達したこの箇所"
 
-#: manual/design/identity.md:32
+#: manual/design/identity.md:33
 msgid "`site` is the structural identity of a decision in its function; `id` is its occurrence in a calling context, since the path from the root passes through every call that led to it. In the `sub_ctx` example the two expansions of `add_ctx` have the same 8 test sites and 16 different ids. Nothing has to be added to the model to tell structure from occurrence; it has to be used."
-msgstr ""
+msgstr "`site` は関数内における決定の構造上の同一性であり、`id` は呼び出し文脈におけるその出現である。ルートからの経路は、そこに至ったすべての呼び出しを通るからである。`sub_ctx` の例では、`add_ctx` の 2 つの展開は同じ 8 個の判定サイトと 16 個の異なる ID を持つ。構造と出現を区別するためにモデルに何かを加える必要はない。それを使えばよい。"
 
-#: manual/design/identity.md:39
+#: manual/design/identity.md:40
 msgid "What is per call today, and what is per site"
-msgstr ""
+msgstr "現在、呼び出しごとのものとサイトごとのもの"
 
-#: manual/design/identity.md:41
+#: manual/design/identity.md:42
 msgid "Per site (the same at every occurrence): the kind and its text (condition, pattern, callee as written), the span, the edges to the children by kind."
-msgstr ""
+msgstr "サイトごと（すべての出現で同じ）：種類とそのテキスト（条件、パターン、書かれたとおりの呼び出し先）、スパン、種類別の子へのエッジ。"
 
-#: manual/design/identity.md:44
+#: manual/design/identity.md:45
 msgid "Per occurrence (can differ between two expansions of the same function):"
-msgstr ""
-
-#: manual/design/identity.md:46
-msgid "the `id`, and with it the test number of the human formats;"
-msgstr ""
+msgstr "出現ごと（同じ関数の 2 つの展開の間で異なりうる）："
 
 #: manual/design/identity.md:47
+msgid "the `id`, and with it the test number of the human formats;"
+msgstr "`id`、およびそれに伴う人間向けの形式の判定番号。"
+
+#: manual/design/identity.md:48
 msgid "the resolution of a call inside the callee: `expanded` at one occurrence can be `depth_limit` at another (the depth left differs) or `back_edge` (the call stack differs);"
-msgstr ""
+msgstr "呼び出し先の内部にある呼び出しの解決：ある出現で `expanded` のものが、別の出現では `depth_limit`（残りの深さが異なる）や `back_edge`（呼び出しスタックが異なる）になりうる。"
 
-#: manual/design/identity.md:50
+#: manual/design/identity.md:51
 msgid "hence the subtree below such a call: present at one occurrence, absent at the other;"
-msgstr ""
+msgstr "したがって、そのような呼び出しの下の部分木：ある出現では存在し、別の出現では存在しない。"
 
-#: manual/design/identity.md:52
+#: manual/design/identity.md:53
 msgid "the call that leads to the occurrence: its own site and span. Its arguments are not data of the call node today: only the calls inside them appear, as steps before the call; an argument's text is not recorded."
-msgstr ""
+msgstr "その出現に至る呼び出し：それ自身のサイトとスパン。その引数は現在、呼び出しノードのデータではない。引数の中の呼び出しだけが、呼び出しの前のステップとして現れる。引数のテキストは記録されない。"
 
-#: manual/design/identity.md:57
+#: manual/design/identity.md:58
 msgid "What rille does not know today and later stages would attach:"
-msgstr ""
+msgstr "rille が現在知らず、後の段階で付けることになるもの："
 
-#: manual/design/identity.md:59
+#: manual/design/identity.md:60
 msgid "Information"
-msgstr ""
+msgstr "情報"
 
-#: manual/design/identity.md:59
+#: manual/design/identity.md:60
 msgid "Attached to"
-msgstr ""
+msgstr "付く先"
 
-#: manual/design/identity.md:59
+#: manual/design/identity.md:60
 msgid "Why"
-msgstr ""
+msgstr "理由"
 
-#: manual/design/identity.md:61
+#: manual/design/identity.md:62
 msgid "instruction cost of a node"
-msgstr ""
+msgstr "ノードの命令コスト"
 
-#: manual/design/identity.md:61
+#: manual/design/identity.md:62
 msgid "the code of a place is the same at every call"
-msgstr ""
+msgstr "ある箇所のコードはどの呼び出しでも同じである"
 
-#: manual/design/identity.md:62
+#: manual/design/identity.md:63
 msgid "observed counts, which arms were taken (coverage)"
-msgstr ""
+msgstr "観測された回数、どのアームが選ばれたか（カバレッジ）"
 
-#: manual/design/identity.md:62
+#: manual/design/identity.md:63
 msgid "`id`, aggregated to `site` on demand"
-msgstr ""
+msgstr "`id`、必要に応じて `site` に集約"
 
-#: manual/design/identity.md:62
+#: manual/design/identity.md:63
 msgid "depends on the arguments of the call that led there"
-msgstr ""
+msgstr "そこに至った呼び出しの引数に依存する"
 
-#: manual/design/identity.md:63
-msgid "partition table of a call: input class to the path taken, with its evidence class (statically possible, dynamically observed, proven unreachable, unobserved and unknown)"
-msgstr ""
+#: manual/design/identity.md:64
+msgid "partition table of a function: input class to the path taken, with its evidence class (statically possible, dynamically observed, proven unreachable, unobserved and unknown)"
+msgstr "関数の分割表：入力のクラスから選ばれる経路への対応と、その証拠の種別（静的に可能、動的に観測、到達不能と証明済み、未観測および不明）"
 
-#: manual/design/identity.md:63
-msgid "`id` of the call"
-msgstr ""
+#: manual/design/identity.md:64
+msgid "`site` of the function's entry, under no constraint"
+msgstr "関数のエントリの `site`、制約なし"
 
-#: manual/design/identity.md:63
+#: manual/design/identity.md:64
+msgid "the unit of a table is the function"
+msgstr "表の単位は関数である"
+
+#: manual/design/identity.md:65
+msgid "partition table of a call"
+msgstr "呼び出しの分割表"
+
+#: manual/design/identity.md:65
+msgid "`id` of the call, derived from the function's table under that call's constraints"
+msgstr "呼び出しの `id`。関数の表からその呼び出しの制約の下で導出される"
+
+#: manual/design/identity.md:65
 msgid "each call has its own argument constraints"
-msgstr ""
+msgstr "各呼び出しは固有の引数制約を持つ"
 
-#: manual/design/identity.md:64
+#: manual/design/identity.md:66
 msgid "a proof that a branch is unreachable"
-msgstr ""
+msgstr "分岐が到達不能であることの証明"
 
-#: manual/design/identity.md:64
+#: manual/design/identity.md:66
 msgid "`site` when it holds for every caller, `id` when it holds under one call's constraints"
-msgstr ""
+msgstr "すべての呼び出し元で成り立つ場合は `site`、1 つの呼び出しの制約の下で成り立つ場合は `id`"
 
-#: manual/design/identity.md:64
+#: manual/design/identity.md:66
 msgid "the evidence states its scope"
-msgstr ""
-
-#: manual/design/identity.md:65
-msgid "cost of a path through a call"
-msgstr ""
-
-#: manual/design/identity.md:65
-msgid "the path depends on the call"
-msgstr ""
+msgstr "証拠がその適用範囲を示す"
 
 #: manual/design/identity.md:67
-msgid "The rule: what follows from the text of the function attaches to the site; what depends on how the function was reached attaches to the id. An aggregation over ids of the same site is computed by the consumer, never stored instead of the per-id values."
-msgstr ""
+msgid "cost of a path through a call"
+msgstr "呼び出しを通る経路のコスト"
 
-#: manual/design/identity.md:72
-msgid "A \"same as\" view in the presentation layer"
-msgstr ""
+#: manual/design/identity.md:67
+msgid "the path depends on the call"
+msgstr "経路は呼び出しに依存する"
+
+#: manual/design/identity.md:69
+msgid "The rule: what follows from the text of the function attaches to the site; what depends on how the function was reached attaches to the id. An aggregation over ids of the same site is computed by the consumer, never stored instead of the per-id values."
+msgstr "規則：関数のテキストから導かれるものはサイトに付き、関数にどう到達したかに依存するものは ID に付く。同じサイトの ID にわたる集約は利用側が計算するものであり、ID ごとの値の代わりに保存されることはない。"
 
 #: manual/design/identity.md:74
+msgid "A \"same as\" view in the presentation layer"
+msgstr "表示層における「same as」ビュー"
+
+#: manual/design/identity.md:76
 msgid "The graph stays as it is: every expansion complete, every node with its id. The renderers gain a view that marks repeats:"
-msgstr ""
+msgstr "グラフはそのままである。すべての展開は完全で、すべてのノードはその ID を持つ。レンダラーには、繰り返しに印を付けるビューが加わる："
 
-#: manual/design/identity.md:77
-msgid "Two expansions of the same function are *the same* when their subtrees have the same sequence of sites and the same resolutions. Then the later one is printed as a reference:"
-msgstr ""
-
-#: manual/design/identity.md:85
-msgid "and, with an option, either folded to that one line or printed in full with the reference as a comment."
-msgstr ""
+#: manual/design/identity.md:79
+msgid "Two expansions of the same function are *the same* when their subtrees have the same sequence of sites and the same resolutions, nothing less. The later one is marked with a reference to the first:"
+msgstr "同じ関数の 2 つの展開は、その部分木が同じサイトの並びと同じ解決を持つときに*同じ*であり、それより弱い条件では同じとしない。後の方には最初の方への参照が付く："
 
 #: manual/design/identity.md:87
-msgid "When the subtrees differ only because a call inside is `depth_limit` or `back_edge` at one occurrence, the view says so (`same as T24-T31 up to depth`) instead of claiming they are equal."
-msgstr ""
+msgid "By default every expansion is still listed in full, with the reference as a comment; an option folds a repeat to its reference line."
+msgstr "既定では、すべての展開が依然として完全に列挙され、参照はコメントとして付く。オプションを指定すると、繰り返しはその参照の行に折り畳まれる。"
 
-#: manual/design/identity.md:90
-msgid "The JSON form does not change: a consumer finds repeats by grouping nodes by `site` under call nodes of the same target. If a consumer needs it, a field on the call node (`same_as: <id of the first expansion>`) is a candidate for a later schema, computed from the graph and never replacing the subtree."
-msgstr ""
+#: manual/design/identity.md:89
+msgid "When the subtrees differ, even only because a call inside is `depth_limit` or `back_edge` at one occurrence, they are not the same and carry no reference."
+msgstr "部分木が異なる場合は、たとえ内部のある呼び出しが一方の出現で `depth_limit` や `back_edge` であるというだけの違いであっても、それらは同じではなく、参照を持たない。"
 
-#: manual/design/identity.md:96
+#: manual/design/identity.md:92
+msgid "The JSON form does not change: a consumer finds repeats by grouping nodes by `site` under call nodes of the same target. A field on the call node (`same_as: <id of the first expansion>`) is added only when a consumer needs it, computed from the graph and never replacing the subtree."
+msgstr "JSON 形式は変わらない。利用側は、同じターゲットへの呼び出しノードの下にあるノードを `site` でグループ化することで繰り返しを見つける。呼び出しノードのフィールド（`same_as: <id of the first expansion>`）は、利用側が必要とする場合にのみ追加される。それはグラフから計算され、部分木を置き換えることはない。"
+
+#: manual/design/identity.md:97
 msgid "Where filtering belongs"
-msgstr ""
+msgstr "フィルタリングの置き場所"
 
-#: manual/design/identity.md:98
-msgid "Filtering is presentation: the graph keeps every node, because a decision that is noise for one review (`Binary::class`, one `match self.0`) is still a decision for performance work or semantic reasoning. A renderer may hide nodes and must say what it hid, for example a closing line `hidden: 6 tests in Binary::class, Binary::negative (--hide)`. Ways to choose what to hide, from the most explicit:"
-msgstr ""
+#: manual/design/identity.md:99
+msgid "Filtering is presentation: the graph keeps every node, because a decision that is noise for one review (`Binary::class`, one `match self.0`) is still a decision for performance work or semantic reasoning. A renderer may hide nodes and must say what it hid, for example a closing line `hidden: 6 tests in Binary::class, Binary::negative (--hide)`. What to hide is an explicit list of function names that the consumer gives, on the command line (`--hide Binary::class,Binary::negative`) or in a file, so that the reader can cite exactly what was hidden. Two other ways were considered: a pattern over names (`Binary::is_*`), and a kind decided from the structure (for example \"a function whose body is one `match` on `self` with no calls\", an accessor of a representation). The list is enough for the cases round 2b met; the kind is the most convenient and the easiest to get wrong. rille has no such kind; if one is ever added, its definition lives in the consuming project's file, not in rille. A hidden function's tests keep their numbers (the numbering is the one of the full graph), so a list with hidden rows can still be compared with a full one."
+msgstr "フィルタリングは表示である。グラフはすべてのノードを保つ。あるレビューにとってノイズである決定（`Binary::class`、1 つの `match self.0`）も、性能の作業や意味の推論にとっては依然として決定だからである。レンダラーはノードを隠してよいが、何を隠したかを示さなければならない。たとえば末尾の行 `hidden: 6 tests in Binary::class, Binary::negative (--hide)` である。何を隠すかは、利用側がコマンドライン（`--hide Binary::class,Binary::negative`）またはファイルで与える関数名の明示的なリストであり、それによって読み手は何が隠されたかを正確に引用できる。ほかに 2 つの方法が検討された。名前に対するパターン（`Binary::is_*`）と、構造から決まる種類（たとえば「本体が `self` に対する 1 つの `match` で、呼び出しを持たない関数」、すなわち表現のアクセサ）である。ラウンド 2b で出会ったケースにはリストで十分である。種類は最も便利だが、最も誤りやすい。rille にはそのような種類はない。もし追加されることがあっても、その定義は rille ではなく利用側のプロジェクトのファイルに置かれる。隠された関数の判定はその番号を保つ（番号付けは完全なグラフのものである）ので、隠された行を含むリストも完全なリストと比較できる。"
 
-#: manual/design/identity.md:105
-msgid "a list of functions (`--hide Binary::class,Binary::negative`), which the reader writes and can cite;"
-msgstr ""
-
-#: manual/design/identity.md:107
-msgid "a pattern over function names (`--hide 'Binary::is_*'`);"
-msgstr ""
-
-#: manual/design/identity.md:108
-msgid "a kind, decided from the structure: for example \"a function whose body is one `match` on `self` with no calls\", an accessor of a representation."
-msgstr ""
-
-#: manual/design/identity.md:112
-msgid "The list is enough for the cases round 2b met and states exactly what was hidden; the kind is the most convenient and the easiest to get wrong. A hidden function's tests keep their numbers (the numbering is the one of the full graph), so a list with hidden rows can still be compared with a full one."
-msgstr ""
+#: manual/design/identity.md:119
+msgid "No deduplication or filtering in the graph or its JSON form."
+msgstr "グラフにもその JSON 形式にも、重複除去やフィルタリングはない。"
 
 #: manual/design/identity.md:120
-msgid "No deduplication or filtering in the graph or its JSON form."
-msgstr ""
-
-#: manual/design/identity.md:121
 msgid "No new identity: `site` and `id` are the two names; a third one (for example the id of the call that an occurrence belongs to) is derived, not stored."
-msgstr ""
+msgstr "新しい同一性はない：`site` と `id` が 2 つの名前である。3 つ目の名前（たとえば、ある出現が属する呼び出しの ID）は導出されるものであり、保存されない。"
 
-#: manual/design/identity.md:124
+#: manual/design/identity.md:123
 msgid "Partition tables, coverage and costs are later stages; this note only says which of the two names they attach to."
-msgstr ""
+msgstr "分割表、カバレッジ、コストは後の段階である。このノートは、それらが 2 つの名前のどちらに付くかだけを述べる。"
 
-#: manual/design/identity.md:127
-msgid "Open questions for the maintainer"
-msgstr ""
+#: manual/design/identity.md:126
+msgid "Decisions (maintainer, 2026-12-02)"
+msgstr "決定（メンテナ、2026-12-02）"
 
-#: manual/design/identity.md:129
-msgid "Should \"same\" require equal resolutions inside the subtree (the strict form above), or is \"same sites\" enough, with the differences listed?"
-msgstr ""
+#: manual/design/identity.md:128
+msgid "\"Same\" is the strict form: equal sites and equal resolutions inside the subtree. A repeated expansion that differs in any of them is not the same; the view does not mark it."
+msgstr "「同じ」は厳密な形である：部分木の内部でサイトが等しく、解決が等しいこと。繰り返された展開のうち、そのいずれかが異なるものは同じではなく、ビューはそれに印を付けない。"
 
 #: manual/design/identity.md:131
-msgid "Is folding (one line per repeated expansion) the default of `--format tests`, or an option with the full list as default?"
-msgstr ""
+msgid "`--format tests` lists every expansion by default; folding a repeat to its reference line is an option."
+msgstr "`--format tests` は既定ですべての展開を列挙する。繰り返しをその参照の行に折り畳むのはオプションである。"
 
 #: manual/design/identity.md:133
-msgid "Hiding: start with an explicit list only, or also a structural kind such as \"accessor\"? If a kind, should its definition be a fixed rule of rille or a file of the consuming project?"
-msgstr ""
-
-#: manual/design/identity.md:136
-msgid "Should the JSON form carry `same_as` on call nodes now, or only when a consumer needs it?"
-msgstr ""
+msgid "Hiding is by an explicit list only: function names that the consumer gives on the command line or in a file. There is no structural \"accessor\" kind now; if one is ever added, its definition lives in the consuming project's file, not in rille. Hiding is presentation only; the graph keeps every node."
+msgstr "隠すのは明示的なリストによってのみである：利用側がコマンドラインまたはファイルで与える関数名である。現在、構造による「アクセサ」の種類はない。もし追加されることがあっても、その定義は rille ではなく利用側のプロジェクトのファイルに置かれる。隠すことは表示のみの処理であり、グラフはすべてのノードを保つ。"
 
 #: manual/design/identity.md:138
-msgid "For partition tables: is the unit the call (`id` of a call node, the table of its callee under that call's arguments) or the function entry (`site` of the function, the table under no constraint), with call tables derived from it?"
-msgstr ""
+msgid "`same_as` is not added to the JSON form until a consumer needs it."
+msgstr "`same_as` は、利用側が必要とするまで JSON 形式に追加されない。"
+
+#: manual/design/identity.md:139
+msgid "The unit of a partition table is the function entry (`site`, under no constraint); the table of a call is derived from it under that call's constraints."
+msgstr "分割表の単位は関数のエントリ（`site`、制約なし）である。呼び出しの表は、その呼び出しの制約の下でそこから導出される。"
 
 #: manual/design/render.md:1
 msgid "render design"
@@ -1532,10 +1526,8 @@ msgid "[design](design/cmd/rille.md)"
 msgstr "[設計](design/cmd/rille.md)"
 
 #: manual/index.md:70
-#, fuzzy
-#| msgid "Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
 msgid "Design note under review: [structural identity and invocation context](design/identity.md) (sites and ids, filtering in presentation). Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
-msgstr "ガイド：[手描きのグラフとの照合による検証](verification.md)。floating の 2 つの決定グラフによる v0 の受け入れ。アームガードが判定になった際に再実行した。"
+msgstr "レビュー中の設計ノート：[構造上の同一性と呼び出し文脈](design/identity.md)（サイトと ID、表示でのフィルタリング）。ガイド：[手描きのグラフとの照合による検証](verification.md)。floating の 2 つの決定グラフによる v0 の受け入れ。アームガードが判定になった際に再実行した。"
 
 #: manual/index.md:76
 msgid "Exported items"
@@ -1550,10 +1542,8 @@ msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr "プログラムでグラフを読むには：[graph チュートリアル](tutorial/graph.md)。"
 
 #: manual/index.md:95
-#, fuzzy
-#| msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md)."
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md); for the proposed use of sites and ids across call sites (under review): the [identity note](design/identity.md)."
-msgstr "ID の作り方と成り立つ不変条件を知るには：[graph の設計](design/graph.md)。"
+msgstr "ID の作り方と成り立つ不変条件を知るには：[graph の設計](design/graph.md)。呼び出し箇所をまたぐサイトと ID の使い方の提案（レビュー中）については：[同一性のノート](design/identity.md)。"
 
 #: manual/index.md:99
 msgid "To draw a function in a program: the [walk tutorial](tutorial/walk.md)."
