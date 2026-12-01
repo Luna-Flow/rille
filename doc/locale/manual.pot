@@ -49,67 +49,75 @@ msgstr ""
 msgid "Command line"
 msgstr ""
 
-#: manual/api/cmd/rille.md:29
+#: manual/api/cmd/rille.md:30
 msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
 msgstr ""
 
-#: manual/api/cmd/rille.md:34
+#: manual/api/cmd/rille.md:35
 msgid "The exit status says which kind of failure stopped a run; a failure prints `rille: <message>` first:"
 msgstr ""
 
-#: manual/api/cmd/rille.md:37
+#: manual/api/cmd/rille.md:38
 msgid "Status"
 msgstr ""
 
-#: manual/api/cmd/rille.md:37
+#: manual/api/cmd/rille.md:38
 #: manual/verification.md:29
 msgid "Meaning"
 msgstr ""
 
-#: manual/api/cmd/rille.md:39
-msgid "success (also `help`)"
-msgstr ""
-
 #: manual/api/cmd/rille.md:40
-msgid "a defect of rille itself"
+msgid "success (also `help` and `version`)"
 msgstr ""
 
 #: manual/api/cmd/rille.md:41
-msgid "usage error: unknown command or option, missing value, bad `--depth` or `--format`"
+msgid "a defect of rille itself"
 msgstr ""
 
 #: manual/api/cmd/rille.md:42
-msgid "a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`)"
+msgid "usage error: unknown command or option, missing value, bad `--depth` or `--format`"
 msgstr ""
 
 #: manual/api/cmd/rille.md:43
-msgid "a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status)"
+msgid "a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`)"
 msgstr ""
 
 #: manual/api/cmd/rille.md:44
+msgid "a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status)"
+msgstr ""
+
+#: manual/api/cmd/rille.md:45
 msgid "the entry cannot be drawn: no definition, two or more, an `extern` stub"
 msgstr ""
 
-#: manual/api/cmd/rille.md:46
+#: manual/api/cmd/rille.md:47
 msgid "A package other than the entry's that cannot be read does not fail the run: calls into it stay unresolved (`outside_module`)."
 msgstr ""
 
-#: manual/api/cmd/rille.md:49
+#: manual/api/cmd/rille.md:50
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
 msgstr ""
 
-#: manual/api/cmd/rille.md:58
+#: manual/api/cmd/rille.md:59
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr ""
 
-#: manual/api/cmd/rille.md:66
-#: manual/api/config.md:100
-#: manual/api/graph.md:322
-#: manual/api/render.md:101
-#: manual/api/resolve.md:129
+#: manual/api/cmd/rille.md:67
+msgid "Every output of `graph` names what produced it: the JSON document has a `producer` object (see [`Producer`](../graph.md#producer)), and the other formats start with one comment line (`#` in `text` and `tests`, `%%` in `mermaid`, `//` in `dot`):"
+msgstr ""
+
+#: manual/api/cmd/rille.md:76
+msgid "`version` (also `--version`) prints `rille <version> (commit <hash>)`; a build from a source checkout has no commit embedded and says `commit unknown: not embedded: built from a source checkout`. The module's commit is the `HEAD` of the git checkout at the module root or above it, read from git's files; when no `.git` can be read (none, or a sandbox policy that does not allow it) the output says so instead."
+msgstr ""
+
+#: manual/api/cmd/rille.md:83
+#: manual/api/config.md:101
+#: manual/api/graph.md:383
+#: manual/api/render.md:110
+#: manual/api/resolve.md:133
 #: manual/api/source.md:64
 #: manual/api/syntax.md:207
-#: manual/api/walk.md:62
+#: manual/api/walk.md:63
 msgid "Complete public interface"
 msgstr ""
 
@@ -125,25 +133,25 @@ msgstr ""
 msgid "Module"
 msgstr ""
 
-#: manual/api/config.md:30
-msgid "The `name` and `source` of a `moon.mod` text; `source_dir` is `\"\"` when not written. Raises `Syntax` when the text does not parse and `NoModuleName` when it has no `name`."
+#: manual/api/config.md:31
+msgid "The `name`, `version` and `source` of a `moon.mod` text; `version` is `None` and `source_dir` is `\"\"` when not written. Raises `Syntax` when the text does not parse and `NoModuleName` when it has no `name`."
 msgstr ""
 
-#: manual/api/config.md:34
+#: manual/api/config.md:35
 #: manual/index.md:31
 #: manual/index.md:49
 msgid "Package"
 msgstr ""
 
-#: manual/api/config.md:48
+#: manual/api/config.md:49
 msgid "`imports` maps each alias (without `@`) of the normal imports to its full path; an import without an alias gets the last segment of its path. Test and whitebox imports are left out. `targets` holds the conditions of `options(targets: ...)`; `unknown_targets` lists, sorted, the files whose condition has a form rille does not understand. `includes(file, target)` tells whether `file` is compiled for `target`; a file without a condition, or with one in `unknown_targets`, always is."
 msgstr ""
 
-#: manual/api/config.md:79
+#: manual/api/config.md:80
 msgid "`[\"js\"]` is `Any([Target(\"js\")])`, `[\"not\", \"js\"]` is `Not([...])`, `[\"and\", ...]` is `All`, `[\"or\", ...]` is `Any`. A condition of another form is recorded in `unknown_targets` instead."
 msgstr ""
 
-#: manual/api/config.md:89
+#: manual/api/config.md:90
 msgid "True for a `.mbt` name not ending in `_test.mbt` or `_wbtest.mbt`."
 msgstr ""
 
@@ -235,28 +243,40 @@ msgstr ""
 msgid "`edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
 msgstr ""
 
-#: manual/api/graph.md:231
-msgid "`nodes` gives every node in pre-order, the order in which the flow meets them; `tests` the test nodes in that order. `node` finds a node by id in constant time; `children` follows a node's edges."
+#: manual/api/graph.md:232
+msgid "`target` is the target whose files the graph was drawn from. `nodes` gives every node in pre-order, the order in which the flow meets them; `tests` the test nodes in that order. `node` finds a node by id in constant time; `children` follows a node's edges."
 msgstr ""
 
-#: manual/api/graph.md:246
+#: manual/api/graph.md:248
 msgid "`new` makes a builder whose root is the `Function` node of `root`. `add` adds a child under an edge and returns its id; the parent must be on the open path (the last node added or one of its ancestors), and adding to an ancestor closes the nodes below it. `finish` returns the graph built so far; the builder may go on without changing it."
 msgstr ""
 
-#: manual/api/graph.md:275
+#: manual/api/graph.md:277
 msgid "`UnknownParent`: the parent is not a node of this builder. `ClosedParent`: it is, but adding to it would break pre-order."
 msgstr ""
 
-#: manual/api/graph.md:278
+#: manual/api/graph.md:280
 msgid "JSON form"
 msgstr ""
 
-#: manual/api/graph.md:288
-msgid "The document of schema `rille.graph/1`, with fields in a fixed order:"
+#: manual/api/graph.md:290
+msgid "The document of schema `rille.graph/1`, with fields in a fixed order. As printed by rille (`Graph::document`) it has `producer` after `schema`; `Graph::to_json` gives the same document without it."
 msgstr ""
 
-#: manual/api/graph.md:312
+#: manual/api/graph.md:325
 msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, arm_guard, while, and for when written); `scrutinee` (match); `pattern` (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
+msgstr ""
+
+#: manual/api/graph.md:335
+msgid "Producer"
+msgstr ""
+
+#: manual/api/graph.md:356
+msgid "What produced a graph: the tool's `name` and `version`, the `commit` it was built from, and the `module_commit` checked out at the analysed module's root (its `HEAD`; uncommitted changes in the working tree are not seen). A commit that is not known is `Unknown` with the reason, never a guess."
+msgstr ""
+
+#: manual/api/graph.md:361
+msgid "`tool_text` is `rille 0.1.0 (commit <hash>)` or `rille 0.1.0 (commit unknown: <reason>)`. `summary` adds the module and its commit, the package, entry, depth and target of the graph, on one line; the renderers print it as a comment. `to_json` is the `producer` object, fields in this order: `name`, `version`, `commit`, `module` and `module_commit`; a commit that is not known is `null` and is followed by `commit_unknown` or `module_commit_unknown` with the reason. `document` is what `rille graph --format json` prints: the graph's JSON form with `producer` after `schema`."
 msgstr ""
 
 #: manual/api/render.md:1
@@ -275,23 +295,31 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
-#: manual/api/render.md:42
+#: manual/api/render.md:36
+msgid "The producer line"
+msgstr ""
+
+#: manual/api/render.md:38
+msgid "Each renderer takes an optional `producer`. With one, the first line of the output is a comment of the format that holds `Producer::summary` (the tool, its version and commit, the module and its commit, the package, entry, depth and target): `# ` in `text_tree` and `test_list`, `%% ` in `mermaid`, `// ` in `dot`. The rest of the output is the same as without it. The executable always passes one."
+msgstr ""
+
+#: manual/api/render.md:51
 msgid "One node per line, indented by depth. A child is prefixed by the kind of its edge unless that is `body`; a call says what became of it (`-> key`, `back edge to key`, `not followed (depth): key`, `local name`, `unresolved: reason`, and `[target condition of file unknown]` when marked); each line ends with the node's line, a function's with its `file:line:col`."
 msgstr ""
 
-#: manual/api/render.md:68
+#: manual/api/render.md:77
 msgid "The tests only, one per line, tab-separated: number, kind, `file:line`, text, and the function the test is in. It is the list a hand-drawn table of tests gives, and what the oracle comparison reads."
 msgstr ""
 
-#: manual/api/render.md:78
+#: manual/api/render.md:87
 msgid "Diagrams"
 msgstr ""
 
-#: manual/api/render.md:86
+#: manual/api/render.md:95
 msgid "A Mermaid `flowchart TD`. Nodes are `n0`, `n1`, ... in pre-order; tests are rhombi, exits stadiums, function bodies rounded boxes, other nodes boxes; edges are labelled with their kind. `\"`, `<`, `>` and `#` in labels are written as Mermaid entities."
 msgstr ""
 
-#: manual/api/render.md:97
+#: manual/api/render.md:106
 msgid "A Graphviz `digraph`. Nodes are `n0`, `n1`, ... in pre-order; tests are diamonds, exits ellipses, function bodies rounded boxes and unresolved calls dashed boxes; edges are labelled with their kind."
 msgstr ""
 
@@ -307,27 +335,27 @@ msgstr ""
 msgid "Workspaces"
 msgstr ""
 
-#: manual/api/resolve.md:34
-msgid "`load` gives the sources of a package by its full path, or `None` for a package outside the module or one that cannot be read. `files` are the package's code files for the target; `imports` maps aliases to paths; `unknown_target_files` names the files of `files` whose target condition rille does not understand (`@config.PackageConfig::unknown_targets`), which were read for every target. The executable loads from disk; tests pass a map."
+#: manual/api/resolve.md:35
+msgid "`target` is the target the loader chooses files for (`native`, `js`, ...); a graph drawn from the workspace records it. `load` gives the sources of a package by its full path, or `None` for a package outside the module or one that cannot be read. `files` are the package's code files for the target; `imports` maps aliases to paths; `unknown_target_files` names the files of `files` whose target condition rille does not understand (`@config.PackageConfig::unknown_targets`), which were read for every target. The executable loads from disk; tests pass a map."
 msgstr ""
 
-#: manual/api/resolve.md:42
+#: manual/api/resolve.md:45
 msgid "Resolving"
 msgstr ""
 
-#: manual/api/resolve.md:54
+#: manual/api/resolve.md:57
 msgid "A resolver reads each package once, when first needed, and keeps its index; it has no other state."
 msgstr ""
 
-#: manual/api/resolve.md:65
+#: manual/api/resolve.md:68
 msgid "`function(home~, name~)` finds `name` (or `Type::name`) as written in the package `home`: a definition of that package, else a value brought in by `using`. `qualified(home~, package_alias~, name~)` finds `@package_alias.name`. `type_method(type, method_name~)` finds `T::name` in the package that defines the written type `T`, inherent methods before `impl ... for T with name`. The errors are `NoDefinition`, `Ambiguous` (two or more definitions), `NotImported`, `OutsideModule` and, for `type_method`, `MissingMethod`."
 msgstr ""
 
-#: manual/api/resolve.md:81
+#: manual/api/resolve.md:84
 msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted: the candidates for a method call whose receiver type is not written. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
 msgstr ""
 
-#: manual/api/resolve.md:106
+#: manual/api/resolve.md:109
 msgid "A definition's `target` is `Unknown` when its file is one of the package's `unknown_target_files`. A `WrittenType` is a type name with the package it is written in, whose imports give its alias."
 msgstr ""
 
@@ -435,7 +463,7 @@ msgstr ""
 msgid "`draw(workspace, package_path~, entry~, depth~)` draws the function `entry` (`name` or `Type::name`) of the package `package_path` (a full path) and expands resolved calls up to `depth` levels below it. A call resolved to a definition in a file of unknown target condition, or ambiguous with one, carries `target = Unknown(file~)`. Same input, same graph."
 msgstr ""
 
-#: manual/api/walk.md:58
+#: manual/api/walk.md:59
 msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
 msgstr ""
 
@@ -486,6 +514,30 @@ msgid "An agent that calls rille reads the exit status before the text. `run` is
 msgstr ""
 
 #: manual/design/cmd/rille.md:27
+msgid "Every output names its producer"
+msgstr ""
+
+#: manual/design/cmd/rille.md:29
+msgid "A graph becomes the input of later analysis, so it must say what produced it and from which source. `--version` prints the version and the commit, and every output of `graph` carries a `Producer`: the `producer` object of the JSON document, a comment line at the top of the other formats."
+msgstr ""
+
+#: manual/design/cmd/rille.md:34
+msgid "The version is a constant of the source, `rille_version`; a test reads `moon.mod` and fails when the two differ, so it cannot go stale silently."
+msgstr ""
+
+#: manual/design/cmd/rille.md:36
+msgid "The commit cannot be in the source of that commit. `build_commit.mbt` holds `None` in the repository, and the output says `commit unknown: not embedded: built from a source checkout`. The publish workflow runs `scripts/stamp-build-commit.sh` before the tests and `moon publish`: the script refuses a working tree with changes and writes the checkout's commit into the file, so a published version names the commit it was published from. A test checks that a stamped commit is the checkout's `HEAD`, so a stamped file committed by mistake fails at the next commit. moon has no build-time hook that a registry build would also run."
+msgstr ""
+
+#: manual/design/cmd/rille.md:45
+msgid "The module's commit is read from git's files at the module root or the nearest directory above it that has a `.git` (`.git` directory or `gitdir:` file of a worktree, `HEAD`, loose refs, `commondir`, `packed-refs`); git is not run. The search stops at the first `.git` whose reading is denied: under a sandbox policy that allows only the module, that is the checkout's own `.git`, the output says it is denied, and the sandbox reports one blocked read instead of one per directory up to `/`. The commit is `HEAD`'s: changes in the working tree are not seen."
+msgstr ""
+
+#: manual/design/cmd/rille.md:54
+msgid "The graph records the target its files were chosen for, since the same entry can have different graphs on different targets."
+msgstr ""
+
+#: manual/design/cmd/rille.md:57
 #: manual/design/config.md:26
 #: manual/design/graph.md:65
 #: manual/design/render.md:36
@@ -496,7 +548,7 @@ msgstr ""
 msgid "Boundaries"
 msgstr ""
 
-#: manual/design/cmd/rille.md:29
+#: manual/design/cmd/rille.md:59
 msgid "The executable reads files through `moonbitlang/x/fs`, which has an implementation for every backend: it builds and runs on native, wasm, wasm-gc and js, and its tests run on each. On the linear-memory wasm backend it runs under `moonrun --policy` (and, once published, `moonx --experimental-policy`), which denies every host access the policy does not name; rille needs read access to the module and nothing else. Node.js passes its own path and the script's before the arguments, so the js build drops two leading arguments and the others one (`program_args_js.mbt`, `program_args.mbt`)."
 msgstr ""
 
@@ -1307,7 +1359,7 @@ msgstr ""
 #: manual/tutorial/graph.md:30
 #: manual/tutorial/render.md:28
 #: manual/tutorial/syntax.md:20
-#: manual/tutorial/walk.md:31
+#: manual/tutorial/walk.md:32
 msgid "Everyday tasks"
 msgstr ""
 
@@ -1324,32 +1376,40 @@ msgid "Relative paths in the policy are resolved against the policy file. Withou
 msgstr ""
 
 #: manual/tutorial/cmd/rille.md:38
+msgid "Cite what produced a graph"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:44
+msgid "prints `rille <version> (commit ...)`. Every graph starts with the same information and the commit of the module it read: the `producer` object in JSON, the first comment line in the other formats. To let a sandboxed run read the module's commit, the policy must also allow reading the checkout's `.git` (for a worktree, its `.git` file and the main repository's `.git`)."
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:51
 #: manual/tutorial/config.md:24
 #: manual/tutorial/graph.md:55
 #: manual/tutorial/render.md:51
 #: manual/tutorial/resolve.md:24
 #: manual/tutorial/source.md:23
 #: manual/tutorial/syntax.md:35
-#: manual/tutorial/walk.md:43
+#: manual/tutorial/walk.md:44
 msgid "Common pitfalls"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:40
+#: manual/tutorial/cmd/rille.md:53
 msgid "`--package` is the path below the module's source directory (`interval` for `library/src/interval` of a module whose `moon.mod` says `source = \"src\"`), not a full package name."
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:44
+#: manual/tutorial/cmd/rille.md:57
 #: manual/tutorial/config.md:30
 #: manual/tutorial/graph.md:62
 #: manual/tutorial/render.md:58
 #: manual/tutorial/resolve.md:31
 #: manual/tutorial/source.md:30
 #: manual/tutorial/syntax.md:40
-#: manual/tutorial/walk.md:49
+#: manual/tutorial/walk.md:50
 msgid "Next steps"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:46
+#: manual/tutorial/cmd/rille.md:59
 msgid "The [graph API](../../api/graph.md) describes what `rille graph` prints."
 msgstr ""
 
@@ -1368,7 +1428,7 @@ msgid "Use"
 msgstr ""
 
 #: manual/tutorial/config.md:5
-msgid "know a module's name and source directory"
+msgid "know a module's name, version and source directory"
 msgstr ""
 
 #: manual/tutorial/config.md:6
@@ -1643,23 +1703,23 @@ msgstr ""
 msgid "draw from the command line"
 msgstr ""
 
-#: manual/tutorial/walk.md:33
+#: manual/tutorial/walk.md:34
 msgid "Draw a function of floating"
 msgstr ""
 
-#: manual/tutorial/walk.md:41
+#: manual/tutorial/walk.md:42
 msgid "prints the JSON document."
 msgstr ""
 
-#: manual/tutorial/walk.md:45
+#: manual/tutorial/walk.md:46
 msgid "`--depth 0` draws the entry's own body only; every call is `depth_limit` or unresolved."
 msgstr ""
 
-#: manual/tutorial/walk.md:47
+#: manual/tutorial/walk.md:48
 msgid "A callee expanded at two calls appears twice, with two ids and one site."
 msgstr ""
 
-#: manual/tutorial/walk.md:51
+#: manual/tutorial/walk.md:52
 msgid "The [design](../design/walk.md) lists what becomes a node and the order of nodes."
 msgstr ""
 

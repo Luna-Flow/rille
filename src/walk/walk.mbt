@@ -462,6 +462,7 @@ pub fn draw(
     package_path~,
     entry~,
     depth~,
+    target=workspace.target,
     root=def.key,
     span=def.span,
   )

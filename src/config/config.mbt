@@ -19,32 +19,37 @@ pub impl Show for ConfigError with fn output(self, logger) {
 }
 
 ///|
-/// The name and the source directory of a module.
+/// The name, version and source directory of a module.
 #derive(Eq, Debug)
 pub struct ModuleInfo {
   name : String
+  /// The `version` of `moon.mod`; `None` when not written.
+  version : String?
   /// The `source` of `moon.mod`; `""` when not written.
   source_dir : String
 }
 
 ///|
-/// Reads the `name` and `source` of a `moon.mod`.
+/// Reads the `name`, `version` and `source` of a `moon.mod`.
 pub fn module_info(moon_mod : String) -> ModuleInfo raise ConfigError {
   let result = @moon_config.parse_moon_mod(moon_mod, validate=false)
   if result.diagnostics.errors is [first, ..] {
     raise Syntax(file="moon.mod", message=first.msg)
   }
   let mut name = None
+  let mut version = None
   let mut source_dir = ""
   for statement in result.ast.0 {
     match statement {
       Assign({ key: "name", value: String(str~, ..), .. }) => name = Some(str)
+      Assign({ key: "version", value: String(str~, ..), .. }) =>
+        version = Some(str)
       Assign({ key: "source", value: String(str~, ..), .. }) => source_dir = str
       _ => ()
     }
   }
   guard name is Some(name) else { raise NoModuleName }
-  { name, source_dir, }
+  { name, version, source_dir, }
 }
 
 ///|

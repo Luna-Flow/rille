@@ -15,7 +15,7 @@ test "a call into another package" {
     "m": { path: "m", files: [{ path: "a.mbt", text: "fn f() -> Unit { @num.g() }\n" }], imports: { "num": "m/num" }, unknown_target_files: [] },
     "m/num": { path: "m/num", files: [{ path: "num.mbt", text: "pub fn g() -> Unit { () }\n" }], imports: Map([]), unknown_target_files: [] },
   }
-  let r = @resolve.Resolver::new({ module_name: "m", load: path => files.get(path) })
+  let r = @resolve.Resolver::new({ module_name: "m", target: "native", load: path => files.get(path) })
   assert_true(r.qualified(home="m", package_alias="num", name="g") is Ok({ home: "m/num", .. }))
   assert_true(r.qualified(home="m", package_alias="other", name="g") is Err(NotImported(..)))
 }

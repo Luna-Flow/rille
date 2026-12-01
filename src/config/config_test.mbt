@@ -55,11 +55,14 @@ test "code files" {
 // oracle: A (hand-written moon.mod texts)
 test "module info" {
   let info = @config.module_info(
-    "name = \"Luna-Flow/floating\"\nsource = \"src\"\n",
+    "name = \"Luna-Flow/floating\"\nversion = \"0.12.0\"\nsource = \"src\"\n",
   )
   assert_eq(info.name, "Luna-Flow/floating")
+  assert_eq(info.version, Some("0.12.0"))
   assert_eq(info.source_dir, "src")
-  assert_eq(@config.module_info("name = \"a/b\"\n").source_dir, "")
+  let bare = @config.module_info("name = \"a/b\"\n")
+  assert_eq(bare.source_dir, "")
+  assert_eq(bare.version, None)
   let missing = try @config.module_info("version = \"1\"\n") catch {
     e => Err(e)
   } noraise {

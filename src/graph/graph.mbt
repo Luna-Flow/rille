@@ -47,6 +47,8 @@ pub struct Graph {
   entry : String
   /// Calls are expanded at most this many levels below the entry.
   depth : Int32
+  /// The target the files were chosen for, such as `native`.
+  target : String
   priv nodes : Array[Node]
   priv index : Map[NodeId, Int32]
 }
@@ -122,6 +124,7 @@ pub struct GraphBuilder {
   priv package_path : String
   priv entry : String
   priv depth : Int32
+  priv target : String
   priv nodes : Array[Node]
   priv index : Map[NodeId, Int32]
   /// Edges of each kind per parent, for the child's id.
@@ -138,6 +141,7 @@ pub fn GraphBuilder::new(
   package_path~ : String,
   entry~ : String,
   depth~ : Int32,
+  target~ : String,
   root~ : FnKey,
   span~ : @source.Span,
 ) -> (GraphBuilder, NodeId) {
@@ -154,6 +158,7 @@ pub fn GraphBuilder::new(
     package_path,
     entry,
     depth,
+    target,
     nodes: [node],
     index: Map([(id, 0)]),
     counts: Map([]),
@@ -214,6 +219,7 @@ pub fn GraphBuilder::finish(self : GraphBuilder) -> Graph {
     package_path: self.package_path,
     entry: self.entry,
     depth: self.depth,
+    target: self.target,
     nodes: self.nodes.map(node => { ..node, edges: node.edges.copy(), }),
     index: Map::from_iter(self.index.iter()),
   }

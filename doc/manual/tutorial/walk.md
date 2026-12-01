@@ -14,6 +14,7 @@ test "the tests of a function" {
   let text = "fn sign(x : Int) -> Int {\n  guard x != 0 else { return 0 }\n  if x > 0 { 1 } else { -1 }\n}\n"
   let ws : @resolve.Workspace = {
     module_name: "m",
+    target: "native",
     load: path => if path == "m" {
       Some({ path, files: [{ path: "a.mbt", text }], imports: Map([]), unknown_target_files: [] })
     } else {

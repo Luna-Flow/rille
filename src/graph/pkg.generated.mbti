@@ -19,6 +19,12 @@ pub impl Show for GraphError
 
 // Types and methods
 #derive(Eq, @debug.Debug)
+pub(all) enum Commit {
+  Known(String)
+  Unknown(reason~ : String)
+}
+
+#derive(Eq, @debug.Debug)
 pub struct Edge {
   kind : EdgeKind
   to : NodeId
@@ -51,9 +57,11 @@ pub struct Graph {
   package_path : String
   entry : String
   depth : Int32
+  target : String
   // private fields
 }
 pub fn Graph::children(Self, Node) -> Iter[(EdgeKind, Node)]
+pub fn Graph::document(Self, Producer) -> @json.Json
 pub fn Graph::length(Self) -> Int32
 pub fn Graph::node(Self, NodeId) -> Node?
 pub fn Graph::nodes(Self) -> Iter[Node]
@@ -67,7 +75,7 @@ pub struct GraphBuilder {
 }
 pub fn GraphBuilder::add(Self, NodeId, EdgeKind, NodeKind, @source.Span) -> NodeId raise GraphError
 pub fn GraphBuilder::finish(Self) -> Graph
-pub fn GraphBuilder::new(module_name~ : String, package_path~ : String, entry~ : String, depth~ : Int32, root~ : FnKey, span~ : @source.Span) -> (Self, NodeId)
+pub fn GraphBuilder::new(module_name~ : String, package_path~ : String, entry~ : String, depth~ : Int32, target~ : String, root~ : FnKey, span~ : @source.Span) -> (Self, NodeId)
 
 #derive(@debug.Debug)
 pub struct Node {
@@ -110,6 +118,17 @@ pub(all) enum NodeKind {
 pub fn NodeKind::is_exit(Self) -> Bool
 pub fn NodeKind::is_test(Self) -> Bool
 pub fn NodeKind::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Producer {
+  name : String
+  version : String
+  commit : Commit
+  module_commit : Commit
+}
+pub fn Producer::summary(Self, Graph) -> String
+pub fn Producer::to_json(Self, Graph) -> @json.Json
+pub fn Producer::tool_text(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Resolution {

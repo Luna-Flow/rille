@@ -22,6 +22,7 @@ fn sample() -> @graph.Graph raise @graph.GraphError {
     package_path="m",
     entry="f",
     depth=1,
+    target="native",
     root=f,
     span=at(1),
   )
@@ -175,5 +176,28 @@ test "dot" {
       #|}
       #|
     ),
+  )
+}
+
+///|
+// oracle: A (hand-written comment lines of each format)
+test "a producer is a comment on the first line" {
+  let producer : @graph.Producer = {
+    name: "rille",
+    version: "0.1.0",
+    commit: Unknown(reason="not embedded"),
+    module_commit: Known("abc"),
+  }
+  let graph = sample()
+  let summary = "rille 0.1.0 (commit unknown: not embedded); module m (commit abc); package m; entry f; depth 1; target native"
+  let first = (text : String) => text.split("\n").next().unwrap().to_owned()
+  assert_eq(first(@render.test_list(graph, producer~)), "# \{summary}")
+  assert_eq(first(@render.text_tree(graph, producer~)), "# \{summary}")
+  assert_eq(first(@render.mermaid(graph, producer~)), "%% \{summary}")
+  assert_eq(first(@render.dot(graph, producer~)), "// \{summary}")
+  // the rest is the rendering without a producer
+  assert_eq(
+    @render.test_list(graph, producer~),
+    "# \{summary}\n" + @render.test_list(graph),
   )
 }

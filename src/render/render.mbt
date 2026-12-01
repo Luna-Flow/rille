@@ -29,6 +29,20 @@ fn one_line(text : String, limit~ : Int32 = 80) -> String {
 }
 
 ///|
+/// The producer's summary as a comment line in a format whose comments
+/// start with `prefix`; empty without a producer.
+fn header(
+  graph : @graph.Graph,
+  producer : @graph.Producer?,
+  prefix : String,
+) -> String {
+  match producer {
+    Some(p) => "\{prefix} \{p.summary(graph)}\n"
+    None => ""
+  }
+}
+
+///|
 /// The test numbers `T1`, `T2`, ... of the tests, in pre-order.
 fn test_numbers(graph : @graph.Graph) -> Map[@graph.NodeId, Int32] {
   let numbers = Map([])
@@ -103,10 +117,12 @@ fn label(node : @graph.Node, numbers : Map[@graph.NodeId, Int32]) -> String {
 /// numbered `T1`, `T2`, ... in the order the flow meets them; a child is
 /// prefixed by the kind of its edge unless that is `body`; calls say what
 /// became of them; each line ends with the node's line, and a function's
-/// line with its `file:line:col`.
-pub fn text_tree(graph : @graph.Graph) -> String {
+/// line with its `file:line:col`. With a producer, the first line is
+/// `# ` and the producer's summary.
+pub fn text_tree(graph : @graph.Graph, producer? : @graph.Producer) -> String {
   let numbers = test_numbers(graph)
   let buf = StringBuilder()
+  buf.write_string(header(graph, producer, "#"))
   fn visit(node : @graph.Node, edge : @graph.EdgeKind?, depth : Int32) -> Unit {
     buf.write_string(" ".repeat(depth * 2))
     match edge {
@@ -133,10 +149,12 @@ pub fn text_tree(graph : @graph.Graph) -> String {
 ///|
 /// The tests only, one per line in order, tab-separated: number, kind,
 /// `file:line`, text, and the function the test is in. This is the list a
-/// hand-drawn table of tests gives.
-pub fn test_list(graph : @graph.Graph) -> String {
+/// hand-drawn table of tests gives. With a producer, the first line is `# `
+/// and the producer's summary.
+pub fn test_list(graph : @graph.Graph, producer? : @graph.Producer) -> String {
   let numbers = test_numbers(graph)
   let buf = StringBuilder()
+  buf.write_string(header(graph, producer, "#"))
   fn visit(node : @graph.Node, function : String) -> Unit {
     let owner = match node.kind {
       Function(key) => key.name
@@ -185,11 +203,13 @@ fn mermaid_escape(text : String) -> String {
 ///|
 /// The graph as a Mermaid flowchart. Nodes are named `n0`, `n1`, ... in
 /// pre-order; tests are rhombi, exits stadiums, function bodies rounded
-/// boxes, everything else boxes; each label ends with the node's line.
-pub fn mermaid(graph : @graph.Graph) -> String {
+/// boxes, everything else boxes; each label ends with the node's line. With
+/// a producer, the first line is the comment `%% ` and its summary.
+pub fn mermaid(graph : @graph.Graph, producer? : @graph.Producer) -> String {
   let numbers = test_numbers(graph)
   let names = short_names(graph)
   let buf = StringBuilder()
+  buf.write_string(header(graph, producer, "%%"))
   buf.write_string("flowchart TD\n")
   for node in graph.nodes() {
     let name = names.get(node.id).unwrap_or("")
@@ -233,11 +253,13 @@ fn dot_escape(text : String) -> String {
 ///|
 /// The graph as Graphviz DOT. Nodes are named `n0`, `n1`, ... in pre-order;
 /// tests are diamonds, exits ellipses, function bodies rounded boxes, and
-/// unresolved calls dashed boxes; each label ends with the node's line.
-pub fn dot(graph : @graph.Graph) -> String {
+/// unresolved calls dashed boxes; each label ends with the node's line. With
+/// a producer, the first line is the comment `// ` and its summary.
+pub fn dot(graph : @graph.Graph, producer? : @graph.Producer) -> String {
   let numbers = test_numbers(graph)
   let names = short_names(graph)
   let buf = StringBuilder()
+  buf.write_string(header(graph, producer, "//"))
   buf.write_string(
     "digraph rille {\n  rankdir=TB;\n  node [shape=box, fontname=\"Helvetica\", fontsize=10];\n",
   )

@@ -39,6 +39,7 @@ moonrun --policy policy.json _build/wasm/release/build/cmd/rille/rille.wasm \
 rille graph --module <root> --package <path> --entry <name>
             [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
 rille parse <dir>...
+rille version
 rille help
 ```
 
@@ -52,10 +53,26 @@ rille help
   tree with every call), `json` (the full graph, below), `mermaid`, `dot`.
 - `--target`: which target-specific files to read (default `native`).
 - `parse`: checks that every `.mbt` file below the directories parses.
+- `version` (or `--version`): rille's version and the commit it was built
+  from.
 
 ## Reading the output
 
-`--format tests` prints one line per test, tab-separated:
+Every output starts by naming its producer, so a graph document can cite
+it: in JSON the `producer` object, in the other formats one comment line
+(`#` in `tests` and `text`, `%%` in `mermaid`, `//` in `dot`):
+
+```text
+# rille 0.0.1 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
+```
+
+A commit that cannot be known says why (`commit unknown: ...`). The module's
+commit is read from the checkout's `.git`; under a policy that allows only
+the module root it is `unknown`. To get it, add the checkout's `.git` to
+`fs.read` (for a git worktree: the worktree's `.git` file and the main
+repository's `.git` directory).
+
+`--format tests` prints one line per test after that line, tab-separated:
 
 ```text
 T3	if	src/interval/interval.mbt:762	a_nonnegative && b_nonnegative	multiplication_bounds
@@ -68,7 +85,10 @@ in (an expanded callee shows its own name).
 `--format json` prints one document of schema `rille.graph/1`:
 
 ```text
-{ "schema": "rille.graph/1", "module", "package", "entry", "depth", "root",
+{ "schema": "rille.graph/1",
+  "producer": { "name", "version", "commit" | null, "commit_unknown",
+                "module", "module_commit" | null, "module_commit_unknown" },
+  "module", "package", "entry", "depth", "target", "root",
   "nodes": [                                  pre-order: the order the flow meets them
     { "id",                                   path of edges from the root
       "site",                                 function and path inside it: stable across callers

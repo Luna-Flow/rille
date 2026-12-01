@@ -21,6 +21,7 @@ import {
 ```mbti
 pub(all) struct Workspace {
   module_name : String
+  target : String
   load : (String) -> PackageSource?
 }
 pub(all) struct PackageSource {
@@ -31,7 +32,9 @@ pub(all) struct PackageSource {
 }
 ```
 
-`load` gives the sources of a package by its full path, or `None` for a
+`target` is the target the loader chooses files for (`native`, `js`, ...);
+a graph drawn from the workspace records it. `load` gives the sources of a
+package by its full path, or `None` for a
 package outside the module or one that cannot be read. `files` are the
 package's code files for the target; `imports` maps aliases to paths;
 `unknown_target_files` names the files of `files` whose target condition
@@ -112,6 +115,7 @@ test "resolve a function and a method" {
   let text = "struct T {}\nfn T::m(self : T) -> Unit { () }\nfn f() -> Unit { () }\n"
   let ws : @resolve.Workspace = {
     module_name: "m",
+    target: "native",
     load: path => if path == "m" {
       Some({ path, files: [{ path: "a.mbt", text }], imports: Map([]), unknown_target_files: [] })
     } else {
@@ -176,6 +180,7 @@ pub fn Resolver::type_method(Self, WrittenType, method_name~ : String) -> Result
 
 pub(all) struct Workspace {
   module_name : String
+  target : String
   load : (String) -> PackageSource?
 }
 

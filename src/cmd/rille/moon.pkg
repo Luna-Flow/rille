@@ -1,5 +1,6 @@
 import {
   "Luna-Flow/rille/source",
+  "Luna-Flow/rille/graph",
   "Luna-Flow/rille/syntax",
   "Luna-Flow/rille/config",
   "Luna-Flow/rille/resolve",

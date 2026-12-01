@@ -35,6 +35,19 @@ Relative paths in the policy are resolved against the policy file. Without
 read access to the module, rille prints `cannot read <root>/moon.mod` and
 names the policy as the cause.
 
+### Cite what produced a graph
+
+```bash
+moon run src/cmd/rille -- version
+```
+
+prints `rille <version> (commit ...)`. Every graph starts with the same
+information and the commit of the module it read: the `producer` object in
+JSON, the first comment line in the other formats. To let a sandboxed run
+read the module's commit, the policy must also allow reading the
+checkout's `.git` (for a worktree, its `.git` file and the main
+repository's `.git`).
+
 ## Common pitfalls
 
 - `--package` is the path below the module's source directory (`interval`

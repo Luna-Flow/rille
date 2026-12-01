@@ -40,7 +40,7 @@ dot -Tsvg mul.dot -o mul.svg
 test "the tests of a hand-built graph" {
   let span : @source.Span = { file: "a.mbt", start_line: 3, start_col: 1, end_line: 3, end_col: 2 }
   let (b, root) = @graph.GraphBuilder::new(
-    module_name="m", package_path="m", entry="f", depth=0,
+    module_name="m", package_path="m", entry="f", depth=0, target="native",
     root=@graph.FnKey::new("m", "f"), span~,
   )
   ignore(b.add(root, Body, Guard(cond="n > 0"), span))

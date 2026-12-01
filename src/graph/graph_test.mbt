@@ -14,6 +14,7 @@ fn sample() -> @graph.Graph raise @graph.GraphError {
     package_path="m",
     entry="f",
     depth=1,
+    target="native",
     root=f,
     span=span(1),
   )
@@ -87,6 +88,7 @@ test "builder keeps pre-order and rejects foreign parents" {
     package_path="m",
     entry="f",
     depth=0,
+    target="native",
     root=@graph.FnKey::new("m", "f"),
     span=span(1),
   )
@@ -105,6 +107,7 @@ test "builder keeps pre-order and rejects foreign parents" {
     package_path="m",
     entry="h",
     depth=0,
+    target="native",
     root=@graph.FnKey::new("m", "h"),
     span=span(1),
   )
@@ -131,6 +134,7 @@ test "json document" {
     "package": "m",
     "entry": "f",
     "depth": 1,
+    "target": "native",
     "root": "m::f",
     "nodes": [
       {
@@ -307,6 +311,7 @@ test "a call into a file of unknown target condition" {
     package_path="m",
     entry="f",
     depth=0,
+    target="native",
     root=@graph.FnKey::new("m", "f"),
     span~,
   )
@@ -326,4 +331,33 @@ test "a call into a file of unknown target condition" {
     "span": { "file": "a.mbt", "start": [2, 3], "end": [2, 6] },
     "edges": [],
   })
+}
+
+///|
+// oracle: A (hand-written fields of the producer object)
+test "document names its producer" {
+  let producer : @graph.Producer = {
+    name: "rille",
+    version: "0.1.0",
+    commit: Known("abc"),
+    module_commit: Unknown(reason="no git checkout"),
+  }
+  let doc = sample().document(producer)
+  guard doc is Object(fields) else { fail("not an object") }
+  inspect(
+    fields.keys().collect().join(" "),
+    content="schema producer module package entry depth target root nodes",
+  )
+  json_inspect(fields.get("producer").unwrap(), content={
+    "name": "rille",
+    "version": "0.1.0",
+    "commit": "abc",
+    "module": "m",
+    "module_commit": null,
+    "module_commit_unknown": "no git checkout",
+  })
+  inspect(
+    producer.summary(sample()),
+    content="rille 0.1.0 (commit abc); module m (commit unknown: no git checkout); package m; entry f; depth 1; target native",
+  )
 }

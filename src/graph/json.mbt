@@ -129,15 +129,59 @@ pub impl ToJson for Node with fn to_json(self) {
 }
 
 ///|
-/// The graph as the JSON document of schema `rille.graph/1`.
-pub impl ToJson for Graph with fn to_json(self) {
+/// The fields of the document, with `producer` after `schema` when given.
+fn graph_object(graph : Graph, producer : Producer?) -> Json {
   let m : Map[String, Json] = Map([])
   m["schema"] = text_json(schema_version)
-  m["module"] = text_json(self.module_name)
-  m["package"] = text_json(self.package_path)
-  m["entry"] = text_json(self.entry)
-  m["depth"] = Json::number(self.depth.to_double())
-  m["root"] = text_json("\{self.root().id}")
-  m["nodes"] = Json::array(self.nodes.map(node => node.to_json()))
+  match producer {
+    Some(p) => m["producer"] = p.to_json(graph)
+    None => ()
+  }
+  m["module"] = text_json(graph.module_name)
+  m["package"] = text_json(graph.package_path)
+  m["entry"] = text_json(graph.entry)
+  m["depth"] = Json::number(graph.depth.to_double())
+  m["target"] = text_json(graph.target)
+  m["root"] = text_json("\{graph.root().id}")
+  m["nodes"] = Json::array(graph.nodes.map(node => node.to_json()))
   Json::object(m)
+}
+
+///|
+/// The graph alone in the form of schema `rille.graph/1`, without
+/// `producer`; `Graph::document` is what rille prints.
+pub impl ToJson for Graph with fn to_json(self) {
+  graph_object(self, None)
+}
+
+///|
+fn commit_fields(commit : Commit, key : String, m : Map[String, Json]) -> Unit {
+  match commit {
+    Known(hash) => m[key] = text_json(hash)
+    Unknown(reason~) => {
+      m[key] = Json::null()
+      m[key + "_unknown"] = text_json(reason)
+    }
+  }
+}
+
+///|
+/// The producer as a JSON object: `name`, `version`, `commit`, `module`,
+/// `module_commit`; a commit that is not known is `null`, followed by
+/// `commit_unknown` or `module_commit_unknown` with the reason.
+pub fn Producer::to_json(self : Producer, graph : Graph) -> Json {
+  let m : Map[String, Json] = Map([])
+  m["name"] = text_json(self.name)
+  m["version"] = text_json(self.version)
+  commit_fields(self.commit, "commit", m)
+  m["module"] = text_json(graph.module_name)
+  commit_fields(self.module_commit, "module_commit", m)
+  Json::object(m)
+}
+
+///|
+/// The document `rille graph --format json` prints: the graph's JSON form
+/// with `producer` after `schema`.
+pub fn Graph::document(self : Graph, producer : Producer) -> Json {
+  graph_object(self, Some(producer))
 }
