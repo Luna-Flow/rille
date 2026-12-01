@@ -478,7 +478,7 @@ msgstr "cmd/rille 设计"
 #: manual/design/cmd/rille.md:3
 #: manual/design/config.md:3
 #: manual/design/graph.md:3
-#: manual/design/identity.md:12
+#: manual/design/identity.md:13
 #: manual/design/render.md:3
 #: manual/design/resolve.md:3
 #: manual/design/source.md:3
@@ -545,7 +545,7 @@ msgstr "图会记录其文件所针对的目标，因为同一个入口在不同
 #: manual/design/cmd/rille.md:58
 #: manual/design/config.md:26
 #: manual/design/graph.md:87
-#: manual/design/identity.md:118
+#: manual/design/identity.md:117
 #: manual/design/render.md:41
 #: manual/design/resolve.md:49
 #: manual/design/source.md:25
@@ -657,12 +657,12 @@ msgid "Three names for three things"
 msgstr "三种事物，三种名称"
 
 #: manual/design/graph.md:46
-#: manual/design/identity.md:27
+#: manual/design/identity.md:28
 msgid "Name"
 msgstr "名称"
 
 #: manual/design/graph.md:46
-#: manual/design/identity.md:27
+#: manual/design/identity.md:28
 msgid "Made from"
 msgstr "构成"
 
@@ -695,10 +695,8 @@ msgid "the shape of the graph up to the node does not change"
 msgstr "图直到该节点为止的形状不变"
 
 #: manual/design/graph.md:52
-#, fuzzy
-#| msgid "None of them uses a line number or a counter over the whole graph. An edit above a function moves its lines but no id; an edit inside a function changes the ids of the nodes after the edit in that function only. A callee expanded at two calls has two node ids and one site: the site is what coverage and costs attach to."
 msgid "None of them uses a line number or a counter over the whole graph. An edit above a function moves its lines but no id; an edit inside a function changes the ids of the nodes after the edit in that function only. A callee expanded at two calls has two node ids and one site. Which later data attaches to the site and which to the id is the subject of the design note [structural identity and invocation context](identity.md)."
-msgstr "它们都不使用行号，也不使用整个图范围的计数器。在函数上方的编辑会移动它的行，但不改变任何 id；在函数内部的编辑只改变该函数中编辑位置之后的节点的 id。在两个调用处展开的被调用函数有两个节点 id 和一个位点：覆盖率和开销附加在位点上。"
+msgstr "它们都不使用行号，也不使用整个图范围的计数器。在函数上方的编辑会移动它的行，但不改变任何 id；在函数内部的编辑只改变该函数中编辑位置之后的节点的 id。在两个调用处展开的被调用函数有两个节点 id 和一个位点。之后的数据中哪些附加在位点上、哪些附加在 id 上，是设计说明[结构标识与调用上下文](identity.md)的主题。"
 
 #: manual/design/graph.md:59
 msgid "Kinds carry their text"
@@ -738,231 +736,227 @@ msgstr "JSON 以外的渲染器位于它们自己的层中。"
 
 #: manual/design/identity.md:1
 msgid "Structural identity and invocation context"
-msgstr ""
+msgstr "结构标识与调用上下文"
 
 #: manual/design/identity.md:3
-msgid "Status: design note for review, written after rille 0.0.2; nothing on this page is implemented. It answers priority 2 of the maintainer's comment on [discussion 14](https://github.com/Luna-Flow/rille/discussions/14): keep the structure of a decision apart from its occurrence in a calling context, share the structure across call sites without losing what belongs to each call, and filter (accessors, for example) only in presentation. No code of this priority is written before the note is reviewed."
-msgstr ""
+msgid "Status: design note, written after rille 0.0.2 and reviewed by the maintainer (decisions at the end); nothing on this page is implemented yet. It answers priority 2 of the maintainer's comment on [discussion 14](https://github.com/Luna-Flow/rille/discussions/14): keep the structure of a decision apart from its occurrence in a calling context, share the structure across call sites without losing what belongs to each call, and filter (accessors, for example) only in presentation. The decisions at the end of the page settle the choices it lays out."
+msgstr "状态：设计说明，写于 rille 0.0.2 之后，并经维护者评审（决定见页末）；本页内容尚未实现。它回应维护者在 [discussion 14](https://github.com/Luna-Flow/rille/discussions/14) 中评论的第 2 优先项：把决策的结构与它在调用上下文中的出现分开，在各调用处之间共享结构而不丢失属于每次调用的内容，并且只在呈现中进行过滤（例如过滤访问器）。页末的决定确定了本页列出的各项选择。"
 
-#: manual/design/identity.md:14
+#: manual/design/identity.md:15
 msgid "When `Binary::sub_ctx` is drawn at depth 1 (floating `a3e2f0b2`), it calls `Binary::add_ctx` twice, and the graph expands `add_ctx` at both calls: 39 tests, but only 30 distinct places in the source; 9 places appear twice. The reader of round 2b could not see that T24 to T31 (the call at line 939) and T32 to T39 (the call at line 941) are the same tests. Deduplicating the graph would hide that the two calls are different: they pass different arguments, so they can reach different branches and cost differently. The graph must keep both occurrences; the reader must be told that they share their structure."
-msgstr ""
+msgstr "以深度 1 绘制 `Binary::sub_ctx` 时（floating `a3e2f0b2`），它两次调用 `Binary::add_ctx`，图在这两个调用处都展开 `add_ctx`：共 39 个判定，但源代码中只有 30 个不同的位置；其中 9 个位置出现了两次。第 2b 轮的读者无法看出 T24 到 T31（第 939 行的调用）和 T32 到 T39（第 941 行的调用）是相同的判定。对图去重会掩盖这两次调用的不同之处：它们传入不同的实参，因此可能到达不同的分支，开销也可能不同。图必须保留两次出现；同时必须告诉读者它们共享结构。"
 
-#: manual/design/identity.md:23
+#: manual/design/identity.md:24
 msgid "The two names that exist today"
-msgstr ""
+msgstr "现有的两个名称"
 
-#: manual/design/identity.md:25
+#: manual/design/identity.md:26
 msgid "Every node already has two names (see the [graph design](graph.md)):"
-msgstr ""
+msgstr "每个节点都已经有两个名称（见 [graph 设计](graph.md)）："
 
-#: manual/design/identity.md:27
+#: manual/design/identity.md:28
 msgid "Same for"
-msgstr ""
+msgstr "对谁相同"
 
-#: manual/design/identity.md:29
+#: manual/design/identity.md:30
 msgid "the function and the path of edges from its body to the node"
-msgstr ""
+msgstr "函数，以及从其函数体到该节点的边路径"
 
-#: manual/design/identity.md:29
+#: manual/design/identity.md:30
 msgid "every occurrence of that place of the source, in any graph, from any caller"
-msgstr ""
+msgstr "源代码中该位置的每一次出现，不论在哪个图中、来自哪个调用者"
 
-#: manual/design/identity.md:30
+#: manual/design/identity.md:31
 msgid "the path of edges from the root of the graph"
-msgstr ""
+msgstr "从图的根出发的边路径"
 
-#: manual/design/identity.md:30
+#: manual/design/identity.md:31
 msgid "one occurrence: this place reached through this chain of calls"
-msgstr ""
+msgstr "一次出现：经由这一条调用链到达的这个位置"
 
-#: manual/design/identity.md:32
+#: manual/design/identity.md:33
 msgid "`site` is the structural identity of a decision in its function; `id` is its occurrence in a calling context, since the path from the root passes through every call that led to it. In the `sub_ctx` example the two expansions of `add_ctx` have the same 8 test sites and 16 different ids. Nothing has to be added to the model to tell structure from occurrence; it has to be used."
-msgstr ""
+msgstr "`site` 是决策在其函数中的结构标识；`id` 是它在调用上下文中的出现，因为从根出发的路径经过了通向它的每一次调用。在 `sub_ctx` 的例子中，`add_ctx` 的两次展开有相同的 8 个判定位点和 16 个不同的 id。区分结构与出现不需要向模型添加任何东西；只需要使用它。"
 
-#: manual/design/identity.md:39
+#: manual/design/identity.md:40
 msgid "What is per call today, and what is per site"
-msgstr ""
+msgstr "现在哪些按调用区分，哪些按位点区分"
 
-#: manual/design/identity.md:41
+#: manual/design/identity.md:42
 msgid "Per site (the same at every occurrence): the kind and its text (condition, pattern, callee as written), the span, the edges to the children by kind."
-msgstr ""
+msgstr "按位点（在每次出现中都相同）：种类及其文本（条件、模式、按书写形式的被调用者）、跨度、按种类区分的通向子节点的边。"
 
-#: manual/design/identity.md:44
+#: manual/design/identity.md:45
 msgid "Per occurrence (can differ between two expansions of the same function):"
-msgstr ""
-
-#: manual/design/identity.md:46
-msgid "the `id`, and with it the test number of the human formats;"
-msgstr ""
+msgstr "按出现（同一函数的两次展开之间可能不同）："
 
 #: manual/design/identity.md:47
+msgid "the `id`, and with it the test number of the human formats;"
+msgstr "`id`，以及随之而来的人类可读格式中的判定编号；"
+
+#: manual/design/identity.md:48
 msgid "the resolution of a call inside the callee: `expanded` at one occurrence can be `depth_limit` at another (the depth left differs) or `back_edge` (the call stack differs);"
-msgstr ""
+msgstr "被调用函数内部某个调用的解析结果：在一次出现中为 `expanded`，在另一次出现中可能为 `depth_limit`（剩余深度不同）或 `back_edge`（调用栈不同）；"
 
-#: manual/design/identity.md:50
+#: manual/design/identity.md:51
 msgid "hence the subtree below such a call: present at one occurrence, absent at the other;"
-msgstr ""
+msgstr "因此还有这种调用之下的子树：在一次出现中存在，在另一次出现中不存在；"
 
-#: manual/design/identity.md:52
+#: manual/design/identity.md:53
 msgid "the call that leads to the occurrence: its own site and span. Its arguments are not data of the call node today: only the calls inside them appear, as steps before the call; an argument's text is not recorded."
-msgstr ""
+msgstr "通向该出现的调用：它自己的位点和跨度。它的实参目前不是调用节点的数据：只有实参中的调用会出现，作为调用之前的步骤；实参的文本不被记录。"
 
-#: manual/design/identity.md:57
+#: manual/design/identity.md:58
 msgid "What rille does not know today and later stages would attach:"
-msgstr ""
+msgstr "rille 目前不知道、而后续阶段会附加的信息："
 
-#: manual/design/identity.md:59
+#: manual/design/identity.md:60
 msgid "Information"
-msgstr ""
+msgstr "信息"
 
-#: manual/design/identity.md:59
+#: manual/design/identity.md:60
 msgid "Attached to"
-msgstr ""
+msgstr "附加于"
 
-#: manual/design/identity.md:59
+#: manual/design/identity.md:60
 msgid "Why"
-msgstr ""
+msgstr "原因"
 
-#: manual/design/identity.md:61
+#: manual/design/identity.md:62
 msgid "instruction cost of a node"
-msgstr ""
+msgstr "节点的指令开销"
 
-#: manual/design/identity.md:61
+#: manual/design/identity.md:62
 msgid "the code of a place is the same at every call"
-msgstr ""
+msgstr "一个位置的代码在每次调用中都相同"
 
-#: manual/design/identity.md:62
+#: manual/design/identity.md:63
 msgid "observed counts, which arms were taken (coverage)"
-msgstr ""
+msgstr "观测到的次数，以及走过了哪些分支（覆盖率）"
 
-#: manual/design/identity.md:62
+#: manual/design/identity.md:63
 msgid "`id`, aggregated to `site` on demand"
-msgstr ""
+msgstr "`id`，按需聚合到 `site`"
 
-#: manual/design/identity.md:62
+#: manual/design/identity.md:63
 msgid "depends on the arguments of the call that led there"
-msgstr ""
+msgstr "取决于通向该处的调用的实参"
 
-#: manual/design/identity.md:63
-msgid "partition table of a call: input class to the path taken, with its evidence class (statically possible, dynamically observed, proven unreachable, unobserved and unknown)"
-msgstr ""
+#: manual/design/identity.md:64
+msgid "partition table of a function: input class to the path taken, with its evidence class (statically possible, dynamically observed, proven unreachable, unobserved and unknown)"
+msgstr "函数的划分表：从输入类别到所走的路径，附带其证据类别（静态可能、动态观测到、已证明不可达、未观测且未知）"
 
-#: manual/design/identity.md:63
-msgid "`id` of the call"
-msgstr ""
+#: manual/design/identity.md:64
+msgid "`site` of the function's entry, under no constraint"
+msgstr "函数入口的 `site`，不带约束"
 
-#: manual/design/identity.md:63
+#: manual/design/identity.md:64
+msgid "the unit of a table is the function"
+msgstr "表的单位是函数"
+
+#: manual/design/identity.md:65
+msgid "partition table of a call"
+msgstr "调用的划分表"
+
+#: manual/design/identity.md:65
+msgid "`id` of the call, derived from the function's table under that call's constraints"
+msgstr "调用的 `id`，在该调用的约束下由函数的表导出"
+
+#: manual/design/identity.md:65
 msgid "each call has its own argument constraints"
-msgstr ""
+msgstr "每个调用有自己的实参约束"
 
-#: manual/design/identity.md:64
+#: manual/design/identity.md:66
 msgid "a proof that a branch is unreachable"
-msgstr ""
+msgstr "分支不可达的证明"
 
-#: manual/design/identity.md:64
+#: manual/design/identity.md:66
 msgid "`site` when it holds for every caller, `id` when it holds under one call's constraints"
-msgstr ""
+msgstr "对每个调用者都成立时为 `site`，在某一调用的约束下成立时为 `id`"
 
-#: manual/design/identity.md:64
+#: manual/design/identity.md:66
 msgid "the evidence states its scope"
-msgstr ""
-
-#: manual/design/identity.md:65
-msgid "cost of a path through a call"
-msgstr ""
-
-#: manual/design/identity.md:65
-msgid "the path depends on the call"
-msgstr ""
+msgstr "证据说明其适用范围"
 
 #: manual/design/identity.md:67
-msgid "The rule: what follows from the text of the function attaches to the site; what depends on how the function was reached attaches to the id. An aggregation over ids of the same site is computed by the consumer, never stored instead of the per-id values."
-msgstr ""
+msgid "cost of a path through a call"
+msgstr "经过某个调用的路径的开销"
 
-#: manual/design/identity.md:72
-msgid "A \"same as\" view in the presentation layer"
-msgstr ""
+#: manual/design/identity.md:67
+msgid "the path depends on the call"
+msgstr "路径取决于调用"
+
+#: manual/design/identity.md:69
+msgid "The rule: what follows from the text of the function attaches to the site; what depends on how the function was reached attaches to the id. An aggregation over ids of the same site is computed by the consumer, never stored instead of the per-id values."
+msgstr "规则：由函数文本得出的内容附加在位点上；取决于函数如何被到达的内容附加在 id 上。对同一位点的各个 id 进行的聚合由使用方计算，绝不代替按 id 的值而被存储。"
 
 #: manual/design/identity.md:74
+msgid "A \"same as\" view in the presentation layer"
+msgstr "呈现层中的“同上”视图"
+
+#: manual/design/identity.md:76
 msgid "The graph stays as it is: every expansion complete, every node with its id. The renderers gain a view that marks repeats:"
-msgstr ""
+msgstr "图保持原样：每次展开都是完整的，每个节点都有其 id。渲染器增加一种标出重复的视图："
 
-#: manual/design/identity.md:77
-msgid "Two expansions of the same function are *the same* when their subtrees have the same sequence of sites and the same resolutions. Then the later one is printed as a reference:"
-msgstr ""
-
-#: manual/design/identity.md:85
-msgid "and, with an option, either folded to that one line or printed in full with the reference as a comment."
-msgstr ""
+#: manual/design/identity.md:79
+msgid "Two expansions of the same function are *the same* when their subtrees have the same sequence of sites and the same resolutions, nothing less. The later one is marked with a reference to the first:"
+msgstr "同一函数的两次展开当且仅当其子树有相同的位点序列和相同的解析结果时才是*相同的*，不能放宽。后一次展开被标上指向第一次展开的引用："
 
 #: manual/design/identity.md:87
-msgid "When the subtrees differ only because a call inside is `depth_limit` or `back_edge` at one occurrence, the view says so (`same as T24-T31 up to depth`) instead of claiming they are equal."
-msgstr ""
+msgid "By default every expansion is still listed in full, with the reference as a comment; an option folds a repeat to its reference line."
+msgstr "默认情况下，每次展开仍会完整列出，引用作为注释；一个选项会把重复折叠为其引用行。"
 
-#: manual/design/identity.md:90
-msgid "The JSON form does not change: a consumer finds repeats by grouping nodes by `site` under call nodes of the same target. If a consumer needs it, a field on the call node (`same_as: <id of the first expansion>`) is a candidate for a later schema, computed from the graph and never replacing the subtree."
-msgstr ""
+#: manual/design/identity.md:89
+msgid "When the subtrees differ, even only because a call inside is `depth_limit` or `back_edge` at one occurrence, they are not the same and carry no reference."
+msgstr "当子树不同时，即使只是因为其中某个调用在一次出现中为 `depth_limit` 或 `back_edge`，它们也不相同，不带引用。"
 
-#: manual/design/identity.md:96
+#: manual/design/identity.md:92
+msgid "The JSON form does not change: a consumer finds repeats by grouping nodes by `site` under call nodes of the same target. A field on the call node (`same_as: <id of the first expansion>`) is added only when a consumer needs it, computed from the graph and never replacing the subtree."
+msgstr "JSON 形式不变：使用方通过在目标相同的调用节点之下按 `site` 对节点分组来找出重复。调用节点上的字段（`same_as: <id of the first expansion>`）只在使用方需要时才添加，由图计算得出，且绝不取代子树。"
+
+#: manual/design/identity.md:97
 msgid "Where filtering belongs"
-msgstr ""
+msgstr "过滤应在哪里进行"
 
-#: manual/design/identity.md:98
-msgid "Filtering is presentation: the graph keeps every node, because a decision that is noise for one review (`Binary::class`, one `match self.0`) is still a decision for performance work or semantic reasoning. A renderer may hide nodes and must say what it hid, for example a closing line `hidden: 6 tests in Binary::class, Binary::negative (--hide)`. Ways to choose what to hide, from the most explicit:"
-msgstr ""
+#: manual/design/identity.md:99
+msgid "Filtering is presentation: the graph keeps every node, because a decision that is noise for one review (`Binary::class`, one `match self.0`) is still a decision for performance work or semantic reasoning. A renderer may hide nodes and must say what it hid, for example a closing line `hidden: 6 tests in Binary::class, Binary::negative (--hide)`. What to hide is an explicit list of function names that the consumer gives, on the command line (`--hide Binary::class,Binary::negative`) or in a file, so that the reader can cite exactly what was hidden. Two other ways were considered: a pattern over names (`Binary::is_*`), and a kind decided from the structure (for example \"a function whose body is one `match` on `self` with no calls\", an accessor of a representation). The list is enough for the cases round 2b met; the kind is the most convenient and the easiest to get wrong. rille has no such kind; if one is ever added, its definition lives in the consuming project's file, not in rille. A hidden function's tests keep their numbers (the numbering is the one of the full graph), so a list with hidden rows can still be compared with a full one."
+msgstr "过滤属于呈现：图保留每个节点，因为对某一次评审来说是噪声的决策（`Binary::class`、一个 `match self.0`）对性能工作或语义推理来说仍是决策。渲染器可以隐藏节点，但必须说明隐藏了什么，例如结尾一行 `hidden: 6 tests in Binary::class, Binary::negative (--hide)`。要隐藏什么，是使用方在命令行上（`--hide Binary::class,Binary::negative`）或在文件中给出的一份显式的函数名列表，这样读者可以准确引用被隐藏的内容。另外考虑过两种方式：名称上的模式（`Binary::is_*`），以及由结构判定的种类（例如“函数体是对 `self` 的单个 `match` 且不含调用的函数”，即某种表示的访问器）。列表足以应付第 2b 轮遇到的情况；种类最方便，也最容易出错。rille 没有这样的种类；如果将来添加，其定义放在使用方项目的文件中，而不在 rille 中。被隐藏函数的判定保留其编号（编号是完整图的编号），因此含隐藏行的列表仍可与完整列表比较。"
 
-#: manual/design/identity.md:105
-msgid "a list of functions (`--hide Binary::class,Binary::negative`), which the reader writes and can cite;"
-msgstr ""
-
-#: manual/design/identity.md:107
-msgid "a pattern over function names (`--hide 'Binary::is_*'`);"
-msgstr ""
-
-#: manual/design/identity.md:108
-msgid "a kind, decided from the structure: for example \"a function whose body is one `match` on `self` with no calls\", an accessor of a representation."
-msgstr ""
-
-#: manual/design/identity.md:112
-msgid "The list is enough for the cases round 2b met and states exactly what was hidden; the kind is the most convenient and the easiest to get wrong. A hidden function's tests keep their numbers (the numbering is the one of the full graph), so a list with hidden rows can still be compared with a full one."
-msgstr ""
+#: manual/design/identity.md:119
+msgid "No deduplication or filtering in the graph or its JSON form."
+msgstr "不在图或其 JSON 形式中去重或过滤。"
 
 #: manual/design/identity.md:120
-msgid "No deduplication or filtering in the graph or its JSON form."
-msgstr ""
-
-#: manual/design/identity.md:121
 msgid "No new identity: `site` and `id` are the two names; a third one (for example the id of the call that an occurrence belongs to) is derived, not stored."
-msgstr ""
+msgstr "没有新的标识：`site` 和 `id` 就是这两个名称；第三个名称（例如一次出现所属的调用的 id）是导出的，不被存储。"
 
-#: manual/design/identity.md:124
+#: manual/design/identity.md:123
 msgid "Partition tables, coverage and costs are later stages; this note only says which of the two names they attach to."
-msgstr ""
+msgstr "划分表、覆盖率和开销属于后续阶段；本说明只说明它们附加在两个名称中的哪一个上。"
 
-#: manual/design/identity.md:127
-msgid "Open questions for the maintainer"
-msgstr ""
+#: manual/design/identity.md:126
+msgid "Decisions (maintainer, 2026-12-02)"
+msgstr "决定（维护者，2026-12-02）"
 
-#: manual/design/identity.md:129
-msgid "Should \"same\" require equal resolutions inside the subtree (the strict form above), or is \"same sites\" enough, with the differences listed?"
-msgstr ""
+#: manual/design/identity.md:128
+msgid "\"Same\" is the strict form: equal sites and equal resolutions inside the subtree. A repeated expansion that differs in any of them is not the same; the view does not mark it."
+msgstr "“相同”采用严格形式：子树内位点相同且解析结果相同。在其中任何一项上不同的重复展开都不是相同的；视图不标出它。"
 
 #: manual/design/identity.md:131
-msgid "Is folding (one line per repeated expansion) the default of `--format tests`, or an option with the full list as default?"
-msgstr ""
+msgid "`--format tests` lists every expansion by default; folding a repeat to its reference line is an option."
+msgstr "`--format tests` 默认列出每次展开；把重复折叠为其引用行是一个选项。"
 
 #: manual/design/identity.md:133
-msgid "Hiding: start with an explicit list only, or also a structural kind such as \"accessor\"? If a kind, should its definition be a fixed rule of rille or a file of the consuming project?"
-msgstr ""
-
-#: manual/design/identity.md:136
-msgid "Should the JSON form carry `same_as` on call nodes now, or only when a consumer needs it?"
-msgstr ""
+msgid "Hiding is by an explicit list only: function names that the consumer gives on the command line or in a file. There is no structural \"accessor\" kind now; if one is ever added, its definition lives in the consuming project's file, not in rille. Hiding is presentation only; the graph keeps every node."
+msgstr "隐藏只通过显式列表进行：使用方在命令行上或在文件中给出的函数名。目前没有结构上的“访问器”种类；如果将来添加，其定义放在使用方项目的文件中，而不在 rille 中。隐藏只属于呈现；图保留每个节点。"
 
 #: manual/design/identity.md:138
-msgid "For partition tables: is the unit the call (`id` of a call node, the table of its callee under that call's arguments) or the function entry (`site` of the function, the table under no constraint), with call tables derived from it?"
-msgstr ""
+msgid "`same_as` is not added to the JSON form until a consumer needs it."
+msgstr "在使用方需要之前，不向 JSON 形式添加 `same_as`。"
+
+#: manual/design/identity.md:139
+msgid "The unit of a partition table is the function entry (`site`, under no constraint); the table of a call is derived from it under that call's constraints."
+msgstr "划分表的单位是函数入口（`site`，不带约束）；调用的表在该调用的约束下由它导出。"
 
 #: manual/design/render.md:1
 msgid "render design"
@@ -1532,10 +1526,8 @@ msgid "[design](design/cmd/rille.md)"
 msgstr "[设计](design/cmd/rille.md)"
 
 #: manual/index.md:70
-#, fuzzy
-#| msgid "Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
 msgid "Design note under review: [structural identity and invocation context](design/identity.md) (sites and ids, filtering in presentation). Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
-msgstr "指南：[与手绘图的对照验证](verification.md)，即 v0 在 floating 的两个决策图上的验收，在分支守卫成为判定时重新运行。"
+msgstr "评审中的设计说明：[结构标识与调用上下文](design/identity.md)（位点与 id、在呈现中过滤）。指南：[与手绘图的对照验证](verification.md)，即 v0 在 floating 的两个决策图上的验收，在分支守卫成为判定时重新运行。"
 
 #: manual/index.md:76
 msgid "Exported items"
@@ -1550,10 +1542,8 @@ msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr "在程序中读取图：阅读 [graph 教程](tutorial/graph.md)。"
 
 #: manual/index.md:95
-#, fuzzy
-#| msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md)."
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md); for the proposed use of sites and ids across call sites (under review): the [identity note](design/identity.md)."
-msgstr "了解 id 如何生成以及哪些不变量成立：阅读 [graph 设计](design/graph.md)。"
+msgstr "了解 id 如何生成以及哪些不变量成立：阅读 [graph 设计](design/graph.md)；关于在各调用处之间使用位点和 id 的提议（评审中）：阅读[标识说明](design/identity.md)。"
 
 #: manual/index.md:99
 msgid "To draw a function in a program: the [walk tutorial](tutorial/walk.md)."

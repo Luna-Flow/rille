@@ -1,13 +1,14 @@
 # Structural identity and invocation context
 
-Status: design note for review, written after rille 0.0.2; nothing on this
-page is implemented. It
+Status: design note, written after rille 0.0.2 and reviewed by the
+maintainer (decisions at the end); nothing on this page is implemented
+yet. It
 answers priority 2 of the maintainer's comment on
 [discussion 14](https://github.com/Luna-Flow/rille/discussions/14): keep the
 structure of a decision apart from its occurrence in a calling context,
 share the structure across call sites without losing what belongs to each
-call, and filter (accessors, for example) only in presentation. No code of
-this priority is written before the note is reviewed.
+call, and filter (accessors, for example) only in presentation. The
+decisions at the end of the page settle the choices it lays out.
 
 ## Design goal
 
@@ -60,7 +61,8 @@ What rille does not know today and later stages would attach:
 | --- | --- | --- |
 | instruction cost of a node | `site` | the code of a place is the same at every call |
 | observed counts, which arms were taken (coverage) | `id`, aggregated to `site` on demand | depends on the arguments of the call that led there |
-| partition table of a call: input class to the path taken, with its evidence class (statically possible, dynamically observed, proven unreachable, unobserved and unknown) | `id` of the call | each call has its own argument constraints |
+| partition table of a function: input class to the path taken, with its evidence class (statically possible, dynamically observed, proven unreachable, unobserved and unknown) | `site` of the function's entry, under no constraint | the unit of a table is the function |
+| partition table of a call | `id` of the call, derived from the function's table under that call's constraints | each call has its own argument constraints |
 | a proof that a branch is unreachable | `site` when it holds for every caller, `id` when it holds under one call's constraints | the evidence states its scope |
 | cost of a path through a call | `id` | the path depends on the call |
 
@@ -75,23 +77,22 @@ The graph stays as it is: every expansion complete, every node with its
 id. The renderers gain a view that marks repeats:
 
 - Two expansions of the same function are *the same* when their subtrees
-  have the same sequence of sites and the same resolutions. Then the later
-  one is printed as a reference:
+  have the same sequence of sites and the same resolutions, nothing less.
+  The later one is marked with a reference to the first:
 
   ```text
   T32-T39	same as T24-T31	Binary::add_ctx	call at src/binary/context_arithmetic.mbt:941
   ```
 
-  and, with an option, either folded to that one line or printed in full
-  with the reference as a comment.
-- When the subtrees differ only because a call inside is `depth_limit` or
-  `back_edge` at one occurrence, the view says so (`same as T24-T31 up to
-  depth`) instead of claiming they are equal.
+  By default every expansion is still listed in full, with the reference
+  as a comment; an option folds a repeat to its reference line.
+- When the subtrees differ, even only because a call inside is
+  `depth_limit` or `back_edge` at one occurrence, they are not the same and
+  carry no reference.
 - The JSON form does not change: a consumer finds repeats by grouping nodes
-  by `site` under call nodes of the same target. If a consumer needs it, a
-  field on the call node (`same_as: <id of the first expansion>`) is a
-  candidate for a later schema, computed from the graph and never replacing
-  the subtree.
+  by `site` under call nodes of the same target. A field on the call node
+  (`same_as: <id of the first expansion>`) is added only when a consumer
+  needs it, computed from the graph and never replacing the subtree.
 
 ## Where filtering belongs
 
@@ -99,19 +100,17 @@ Filtering is presentation: the graph keeps every node, because a decision
 that is noise for one review (`Binary::class`, one `match self.0`) is still
 a decision for performance work or semantic reasoning. A renderer may hide
 nodes and must say what it hid, for example a closing line `hidden: 6
-tests in Binary::class, Binary::negative (--hide)`. Ways to choose what to
-hide, from the most explicit:
-
-1. a list of functions (`--hide Binary::class,Binary::negative`), which the
-   reader writes and can cite;
-2. a pattern over function names (`--hide 'Binary::is_*'`);
-3. a kind, decided from the structure: for example "a function whose body
-   is one `match` on `self` with no calls", an accessor of a
-   representation.
-
-The list is enough for the cases round 2b met and states exactly what was
-hidden; the kind is the most convenient and the easiest to get wrong. A
-hidden function's tests keep their numbers (the numbering is the one of the
+tests in Binary::class, Binary::negative (--hide)`. What to hide is an
+explicit list of function names that the consumer gives, on the command
+line (`--hide Binary::class,Binary::negative`) or in a file, so that the
+reader can cite exactly what was hidden. Two other ways were considered:
+a pattern over names (`Binary::is_*`), and a kind decided from the
+structure (for example "a function whose body is one `match` on `self` with
+no calls", an accessor of a representation). The list is enough for the
+cases round 2b met; the kind is the most convenient and the easiest to get
+wrong. rille has no such kind; if one is ever added, its definition lives
+in the consuming project's file, not in rille. A hidden function's tests
+keep their numbers (the numbering is the one of the
 full graph), so a list with hidden rows can still be compared with a full
 one.
 
@@ -124,18 +123,19 @@ one.
 - Partition tables, coverage and costs are later stages; this note only
   says which of the two names they attach to.
 
-## Open questions for the maintainer
+## Decisions (maintainer, 2026-12-02)
 
-1. Should "same" require equal resolutions inside the subtree (the strict
-   form above), or is "same sites" enough, with the differences listed?
-2. Is folding (one line per repeated expansion) the default of `--format
-   tests`, or an option with the full list as default?
-3. Hiding: start with an explicit list only, or also a structural kind such
-   as "accessor"? If a kind, should its definition be a fixed rule of rille
-   or a file of the consuming project?
-4. Should the JSON form carry `same_as` on call nodes now, or only when a
-   consumer needs it?
-5. For partition tables: is the unit the call (`id` of a call node, the
-   table of its callee under that call's arguments) or the function entry
-   (`site` of the function, the table under no constraint), with call
-   tables derived from it?
+1. "Same" is the strict form: equal sites and equal resolutions inside the
+   subtree. A repeated expansion that differs in any of them is not the
+   same; the view does not mark it.
+2. `--format tests` lists every expansion by default; folding a repeat to
+   its reference line is an option.
+3. Hiding is by an explicit list only: function names that the consumer
+   gives on the command line or in a file. There is no structural
+   "accessor" kind now; if one is ever added, its definition lives in the
+   consuming project's file, not in rille. Hiding is presentation only;
+   the graph keeps every node.
+4. `same_as` is not added to the JSON form until a consumer needs it.
+5. The unit of a partition table is the function entry (`site`, under no
+   constraint); the table of a call is derived from it under that call's
+   constraints.
