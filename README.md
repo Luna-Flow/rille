@@ -44,7 +44,9 @@ rille parse <dir>...
 rille help
 ```
 
-Run it from a checkout with `moon run src/cmd/rille -- <arguments>`.
+Run it from a checkout with `moon run --target native src/cmd/rille -- <arguments>`
+(the executable reads files and is built for the native target only; `moon run`
+without `--target` builds for wasm).
 
 ## Roadmap
 

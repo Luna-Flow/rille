@@ -46,12 +46,24 @@ A resolved call is expanded when the callee is not already on the path from
 the root (otherwise `BackEdge`) and the depth allows (otherwise
 `DepthLimit`). An `extern` callee is `Unresolved(ExternStub)`.
 
+### One decision per predicate
+
+The walk makes each decision once on a path, the property rille's graphs
+are read for. rille's own graphs show it: drawn with `--depth 0`, none of
+the 83 functions of the core packages tests the same condition text twice,
+and a reading of the graphs of `Walker::walk_call`, `Walker::call` and
+`Resolver::type_home` finds no value tested twice under different texts
+(each was restructured to that end: the callee is matched once and an exit
+is decided only for a name with no definition; a call's body is matched
+once and handed to `walk_body`; a type's alias is matched once).
+
 ### Tested by mutation
 
-Seven mutations of the walk were each killed by a test: dropping arm
+Eight mutations of the walk were each killed by a test: dropping arm
 guards, skipping `else` branches, dropping the continuation after `guard`,
 ignoring the path (no back edges), the depth limit off by one, walking
-arguments after the call, and dropping the unknown-target mark.
+arguments after the call, dropping the unknown-target mark, and taking
+`abort`, `panic` or `fail` for an exit when the package defines it.
 
 ## Boundaries
 

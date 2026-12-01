@@ -64,8 +64,8 @@ msgstr ""
 #: manual/api/cmd/rille.md:48
 #: manual/api/config.md:100
 #: manual/api/graph.md:312
-#: manual/api/render.md:110
-#: manual/api/resolve.md:131
+#: manual/api/render.md:101
+#: manual/api/resolve.md:129
 #: manual/api/source.md:64
 #: manual/api/syntax.md:206
 #: manual/api/walk.md:62
@@ -238,19 +238,15 @@ msgstr ""
 msgid "The tests only, one per line, tab-separated: number, kind, `file:line`, text, and the function the test is in. It is the list a hand-drawn table of tests gives, and what the oracle comparison reads."
 msgstr ""
 
-#: manual/api/render.md:84
-msgid "Source text on one line: runs of white space become one space, and the text is cut after `limit` characters (default 80) with `...`."
-msgstr ""
-
-#: manual/api/render.md:87
+#: manual/api/render.md:78
 msgid "Diagrams"
 msgstr ""
 
-#: manual/api/render.md:95
+#: manual/api/render.md:86
 msgid "A Mermaid `flowchart TD`. Nodes are `n0`, `n1`, ... in pre-order; tests are rhombi, exits stadiums, function bodies rounded boxes, other nodes boxes; edges are labelled with their kind. `\"`, `<`, `>` and `#` in labels are written as Mermaid entities."
 msgstr ""
 
-#: manual/api/render.md:106
+#: manual/api/render.md:97
 msgid "A Graphviz `digraph`. Nodes are `n0`, `n1`, ... in pre-order; tests are diamonds, exits ellipses, function bodies rounded boxes and unresolved calls dashed boxes; edges are labelled with their kind."
 msgstr ""
 
@@ -282,11 +278,11 @@ msgstr ""
 msgid "`function(home~, name~)` finds `name` (or `Type::name`) as written in the package `home`: a definition of that package, else a value brought in by `using`. `qualified(home~, package_alias~, name~)` finds `@package_alias.name`. `type_method(type, method_name~)` finds `T::name` in the package that defines the written type `T`, inherent methods before `impl ... for T with name`. The errors are `NoDefinition`, `Ambiguous` (two or more definitions), `NotImported`, `OutsideModule` and, for `type_method`, `MissingMethod`."
 msgstr ""
 
-#: manual/api/resolve.md:82
-msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted: the candidates for a method call whose receiver type is not written. `defines(home~, name~)` tells whether the package defines or brings in `name`. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
+#: manual/api/resolve.md:81
+msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted: the candidates for a method call whose receiver type is not written. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
 msgstr ""
 
-#: manual/api/resolve.md:108
+#: manual/api/resolve.md:106
 msgid "A definition's `target` is `Unknown` when its file is one of the package's `unknown_target_files`. A `WrittenType` is a type name with the package it is written in, whose imports give its alias."
 msgstr ""
 
@@ -439,11 +435,11 @@ msgstr ""
 #: manual/design/cmd/rille.md:17
 #: manual/design/config.md:26
 #: manual/design/graph.md:65
-#: manual/design/render.md:30
+#: manual/design/render.md:36
 #: manual/design/resolve.md:49
 #: manual/design/source.md:25
 #: manual/design/syntax.md:40
-#: manual/design/walk.md:56
+#: manual/design/walk.md:68
 msgid "Boundaries"
 msgstr ""
 
@@ -641,7 +637,15 @@ msgstr ""
 msgid "Node ids are paths and long; the diagrams name nodes `n0`, `n1`, ... in pre-order, and the label carries the kind, the text and the line."
 msgstr ""
 
+#: manual/design/render.md:30
+msgid "Texts on one line"
+msgstr ""
+
 #: manual/design/render.md:32
+msgid "Labels cut source texts to one line of at most 80 characters (a private helper, `one_line`, shared by the four renderers); the JSON form keeps them in full."
+msgstr ""
+
+#: manual/design/render.md:38
 msgid "No layout of its own: Mermaid and Graphviz lay the diagrams out."
 msgstr ""
 
@@ -882,14 +886,22 @@ msgid "A resolved call is expanded when the callee is not already on the path fr
 msgstr ""
 
 #: manual/design/walk.md:49
-msgid "Tested by mutation"
+msgid "One decision per predicate"
 msgstr ""
 
 #: manual/design/walk.md:51
-msgid "Seven mutations of the walk were each killed by a test: dropping arm guards, skipping `else` branches, dropping the continuation after `guard`, ignoring the path (no back edges), the depth limit off by one, walking arguments after the call, and dropping the unknown-target mark."
+msgid "The walk makes each decision once on a path, the property rille's graphs are read for. rille's own graphs show it: drawn with `--depth 0`, none of the 83 functions of the core packages tests the same condition text twice, and a reading of the graphs of `Walker::walk_call`, `Walker::call` and `Resolver::type_home` finds no value tested twice under different texts (each was restructured to that end: the callee is matched once and an exit is decided only for a name with no definition; a call's body is matched once and handed to `walk_body`; a type's alias is matched once)."
 msgstr ""
 
-#: manual/design/walk.md:58
+#: manual/design/walk.md:60
+msgid "Tested by mutation"
+msgstr ""
+
+#: manual/design/walk.md:62
+msgid "Eight mutations of the walk were each killed by a test: dropping arm guards, skipping `else` branches, dropping the continuation after `guard`, ignoring the path (no back edges), the depth limit off by one, walking arguments after the call, dropping the unknown-target mark, and taking `abort`, `panic` or `fail` for an exit when the package defines it."
+msgstr ""
+
+#: manual/design/walk.md:70
 msgid "The walk reads syntax only; what `resolve` cannot resolve stays a call node with its reason."
 msgstr ""
 

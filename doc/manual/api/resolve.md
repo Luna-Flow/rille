@@ -70,20 +70,18 @@ written type `T`, inherent methods before `impl ... for T with name`. The
 errors are `NoDefinition`, `Ambiguous` (two or more definitions),
 `NotImported`, `OutsideModule` and, for `type_method`, `MissingMethod`.
 
-### `Resolver::field_type`, `Resolver::methods_named`, `Resolver::defines`, `Resolver::file_target`
+### `Resolver::field_type`, `Resolver::methods_named`, `Resolver::file_target`
 
 ```mbti
 pub fn Resolver::field_type(Self, WrittenType, field~ : String) -> WrittenType?
 pub fn Resolver::methods_named(Self, home~ : String, method_name~ : String) -> Array[@graph.FnKey]
-pub fn Resolver::defines(Self, home~ : String, name~ : String) -> Bool
 pub fn Resolver::file_target(Self, file~ : String) -> @graph.TargetChoice
 ```
 
 `field_type` gives the written type of a field of a record type, if its
 declaration writes one. `methods_named(home~, method_name~)` lists every
 `T::method_name` of the package, sorted: the candidates for a method call
-whose receiver type is not written. `defines(home~, name~)` tells whether
-the package defines or brings in `name`. `file_target(file~)` is
+whose receiver type is not written. `file_target(file~)` is
 `Unknown(file~)` for a file of a package read so far whose target condition
 rille does not understand, else `Known`.
 
@@ -167,7 +165,6 @@ pub(all) struct PackageSource {
 pub struct Resolver {
   // private fields
 }
-pub fn Resolver::defines(Self, home~ : String, name~ : String) -> Bool
 pub fn Resolver::field_type(Self, WrittenType, field~ : String) -> WrittenType?
 pub fn Resolver::file_target(Self, file~ : String) -> @graph.TargetChoice
 pub fn Resolver::function(Self, home~ : String, name~ : String) -> Result[Definition, @graph.Unresolved]

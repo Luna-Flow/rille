@@ -242,20 +242,6 @@ pub fn Resolver::function(
 }
 
 ///|
-/// Whether `name` is defined in, or brought into, the package `home`.
-pub fn Resolver::defines(
-  self : Resolver,
-  home~ : String,
-  name~ : String,
-) -> Bool {
-  match self.index(home) {
-    Some(index) =>
-      index.lookup(name).length() > 0 || index.value_usings.contains(name)
-    None => false
-  }
-}
-
-///|
 /// `@alias.name` as written in the package `home`.
 pub fn Resolver::qualified(
   self : Resolver,
@@ -275,7 +261,8 @@ pub fn Resolver::qualified(
 }
 
 ///|
-/// The package that defines a written type, and the type's name there.
+/// The package that defines a written type, and the type's name there: the
+/// package of its alias, of a `using @p { type T }`, or its home.
 fn Resolver::type_home(
   self : Resolver,
   ty : WrittenType,
@@ -285,20 +272,16 @@ fn Resolver::type_home(
     Err(e) => return Err(e)
   }
   let (package_alias, type_name) = match ty.name.package_alias {
-    Some(a) => (Some(a), ty.name.name)
+    Some(a) => (a, ty.name.name)
     None =>
       match home.type_usings.get(ty.name.name) {
-        Some((a, original)) => (Some(a), original)
-        None => (None, ty.name.name)
+        Some(pair) => pair
+        None => return Ok((home, ty.name.name))
       }
   }
-  match package_alias {
-    None => Ok((home, type_name))
-    Some(a) =>
-      match self.imported(home, a) {
-        Ok(target) => Ok((target, type_name))
-        Err(e) => Err(e)
-      }
+  match self.imported(home, package_alias) {
+    Ok(target) => Ok((target, type_name))
+    Err(e) => Err(e)
   }
 }
 

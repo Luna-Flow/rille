@@ -4,7 +4,7 @@
 ///|
 /// Source text on one line: runs of white space become one space, and the
 /// text is cut after `limit` characters with `...`.
-pub fn one_line(text : String, limit~ : Int32 = 80) -> String {
+fn one_line(text : String, limit~ : Int32 = 80) -> String {
   let buf = StringBuilder()
   let mut pending_space = false
   let mut count = 0

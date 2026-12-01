@@ -496,3 +496,24 @@ test "calls into files of unknown target condition are marked" {
     ),
   )
 }
+
+///|
+// oracle: A (outline written by hand: the package's own `fail` is a call,
+// `abort` of core is an exit)
+test "a package's own fail is a call, not an exit" {
+  let source =
+    #|fn f() -> Unit {
+    #|  fail("x")
+    #|  abort("y")
+    #|}
+    #|fn fail(message : String) -> Unit { ignore(message) }
+  inspect(
+    draw_one(source, "f", depth=0),
+    content=(
+      #|fn @1 `f`
+      #|  body: call @2 `fail` depth-limit m::fail
+      #|  body: abort @3 `"y"`
+      #|
+    ),
+  )
+}

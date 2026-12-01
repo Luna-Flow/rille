@@ -27,6 +27,12 @@ and a box of a diagram can be matched by their number.
 Node ids are paths and long; the diagrams name nodes `n0`, `n1`, ... in
 pre-order, and the label carries the kind, the text and the line.
 
+### Texts on one line
+
+Labels cut source texts to one line of at most 80 characters (a private
+helper, `one_line`, shared by the four renderers); the JSON form keeps them
+in full.
+
 ## Boundaries
 
 No layout of its own: Mermaid and Graphviz lay the diagrams out.

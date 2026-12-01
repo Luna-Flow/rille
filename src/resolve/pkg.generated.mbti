@@ -33,7 +33,6 @@ pub(all) struct PackageSource {
 pub struct Resolver {
   // private fields
 }
-pub fn Resolver::defines(Self, home~ : String, name~ : String) -> Bool
 pub fn Resolver::field_type(Self, WrittenType, field~ : String) -> WrittenType?
 pub fn Resolver::file_target(Self, file~ : String) -> @graph.TargetChoice
 pub fn Resolver::function(Self, home~ : String, name~ : String) -> Result[Definition, @graph.Unresolved]

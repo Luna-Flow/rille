@@ -10,8 +10,6 @@ pub fn dot(@graph.Graph) -> String
 
 pub fn mermaid(@graph.Graph) -> String
 
-pub fn one_line(String, limit? : Int32) -> String
-
 pub fn test_list(@graph.Graph) -> String
 
 pub fn text_tree(@graph.Graph) -> String
