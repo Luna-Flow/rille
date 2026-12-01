@@ -29,9 +29,14 @@ pre-order, and the label carries the kind, the text and the line.
 
 ### Texts on one line
 
-Labels cut source texts to one line of at most 80 characters (a private
-helper, `one_line`, shared by the four renderers); the JSON form keeps them
-in full.
+Labels put source texts on one line and cut them at a width, by default
+`default_width` (80 characters), with `...` (a private helper, `one_line`,
+shared by the four renderers). The cut is a matter of presentation: a
+renderer takes `cut=Width(n)` for another width and `cut=Full` for none
+(`--width N`, `--no-truncate`). `Cut` is a closed type rather than an
+optional width, so that a call says which of the two it means. The JSON form is the data and is never cut;
+the conditions of `--format tests --no-truncate` are those of the JSON
+form, with runs of white space made one space.
 
 ## Boundaries
 

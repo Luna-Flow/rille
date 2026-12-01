@@ -49,75 +49,75 @@ msgstr ""
 msgid "Command line"
 msgstr ""
 
-#: manual/api/cmd/rille.md:30
-msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
+#: manual/api/cmd/rille.md:31
+msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. The human formats cut texts at 80 characters; `--width N` (N > 0) cuts at N and `--no-truncate` keeps them whole; JSON is never cut. `help` describes each format. An entry given as a bare `name` that no function has, while methods `T::name` exist, fails with status 5 and names them: `no definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
 msgstr ""
 
-#: manual/api/cmd/rille.md:35
+#: manual/api/cmd/rille.md:41
 msgid "The exit status says which kind of failure stopped a run; a failure prints `rille: <message>` first:"
 msgstr ""
 
-#: manual/api/cmd/rille.md:38
+#: manual/api/cmd/rille.md:44
 msgid "Status"
 msgstr ""
 
-#: manual/api/cmd/rille.md:38
+#: manual/api/cmd/rille.md:44
 #: manual/verification.md:29
 msgid "Meaning"
 msgstr ""
 
-#: manual/api/cmd/rille.md:40
+#: manual/api/cmd/rille.md:46
 msgid "success (also `help` and `version`)"
 msgstr ""
 
-#: manual/api/cmd/rille.md:41
+#: manual/api/cmd/rille.md:47
 msgid "a defect of rille itself"
 msgstr ""
 
-#: manual/api/cmd/rille.md:42
-msgid "usage error: unknown command or option, missing value, bad `--depth` or `--format`"
+#: manual/api/cmd/rille.md:48
+msgid "usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width`"
 msgstr ""
 
-#: manual/api/cmd/rille.md:43
+#: manual/api/cmd/rille.md:49
 msgid "a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`)"
 msgstr ""
 
-#: manual/api/cmd/rille.md:44
+#: manual/api/cmd/rille.md:50
 msgid "a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status)"
 msgstr ""
 
-#: manual/api/cmd/rille.md:45
+#: manual/api/cmd/rille.md:51
 msgid "the entry cannot be drawn: no definition, two or more, an `extern` stub"
 msgstr ""
 
-#: manual/api/cmd/rille.md:47
+#: manual/api/cmd/rille.md:53
 msgid "A package other than the entry's that cannot be read does not fail the run: calls into it stay unresolved (`outside_module`)."
 msgstr ""
 
-#: manual/api/cmd/rille.md:50
+#: manual/api/cmd/rille.md:56
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
 msgstr ""
 
-#: manual/api/cmd/rille.md:59
+#: manual/api/cmd/rille.md:65
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr ""
 
-#: manual/api/cmd/rille.md:67
+#: manual/api/cmd/rille.md:73
 msgid "Every output of `graph` names what produced it: the JSON document has a `producer` object (see [`Producer`](../graph.md#producer)), and the other formats start with one comment line (`#` in `text` and `tests`, `%%` in `mermaid`, `//` in `dot`):"
 msgstr ""
 
-#: manual/api/cmd/rille.md:76
+#: manual/api/cmd/rille.md:82
 msgid "`version` (also `--version`) prints `rille <version> (commit <hash>)`; a build from a source checkout has no commit embedded and says `commit unknown: not embedded: built from a source checkout`. The module's commit is the `HEAD` of the git checkout at the module root or above it, read from git's files; when no `.git` can be read (none, or a sandbox policy that does not allow it) the output says so instead."
 msgstr ""
 
-#: manual/api/cmd/rille.md:83
+#: manual/api/cmd/rille.md:89
 #: manual/api/config.md:101
 #: manual/api/graph.md:383
-#: manual/api/render.md:110
+#: manual/api/render.md:133
 #: manual/api/resolve.md:133
 #: manual/api/source.md:64
 #: manual/api/syntax.md:207
-#: manual/api/walk.md:63
+#: manual/api/walk.md:65
 msgid "Complete public interface"
 msgstr ""
 
@@ -295,31 +295,35 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
-#: manual/api/render.md:36
+#: manual/api/render.md:46
+msgid "Each renderer puts a source text on one line and cuts it as its `cut` says: `Width(n)` after `n` characters with `...`, `Full` not at all. A renderer's `cut` is `Width(default_width)` (80) unless given. The cut belongs to the presentation: the JSON form of [`graph`](graph.md) never cuts."
+msgstr ""
+
+#: manual/api/render.md:59
 msgid "The producer line"
 msgstr ""
 
-#: manual/api/render.md:38
+#: manual/api/render.md:61
 msgid "Each renderer takes an optional `producer`. With one, the first line of the output is a comment of the format that holds `Producer::summary` (the tool, its version and commit, the module and its commit, the package, entry, depth and target): `# ` in `text_tree` and `test_list`, `%% ` in `mermaid`, `// ` in `dot`. The rest of the output is the same as without it. The executable always passes one."
 msgstr ""
 
-#: manual/api/render.md:51
+#: manual/api/render.md:74
 msgid "One node per line, indented by depth. A child is prefixed by the kind of its edge unless that is `body`; a call says what became of it (`-> key`, `back edge to key`, `not followed (depth): key`, `local name`, `unresolved: reason`, and `[target condition of file unknown]` when marked); each line ends with the node's line, a function's with its `file:line:col`."
 msgstr ""
 
-#: manual/api/render.md:77
+#: manual/api/render.md:100
 msgid "The tests only, one per line, tab-separated: number, kind, `file:line`, text, and the function the test is in. It is the list a hand-drawn table of tests gives, and what the oracle comparison reads."
 msgstr ""
 
-#: manual/api/render.md:87
+#: manual/api/render.md:110
 msgid "Diagrams"
 msgstr ""
 
-#: manual/api/render.md:95
+#: manual/api/render.md:118
 msgid "A Mermaid `flowchart TD`. Nodes are `n0`, `n1`, ... in pre-order; tests are rhombi, exits stadiums, function bodies rounded boxes, other nodes boxes; edges are labelled with their kind. `\"`, `<`, `>` and `#` in labels are written as Mermaid entities."
 msgstr ""
 
-#: manual/api/render.md:106
+#: manual/api/render.md:129
 msgid "A Graphviz `digraph`. Nodes are `n0`, `n1`, ... in pre-order; tests are diamonds, exits ellipses, function bodies rounded boxes and unresolved calls dashed boxes; edges are labelled with their kind."
 msgstr ""
 
@@ -464,7 +468,7 @@ msgid "`draw(workspace, package_path~, entry~, depth~)` draws the function `entr
 msgstr ""
 
 #: manual/api/walk.md:59
-msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
+msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). When no function has the name, `candidates` are the package's methods of that name (`T::name`), sorted, and its text asks `did you mean `T::name`?`; none is chosen. `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
 msgstr ""
 
 #: manual/design/cmd/rille.md:1
@@ -540,7 +544,7 @@ msgstr ""
 #: manual/design/cmd/rille.md:58
 #: manual/design/config.md:26
 #: manual/design/graph.md:65
-#: manual/design/render.md:36
+#: manual/design/render.md:41
 #: manual/design/resolve.md:49
 #: manual/design/source.md:25
 #: manual/design/syntax.md:40
@@ -747,10 +751,10 @@ msgid "Texts on one line"
 msgstr ""
 
 #: manual/design/render.md:32
-msgid "Labels cut source texts to one line of at most 80 characters (a private helper, `one_line`, shared by the four renderers); the JSON form keeps them in full."
+msgid "Labels put source texts on one line and cut them at a width, by default `default_width` (80 characters), with `...` (a private helper, `one_line`, shared by the four renderers). The cut is a matter of presentation: a renderer takes `cut=Width(n)` for another width and `cut=Full` for none (`--width N`, `--no-truncate`). `Cut` is a closed type rather than an optional width, so that a call says which of the two it means. The JSON form is the data and is never cut; the conditions of `--format tests --no-truncate` are those of the JSON form, with runs of white space made one space."
 msgstr ""
 
-#: manual/design/render.md:38
+#: manual/design/render.md:43
 msgid "No layout of its own: Mermaid and Graphviz lay the diagrams out."
 msgstr ""
 
@@ -1401,7 +1405,7 @@ msgstr ""
 #: manual/tutorial/cmd/rille.md:57
 #: manual/tutorial/config.md:30
 #: manual/tutorial/graph.md:62
-#: manual/tutorial/render.md:58
+#: manual/tutorial/render.md:59
 #: manual/tutorial/resolve.md:31
 #: manual/tutorial/source.md:30
 #: manual/tutorial/syntax.md:40
@@ -1564,14 +1568,14 @@ msgid "Render in a program"
 msgstr ""
 
 #: manual/tutorial/render.md:53
-msgid "Texts are cut to one line of 80 characters in the tree and the diagrams; the JSON form has them in full."
+msgid "Texts are cut to one line of 80 characters in the list, the tree and the diagrams unless a renderer is given `cut=Full` (`--no-truncate`) or another `cut=Width(n)`; the JSON form has them in full."
 msgstr ""
 
-#: manual/tutorial/render.md:55
+#: manual/tutorial/render.md:56
 msgid "A deep graph of floating has hundreds of nodes; draw with `--depth 1` or `2`, or read `--format tests` first."
 msgstr ""
 
-#: manual/tutorial/render.md:60
+#: manual/tutorial/render.md:61
 msgid "The [design](../design/render.md) says why the renderers are separate from the model."
 msgstr ""
 

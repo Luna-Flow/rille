@@ -3,20 +3,28 @@ package "Luna-Flow/rille/render"
 
 import {
   "Luna-Flow/rille/graph",
+  "moonbitlang/core/debug",
 }
 
 // Values
-pub fn dot(@graph.Graph, producer? : @graph.Producer) -> String
+pub let default_width : Int32
 
-pub fn mermaid(@graph.Graph, producer? : @graph.Producer) -> String
+pub fn dot(@graph.Graph, producer? : @graph.Producer, cut? : Cut) -> String
 
-pub fn test_list(@graph.Graph, producer? : @graph.Producer) -> String
+pub fn mermaid(@graph.Graph, producer? : @graph.Producer, cut? : Cut) -> String
 
-pub fn text_tree(@graph.Graph, producer? : @graph.Producer) -> String
+pub fn test_list(@graph.Graph, producer? : @graph.Producer, cut? : Cut) -> String
+
+pub fn text_tree(@graph.Graph, producer? : @graph.Producer, cut? : Cut) -> String
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Cut {
+  Width(Int32)
+  Full
+}
 
 // Type aliases
 

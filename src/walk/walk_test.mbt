@@ -461,6 +461,33 @@ test "entry errors" {
 }
 
 ///|
+// oracle: A (candidates written by hand from the literal source)
+test "an unqualified entry that only methods have suggests them" {
+  let source =
+    #|struct A { x : Int }
+    #|struct B { x : Int }
+    #|fn A::add(self : A) -> Int { self.x }
+    #|fn B::add(self : B) -> Int { self.x }
+    #|fn A::div(self : A) -> Int { self.x }
+    #|fn plain() -> Unit { () }
+  let ws = workspace([("m", [("a.mbt", source)], [])])
+  inspect(
+    draw(ws, "div", 0),
+    content="error: no definition of `div` in m; did you mean `A::div`?",
+  )
+  inspect(
+    draw(ws, "add", 0),
+    content="error: no definition of `add` in m; did you mean one of `A::add`, `B::add`?",
+  )
+  // a qualified name and a name no method has get no suggestion
+  inspect(
+    draw(ws, "B::div", 0),
+    content="error: no definition of `B::div` in m",
+  )
+  inspect(draw(ws, "mul", 0), content="error: no definition of `mul` in m")
+}
+
+///|
 // oracle: A (outline written by hand from the literal source)
 test "ids: same source, same ids; an edit above a function keeps its ids" {
   let body =

@@ -27,6 +27,7 @@ fn run_graph(
   depth : Int32,
   format : Format,
   target : String,
+  cut : @render.Cut,
 ) -> String raise CliError {
   let workspace = module_workspace(module_root, package_path, target)
   let full = if package_path == "" {
@@ -35,17 +36,17 @@ fn run_graph(
     workspace.module_name + "/" + package_path
   }
   let graph = @walk.draw(workspace, package_path=full, entry~, depth~) catch {
-    Entry(reason) => raise Entry(reason.message())
+    @walk.DrawError::Entry(_, ..) as e => raise Entry("\{e}")
     ExternEntry(key) => raise Entry("\{key} is an extern stub")
     Build(e) => raise Internal("graph: \{e}")
   }
   let producer = producer(module_root)
   match format {
     Json => graph.document(producer).stringify(indent=2) + "\n"
-    Mermaid => @render.mermaid(graph, producer~)
-    Dot => @render.dot(graph, producer~)
-    Text => @render.text_tree(graph, producer~)
-    Tests => @render.test_list(graph, producer~)
+    Mermaid => @render.mermaid(graph, producer~, cut~)
+    Dot => @render.dot(graph, producer~, cut~)
+    Text => @render.text_tree(graph, producer~, cut~)
+    Tests => @render.test_list(graph, producer~, cut~)
   }
 }
 
@@ -55,8 +56,9 @@ fn run(args : ArrayView[String]) -> String raise CliError {
   match parse_args(args) {
     Ok(Help) => usage + "\n"
     Ok(Version) => version_text() + "\n"
-    Ok(Graph(module_root~, package_path~, entry~, depth~, format~, target~)) =>
-      run_graph(module_root, package_path, entry, depth, format, target)
+    Ok(
+      Graph(module_root~, package_path~, entry~, depth~, format~, target~, cut~),
+    ) => run_graph(module_root, package_path, entry, depth, format, target, cut)
     Ok(Parse(dirs~)) => run_parse(dirs) + "\n"
     Err(message) => raise Usage("\{message}\n\{usage}")
   }

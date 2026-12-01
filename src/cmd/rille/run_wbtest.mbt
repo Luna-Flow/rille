@@ -25,6 +25,12 @@ test "success and help exit 0" {
     lines[0].has_suffix("); package t/ok; entry f; depth 1; target native"),
   )
   inspect(lines[1:].join("\n"), content="T1\tif\tsrc/a.mbt:3\tx > 0\tf\n")
+  // the width of the human formats
+  let cut = status_of([
+      "graph", "--module", "testdata/cli/ok", "--entry", "f", "--format", "tests",
+      "--width", "3",
+    ]).1
+  assert_true(cut.has_suffix("\nT1\tif\tsrc/a.mbt:3\tx >...\tf\n"))
   assert_eq(status_of(["help"]).0, 0)
   assert_eq(status_of(["version"]), (0, version_text() + "\n"))
   assert_eq(status_of(["--version"]), (0, version_text() + "\n"))
@@ -94,6 +100,10 @@ test "an entry that cannot be drawn exits 5" {
   inspect(entry("nowhere"), content="5: no definition of `nowhere` in t/ok")
   inspect(entry("twice"), content="5: 2 definitions of `twice`")
   inspect(entry("stub"), content="5: t/ok::stub is an extern stub")
+  inspect(
+    entry("method"),
+    content="5: no definition of `method` in t/ok; did you mean `S::method`?",
+  )
   assert_eq(
     status_of([
       "graph", "--module", "testdata/cli/ok", "--package", "nope", "--entry", "f",

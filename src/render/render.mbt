@@ -2,9 +2,23 @@
 // and Graphviz DOT. Each is a pure function of the graph to a `String`.
 
 ///|
+/// The width at which renderers cut a text by default.
+pub let default_width : Int32 = 80
+
+///|
+/// How a renderer cuts source texts. The JSON form never cuts.
+#derive(Eq, Debug)
+pub(all) enum Cut {
+  /// Cut after this many characters, with `...`.
+  Width(Int32)
+  /// Keep every text whole.
+  Full
+}
+
+///|
 /// Source text on one line: runs of white space become one space, and the
-/// text is cut after `limit` characters with `...`.
-fn one_line(text : String, limit~ : Int32 = 80) -> String {
+/// text is cut as `cut` says.
+fn one_line(text : String, cut : Cut) -> String {
   let buf = StringBuilder()
   let mut pending_space = false
   let mut count = 0
@@ -13,7 +27,7 @@ fn one_line(text : String, limit~ : Int32 = 80) -> String {
       pending_space = count > 0
       continue
     }
-    if count >= limit {
+    if cut is Width(limit) && count >= limit {
       buf.write_string("...")
       return buf.to_string()
     }
@@ -54,28 +68,29 @@ fn test_numbers(graph : @graph.Graph) -> Map[@graph.NodeId, Int32] {
 
 ///|
 /// The text of a node's kind: condition, pattern, callee, value.
-fn kind_text(kind : @graph.NodeKind) -> String {
+fn kind_text(kind : @graph.NodeKind, cut : Cut) -> String {
   match kind {
     Function(key) => key.name
-    If(cond~) | Guard(cond~) | ArmGuard(cond~) | While(cond~) => one_line(cond)
-    Match(scrutinee~) => one_line(scrutinee)
-    Arm(pattern~) => one_line(pattern)
+    If(cond~) | Guard(cond~) | ArmGuard(cond~) | While(cond~) =>
+      one_line(cond, cut)
+    Match(scrutinee~) => one_line(scrutinee, cut)
+    Arm(pattern~) => one_line(pattern, cut)
     For(cond~) =>
       match cond {
-        Some(c) => one_line(c)
+        Some(c) => one_line(c, cut)
         None => ""
       }
     ForIn(binders~, iterable~) =>
-      "\{one_line(binders)} in \{one_line(iterable)}"
+      "\{one_line(binders, cut)} in \{one_line(iterable, cut)}"
     Return(value~) =>
       match value {
-        Some(v) => one_line(v)
+        Some(v) => one_line(v, cut)
         None => ""
       }
-    Raise(value~) => one_line(value)
-    Abort(args~) => one_line(args)
-    Call(callee~, ..) => one_line(callee)
-    Closure(text~) => one_line(text)
+    Raise(value~) => one_line(value, cut)
+    Abort(args~) => one_line(args, cut)
+    Call(callee~, ..) => one_line(callee, cut)
+    Closure(text~) => one_line(text, cut)
     Try | Panic => ""
   }
 }
@@ -99,12 +114,16 @@ fn call_note(kind : @graph.NodeKind) -> String {
 
 ///|
 /// The label of a node: test number, kind name, text.
-fn label(node : @graph.Node, numbers : Map[@graph.NodeId, Int32]) -> String {
+fn label(
+  node : @graph.Node,
+  numbers : Map[@graph.NodeId, Int32],
+  cut : Cut,
+) -> String {
   let number = match numbers.get(node.id) {
     Some(n) => "T\{n} "
     None => ""
   }
-  let text = kind_text(node.kind)
+  let text = kind_text(node.kind, cut)
   if text == "" {
     "\{number}\{node.kind.name()}"
   } else {
@@ -119,7 +138,11 @@ fn label(node : @graph.Node, numbers : Map[@graph.NodeId, Int32]) -> String {
 /// became of them; each line ends with the node's line, and a function's
 /// line with its `file:line:col`. With a producer, the first line is
 /// `# ` and the producer's summary.
-pub fn text_tree(graph : @graph.Graph, producer? : @graph.Producer) -> String {
+pub fn text_tree(
+  graph : @graph.Graph,
+  producer? : @graph.Producer,
+  cut~ : Cut = Width(default_width),
+) -> String {
   let numbers = test_numbers(graph)
   let buf = StringBuilder()
   buf.write_string(header(graph, producer, "#"))
@@ -129,7 +152,7 @@ pub fn text_tree(graph : @graph.Graph, producer? : @graph.Producer) -> String {
       Some(Body) | None => ()
       Some(e) => buf.write_string("\{e.name()}: ")
     }
-    buf.write_string(label(node, numbers))
+    buf.write_string(label(node, numbers, cut))
     let note = call_note(node.kind)
     if note != "" {
       buf.write_string("  \{note}")
@@ -151,7 +174,11 @@ pub fn text_tree(graph : @graph.Graph, producer? : @graph.Producer) -> String {
 /// `file:line`, text, and the function the test is in. This is the list a
 /// hand-drawn table of tests gives. With a producer, the first line is `# `
 /// and the producer's summary.
-pub fn test_list(graph : @graph.Graph, producer? : @graph.Producer) -> String {
+pub fn test_list(
+  graph : @graph.Graph,
+  producer? : @graph.Producer,
+  cut~ : Cut = Width(default_width),
+) -> String {
   let numbers = test_numbers(graph)
   let buf = StringBuilder()
   buf.write_string(header(graph, producer, "#"))
@@ -163,7 +190,7 @@ pub fn test_list(graph : @graph.Graph, producer? : @graph.Producer) -> String {
     match numbers.get(node.id) {
       Some(n) =>
         buf.write_string(
-          "T\{n}\t\{node.kind.name()}\t\{node.span.file}:\{node.span.start_line}\t\{one_line(kind_text(node.kind), limit=200)}\t\{owner}\n",
+          "T\{n}\t\{node.kind.name()}\t\{node.span.file}:\{node.span.start_line}\t\{kind_text(node.kind, cut)}\t\{owner}\n",
         )
       None => ()
     }
@@ -205,7 +232,11 @@ fn mermaid_escape(text : String) -> String {
 /// pre-order; tests are rhombi, exits stadiums, function bodies rounded
 /// boxes, everything else boxes; each label ends with the node's line. With
 /// a producer, the first line is the comment `%% ` and its summary.
-pub fn mermaid(graph : @graph.Graph, producer? : @graph.Producer) -> String {
+pub fn mermaid(
+  graph : @graph.Graph,
+  producer? : @graph.Producer,
+  cut~ : Cut = Width(default_width),
+) -> String {
   let numbers = test_numbers(graph)
   let names = short_names(graph)
   let buf = StringBuilder()
@@ -214,7 +245,7 @@ pub fn mermaid(graph : @graph.Graph, producer? : @graph.Producer) -> String {
   for node in graph.nodes() {
     let name = names.get(node.id).unwrap_or("")
     let text = mermaid_escape(
-      "\{label(node, numbers)} :\{node.span.start_line}",
+      "\{label(node, numbers, cut)} :\{node.span.start_line}",
     )
     let shaped = if node.kind.is_test() {
       "{\"\{text}\"}"
@@ -255,7 +286,11 @@ fn dot_escape(text : String) -> String {
 /// tests are diamonds, exits ellipses, function bodies rounded boxes, and
 /// unresolved calls dashed boxes; each label ends with the node's line. With
 /// a producer, the first line is the comment `// ` and its summary.
-pub fn dot(graph : @graph.Graph, producer? : @graph.Producer) -> String {
+pub fn dot(
+  graph : @graph.Graph,
+  producer? : @graph.Producer,
+  cut~ : Cut = Width(default_width),
+) -> String {
   let numbers = test_numbers(graph)
   let names = short_names(graph)
   let buf = StringBuilder()
@@ -265,7 +300,9 @@ pub fn dot(graph : @graph.Graph, producer? : @graph.Producer) -> String {
   )
   for node in graph.nodes() {
     let name = names.get(node.id).unwrap_or("")
-    let text = dot_escape("\{label(node, numbers)}\n:\{node.span.start_line}")
+    let text = dot_escape(
+      "\{label(node, numbers, cut)}\n:\{node.span.start_line}",
+    )
     let style = match node.kind {
       If(..)
       | Guard(..)

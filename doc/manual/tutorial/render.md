@@ -50,8 +50,9 @@ test "the tests of a hand-built graph" {
 
 ## Common pitfalls
 
-- Texts are cut to one line of 80 characters in the tree and the diagrams;
-  the JSON form has them in full.
+- Texts are cut to one line of 80 characters in the list, the tree and the
+  diagrams unless a renderer is given `cut=Full` (`--no-truncate`) or
+  another `cut=Width(n)`; the JSON form has them in full.
 - A deep graph of floating has hundreds of nodes; draw with `--depth 1` or
   `2`, or read `--format tests` first.
 

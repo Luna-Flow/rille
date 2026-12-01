@@ -33,6 +33,29 @@ fn small_graph() -> @graph.Graph raise @graph.GraphError {
 
 ## Text
 
+### `Cut`, `default_width`
+
+```mbti
+pub(all) enum Cut {
+  Width(Int)
+  Full
+}
+pub let default_width : Int
+```
+
+Each renderer puts a source text on one line and cuts it as its `cut`
+says: `Width(n)` after `n` characters with `...`, `Full` not at all. A
+renderer's `cut` is `Width(default_width)` (80) unless given. The cut
+belongs to the presentation: the JSON form of [`graph`](graph.md) never
+cuts.
+
+```moonbit
+test "cut" {
+  inspect(@render.test_list(small_graph(), cut=Width(3)), content="T1\tif\ta.mbt:2\tx >...\tf\n")
+  inspect(@render.test_list(small_graph(), cut=Full), content="T1\tif\ta.mbt:2\tx > 0\tf\n")
+}
+```
+
 ### The producer line
 
 Each renderer takes an optional `producer`. With one, the first line of the
@@ -45,7 +68,7 @@ executable always passes one.
 ### `text_tree`
 
 ```mbti
-pub fn text_tree(@graph.Graph, producer? : @graph.Producer) -> String
+pub fn text_tree(@graph.Graph, producer? : @graph.Producer, cut? : Cut) -> String
 ```
 
 One node per line, indented by depth. A child is prefixed by the kind of its
@@ -71,7 +94,7 @@ test "text tree" {
 ### `test_list`
 
 ```mbti
-pub fn test_list(@graph.Graph, producer? : @graph.Producer) -> String
+pub fn test_list(@graph.Graph, producer? : @graph.Producer, cut? : Cut) -> String
 ```
 
 The tests only, one per line, tab-separated: number, kind, `file:line`,
@@ -89,7 +112,7 @@ test "test list" {
 ### `mermaid`
 
 ```mbti
-pub fn mermaid(@graph.Graph, producer? : @graph.Producer) -> String
+pub fn mermaid(@graph.Graph, producer? : @graph.Producer, cut? : Cut) -> String
 ```
 
 A Mermaid `flowchart TD`. Nodes are `n0`, `n1`, ... in pre-order; tests are
@@ -100,7 +123,7 @@ written as Mermaid entities.
 ### `dot`
 
 ```mbti
-pub fn dot(@graph.Graph, producer? : @graph.Producer) -> String
+pub fn dot(@graph.Graph, producer? : @graph.Producer, cut? : Cut) -> String
 ```
 
 A Graphviz `digraph`. Nodes are `n0`, `n1`, ... in pre-order; tests are
@@ -116,20 +139,28 @@ package "Luna-Flow/rille/render"
 
 import {
   "Luna-Flow/rille/graph",
+  "moonbitlang/core/debug",
 }
 
 // Values
-pub fn dot(@graph.Graph, producer? : @graph.Producer) -> String
+pub let default_width : Int32
 
-pub fn mermaid(@graph.Graph, producer? : @graph.Producer) -> String
+pub fn dot(@graph.Graph, producer? : @graph.Producer, cut? : Cut) -> String
 
-pub fn test_list(@graph.Graph, producer? : @graph.Producer) -> String
+pub fn mermaid(@graph.Graph, producer? : @graph.Producer, cut? : Cut) -> String
 
-pub fn text_tree(@graph.Graph, producer? : @graph.Producer) -> String
+pub fn test_list(@graph.Graph, producer? : @graph.Producer, cut? : Cut) -> String
+
+pub fn text_tree(@graph.Graph, producer? : @graph.Producer, cut? : Cut) -> String
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Cut {
+  Width(Int32)
+  Full
+}
 
 // Type aliases
 

@@ -12,6 +12,7 @@ test "graph arguments with defaults" {
         depth=1,
         format=Json,
         target="native",
+        cut=Width(80),
       ),
     ),
   )
@@ -22,7 +23,7 @@ test "graph arguments with defaults" {
 test "graph arguments, every option" {
   let command = parse_args([
     "graph", "--module", "lib", "--package", "interval", "--entry", "Binary::pown_ctx",
-    "--depth", "3", "--format", "text", "--target", "js",
+    "--depth", "3", "--format", "text", "--target", "js", "--width", "120",
   ])
   assert_true(
     command
@@ -33,6 +34,7 @@ test "graph arguments, every option" {
         depth=3,
         format=Text,
         target="js",
+        cut=Width(120),
         ..
       ),
     ),
@@ -66,4 +68,38 @@ test "the tests format" {
     parse_args(["graph", "--module", "m", "--entry", "f", "--format", "tests"])
     is Ok(Graph(format=Tests, ..)),
   )
+}
+
+///|
+// oracle: A (hand-written expected commands)
+test "width options" {
+  assert_true(
+    parse_args([
+      "graph", "--no-truncate", "--module", "m", "--entry", "f", "--format", "tests",
+    ])
+    is Ok(Graph(cut=Full, format=Tests, ..)),
+  )
+  assert_true(
+    parse_args(["graph", "--module", "m", "--entry", "f", "--no-truncate"])
+    is Ok(Graph(cut=Full, ..)),
+  )
+  assert_true(
+    parse_args(["graph", "--module", "m", "--entry", "f", "--width", "0"])
+    is Err(_),
+  )
+  assert_true(
+    parse_args(["graph", "--module", "m", "--entry", "f", "--width", "wide"])
+    is Err(_),
+  )
+}
+
+///|
+// oracle: A (the format names are written by hand here, not taken from
+// `parse_format`)
+test "help describes every format" {
+  for name in ["json", "tests", "text", "mermaid", "dot"] {
+    assert_true(parse_format(name) is Some(_))
+    assert_true(usage.contains("\n          \{name} "))
+  }
+  assert_true(parse_format("svg") is None)
 }

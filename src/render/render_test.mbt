@@ -201,3 +201,44 @@ test "a producer is a comment on the first line" {
     "# \{summary}\n" + @render.test_list(graph),
   )
 }
+
+///|
+/// f: if <a condition of 100 characters> { return 1 }
+fn long_condition_graph() -> (@graph.Graph, String) raise @graph.GraphError {
+  let cond = "a_long_name_0 && ".repeat(5) +
+    "a_long_name_5_and_then_some_more_text_x"
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=0,
+    target="native",
+    root=@graph.FnKey::new("m", "f"),
+    span=at(1),
+  )
+  ignore(b.add(root, Body, If(cond~), at(2)))
+  (b.finish(), cond)
+}
+
+///|
+// oracle: A (cuts counted by hand: 124 characters; 4 * 17 + 12 = 80)
+test "width: cut at 80 by default, at the given width, or not at all" {
+  let (graph, cond) = long_condition_graph()
+  assert_eq(cond.length(), 124)
+  inspect(
+    @render.test_list(graph),
+    content="T1\tif\tsrc/a.mbt:2\ta_long_name_0 && a_long_name_0 && a_long_name_0 && a_long_name_0 && a_long_name_...\tf\n",
+  )
+  inspect(
+    @render.test_list(graph, cut=Width(13)),
+    content="T1\tif\tsrc/a.mbt:2\ta_long_name_0...\tf\n",
+  )
+  assert_eq(
+    @render.test_list(graph, cut=Full),
+    "T1\tif\tsrc/a.mbt:2\t\{cond}\tf\n",
+  )
+  assert_true(@render.text_tree(graph, cut=Full).contains(cond))
+  assert_true(@render.dot(graph, cut=Full).contains(cond))
+  assert_true(@render.mermaid(graph, cut=Full).contains(cond))
+  assert_false(@render.mermaid(graph).contains(cond))
+}

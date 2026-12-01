@@ -22,13 +22,19 @@ moon run src/cmd/rille -- help
 ```text
 rille graph --module <root> --package <path> --entry <name>
             [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
+            [--width N | --no-truncate]
 rille parse <dir>...
 rille version
 rille help
 ```
 
 `graph` needs `--module` and `--entry`; `--package` defaults to the root
-package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An
+package, `--depth` to 1, `--format` to `json` and `--target` to `native`.
+The human formats cut texts at 80 characters; `--width N` (N > 0) cuts at
+N and `--no-truncate` keeps them whole; JSON is never cut. `help` describes
+each format. An entry given as a bare `name` that no function has, while
+methods `T::name` exist, fails with status 5 and names them: `no
+definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`. An
 unknown command or option, a missing value or a depth that is not a natural
 number prints a message and the usage.
 
@@ -39,7 +45,7 @@ The exit status says which kind of failure stopped a run; a failure prints
 | --- | --- |
 | 0 | success (also `help` and `version`) |
 | 1 | a defect of rille itself |
-| 2 | usage error: unknown command or option, missing value, bad `--depth` or `--format` |
+| 2 | usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width` |
 | 3 | a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`) |
 | 4 | a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status) |
 | 5 | the entry cannot be drawn: no definition, two or more, an `extern` stub |
