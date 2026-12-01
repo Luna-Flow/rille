@@ -26,8 +26,18 @@ rille help
 `graph` needs `--module` and `--entry`; `--package` defaults to the root
 package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An
 unknown command or option, a missing value or a depth that is not a natural
-number prints a message and the usage. In this version the commands are
-parsed and echoed; drawing and parsing come with the next layers.
+number prints a message and the usage.
+
+`parse` reads every `.mbt` file below the directories, parses each with
+[`syntax`](../syntax.md), and prints one line per file with reports (the
+number of reports and the first one) and then the totals:
+
+```text
+FAIL b.mbt: 2 report(s); first at 2:7: unexpected token
+files 2 parsed 1 failed 1 (rate 50.0 %)
+```
+
+`graph` is parsed and echoed; drawing comes with the walker.
 
 ## Complete public interface
 

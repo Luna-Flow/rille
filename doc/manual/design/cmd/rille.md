@@ -16,4 +16,6 @@ text are private too: they are not part of any library interface.
 
 ## Boundaries
 
-The executable is built for the native target only once it reads files.
+The executable reads files through `moonbitlang/x/fs` and is built for the
+native target only (`supported_targets = "native"`), so its tests run with
+`moon test --target native`.

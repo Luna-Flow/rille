@@ -13,22 +13,22 @@ It is written in MoonBit and serves the feedback loop of
 [floating](https://github.com/Luna-Flow/floating), where route reviews start
 from decision graphs that are drawn by hand today.
 
-Status: v0 under construction. This version has the graph model and its
-JSON form; the parser layer, the walker and the renderers follow.
+Status: v0 under construction. This version has the graph model, its JSON
+form and the parser layer with `rille parse`; the walker and the renderers
+follow.
 
 ## Layers
 
 | Layer | Package | Responsibility |
 | --- | --- | --- |
 | Vocabulary | `source` | `SourceFile`, `Span` |
+| Syntax | `syntax` | the only importer of `moonbitlang/parser`; diagnostics in rille's terms |
 | Model | `graph` | node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form |
 | Edge | `cmd/rille` | arguments, files, printing |
 
-The later layers of v0 are `syntax` (the only package that imports
-`moonbitlang/parser`; it turns the parser's tree into rille's own view with
-spans), `resolve` (names to definitions, unresolved as a value), `walk`
-(syntax view to graph through `GraphBuilder`) and `render` (Mermaid, DOT and
-text). Dependencies point downward: `graph` and `syntax` depend on `source`
+The later layers of v0 are `resolve` (names to definitions, unresolved as a
+value), `walk` (syntax view to graph through `GraphBuilder`) and `render`
+(Mermaid, DOT and text). Dependencies point downward: `graph` and `syntax` depend on `source`
 only, and nothing in the core reads a file or prints.
 
 ## Command line
