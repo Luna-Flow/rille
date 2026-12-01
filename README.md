@@ -13,13 +13,14 @@ It is written in MoonBit and serves the feedback loop of
 [floating](https://github.com/Luna-Flow/floating), where route reviews start
 from decision graphs that are drawn by hand today.
 
-Status: v0. `rille graph` draws a graph as JSON, a text tree, a test list,
-Mermaid or DOT; `rille parse` checks that a source tree parses. Against two
-graphs of floating drawn by hand, rille lists every test in the same order
-at the same line, up to differences of granularity
+Status: v0.2. `rille graph` draws a graph as JSON, a text tree, a test
+list, Mermaid or DOT, and every output names the rille and the source
+commit that produced it; `rille parse` checks that a source tree parses.
+Against two graphs of floating drawn by hand, rille lists every test in the
+same order at the same line, up to differences of granularity
 ([verification](doc/manual/verification.md)).
 
-## What v0 does and does not do
+## What rille does and does not do
 
 It walks one function and every function of the module that a call reaches,
 to a depth limit, and records each `if`, `else if`, `guard`, `match` arm
@@ -61,12 +62,12 @@ read for every target, and calls into it are marked `target_unknown`.
 | --- | --- | --- |
 | Vocabulary | `source` | `SourceFile`, `Span` |
 | Syntax | `syntax` | the only importer of `moonbitlang/parser`: diagnostics and rille's view of a file |
-| Configuration | `config` | `moon.mod` and `moon.pkg`: module name, imports, target files |
-| Model | `graph` | node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form |
+| Configuration | `config` | `moon.mod` and `moon.pkg`: module name and version, imports, target files |
+| Model | `graph` | node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, `Producer`, JSON form |
 | Resolution | `resolve` | names to definitions; unresolved as a value with its reason |
 | Walk | `walk` | the view of a body to a graph, through `GraphBuilder` |
 | Rendering | `render` | text tree, test list, Mermaid and DOT, from the graph alone |
-| Edge | `cmd/rille` | arguments, files, printing |
+| Edge | `cmd/rille` | arguments, files (the module, its git commit), printing |
 
 Dependencies point downward: `source` depends on nothing; `syntax`,
 `config` and `graph` on `source` at most; `resolve` on `syntax` and
@@ -204,36 +205,69 @@ on the same runtime, with the same policy file, once rille is published
 moonx --experimental-policy policy.json Luna-Flow/rille/cmd/rille@<version> graph ...
 ```
 
+## Reading and citing a graph
+
+A graph is evidence for later work, so a document that uses one cites what
+produced it. Copy the producer line of the output as it is, or, from JSON,
+`producer.version`, `producer.commit`, `producer.module_commit` and the
+document's `package`, `entry`, `depth` and `target`:
+
+```text
+# rille 0.0.1 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
+```
+
+The same rille version on the same module commit with the same package,
+entry, depth and target gives the same bytes: the walk is deterministic and
+ids come from the shape of the code, not from lines. What the line cannot
+know, it says:
+
+- `commit unknown: not embedded`: rille was built from a source checkout.
+  Use a published version, or cite the commit of the checkout yourself.
+- `module ... (commit unknown: ...)`: no `.git` at or above the module root,
+  or a sandbox policy that does not allow reading it. Allow the `.git` (see
+  [the skill](skill/SKILL.md)), or cite the commit yourself. When the module
+  is a `git archive` of a commit, cite that commit.
+- The module commit is `HEAD`'s: changes in the working tree are not seen.
+  Draw from a clean checkout or an archive when the graph is to be cited.
+
+A program that reads the JSON checks `schema` first (`rille.graph/1`; the
+changes are listed under [JSON schema](#json-schema)) and reads condition
+texts from JSON, never from the cut human formats; `--format tests
+--no-truncate` gives the same texts with runs of white space made one
+space.
+
 ## rille on rille
 
 rille's own walk and resolver are checked with rille: drawn with
-`--depth 0`, none of the 83 functions of the core packages tests the same
-condition twice, and the graphs of the call-handling functions were read for
-values tested twice under different texts (each such repeat was removed).
+`--depth 0`, none of the 103 functions of the core packages (190 tests)
+tests the same condition twice; the only texts that occur twice in one
+function are four `for .. in` loops that make two passes over the same
+collection. The graphs of the call-handling functions were read for values
+tested twice under different texts (each such repeat was removed).
 `Walker::call`, which decides what becomes of a resolved call, makes three
 tests, each once:
 
 ```mermaid
 flowchart TD
-  n0("fn Walker::call :399")
-  n1["closure (resolution : @graph.Resolution) =#gt; { self.add( parent, edge, Call(callee=callee... :408"]
-  n2{"T1 match def.body :416"}
-  n3["arm Extern :417"]
-  n4["call call :417"]
-  n5["call ignore :417"]
-  n6["arm Code(body) :418"]
-  n7{"T2 if frame.stack.iter().any(k =#gt; k == def.key) :419"}
-  n8["call frame.stack.iter :419"]
-  n9["closure k =#gt; k == def.key :419"]
-  n10["call frame.stack.iter().any :419"]
-  n11["call call :420"]
-  n12["call ignore :420"]
-  n13{"T3 if frame.depth #gt;= self.max_depth :421"}
-  n14["call call :422"]
-  n15["call ignore :422"]
-  n16["call call :424"]
-  n17["call self.add :425"]
-  n18["call self.walk_body :426"]
+  n0("fn Walker::call :405")
+  n1["closure (resolution : @graph.Resolution) =#gt; { self.add( parent, edge, Call(callee=callee... :414"]
+  n2{"T1 match def.body :422"}
+  n3["arm Extern :423"]
+  n4["call call :423"]
+  n5["call ignore :423"]
+  n6["arm Code(body) :424"]
+  n7{"T2 if frame.stack.iter().any(k =#gt; k == def.key) :425"}
+  n8["call frame.stack.iter :425"]
+  n9["closure k =#gt; k == def.key :425"]
+  n10["call frame.stack.iter().any :425"]
+  n11["call call :426"]
+  n12["call ignore :426"]
+  n13{"T3 if frame.depth #gt;= self.max_depth :427"}
+  n14["call call :428"]
+  n15["call ignore :428"]
+  n16["call call :430"]
+  n17["call self.add :431"]
+  n18["call self.walk_body :432"]
   n0 -->|body| n1
   n0 -->|body| n2
   n2 -->|arm| n3
@@ -256,9 +290,40 @@ flowchart TD
 
 ## Roadmap
 
-v0 draws the static graph from syntax; v0.1 runs as an agent tool (wasm,
-`moonx`, a skill), then coverage partitions, instruction costs per node and
-e-graph rewriting attach to the stable node sites.
+rille grows from floating's real tasks: a capability is built when a task
+has shown it useful (the direction is set in
+[discussion 14](https://github.com/Luna-Flow/rille/discussions/14)).
+
+- v0: the static graph from syntax. v0.1: an agent tool (every target,
+  wasm under a sandbox policy, `moonx`, the skill).
+- v0.2: completeness and reproducibility. Arm guards are tests (schema
+  `rille.graph/1`); every output names its producer and the module's
+  commit; texts are cut only in the human formats.
+- Next: keep the structure of a decision (`site`) apart from its occurrence
+  in a calling context (`id`), sharing structure across call sites without
+  losing per-call information, and filtering such as accessors only in
+  presentation (a design note comes first); then partition tables whose
+  paths carry their evidence (statically possible, dynamically observed,
+  proven unreachable, unobserved and unknown); costs per node later. Each
+  step is measured in the floating rounds that use it.
+
+## Measuring the benefit
+
+rille is worth what it saves in real work. A floating round that uses rille
+records, in its feedback note:
+
+- the time to the first useful output and the analysis time with rille,
+  against the time of the same analysis by hand (measured, or estimated
+  and marked as such);
+- the agent tokens of the analysis, where the harness reports them;
+- decisions that a reading by hand missed and rille found, with
+  `file:line`;
+- results of rille that were wrong or incomplete, each with a minimal
+  source, filed as an issue of this repository;
+- what followed: tests, changes to the code, and changes to rille;
+- the producer lines of the graphs the round used.
+
+These notes decide what rille builds next.
 
 ## Development
 

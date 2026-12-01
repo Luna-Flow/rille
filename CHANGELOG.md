@@ -34,6 +34,10 @@ All notable changes to this repository are recorded here. The format follows
 - An entry given as a bare name that no function has names the package's
   methods of that name in the error (`did you mean `Binary::add_ctx`?`);
   the exit status stays 5. `walk::DrawError::Entry` carries `candidates`.
+- README, skill and manual describe v0.2: how to read and cite the
+  producer of a graph, what a consuming round measures, the roadmap after
+  discussion 14, and the re-run of the verification; catalogs zh_CN and
+  ja_JP complete.
 - `graph::Graph` records its `target` (JSON `target` after `depth`);
   `GraphBuilder::new` takes `target~`, `resolve::Workspace` has a `target`,
   and `config::ModuleInfo` reads `version`.

@@ -71,11 +71,20 @@ it: in JSON the `producer` object, in the other formats one comment line
 # rille 0.0.1 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
 ```
 
-A commit that cannot be known says why (`commit unknown: ...`). The module's
-commit is read from the checkout's `.git`; under a policy that allows only
-the module root it is `unknown`. To get it, add the checkout's `.git` to
-`fs.read` (for a git worktree: the worktree's `.git` file and the main
-repository's `.git` directory).
+Paste that line as it is into any document that uses the graph: the same
+rille version, module commit, package, entry, depth and target give the
+same output. A commit that cannot be known says why (`commit unknown:
+...`):
+
+- rille's own commit is unknown in a build from a source checkout; a
+  published version names it.
+- The module's commit is read from the checkout's `.git`; under a policy
+  that allows only the module root it is `unknown`. To get it, add the
+  checkout's `.git` to `fs.read` (for a git worktree: the worktree's `.git`
+  file and the main repository's `.git` directory). For a `git archive`,
+  cite the archived commit yourself.
+- It is `HEAD`'s commit: uncommitted changes are not seen. Draw from a clean
+  tree when the graph is to be cited.
 
 `--format tests` prints one line per test after that line, tab-separated:
 
@@ -85,7 +94,17 @@ T3	if	src/interval/interval.mbt:762	a_nonnegative && b_nonnegative	multiplicatio
 
 number in flow order, kind (`if`, `guard`, `match`, `arm_guard`, `while`,
 `for`, `for_in`, `try`), `file:line`, condition as written, and the function it is
-in (an expanded callee shows its own name).
+in (an expanded callee shows its own name). An `arm_guard` is the guard of a
+`match` or `catch` arm (`p if g => ...`): a test made after the pattern
+matched; an arm without a guard is not a test. Conditions are cut at 80
+characters; `--no-truncate` keeps them whole (use it to diff against a hand
+graph), and the JSON form never cuts.
+
+A callee called from two places is expanded at each call, so its tests
+appear twice with different numbers. The JSON `site` of a node names the
+function and the place in it independently of the call: two runs of tests
+with the same sites are the same tests of the same function. Pure accessors
+(such as one `match self.0`) are listed like any test; nothing is filtered.
 
 `--format json` prints one document of schema `rille.graph/1`:
 
@@ -139,6 +158,15 @@ file's condition by hand.
 | 2 | usage error |
 | 3 | a needed file cannot be read: missing, or the policy does not allow reading it (widen `fs.read`) |
 | 4 | a broken `moon.mod` or `moon.pkg`, or `rille parse` found files that do not parse |
-| 5 | the entry cannot be drawn: no definition, two or more, an `extern` stub |
+| 5 | the entry cannot be drawn: no definition (a bare name that only methods have names them: `did you mean `Binary::add_ctx`?`), two or more, an `extern` stub |
 
 Failures print `rille: <message>` on standard output.
+
+## After the work
+
+When rille served a task, record in the task's notes what the
+[README](../README.md#measuring-the-benefit) lists: time with rille against
+time by hand, agent tokens where known, decisions rille found that a
+reading by hand missed, results of rille that were wrong or incomplete
+(file each as an issue of Luna-Flow/rille with a minimal source), what
+followed, and the producer lines of the graphs used.

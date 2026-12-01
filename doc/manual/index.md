@@ -8,15 +8,25 @@ This manual documents the `0.0.1` release of `Luna-Flow/rille`.
 tests the function makes, its early exits and its calls, in the order the
 flow meets them, each with the text as written and its position. Calls into
 functions of the same module are followed to a depth limit. The graph is a
-JSON document with stable ids, and the same graph can be printed as Mermaid,
-Graphviz DOT or a plain text tree.
+JSON document with stable ids, and the same graph can be printed as a list
+of tests, Mermaid, Graphviz DOT or a plain text tree. Every output names its
+producer: the version and commit of rille and the commit of the module it
+read.
 
 The tool reads syntax only. It never guesses: a call it cannot resolve from
 what is written stays in the graph, marked unresolved, with the reason.
 
 ## Install
 
-`rille` is used from a checkout:
+`rille` runs from the Mooncakes registry under `moonx`, sandboxed by a
+policy that allows reading the module (see the
+[command line tutorial](tutorial/cmd/rille.md)):
+
+```bash
+moonx --experimental-policy policy.json Luna-Flow/rille/cmd/rille@<version> help
+```
+
+or from a checkout:
 
 ```bash
 git clone https://github.com/Luna-Flow/rille
@@ -32,12 +42,12 @@ The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later.
 | --- | --- | --- |
 | Vocabulary | `source` | `SourceFile`, `Span` |
 | Syntax | `syntax` | the only importer of `moonbitlang/parser`: diagnostics and rille's view of a file |
-| Configuration | `config` | `moon.mod` and `moon.pkg`: module name, imports, target files |
-| Model | `graph` | node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, JSON form |
+| Configuration | `config` | `moon.mod` and `moon.pkg`: module name and version, imports, target files |
+| Model | `graph` | node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, `Producer`, JSON form |
 | Resolution | `resolve` | names to definitions; unresolved as a value with its reason |
 | Walk | `walk` | the view of a body to a graph, through `GraphBuilder` |
 | Rendering | `render` | text tree, test list, Mermaid and DOT, from the graph alone |
-| Edge | `cmd/rille` | arguments, files, printing |
+| Edge | `cmd/rille` | arguments, files (the module, its git commit), printing |
 
 Dependencies point downward: `source` depends on nothing; `syntax`,
 `config` and `graph` on `source` at most; `resolve` on `syntax` and
@@ -58,7 +68,8 @@ prints.
 | `cmd/rille`: the command line | [tutorial](tutorial/cmd/rille.md) | [API](api/cmd/rille.md) | [design](design/cmd/rille.md) |
 
 Guide: [verification against hand-drawn graphs](verification.md), the
-acceptance of v0 on two decision graphs of floating.
+acceptance of v0 on two decision graphs of floating, re-run when arm guards
+became tests.
 
 ## Exported items
 
@@ -69,12 +80,12 @@ acceptance of v0 on two decision graphs of floating.
 - `config`: `module_info`, `ModuleInfo`, `package_config`, `PackageConfig`,
   `TargetCondition`, `is_code_file`, `ConfigError`
 - `graph`: `FnKey`, `SiteId`, `NodeId`, `NodeKind`, `EdgeKind`,
-  `Resolution`, `Unresolved`, `Node`, `Edge`, `Graph`, `GraphBuilder`,
-  `GraphError`, `schema_version`
+  `Resolution`, `Unresolved`, `TargetChoice`, `Node`, `Edge`, `Graph`,
+  `GraphBuilder`, `GraphError`, `Producer`, `Commit`, `schema_version`
 - `resolve`: `Workspace`, `PackageSource`, `Resolver`, `Definition`,
   `WrittenType`
 - `walk`: `draw`, `DrawError`
-- `render`: `text_tree`, `test_list`, `mermaid`, `dot`
+- `render`: `text_tree`, `test_list`, `mermaid`, `dot`, `default_width`
 
 ## Where to read next
 
@@ -85,7 +96,8 @@ acceptance of v0 on two decision graphs of floating.
 - To see which calls rille follows: the [resolve design](design/resolve.md).
 - To see how rille was checked against hand-drawn graphs: the
   [verification](verification.md).
-- To run the tool: the [command line](tutorial/cmd/rille.md).
+- To run the tool and cite what produced a graph: the
+  [command line](tutorial/cmd/rille.md).
 
 ## Validation
 

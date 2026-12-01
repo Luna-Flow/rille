@@ -50,7 +50,9 @@ the root (otherwise `BackEdge`) and the depth allows (otherwise
 
 The walk makes each decision once on a path, the property rille's graphs
 are read for. rille's own graphs show it: drawn with `--depth 0`, none of
-the 83 functions of the core packages tests the same condition text twice,
+the 103 functions of the core packages tests the same condition text twice
+(the only repeated texts are four `for .. in` loops that pass over the same
+collection twice),
 and a reading of the graphs of `Walker::walk_call`, `Walker::call` and
 `Resolver::type_home` finds no value tested twice under different texts
 (each was restructured to that end: the callee is matched once and an exit
