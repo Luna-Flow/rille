@@ -53,3 +53,8 @@ All notable changes to this repository are recorded here. The format follows
   `moon.mod`/`moon.pkg` or sources with parser reports, 5 an entry that
   cannot be drawn, 1 a defect. `rille parse` now reports an unreadable
   directory instead of skipping it.
+- `skill/`: an agent skill in the `moonbit-community/meta-skill` form
+  (`SKILL.md`, a sample sandbox policy) that runs the wasm executable under
+  `moonx --experimental-policy` or `moonrun --policy`; the README says which
+  `meta-skill check` items are not met and why (`miniio` 0.2.1 does not
+  build with `moonc` 1.0.0-rc1).
