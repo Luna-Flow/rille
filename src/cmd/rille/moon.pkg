@@ -11,4 +11,11 @@ import {
 
 pkgtype(kind: "executable")
 
-supported_targets = "native"
+options(
+  targets: {
+    "program_args.mbt": [ "not", "js" ],
+    "program_args_js.mbt": [ "js" ],
+    "program_args_wbtest.mbt": [ "not", "js" ],
+    "program_args_js_wbtest.mbt": [ "js" ],
+  },
+)

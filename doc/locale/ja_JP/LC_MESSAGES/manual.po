@@ -42,26 +42,26 @@ msgid "Importing"
 msgstr "インポート"
 
 #: manual/api/cmd/rille.md:11
-msgid "The package is an executable and is not imported. Run it from a checkout:"
-msgstr "このパッケージは実行ファイルであり、インポートはしない。チェックアウトから実行する。"
+msgid "The package is an executable and is not imported. It builds for every target; on wasm it runs under `moonrun --policy` with read access to the module (see the [tutorial](../../tutorial/cmd/rille.md)). Run it from a checkout:"
+msgstr "このパッケージは実行ファイルであり、インポートはされない。すべてのターゲットでビルドでき、wasm ではモジュールの読み取り権限を与えた `moonrun --policy` の下で動作する（[チュートリアル](../../tutorial/cmd/rille.md)を参照）。チェックアウトから実行する："
 
-#: manual/api/cmd/rille.md:17
+#: manual/api/cmd/rille.md:20
 msgid "Command line"
 msgstr "コマンドライン"
 
-#: manual/api/cmd/rille.md:26
+#: manual/api/cmd/rille.md:29
 msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
 msgstr "`graph` には `--module` と `--entry` が必要である。`--package` の既定値はルートパッケージ、`--depth` は 1、`--format` は `json`、`--target` は `native` である。未知のコマンドやオプション、値の欠落、自然数でない深さに対しては、メッセージと使い方を出力する。"
 
-#: manual/api/cmd/rille.md:31
+#: manual/api/cmd/rille.md:34
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
 msgstr "`parse` はディレクトリ以下のすべての `.mbt` ファイルを読み、それぞれを [`syntax`](../syntax.md) で構文解析し、報告のあるファイルごとに 1 行（報告の数と最初の報告）を出力し、最後に合計を出力する。"
 
-#: manual/api/cmd/rille.md:40
+#: manual/api/cmd/rille.md:43
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr "`graph` は `--module` のモジュール（その `moon.mod` と、リゾルバが求める各パッケージの `moon.pkg` およびターゲットがコンパイルするコードファイル）を読み、エントリを [`walk`](../walk.md) で描画し、[`graph`](../graph.md) の JSON 文書を出力する。`--format` を指定すると、[`render`](../render.md) の表現のいずれか、すなわち `text`（`text_tree`）、`tests`（`test_list`）、`mermaid`、`dot` を出力する。スパンはモジュールルートからの相対パスでファイルを示す（`src/interval/interval.mbt`）。"
 
-#: manual/api/cmd/rille.md:48
+#: manual/api/cmd/rille.md:51
 #: manual/api/config.md:100
 #: manual/api/graph.md:312
 #: manual/api/render.md:101
@@ -444,8 +444,8 @@ msgid "Boundaries"
 msgstr "境界"
 
 #: manual/design/cmd/rille.md:19
-msgid "The executable reads files through `moonbitlang/x/fs` and is built for the native target only (`supported_targets = \"native\"`), so its tests run with `moon test --target native`."
-msgstr "実行ファイルは `moonbitlang/x/fs` を通してファイルを読み、native ターゲット向けにのみビルドされる（`supported_targets = \"native\"`）。そのためテストは `moon test --target native` で実行する。"
+msgid "The executable reads files through `moonbitlang/x/fs`, which has an implementation for every backend: it builds and runs on native, wasm, wasm-gc and js, and its tests run on each. On the linear-memory wasm backend it runs under `moonrun --policy` (and, once published, `moonx --experimental-policy`), which denies every host access the policy does not name; rille needs read access to the module and nothing else. Node.js passes its own path and the script's before the arguments, so the js build drops two leading arguments and the others one (`program_args_js.mbt`, `program_args.mbt`)."
+msgstr "実行ファイルは `moonbitlang/x/fs` を通してファイルを読む。このパッケージはすべてのバックエンド向けの実装を持つため、実行ファイルは native、wasm、wasm-gc、js でビルド・実行でき、テストもそれぞれで実行される。線形メモリの wasm バックエンドでは `moonrun --policy`（公開後は `moonx --experimental-policy` も）の下で動作し、ポリシーが挙げないホストへのアクセスはすべて拒否される。rille に必要なのはモジュールの読み取り権限だけである。Node.js は引数の前に自身のパスとスクリプトのパスを渡すため、js ビルドは先頭の引数を 2 つ、それ以外のビルドは 1 つ取り除く（`program_args_js.mbt`、`program_args.mbt`）。"
 
 #: manual/design/config.md:1
 msgid "config design"
@@ -1261,6 +1261,14 @@ msgid "Draw a decision graph"
 msgstr "決定グラフを描画する"
 
 #: manual/tutorial/cmd/rille.md:25
+msgid "Run sandboxed on wasm"
+msgstr "wasm でサンドボックス実行する"
+
+#: manual/tutorial/cmd/rille.md:34
+msgid "Relative paths in the policy are resolved against the policy file. Without read access to the module, rille prints `cannot read <root>/moon.mod` and names the policy as the cause."
+msgstr "ポリシー中の相対パスはポリシーファイルを基準に解決される。モジュールの読み取り権限がない場合、rille は `cannot read <root>/moon.mod` を出力し、原因がポリシーであることを示す。"
+
+#: manual/tutorial/cmd/rille.md:38
 #: manual/tutorial/config.md:24
 #: manual/tutorial/graph.md:55
 #: manual/tutorial/render.md:51
@@ -1271,11 +1279,11 @@ msgstr "決定グラフを描画する"
 msgid "Common pitfalls"
 msgstr "よくある落とし穴"
 
-#: manual/tutorial/cmd/rille.md:27
+#: manual/tutorial/cmd/rille.md:40
 msgid "`--package` is the path below the module's source directory (`interval` for `library/src/interval` of a module whose `moon.mod` says `source = \"src\"`), not a full package name."
 msgstr "`--package` はモジュールのソースディレクトリ以下のパスであり（`moon.mod` が `source = \"src\"` と書くモジュールの `library/src/interval` なら `interval`）、完全なパッケージ名ではない。"
 
-#: manual/tutorial/cmd/rille.md:31
+#: manual/tutorial/cmd/rille.md:44
 #: manual/tutorial/config.md:30
 #: manual/tutorial/graph.md:62
 #: manual/tutorial/render.md:58
@@ -1286,7 +1294,7 @@ msgstr "`--package` はモジュールのソースディレクトリ以下のパ
 msgid "Next steps"
 msgstr "次のステップ"
 
-#: manual/tutorial/cmd/rille.md:33
+#: manual/tutorial/cmd/rille.md:46
 msgid "The [graph API](../../api/graph.md) describes what `rille graph` prints."
 msgstr "`rille graph` が出力するものは [graph API](../../api/graph.md) に記述している。"
 
@@ -2251,6 +2259,12 @@ msgstr "binary のべき乗（`pown_ctx`、`pow_nat_ctx`）"
 #: manual/verification.md:131
 msgid "Every test of both hand tables is found by rille, in the same order, at the same line, except where the hand graph merges, splits or folds steps on purpose, and one line of the hand graph that is off by two. rille found no test the hand graphs miss that changes the route of a class: the tests it adds are inside results (the choice of flags or sign), in bookkeeping (`for`, `Option` matches of route B), or in helpers the hand graphs end at."
 msgstr "両方の手描きの表のすべての判定を、rille は同じ順序、同じ行で見つける。例外は、手描きグラフが意図的にステップを統合、分割、または畳み込んでいる箇所と、2 行ずれている手描きグラフの 1 行である。rille は、手描きグラフが見落としていていずれかのクラスのルートを変えるような判定を見つけなかった：rille が加える判定は、結果の中（フラグや符号の選択）、記帳的な処理（ルート B の `for` と `Option` の match）、または手描きグラフが終わる先の補助関数の中にある。"
+
+#~ msgid "The package is an executable and is not imported. Run it from a checkout:"
+#~ msgstr "このパッケージは実行ファイルであり、インポートはしない。チェックアウトから実行する。"
+
+#~ msgid "The executable reads files through `moonbitlang/x/fs` and is built for the native target only (`supported_targets = \"native\"`), so its tests run with `moon test --target native`."
+#~ msgstr "実行ファイルは `moonbitlang/x/fs` を通してファイルを読み、native ターゲット向けにのみビルドされる（`supported_targets = \"native\"`）。そのためテストは `moon test --target native` で実行する。"
 
 #~ msgid "core API"
 #~ msgstr "core API"

@@ -42,26 +42,26 @@ msgid "Importing"
 msgstr "导入"
 
 #: manual/api/cmd/rille.md:11
-msgid "The package is an executable and is not imported. Run it from a checkout:"
-msgstr "本包是可执行程序，不被导入。在检出的仓库中运行它："
+msgid "The package is an executable and is not imported. It builds for every target; on wasm it runs under `moonrun --policy` with read access to the module (see the [tutorial](../../tutorial/cmd/rille.md)). Run it from a checkout:"
+msgstr "本包是可执行程序，不被导入。它可在所有目标上构建；在 wasm 上，它在 `moonrun --policy` 下运行，需要对模块的读权限（见[教程](../../tutorial/cmd/rille.md)）。在检出的仓库中运行："
 
-#: manual/api/cmd/rille.md:17
+#: manual/api/cmd/rille.md:20
 msgid "Command line"
 msgstr "命令行"
 
-#: manual/api/cmd/rille.md:26
+#: manual/api/cmd/rille.md:29
 msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
 msgstr "`graph` 需要 `--module` 和 `--entry`；`--package` 默认为根包，`--depth` 默认为 1，`--format` 默认为 `json`，`--target` 默认为 `native`。未知的命令或选项、缺少值，或深度不是自然数时，会打印一条消息和用法说明。"
 
-#: manual/api/cmd/rille.md:31
+#: manual/api/cmd/rille.md:34
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
 msgstr "`parse` 读取这些目录下的每个 `.mbt` 文件，用 [`syntax`](../syntax.md) 对每个文件做语法分析，对有报告的文件每个打印一行（报告的数目和第一条报告），最后打印总计："
 
-#: manual/api/cmd/rille.md:40
+#: manual/api/cmd/rille.md:43
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr "`graph` 读取 `--module` 处的模块（它的 `moon.mod`，以及解析器所请求的每个包的 `moon.pkg` 和该目标编译的代码文件），用 [`walk`](../walk.md) 绘制入口函数，并打印 [`graph`](../graph.md) 的 JSON 文档，或者在指定 `--format` 时打印 [`render`](../render.md) 的一种渲染形式：`text`（`text_tree`）、`tests`（`test_list`）、`mermaid` 或 `dot`。跨度中的文件名相对于模块根目录（`src/interval/interval.mbt`）。"
 
-#: manual/api/cmd/rille.md:48
+#: manual/api/cmd/rille.md:51
 #: manual/api/config.md:100
 #: manual/api/graph.md:312
 #: manual/api/render.md:101
@@ -444,8 +444,8 @@ msgid "Boundaries"
 msgstr "边界"
 
 #: manual/design/cmd/rille.md:19
-msgid "The executable reads files through `moonbitlang/x/fs` and is built for the native target only (`supported_targets = \"native\"`), so its tests run with `moon test --target native`."
-msgstr "可执行程序通过 `moonbitlang/x/fs` 读取文件，只为 native 目标构建（`supported_targets = \"native\"`），因此它的测试用 `moon test --target native` 运行。"
+msgid "The executable reads files through `moonbitlang/x/fs`, which has an implementation for every backend: it builds and runs on native, wasm, wasm-gc and js, and its tests run on each. On the linear-memory wasm backend it runs under `moonrun --policy` (and, once published, `moonx --experimental-policy`), which denies every host access the policy does not name; rille needs read access to the module and nothing else. Node.js passes its own path and the script's before the arguments, so the js build drops two leading arguments and the others one (`program_args_js.mbt`, `program_args.mbt`)."
+msgstr "可执行程序通过 `moonbitlang/x/fs` 读取文件，该包为每个后端都提供了实现：它可在 native、wasm、wasm-gc 和 js 上构建并运行，其测试也在每个目标上运行。在线性内存 wasm 后端上，它在 `moonrun --policy` 下运行（发布后也可在 `moonx --experimental-policy` 下运行），策略未列出的一切宿主访问都被拒绝；rille 只需要对模块的读权限。Node.js 会在参数之前传入它自身的路径和脚本的路径，因此 js 构建去掉两个前导参数，其他目标去掉一个（`program_args_js.mbt`、`program_args.mbt`）。"
 
 #: manual/design/config.md:1
 msgid "config design"
@@ -1261,6 +1261,14 @@ msgid "Draw a decision graph"
 msgstr "绘制决策图"
 
 #: manual/tutorial/cmd/rille.md:25
+msgid "Run sandboxed on wasm"
+msgstr "在 wasm 上沙箱运行"
+
+#: manual/tutorial/cmd/rille.md:34
+msgid "Relative paths in the policy are resolved against the policy file. Without read access to the module, rille prints `cannot read <root>/moon.mod` and names the policy as the cause."
+msgstr "策略中的相对路径相对于策略文件解析。没有对模块的读权限时，rille 会输出 `cannot read <root>/moon.mod`，并指出原因在于策略。"
+
+#: manual/tutorial/cmd/rille.md:38
 #: manual/tutorial/config.md:24
 #: manual/tutorial/graph.md:55
 #: manual/tutorial/render.md:51
@@ -1271,11 +1279,11 @@ msgstr "绘制决策图"
 msgid "Common pitfalls"
 msgstr "常见陷阱"
 
-#: manual/tutorial/cmd/rille.md:27
+#: manual/tutorial/cmd/rille.md:40
 msgid "`--package` is the path below the module's source directory (`interval` for `library/src/interval` of a module whose `moon.mod` says `source = \"src\"`), not a full package name."
 msgstr "`--package` 是模块源码目录之下的路径（对于 `moon.mod` 写有 `source = \"src\"` 的模块，`library/src/interval` 对应 `interval`），而不是完整的包名。"
 
-#: manual/tutorial/cmd/rille.md:31
+#: manual/tutorial/cmd/rille.md:44
 #: manual/tutorial/config.md:30
 #: manual/tutorial/graph.md:62
 #: manual/tutorial/render.md:58
@@ -1286,7 +1294,7 @@ msgstr "`--package` 是模块源码目录之下的路径（对于 `moon.mod` 写
 msgid "Next steps"
 msgstr "下一步"
 
-#: manual/tutorial/cmd/rille.md:33
+#: manual/tutorial/cmd/rille.md:46
 msgid "The [graph API](../../api/graph.md) describes what `rille graph` prints."
 msgstr "[graph API](../../api/graph.md) 描述了 `rille graph` 打印的内容。"
 
@@ -2251,6 +2259,12 @@ msgstr "二进制幂（`pown_ctx`、`pow_nat_ctx`）"
 #: manual/verification.md:131
 msgid "Every test of both hand tables is found by rille, in the same order, at the same line, except where the hand graph merges, splits or folds steps on purpose, and one line of the hand graph that is off by two. rille found no test the hand graphs miss that changes the route of a class: the tests it adds are inside results (the choice of flags or sign), in bookkeeping (`for`, `Option` matches of route B), or in helpers the hand graphs end at."
 msgstr "两个手绘表中的每个判定都被 rille 找到，顺序相同，行号相同，只有手绘图有意合并、拆分或折叠步骤之处，以及手绘图中一个差了两行的行号除外。rille 没有找到任何手绘图遗漏且会改变某个类别路线的判定：它多出的判定位于结果内部（标志或符号的选择）、簿记部分（路线 B 的 `for` 和 `Option` 匹配），或手绘图止步的辅助函数中。"
+
+#~ msgid "The package is an executable and is not imported. Run it from a checkout:"
+#~ msgstr "本包是可执行程序，不被导入。在检出的仓库中运行它："
+
+#~ msgid "The executable reads files through `moonbitlang/x/fs` and is built for the native target only (`supported_targets = \"native\"`), so its tests run with `moon test --target native`."
+#~ msgstr "可执行程序通过 `moonbitlang/x/fs` 读取文件，只为 native 目标构建（`supported_targets = \"native\"`），因此它的测试用 `moon test --target native` 运行。"
 
 #~ msgid "core API"
 #~ msgstr "core API"

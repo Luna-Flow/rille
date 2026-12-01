@@ -42,26 +42,26 @@ msgid "Importing"
 msgstr ""
 
 #: manual/api/cmd/rille.md:11
-msgid "The package is an executable and is not imported. Run it from a checkout:"
+msgid "The package is an executable and is not imported. It builds for every target; on wasm it runs under `moonrun --policy` with read access to the module (see the [tutorial](../../tutorial/cmd/rille.md)). Run it from a checkout:"
 msgstr ""
 
-#: manual/api/cmd/rille.md:17
+#: manual/api/cmd/rille.md:20
 msgid "Command line"
 msgstr ""
 
-#: manual/api/cmd/rille.md:26
+#: manual/api/cmd/rille.md:29
 msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
 msgstr ""
 
-#: manual/api/cmd/rille.md:31
+#: manual/api/cmd/rille.md:34
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
 msgstr ""
 
-#: manual/api/cmd/rille.md:40
+#: manual/api/cmd/rille.md:43
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr ""
 
-#: manual/api/cmd/rille.md:48
+#: manual/api/cmd/rille.md:51
 #: manual/api/config.md:100
 #: manual/api/graph.md:312
 #: manual/api/render.md:101
@@ -444,7 +444,7 @@ msgid "Boundaries"
 msgstr ""
 
 #: manual/design/cmd/rille.md:19
-msgid "The executable reads files through `moonbitlang/x/fs` and is built for the native target only (`supported_targets = \"native\"`), so its tests run with `moon test --target native`."
+msgid "The executable reads files through `moonbitlang/x/fs`, which has an implementation for every backend: it builds and runs on native, wasm, wasm-gc and js, and its tests run on each. On the linear-memory wasm backend it runs under `moonrun --policy` (and, once published, `moonx --experimental-policy`), which denies every host access the policy does not name; rille needs read access to the module and nothing else. Node.js passes its own path and the script's before the arguments, so the js build drops two leading arguments and the others one (`program_args_js.mbt`, `program_args.mbt`)."
 msgstr ""
 
 #: manual/design/config.md:1
@@ -1261,6 +1261,14 @@ msgid "Draw a decision graph"
 msgstr ""
 
 #: manual/tutorial/cmd/rille.md:25
+msgid "Run sandboxed on wasm"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:34
+msgid "Relative paths in the policy are resolved against the policy file. Without read access to the module, rille prints `cannot read <root>/moon.mod` and names the policy as the cause."
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:38
 #: manual/tutorial/config.md:24
 #: manual/tutorial/graph.md:55
 #: manual/tutorial/render.md:51
@@ -1271,11 +1279,11 @@ msgstr ""
 msgid "Common pitfalls"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:27
+#: manual/tutorial/cmd/rille.md:40
 msgid "`--package` is the path below the module's source directory (`interval` for `library/src/interval` of a module whose `moon.mod` says `source = \"src\"`), not a full package name."
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:31
+#: manual/tutorial/cmd/rille.md:44
 #: manual/tutorial/config.md:30
 #: manual/tutorial/graph.md:62
 #: manual/tutorial/render.md:58
@@ -1286,7 +1294,7 @@ msgstr ""
 msgid "Next steps"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:33
+#: manual/tutorial/cmd/rille.md:46
 msgid "The [graph API](../../api/graph.md) describes what `rille graph` prints."
 msgstr ""
 

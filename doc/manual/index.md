@@ -21,7 +21,7 @@ what is written stays in the graph, marked unresolved, with the reason.
 ```bash
 git clone https://github.com/Luna-Flow/rille
 cd rille
-moon run --target native src/cmd/rille -- help
+moon run src/cmd/rille -- help
 ```
 
 The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later.
