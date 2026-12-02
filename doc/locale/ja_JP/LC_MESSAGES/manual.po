@@ -11,13 +11,16 @@ msgstr ""
 msgid "Decision graphs of MoonBit functions: every test, arm, exit and call in order, with its source text and position."
 msgstr "MoonBit 関数の決定グラフ。すべての判定、アーム、脱出、呼び出しを順に、ソーステキストと位置とともに示す。"
 
-#: manual/api/cmd/rille.md:1
-msgid "cmd/rille API"
-msgstr "cmd/rille API"
+#: manual/api/audit.md:1
+msgid "audit API"
+msgstr ""
 
+#: manual/api/audit.md:3
 #: manual/api/cmd/rille.md:3
 #: manual/api/config.md:3
+#: manual/api/flow.md:3
 #: manual/api/graph.md:3
+#: manual/api/query.md:3
 #: manual/api/render.md:3
 #: manual/api/resolve.md:3
 #: manual/api/source.md:3
@@ -26,13 +29,16 @@ msgstr "cmd/rille API"
 msgid "Purpose"
 msgstr "目的"
 
-#: manual/api/cmd/rille.md:5
-msgid "`cmd/rille` is the executable: it reads arguments and files, calls the layers below and prints. It is the only package that does IO. It exports nothing; this page documents its command line."
-msgstr "`cmd/rille` は実行ファイルである。引数とファイルを読み、下位の層を呼び出して結果を出力する。IO を行う唯一のパッケージである。何もエクスポートしないため、このページではコマンドラインを説明する。"
+#: manual/api/audit.md:5
+msgid "`audit` is the rule algebra over a subject: an ordered `RuleSet` of deterministic checks, each returning a `RuleReport` (complete, partial or skipped) with `Finding`s and diagnostics. `audit/structural` holds the experimental structural rules. A finding is a structural observation, never a proof of a defect or a rewrite."
+msgstr ""
 
+#: manual/api/audit.md:11
 #: manual/api/cmd/rille.md:9
 #: manual/api/config.md:10
+#: manual/api/flow.md:8
 #: manual/api/graph.md:11
+#: manual/api/query.md:10
 #: manual/api/render.md:11
 #: manual/api/resolve.md:9
 #: manual/api/source.md:10
@@ -40,6 +46,42 @@ msgstr "`cmd/rille` は実行ファイルである。引数とファイルを読
 #: manual/api/walk.md:9
 msgid "Importing"
 msgstr "インポート"
+
+#: manual/api/audit.md:20
+msgid "Rule algebra (`audit`)"
+msgstr ""
+
+#: manual/api/audit.md:61
+msgid "`Finding::new` validates its anchors: non-empty, every one a node of the subject's graph; the sites are derived from the owning graph. `RuleSet` is a monoid under `combine` (ordered concatenation): `empty` is the unit, `combine` is associative and preserves duplicate rules. The runner assigns each execution its authoritative id, version and ordinal (from 1)."
+msgstr ""
+
+#: manual/api/audit.md:67
+msgid "Batch document"
+msgstr ""
+
+#: manual/api/audit.md:80
+msgid "`AuditBatch::to_json` is the deterministic `rille.audit/1` document, separate from `rille.graph/1`: schema, producer, module, target, and one entry per batch entry (entry order, then rule order, then finding order)."
+msgstr ""
+
+#: manual/api/audit.md:84
+msgid "Experimental structural rules (`audit/structural`)"
+msgstr ""
+
+#: manual/api/audit.md:95
+msgid "Thresholds are validated at construction (non-positive raises `RuleArgError`). Rule versions record the normalization (white space is collapsed) and the threshold. Every finding is a structural hypothesis, scoped to a function's own sites."
+msgstr ""
+
+#: manual/api/audit.md:100
+msgid "See [the design](../design/audit.md)."
+msgstr ""
+
+#: manual/api/cmd/rille.md:1
+msgid "cmd/rille API"
+msgstr "cmd/rille API"
+
+#: manual/api/cmd/rille.md:5
+msgid "`cmd/rille` is the executable: it reads arguments and files, calls the layers below and prints. It is the only package that does IO. It exports nothing; this page documents its command line."
+msgstr "`cmd/rille` は実行ファイルである。引数とファイルを読み、下位の層を呼び出して結果を出力する。IO を行う唯一のパッケージである。何もエクスポートしないため、このページではコマンドラインを説明する。"
 
 #: manual/api/cmd/rille.md:11
 msgid "The package is an executable and is not imported. It builds for every target; on wasm it runs under `moonrun --policy` with read access to the module (see the [tutorial](../../tutorial/cmd/rille.md)). Run it from a checkout:"
@@ -154,6 +196,26 @@ msgstr "`[\"js\"]` は `Any([Target(\"js\")])`、`[\"not\", \"js\"]` は `Not([.
 #: manual/api/config.md:90
 msgid "True for a `.mbt` name not ending in `_test.mbt` or `_wbtest.mbt`."
 msgstr "`_test.mbt` でも `_wbtest.mbt` でも終わらない `.mbt` の名前に対して真。"
+
+#: manual/api/flow.md:1
+msgid "flow API"
+msgstr ""
+
+#: manual/api/flow.md:5
+msgid "`flow` holds semantic helpers over a decision graph. The first piece is the possible-effects summary algebra (DESIGN §5)."
+msgstr ""
+
+#: manual/api/flow.md:16
+msgid "Effects"
+msgstr ""
+
+#: manual/api/flow.md:40
+msgid "A summary is a set of kinds. `join` is set union — commutative, associative and idempotent — with `empty` as the unit and `unknown` (all kinds) as the absorbing element. These laws are tested by exhaustive enumeration over all 256 summaries. A summary equality says nothing about program order, and an unknown cause is a separate diagnostic, never part of the summary's equality."
+msgstr ""
+
+#: manual/api/flow.md:46
+msgid "See [the design](../design/flow.md)."
+msgstr ""
 
 #: manual/api/graph.md:1
 msgid "graph API"
@@ -278,6 +340,38 @@ msgstr "グラフを生成したもの：ツールの `name` と `version`、ビ
 #: manual/api/graph.md:361
 msgid "`tool_text` is `rille 0.1.0 (commit <hash>)` or `rille 0.1.0 (commit unknown: <reason>)`. `summary` adds the module and its commit, the package, entry, depth and target of the graph, on one line; the renderers print it as a comment. `to_json` is the `producer` object, fields in this order: `name`, `version`, `commit`, `module` and `module_commit`; a commit that is not known is `null` and is followed by `commit_unknown` or `module_commit_unknown` with the reason. `document` is what `rille graph --format json` prints: the graph's JSON form with `producer` after `schema`."
 msgstr "`tool_text` は `rille 0.1.0 (commit <hash>)` または `rille 0.1.0 (commit unknown: <reason>)` である。`summary` はこれにモジュールとそのコミット、グラフのパッケージ、エントリ、深さ、ターゲットを加えて 1 行にしたものであり、レンダラはこれをコメントとして出力する。`to_json` は `producer` オブジェクトであり、フィールドは `name`、`version`、`commit`、`module`、`module_commit` の順である。不明なコミットは `null` であり、その後に理由を持つ `commit_unknown` または `module_commit_unknown` が続く。`document` は `rille graph --format json` が出力するものであり、`schema` の後に `producer` を置いたグラフの JSON 形式である。"
+
+#: manual/api/query.md:1
+msgid "query API"
+msgstr ""
+
+#: manual/api/query.md:5
+msgid "`query` holds read-only derived views of a decision graph: a `GraphIndex` that answers occurrences by site, parents, subtrees, and the groups of expanded calls whose callee subtrees are the same expansion. It depends only on `graph` (and core). The graph is kept whole and never changed."
+msgstr ""
+
+#: manual/api/query.md:18
+msgid "Types and methods"
+msgstr ""
+
+#: manual/api/query.md:33
+msgid "`new` builds every index once in `O(N)` space and expected `O(N)` time; a query costs `O(1)` plus its output. All iteration is in graph pre-order."
+msgstr ""
+
+#: manual/api/query.md:36
+msgid "`subtree` includes the requested node and is empty for an absent id; `parent` returns `None` for the root or an absent id."
+msgstr ""
+
+#: manual/api/query.md:38
+msgid "`occurrences` returns every node at a site, not only test nodes; every node belongs to exactly one site."
+msgstr ""
+
+#: manual/api/query.md:40
+msgid "`same_expansions` yields only groups of two or more expanded calls whose callee subtrees are the same: the complete pre-order sequence of `(site, resolution)` is equal. A repeat that differs in one resolution is not the same. Grouping is by exact bottom-up interning, so no collision can join two different subtrees; the representative is the first member in pre-order."
+msgstr ""
+
+#: manual/api/query.md:47
+msgid "See [the design](../design/query.md)."
+msgstr ""
 
 #: manual/api/render.md:1
 msgid "render API"
@@ -471,6 +565,64 @@ msgstr "`draw(workspace, package_path~, entry~, depth~)` は、パッケージ `
 msgid "`Entry`: the entry could not be resolved (no definition, two or more, or a package outside the module). When no function has the name, `candidates` are the package's methods of that name (`T::name`), sorted, and its text asks `did you mean `T::name`?`; none is chosen. `ExternEntry`: the entry has no body. `Build`: the builder refused a node, which would be a defect of the walk."
 msgstr "`Entry`：エントリを解決できなかった（定義がない、2 つ以上ある、またはモジュール外のパッケージである）。その名前を持つ関数がない場合、`candidates` はその名前を持つパッケージのメソッド（`T::name`）を整列したものであり、テキストは `did you mean `T::name`?` と尋ねる。どれかが選ばれることはない。`ExternEntry`：エントリに本体がない。`Build`：ビルダーがノードを拒否した。これは走査の欠陥である。"
 
+#: manual/design/audit.md:1
+msgid "audit design"
+msgstr ""
+
+#: manual/design/audit.md:3
+#: manual/design/flow.md:3
+#: manual/design/query.md:3
+msgid "Goal"
+msgstr ""
+
+#: manual/design/audit.md:5
+msgid "Rules over a subject: an ordered sequence of deterministic checks, each returning a report (complete, partial or skipped) with findings and diagnostics. A finding is a structural observation — its anchors, the sites they belong to, a summary and evidence — never a proof of a defect or a rewrite."
+msgstr ""
+
+#: manual/design/audit.md:11
+#: manual/design/query.md:10
+msgid "Decisions"
+msgstr ""
+
+#: manual/design/audit.md:13
+msgid "`RuleSet` is the free monoid over rules: `combine` is ordered concatenation, `empty` is the unit, and duplicates are preserved. The runner assigns each execution its authoritative id, version and ordinal, never from user text. A check is a pure deterministic function by contract; the type does not enforce purity."
+msgstr ""
+
+#: manual/design/audit.md:18
+msgid "`Finding::new` validates anchors (non-empty, all nodes of the subject's graph) and derives sites from the owning graph; it rejects empty or foreign anchors with `FindingError`. Findings carry occurrence anchors; site grouping is derived, not fabricated."
+msgstr ""
+
+#: manual/design/audit.md:22
+msgid "The `rille.audit/1` document is separate from `rille.graph/1` and keeps a fixed field order, so equal batches print equal text. A commit that is unknown or dirty is preserved as unknown with its reason, never guessed."
+msgstr ""
+
+#: manual/design/audit.md:25
+msgid "Structural rules scope to a function's own sites: an expanded callee's decisions are not the caller's complexity. D1 compares exact normalized text (not binding equality); D4/D17 are metrics; D6/D15 compare projected shapes, not full bodies."
+msgstr ""
+
+#: manual/design/audit.md:30
+#: manual/design/cmd/rille.md:58
+#: manual/design/config.md:26
+#: manual/design/flow.md:22
+#: manual/design/graph.md:87
+#: manual/design/identity.md:117
+#: manual/design/query.md:25
+#: manual/design/render.md:41
+#: manual/design/resolve.md:49
+#: manual/design/source.md:25
+#: manual/design/syntax.md:40
+#: manual/design/walk.md:70
+msgid "Boundaries"
+msgstr "境界"
+
+#: manual/design/audit.md:32
+msgid "No proof, coverage or correctness claims from structural hits; a finding is a hypothesis."
+msgstr ""
+
+#: manual/design/audit.md:34
+msgid "Module-wide pair rules (D5/D16) need a corpus snapshot, not one subject; they stay out of the per-graph interface."
+msgstr ""
+
 #: manual/design/cmd/rille.md:1
 msgid "cmd/rille design"
 msgstr "cmd/rille の設計"
@@ -542,18 +694,6 @@ msgstr "モジュールのコミットは、モジュールルート、または
 msgid "The graph records the target its files were chosen for, since the same entry can have different graphs on different targets."
 msgstr "同じエントリでもターゲットによってグラフが異なりうるため、グラフはファイルを選んだターゲットを記録する。"
 
-#: manual/design/cmd/rille.md:58
-#: manual/design/config.md:26
-#: manual/design/graph.md:87
-#: manual/design/identity.md:117
-#: manual/design/render.md:41
-#: manual/design/resolve.md:49
-#: manual/design/source.md:25
-#: manual/design/syntax.md:40
-#: manual/design/walk.md:70
-msgid "Boundaries"
-msgstr "境界"
-
 #: manual/design/cmd/rille.md:60
 msgid "The executable reads files through `moonbitlang/x/fs`, which has an implementation for every backend: it builds and runs on native, wasm, wasm-gc and js, and its tests run on each. On the linear-memory wasm backend it runs under `moonrun --policy` (and, once published, `moonx --experimental-policy`), which denies every host access the policy does not name; rille needs read access to the module and nothing else. Node.js passes its own path and the script's before the arguments, so the js build drops two leading arguments and the others one (`program_args_js.mbt`, `program_args.mbt`)."
 msgstr "実行ファイルは `moonbitlang/x/fs` を通してファイルを読む。このパッケージはすべてのバックエンド向けの実装を持つため、実行ファイルは native、wasm、wasm-gc、js でビルド・実行でき、テストもそれぞれで実行される。線形メモリの wasm バックエンドでは `moonrun --policy`（公開後は `moonx --experimental-policy` も）の下で動作し、ポリシーが挙げないホストへのアクセスはすべて拒否される。rille に必要なのはモジュールの読み取り権限だけである。Node.js は引数の前に自身のパスとスクリプトのパスを渡すため、js ビルドは先頭の引数を 2 つ、それ以外のビルドは 1 つ取り除く（`program_args_js.mbt`、`program_args.mbt`）。"
@@ -595,6 +735,38 @@ msgstr "rille が知らない形式の条件は推測しない。そのファイ
 #: manual/design/config.md:28
 msgid "No `moon.work`, no `.json` manifests, no `supported_targets`."
 msgstr "`moon.work`、`.json` マニフェスト、`supported_targets` は扱わない。"
+
+#: manual/design/flow.md:1
+msgid "flow design"
+msgstr ""
+
+#: manual/design/flow.md:5
+msgid "Semantic helpers over a decision graph. The first piece is the possible-effects summary algebra: a conservative set of effect kinds per piece of code, with a sound join."
+msgstr ""
+
+#: manual/design/flow.md:9
+msgid "The effect algebra (DESIGN §5)"
+msgstr ""
+
+#: manual/design/flow.md:11
+msgid "A summary is a subset of eight kinds (`ReadState`, `WriteState`, `Allocate`, `Raise`, `Abort`, `Suspend`, `External`, `Diverge`), held in a private bitset."
+msgstr ""
+
+#: manual/design/flow.md:14
+msgid "`empty` is the empty set; `unknown` (all kinds) is the most conservative summary; `join` is set union. Union is commutative, associative and idempotent, with `empty` as unit and `unknown` as absorbing element."
+msgstr ""
+
+#: manual/design/flow.md:17
+msgid "`may_have` is membership; `subset_of` is the subset order. An unknown cause is a separate diagnostic, never part of the summary's equality, and a summary equality says nothing about program order (two writes have the same summary as one but are not interchangeable)."
+msgstr ""
+
+#: manual/design/flow.md:24
+msgid "The algebra says nothing about how a summary is computed from a program; that analysis arrives with the semantic projection."
+msgstr ""
+
+#: manual/design/flow.md:26
+msgid "\"No known effect\" is not a proof of purity or termination; `unknown` is the default for anything unmodeled."
+msgstr ""
 
 #: manual/design/graph.md:1
 msgid "graph design"
@@ -957,6 +1129,34 @@ msgstr "`same_as` は、利用側が必要とするまで JSON 形式に追加�
 #: manual/design/identity.md:139
 msgid "The unit of a partition table is the function entry (`site`, under no constraint); the table of a call is derived from it under that call's constraints."
 msgstr "分割表の単位は関数のエントリ（`site`、制約なし）である。呼び出しの表は、その呼び出しの制約の下でそこから導出される。"
+
+#: manual/design/query.md:1
+msgid "query design"
+msgstr ""
+
+#: manual/design/query.md:5
+msgid "Derived, read-only views of a decision graph: the index of a site's occurrences, parents, subtrees, and the groups of call expansions whose callee subtrees are the same. The graph is never changed; grouping is presentation data, not a deduplication."
+msgstr ""
+
+#: manual/design/query.md:12
+msgid "`GraphIndex` owns a snapshot of the graph and its indices. `new` builds them once in `O(N)` space and expected `O(N)` time; a query costs `O(1)` plus its output. No iteration depends on map order: all iteration is in graph pre-order."
+msgstr ""
+
+#: manual/design/query.md:16
+msgid "Same expansions compare the complete pre-order sequence of `(site, resolution)` of a callee subtree (identity.md decision 1). A `SiteId` path already encodes the tree shape, so equal sequences mean equal structures. Hashing is only a prefilter: grouping is by exact bottom-up structural interning, so a collision cannot join two different subtrees. The graph root is a `Function`, never a call expansion."
+msgstr ""
+
+#: manual/design/query.md:22
+msgid "Subtrees are contiguous in pre-order, so `subtree` is a slice; `parent` is a single lookup; `occurrences` groups every node by its one site."
+msgstr ""
+
+#: manual/design/query.md:27
+msgid "No mutation of the graph or its JSON form; the grouping is not stored in the graph."
+msgstr ""
+
+#: manual/design/query.md:29
+msgid "Graph-local ids are not compared across graphs: a caller uses the owning graph, and external reports carry graph identity."
+msgstr ""
 
 #: manual/design/render.md:1
 msgid "render design"
@@ -1510,62 +1710,102 @@ msgid "[design](design/render.md)"
 msgstr "[設計](design/render.md)"
 
 #: manual/index.md:68
+msgid "`query`: derived views of a graph"
+msgstr ""
+
+#: manual/index.md:68
+msgid "[API](api/query.md)"
+msgstr ""
+
+#: manual/index.md:68
+msgid "[design](design/query.md)"
+msgstr ""
+
+#: manual/index.md:69
+msgid "`audit`: rules, findings and the `rille.audit/1` document"
+msgstr ""
+
+#: manual/index.md:69
+msgid "[API](api/audit.md)"
+msgstr ""
+
+#: manual/index.md:69
+msgid "[design](design/audit.md)"
+msgstr ""
+
+#: manual/index.md:70
+msgid "`flow`: effect summaries (provisional)"
+msgstr ""
+
+#: manual/index.md:70
+msgid "[API](api/flow.md)"
+msgstr ""
+
+#: manual/index.md:70
+msgid "[design](design/flow.md)"
+msgstr ""
+
+#: manual/index.md:71
 msgid "`cmd/rille`: the command line"
 msgstr "`cmd/rille`：コマンドライン"
 
-#: manual/index.md:68
+#: manual/index.md:71
 msgid "[tutorial](tutorial/cmd/rille.md)"
 msgstr "[チュートリアル](tutorial/cmd/rille.md)"
 
-#: manual/index.md:68
+#: manual/index.md:71
 msgid "[API](api/cmd/rille.md)"
 msgstr "[API](api/cmd/rille.md)"
 
-#: manual/index.md:68
+#: manual/index.md:71
 msgid "[design](design/cmd/rille.md)"
 msgstr "[設計](design/cmd/rille.md)"
 
-#: manual/index.md:70
+#: manual/index.md:73
 msgid "Design note under review: [structural identity and invocation context](design/identity.md) (sites and ids, filtering in presentation). Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
 msgstr "レビュー中の設計ノート：[構造上の同一性と呼び出し文脈](design/identity.md)（サイトと ID、表示でのフィルタリング）。ガイド：[手描きのグラフとの照合による検証](verification.md)。floating の 2 つの決定グラフによる v0 の受け入れ。アームガードが判定になった際に再実行した。"
 
-#: manual/index.md:76
+#: manual/index.md:79
 msgid "Exported items"
 msgstr "エクスポートされる項目"
 
-#: manual/index.md:92
+#: manual/index.md:102
+msgid "`flow`: `EffectKind`, `Effect` (provisional)"
+msgstr ""
+
+#: manual/index.md:104
 msgid "Where to read next"
 msgstr "次に読むもの"
 
-#: manual/index.md:94
+#: manual/index.md:106
 msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr "プログラムでグラフを読むには：[graph チュートリアル](tutorial/graph.md)。"
 
-#: manual/index.md:95
+#: manual/index.md:107
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md); for the proposed use of sites and ids across call sites (under review): the [identity note](design/identity.md)."
 msgstr "ID の作り方と成り立つ不変条件を知るには：[graph の設計](design/graph.md)。呼び出し箇所をまたぐサイトと ID の使い方の提案（レビュー中）については：[同一性のノート](design/identity.md)。"
 
-#: manual/index.md:99
+#: manual/index.md:111
 msgid "To draw a function in a program: the [walk tutorial](tutorial/walk.md)."
 msgstr "プログラムで関数を描画するには：[walk チュートリアル](tutorial/walk.md)。"
 
-#: manual/index.md:100
+#: manual/index.md:112
 msgid "To see which calls rille follows: the [resolve design](design/resolve.md)."
 msgstr "rille がどの呼び出しを辿るかを知るには：[resolve の設計](design/resolve.md)。"
 
-#: manual/index.md:101
+#: manual/index.md:113
 msgid "To see how rille was checked against hand-drawn graphs: the [verification](verification.md)."
 msgstr "rille を手描きのグラフとどう照合したかを知るには：[検証](verification.md)。"
 
-#: manual/index.md:103
+#: manual/index.md:115
 msgid "To run the tool and cite what produced a graph: the [command line](tutorial/cmd/rille.md)."
 msgstr "ツールを実行し、グラフの生成元を引用するには：[コマンドライン](tutorial/cmd/rille.md)。"
 
-#: manual/index.md:106
+#: manual/index.md:118
 msgid "Validation"
 msgstr "検証"
 
-#: manual/index.md:113
+#: manual/index.md:125
 msgid "`just ready` runs these together with formatting, `moon info` and coverage."
 msgstr "`just ready` は、フォーマット、`moon info`、カバレッジと合わせてこれらを実行する。"
 

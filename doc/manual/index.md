@@ -65,6 +65,9 @@ prints.
 | `resolve`: names to definitions | [tutorial](tutorial/resolve.md) | [API](api/resolve.md) | [design](design/resolve.md) |
 | `walk`: a function's decision graph | [tutorial](tutorial/walk.md) | [API](api/walk.md) | [design](design/walk.md) |
 | `render`: text, Mermaid and DOT | [tutorial](tutorial/render.md) | [API](api/render.md) | [design](design/render.md) |
+| `query`: derived views of a graph | — | [API](api/query.md) | [design](design/query.md) |
+| `audit`: rules, findings and the `rille.audit/1` document | — | [API](api/audit.md) | [design](design/audit.md) |
+| `flow`: effect summaries (provisional) | — | [API](api/flow.md) | [design](design/flow.md) |
 | `cmd/rille`: the command line | [tutorial](tutorial/cmd/rille.md) | [API](api/cmd/rille.md) | [design](design/cmd/rille.md) |
 
 Design note under review: [structural identity and invocation
@@ -86,8 +89,17 @@ became tests.
   `GraphBuilder`, `GraphError`, `Producer`, `Commit`, `schema_version`
 - `resolve`: `Workspace`, `PackageSource`, `Resolver`, `Definition`,
   `WrittenType`
-- `walk`: `draw`, `DrawError`
-- `render`: `text_tree`, `test_list`, `mermaid`, `dot`, `default_width`
+- `walk`: `draw`, `draw_with`, `DrawError`
+- `render`: `text_tree`, `test_list`, `test_list_view`, `mermaid`, `dot`,
+  `default_width`
+- `query`: `GraphIndex`, `ExpansionGroup`
+- `audit`: `Subject`, `Rule`, `RuleSet`, `Finding`, `RuleReport`, `RunReport`,
+  `RuleExecution`, `RuleStatus`, `FindingError`, `BatchEntry`, `EntryAudit`,
+  `EntryOutcome`, `AuditBatch`
+- `audit/structural`: `repeated_condition_text`, `deep_nesting`,
+  `decision_density`, `similar_branch_shape`, `similar_loop_shape`,
+  `RuleArgError`
+- `flow`: `EffectKind`, `Effect` (provisional)
 
 ## Where to read next
 
