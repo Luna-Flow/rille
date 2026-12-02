@@ -124,32 +124,54 @@ fn try_finding(
 }
 
 ///|
-/// The child of a node under an edge kind.
-fn child_under(
-  graph : @graph.Graph,
-  node : @graph.Node,
-  kind : @graph.EdgeKind,
-) -> @graph.Node? {
-  for edge in node.edges() {
-    if edge.kind == kind {
-      return graph.node(edge.to)
-    }
-  }
-  None
+/// A token of a projected shape: a node kind entry, an edge to a child, or
+/// the end of a subtree. The ordered forest of tokens captures nesting,
+/// child ordering and edge kinds; it is not a semantic IR.
+#derive(Eq, Hash)
+priv enum ShapeToken {
+  Enter(String)
+  Edge(@graph.EdgeKind)
+  Leave
 }
 
 ///|
-/// The projected shape of a subtree: its node kinds in pre-order, joined.
-fn shape_text(graph : @graph.Graph, node : @graph.Node) -> String {
-  let out = []
-  fn collect(n : @graph.Node) -> Unit {
-    out.push(n.kind.name())
-    for child in graph.children(n) {
-      collect(child.1)
+/// Appends the structural encoding of `node`'s subtree to `out`. Expanded
+/// callee bodies (under the `call` edge) are excluded, so a callee's
+/// decisions never affect a local shape.
+fn append_shape(
+  graph : @graph.Graph,
+  node : @graph.Node,
+  out : Array[ShapeToken],
+) -> Unit {
+  out.push(Enter(node.kind.name()))
+  for child in graph.children(node) {
+    let (edge, child_node) = child
+    if edge is Call {
+      continue
+    }
+    out.push(Edge(edge))
+    append_shape(graph, child_node, out)
+  }
+  out.push(Leave)
+}
+
+///|
+/// The ordered forest of the children of `parent` under `edge_kind`. The
+/// graph cannot distinguish every source-level empty branch from an absent
+/// branch, and for a C-style `for` the `Body` projection includes the update
+/// expressions, so a projection is a shape, not the source body.
+fn forest_shape(
+  graph : @graph.Graph,
+  parent : @graph.Node,
+  edge_kind : @graph.EdgeKind,
+) -> Array[ShapeToken] {
+  let out : Array[ShapeToken] = []
+  for child in graph.children(parent) {
+    if child.0 == edge_kind {
+      append_shape(graph, child.1, out)
     }
   }
-  collect(node)
-  out.join("/")
+  out
 }
 
 ///|
@@ -293,12 +315,11 @@ fn decision_density_check(
 
 ///|
 /// D6, structural form: an `if` whose then and else branches have the same
-/// projected shape (the same sequence of node kinds). Projected shape, not
-/// body equivalence.
+/// projected ordered-forest shape. Projected shape, not body equivalence.
 pub fn similar_branch_shape() -> @audit.Rule {
   @audit.Rule::new(
     id="structural/similar_branch_shape",
-    version="1",
+    version="2",
     check=similar_branch_check,
   )
 }
@@ -310,24 +331,19 @@ fn similar_branch_check(subject : @audit.Subject) -> @audit.RuleReport {
   for (function, key) in functions(graph) {
     for node in subject.index().subtree(function.id) {
       if node.site.function == key && node.kind is If(..) {
-        match (child_under(graph, node, Then), child_under(graph, node, Else)) {
-          (Some(then_node), Some(else_node)) => {
-            let then_shape = shape_text(graph, then_node)
-            let else_shape = shape_text(graph, else_node)
-            if then_shape == else_shape {
-              match
-                try_finding(
-                  subject,
-                  [node.id],
-                  "the branches of an if have the same shape",
-                  "then and else project to `\{then_shape}`",
-                ) {
-                Some(finding) => findings.push(finding)
-                None => ()
-              }
-            }
+        let then_shape = forest_shape(graph, node, Then)
+        let else_shape = forest_shape(graph, node, Else)
+        if then_shape.length() > 0 && then_shape == else_shape {
+          match
+            try_finding(
+              subject,
+              [node.id],
+              "the branches of an if have the same shape",
+              "then and else project to the same ordered forest; shape is not semantic equivalence",
+            ) {
+            Some(finding) => findings.push(finding)
+            None => ()
           }
-          _ => ()
         }
       }
     }
@@ -337,12 +353,12 @@ fn similar_branch_check(subject : @audit.Subject) -> @audit.RuleReport {
 
 ///|
 /// D15, structural form: two loops of one function whose bodies have the
-/// same projected shape (the same sequence of node kinds). Projected shape,
-/// not body equivalence.
+/// same projected ordered-forest shape. Projected shape, not body
+/// equivalence.
 pub fn similar_loop_shape() -> @audit.Rule {
   @audit.Rule::new(
     id="structural/similar_loop_shape",
-    version="1",
+    version="2",
     check=similar_loop_check,
   )
 }
@@ -352,7 +368,7 @@ fn similar_loop_check(subject : @audit.Subject) -> @audit.RuleReport {
   let graph = subject.graph()
   let findings = []
   for (function, key) in functions(graph) {
-    let by_shape : Map[String, Array[@graph.NodeId]] = Map([])
+    let by_shape : Map[Array[ShapeToken], Array[@graph.NodeId]] = Map([])
     for node in subject.index().subtree(function.id) {
       if node.site.function == key &&
         (
@@ -360,26 +376,24 @@ fn similar_loop_check(subject : @audit.Subject) -> @audit.RuleReport {
           node.kind is For(..) ||
           node.kind is ForIn(..)
         ) {
-        match child_under(graph, node, Body) {
-          Some(body) => {
-            let shape = shape_text(graph, body)
-            match by_shape.get(shape) {
-              Some(arr) => arr.push(node.id)
-              None => by_shape[shape] = [node.id]
-            }
-          }
-          None => ()
+        let shape = forest_shape(graph, node, Body)
+        if shape.length() == 0 {
+          continue
+        }
+        match by_shape.get(shape) {
+          Some(arr) => arr.push(node.id)
+          None => by_shape[shape] = [node.id]
         }
       }
     }
-    for shape, anchors in by_shape {
+    for _, anchors in by_shape {
       if anchors.length() >= 2 {
         match
           try_finding(
             subject,
             anchors,
             "\{anchors.length()} loops share a body shape",
-            "each loop body projects to `\{shape}`",
+            "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
           ) {
           Some(finding) => findings.push(finding)
           None => ()

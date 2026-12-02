@@ -191,3 +191,203 @@ test "similar_loop_shape compares projected loop bodies" {
     content="2 loops share a body shape",
   )
 }
+
+///|
+/// f: if c { foo(); bar() } else { foo() } — the two branches share their
+/// first child but differ after it.
+fn trailing_branch() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let foo = @graph.FnKey::new("m", "foo")
+  let bar = @graph.FnKey::new("m", "bar")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=0,
+    target="native",
+    root=f,
+    span=span(1),
+  )
+  let if_node = b.add(root, Body, If(cond="c"), span(2))
+  ignore(
+    b.add(
+      if_node,
+      Then,
+      Call(callee="foo", resolution=DepthLimit(foo), target=Known),
+      span(2),
+    ),
+  )
+  ignore(
+    b.add(
+      if_node,
+      Then,
+      Call(callee="bar", resolution=DepthLimit(bar), target=Known),
+      span(2),
+    ),
+  )
+  ignore(
+    b.add(
+      if_node,
+      Else,
+      Call(callee="foo", resolution=DepthLimit(foo), target=Known),
+      span(2),
+    ),
+  )
+  b.finish()
+}
+
+///|
+/// f: while c { foo(); bar() } and while c { foo() }.
+fn trailing_loop() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let foo = @graph.FnKey::new("m", "foo")
+  let bar = @graph.FnKey::new("m", "bar")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=0,
+    target="native",
+    root=f,
+    span=span(1),
+  )
+  let w1 = b.add(root, Body, While(cond="c"), span(2))
+  ignore(
+    b.add(
+      w1,
+      Body,
+      Call(callee="foo", resolution=DepthLimit(foo), target=Known),
+      span(2),
+    ),
+  )
+  ignore(
+    b.add(
+      w1,
+      Body,
+      Call(callee="bar", resolution=DepthLimit(bar), target=Known),
+      span(2),
+    ),
+  )
+  let w2 = b.add(root, Body, While(cond="c"), span(3))
+  ignore(
+    b.add(
+      w2,
+      Body,
+      Call(callee="foo", resolution=DepthLimit(foo), target=Known),
+      span(3),
+    ),
+  )
+  b.finish()
+}
+
+///|
+/// f: if c { if a { }; g() } else { if b { g() } } — the two branches have
+/// the same pre-order kind sequence (if, call) but different nesting.
+fn nesting_differs() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let g = @graph.FnKey::new("m", "g")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=0,
+    target="native",
+    root=f,
+    span=span(1),
+  )
+  let outer = b.add(root, Body, If(cond="c"), span(2))
+  ignore(b.add(outer, Then, If(cond="a"), span(2)))
+  ignore(
+    b.add(
+      outer,
+      Then,
+      Call(callee="g", resolution=DepthLimit(g), target=Known),
+      span(2),
+    ),
+  )
+  let inner = b.add(outer, Else, If(cond="b"), span(2))
+  ignore(
+    b.add(
+      inner,
+      Then,
+      Call(callee="g", resolution=DepthLimit(g), target=Known),
+      span(2),
+    ),
+  )
+  b.finish()
+}
+
+///|
+/// f: if c { g() } else { g() } with the then call expanded (its body holds
+/// an `if`) and the else call at the depth limit. The expanded callee body
+/// must not change the local branch shape.
+fn callee_expansion() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let g = @graph.FnKey::new("m", "g")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=1,
+    target="native",
+    root=f,
+    span=span(1),
+  )
+  let if_node = b.add(root, Body, If(cond="c"), span(2))
+  let call1 = b.add(
+    if_node,
+    Then,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    span(2),
+  )
+  let fn1 = b.add(call1, Call, Function(g), span(5))
+  let inner = b.add(fn1, Body, If(cond="x"), span(6))
+  ignore(b.add(inner, Then, Return(value=Some("1")), span(6)))
+  ignore(
+    b.add(
+      if_node,
+      Else,
+      Call(callee="g", resolution=DepthLimit(g), target=Known),
+      span(2),
+    ),
+  )
+  b.finish()
+}
+
+///|
+// oracle: A (the branches share only their first child, so they are not
+// similar)
+test "different trailing children break branch similarity" {
+  inspect(
+    summaries(@structural.similar_branch_shape(), trailing_branch()),
+    content="",
+  )
+}
+
+///|
+// oracle: A (the loop bodies share only their first child, so they are not
+// similar)
+test "different trailing children break loop similarity" {
+  inspect(
+    summaries(@structural.similar_loop_shape(), trailing_loop()),
+    content="",
+  )
+}
+
+///|
+// oracle: A (equal pre-order kinds but different nesting are not similar)
+test "equal preorder kinds with different nesting are not similar" {
+  inspect(
+    summaries(@structural.similar_branch_shape(), nesting_differs()),
+    content="",
+  )
+}
+
+///|
+// oracle: A (expanding a callee does not change the local branch shape)
+test "an expanded callee does not change a local branch shape" {
+  inspect(
+    summaries(@structural.similar_branch_shape(), callee_expansion()),
+    content="the branches of an if have the same shape",
+  )
+}
