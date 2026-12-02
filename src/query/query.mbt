@@ -5,71 +5,91 @@
 // `same_expansions` compares two expanded calls by the complete sequence of
 // `(site, resolution)` of the callee subtree in pre-order (DESIGN §2):
 // a `SiteId` path already encodes the tree shape, so equal sequences mean
-// equal structures. Hashing is only a prefilter; grouping is by exact
-// bottom-up structural interning, so no collision can join two different
-// subtrees. The graph root is a `Function`, never a call expansion.
+// equal structures. Grouping is by exact bottom-up structural interning: a
+// cheap structural hash only chooses the candidate bucket, and the decisive
+// comparison is structural ADT equality, so a hash collision can never join
+// two different subtrees. The graph root is a `Function`, never a call
+// expansion. Index time is proportional to the total size of the sites and
+// resolution payloads it hashes and compares, not merely the node count.
 
 ///|
-fn fnkey_key(key : @graph.FnKey) -> String {
-  "\{key.package_path}::\{key.name}"
+/// Mixes two hash ints. Deterministic; not committed to any particular hash.
+fn mix(a : Int32, b : Int32) -> Int32 {
+  a * 31 + b
 }
 
 ///|
-fn span_key(span : @source.Span) -> String {
-  "\{span.file}@\{span.start_line}:\{span.start_col}-\{span.end_line}:\{span.end_col}"
-}
-
-///|
-/// An injective text of an unresolved call: two different reasons never
-/// print the same text.
-fn unresolved_key(reason : @graph.Unresolved) -> String {
+/// A structural prefilter hash of an unresolved call. Bucket key only: a
+/// collision is always resolved by exact structural equality.
+fn unresolved_prefilter(reason : @graph.Unresolved) -> Int32 {
   match reason {
     UntypedReceiver(method_name~, candidates~) =>
-      "untyped_receiver[\{method_name}](\{candidates.map(fnkey_key).join(",")})"
+      mix(1, mix(Hash::hash(method_name), Hash::hash(candidates)))
     MissingMethod(type_name~, method_name~, package_path~) =>
-      "missing_method[\{type_name}.\{method_name}@\{package_path}]"
+      mix(
+        2,
+        mix(
+          Hash::hash(type_name),
+          mix(Hash::hash(method_name), Hash::hash(package_path)),
+        ),
+      )
     NoDefinition(name~, package_path~) =>
-      "no_definition[\{name}@\{package_path}]"
+      mix(3, mix(Hash::hash(name), Hash::hash(package_path)))
     NotImported(package_alias~, package_path~) =>
-      "not_imported[\{package_alias}@\{package_path}]"
-    OutsideModule(package_path~) => "outside_module[\{package_path}]"
+      mix(4, mix(Hash::hash(package_alias), Hash::hash(package_path)))
+    OutsideModule(package_path~) => mix(5, Hash::hash(package_path))
     Ambiguous(name~, definitions~) =>
-      "ambiguous[\{name}](\{definitions.map(d => "\{fnkey_key(d.0)}@\{span_key(d.1)}").join(",")})"
-    ExpressionCallee => "expression_callee"
-    ExternStub(key) => "extern_stub[\{fnkey_key(key)}]"
+      mix(6, mix(Hash::hash(name), Hash::hash(definitions)))
+    ExpressionCallee => 7
+    ExternStub(key) => mix(8, Hash::hash(key))
   }
 }
 
 ///|
-/// An injective text of a call resolution.
-fn resolution_key(resolution : @graph.Resolution) -> String {
+/// A structural prefilter hash of a resolution. Bucket key only.
+fn resolution_prefilter(resolution : @graph.Resolution) -> Int32 {
   match resolution {
-    Expanded(key) => "expanded:\{fnkey_key(key)}"
-    BackEdge(key) => "back_edge:\{fnkey_key(key)}"
-    DepthLimit(key) => "depth_limit:\{fnkey_key(key)}"
-    Local(name~) => "local:\{name}"
-    Unresolved(reason) => "unresolved:\{unresolved_key(reason)}"
+    Expanded(key) => mix(1, Hash::hash(key))
+    BackEdge(key) => mix(2, Hash::hash(key))
+    DepthLimit(key) => mix(3, Hash::hash(key))
+    Local(name~) => mix(4, Hash::hash(name))
+    Unresolved(reason) => mix(5, unresolved_prefilter(reason))
   }
 }
 
 ///|
-/// The resolution part of a node's signature: empty for a node that is not
-/// a call.
-fn node_resolution_key(kind : @graph.NodeKind) -> String {
+/// The resolution of a node, `None` for a node that is not a call.
+fn node_resolution(kind : @graph.NodeKind) -> @graph.Resolution? {
   match kind {
-    Call(resolution~, ..) => resolution_key(resolution)
-    _ => ""
+    Call(resolution~, ..) => Some(resolution)
+    _ => None
   }
 }
 
 ///|
-/// The structural signature of a node's subtree: its site, its resolution
-/// (empty for a non-call), and the interning ids of its children's
-/// subtrees in order. Two equal signatures are two equal subtrees.
-#derive(Eq, Hash)
+/// The bucket key of a subtree signature: a structural hash over the site,
+/// the resolution and the children's interning ids. Bucket key only.
+fn sig_prefilter(
+  site : @graph.SiteId,
+  resolution : @graph.Resolution?,
+  children : Array[Int32],
+) -> Int32 {
+  let res = match resolution {
+    Some(r) => resolution_prefilter(r)
+    None => 0
+  }
+  mix(mix(Hash::hash(site), res), Hash::hash(children))
+}
+
+///|
+/// The exact structural signature of a node's subtree: its site, its
+/// resolution (`None` for a non-call), and the interning ids of its
+/// children's subtrees in order. Equality is structural ADT equality; two
+/// equal signatures are two equal subtrees.
+#derive(Eq)
 priv struct Sig {
   site : @graph.SiteId
-  resolution : String
+  resolution : @graph.Resolution?
   children : Array[Int32]
 }
 
@@ -170,8 +190,10 @@ fn call_child(node : @graph.Node) -> @graph.NodeId? {
 
 ///|
 /// Groups the expanded calls of `nodes` by the structural id of their
-/// callee subtree, and returns the groups of two or more, ordered by their
-/// representative (the first member in pre-order).
+/// callee subtree, and returns the groups of two or more, in the order
+/// their first members appear in pre-order (no sort). A cheap structural
+/// hash only chooses the candidate bucket; exact ADT equality decides, so a
+/// hash collision can never merge unequal subtrees.
 fn same_expansion_groups(
   nodes : Array[@graph.Node],
   position : Map[@graph.NodeId, Int32],
@@ -180,54 +202,71 @@ fn same_expansion_groups(
   // Bottom-up interning: the id of a node's subtree, so that two nodes
   // with the same id have equal subtrees and vice versa.
   let sig_ids : Array[Int32] = Array::make(n, 0)
-  let interned : Map[Sig, Int32] = Map([])
+  let sigs : Array[Sig] = []
+  let buckets : Map[Int32, Array[Int32]] = Map([])
   for i = n - 1; i >= 0; i = i - 1 {
     let node = nodes[i]
-    let children = []
+    let children : Array[Int32] = []
     for edge in node.edges() {
       children.push(sig_ids[position[edge.to]])
     }
     let sig : Sig = {
       site: node.site,
-      resolution: node_resolution_key(node.kind),
+      resolution: node_resolution(node.kind),
       children,
     }
-    let id = match interned.get(sig) {
-      Some(id) => id
+    let pre = sig_prefilter(sig.site, sig.resolution, children)
+    let id = match buckets.get(pre) {
+      Some(ids) => {
+        let mut found : Int32? = None
+        for candidate in ids {
+          if sigs[candidate] == sig {
+            found = Some(candidate)
+            break
+          }
+        }
+        match found {
+          Some(c) => c
+          None => {
+            let id = sigs.length()
+            sigs.push(sig)
+            ids.push(id)
+            id
+          }
+        }
+      }
       None => {
-        let id = interned.length()
-        interned[sig] = id
+        let id = sigs.length()
+        sigs.push(sig)
+        buckets[pre] = [id]
         id
       }
     }
     sig_ids[i] = id
   }
-  let by_sig : Map[Int32, Array[@graph.NodeId]] = Map([])
+  // Record groups in first-occurrence order: the first expanded call with a
+  // given structural id is its representative.
+  let groups : Array[ExpansionGroup] = []
+  let group_index : Map[Int32, Int32] = Map([])
   for i in 0..<n {
     let node = nodes[i]
     if node.kind is Call(resolution=Expanded(_), ..) {
       match call_child(node) {
         Some(child) => {
           let sig_id = sig_ids[position[child]]
-          match by_sig.get(sig_id) {
-            Some(arr) => arr.push(node.id)
-            None => by_sig[sig_id] = [node.id]
+          match group_index.get(sig_id) {
+            Some(g) => groups[g].members.push(node.id)
+            None => {
+              group_index[sig_id] = groups.length()
+              groups.push({ representative: node.id, members: [node.id], })
+            }
           }
         }
         None => ()
       }
     }
   }
-  let groups = []
-  for _, members in by_sig {
-    if members.length() >= 2 {
-      groups.push({ representative: members[0], members, })
-    }
-  }
-  groups.sort_by((a, b) => {
-    position[a.representative].compare(position[b.representative])
-  })
-  groups
+  groups.filter(group => group.members.length() >= 2)
 }
 
 ///|
