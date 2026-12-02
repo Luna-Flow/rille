@@ -162,7 +162,7 @@ msgstr ""
 
 #: manual/api/cmd/rille.md:89
 #: manual/api/config.md:101
-#: manual/api/graph.md:383
+#: manual/api/graph.md:385
 #: manual/api/render.md:133
 #: manual/api/resolve.md:133
 #: manual/api/source.md:64
@@ -310,42 +310,42 @@ msgid "Graphs"
 msgstr ""
 
 #: manual/api/graph.md:209
-msgid "`edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
+msgid "`kind` is a method, not a field: it returns a defensive copy of the node's kind, so mutating the returned value (including the arrays nested in an unresolved call) never changes the graph. `edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
 msgstr ""
 
-#: manual/api/graph.md:232
+#: manual/api/graph.md:234
 msgid "`target` is the target whose files the graph was drawn from. `nodes` gives every node in pre-order, the order in which the flow meets them; `tests` the test nodes in that order. `node` finds a node by id in constant time; `children` follows a node's edges."
 msgstr ""
 
-#: manual/api/graph.md:248
+#: manual/api/graph.md:250
 msgid "`new` makes a builder whose root is the `Function` node of `root`. `add` adds a child under an edge and returns its id; the parent must be on the open path (the last node added or one of its ancestors), and adding to an ancestor closes the nodes below it. `finish` returns the graph built so far; the builder may go on without changing it."
 msgstr ""
 
-#: manual/api/graph.md:277
+#: manual/api/graph.md:279
 msgid "`UnknownParent`: the parent is not a node of this builder. `ClosedParent`: it is, but adding to it would break pre-order."
 msgstr ""
 
-#: manual/api/graph.md:280
+#: manual/api/graph.md:282
 msgid "JSON form"
 msgstr ""
 
-#: manual/api/graph.md:290
+#: manual/api/graph.md:292
 msgid "The document of schema `rille.graph/1`, with fields in a fixed order. As printed by rille (`Graph::document`) it has `producer` after `schema`; `Graph::to_json` gives the same document without it."
 msgstr ""
 
-#: manual/api/graph.md:325
+#: manual/api/graph.md:327
 msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, arm_guard, while, and for when written); `scrutinee` (match); `pattern` (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
 msgstr ""
 
-#: manual/api/graph.md:335
+#: manual/api/graph.md:337
 msgid "Producer"
 msgstr ""
 
-#: manual/api/graph.md:356
+#: manual/api/graph.md:358
 msgid "What produced a graph: the tool's `name` and `version`, the `commit` it was built from, and the `module_commit` checked out at the analysed module's root (its `HEAD`; uncommitted changes in the working tree are not seen). A commit that is not known is `Unknown` with the reason, never a guess."
 msgstr ""
 
-#: manual/api/graph.md:361
+#: manual/api/graph.md:363
 msgid "`tool_text` is `rille 0.1.0 (commit <hash>)` or `rille 0.1.0 (commit unknown: <reason>)`. `summary` adds the module and its commit, the package, entry, depth and target of the graph, on one line; the renderers print it as a comment. `to_json` is the `producer` object, fields in this order: `name`, `version`, `commit`, `module` and `module_commit`; a commit that is not known is `null` and is followed by `commit_unknown` or `module_commit_unknown` with the reason. `document` is what `rille graph --format json` prints: the graph's JSON form with `producer` after `schema`."
 msgstr ""
 
@@ -616,7 +616,7 @@ msgstr ""
 #: manual/design/cmd/rille.md:58
 #: manual/design/config.md:26
 #: manual/design/flow.md:22
-#: manual/design/graph.md:87
+#: manual/design/graph.md:91
 #: manual/design/identity.md:117
 #: manual/design/query.md:30
 #: manual/design/render.md:52
@@ -657,7 +657,7 @@ msgstr ""
 
 #: manual/design/cmd/rille.md:9
 #: manual/design/config.md:16
-#: manual/design/graph.md:20
+#: manual/design/graph.md:24
 #: manual/design/render.md:17
 #: manual/design/resolve.md:17
 #: manual/design/source.md:17
@@ -797,124 +797,124 @@ msgid "Types carry the meaning: closed enums for node and edge kinds, a payload 
 msgstr ""
 
 #: manual/design/graph.md:17
-msgid "Invalid graphs cannot be built: the structs are read-only outside the package and only `GraphBuilder` makes nodes."
+msgid "Invalid graphs cannot be built: the structs are read-only outside the package and only `GraphBuilder` makes nodes. A node's `kind` is private and read through `Node::kind`, which returns a defensive copy (owning the mutable arrays nested in an unresolved call), so a caller cannot mutate a finished graph; `GraphBuilder::finish` also copies each node's kind and edges."
 msgstr ""
 
-#: manual/design/graph.md:22
+#: manual/design/graph.md:26
 msgid "A tree in pre-order"
 msgstr ""
 
-#: manual/design/graph.md:24
+#: manual/design/graph.md:28
 msgid "A graph is a tree: a call that is followed gets its own copy of the callee's body under it. Nodes are stored in pre-order, the order in which the flow meets them, so the list of tests of a graph is the list a hand-drawn table gives, top to bottom. Edges keep their source order."
 msgstr ""
 
-#: manual/design/graph.md:29
+#: manual/design/graph.md:33
 msgid "Invariants by construction"
 msgstr ""
 
-#: manual/design/graph.md:31
+#: manual/design/graph.md:35
 msgid "`GraphBuilder` keeps:"
 msgstr ""
 
-#: manual/design/graph.md:33
+#: manual/design/graph.md:37
 msgid "the first node is the root, a `Function` node;"
 msgstr ""
 
-#: manual/design/graph.md:34
+#: manual/design/graph.md:38
 msgid "ids are unique: a child's id is its parent's id followed by the edge that leads to it, counted per parent and edge kind (`then0`, `body2`);"
 msgstr ""
 
-#: manual/design/graph.md:36
+#: manual/design/graph.md:40
 msgid "every edge leads to a node of the graph, and every node but the root has one incoming edge;"
 msgstr ""
 
-#: manual/design/graph.md:38
+#: manual/design/graph.md:42
 msgid "pre-order: a child can be added only to a node on the open path, so the subtree of every node is contiguous."
 msgstr ""
 
-#: manual/design/graph.md:41
+#: manual/design/graph.md:45
 msgid "The index from id to position is built as nodes are added, so `Graph::node` is a map lookup."
 msgstr ""
 
-#: manual/design/graph.md:44
+#: manual/design/graph.md:48
 msgid "Three names for three things"
 msgstr ""
 
-#: manual/design/graph.md:46
+#: manual/design/graph.md:50
 #: manual/design/identity.md:28
 msgid "Name"
 msgstr ""
 
-#: manual/design/graph.md:46
+#: manual/design/graph.md:50
 #: manual/design/identity.md:28
 msgid "Made from"
 msgstr ""
 
-#: manual/design/graph.md:46
+#: manual/design/graph.md:50
 msgid "Same when"
 msgstr ""
 
-#: manual/design/graph.md:48
+#: manual/design/graph.md:52
 msgid "package path and `name` or `Type::name`"
 msgstr ""
 
-#: manual/design/graph.md:48
+#: manual/design/graph.md:52
 msgid "the function keeps its name"
 msgstr ""
 
-#: manual/design/graph.md:49
+#: manual/design/graph.md:53
 msgid "the function's key and the path of edges from its body"
 msgstr ""
 
-#: manual/design/graph.md:49
+#: manual/design/graph.md:53
 msgid "the shape of the function up to the node does not change"
 msgstr ""
 
-#: manual/design/graph.md:50
+#: manual/design/graph.md:54
 msgid "the path of edges from the root"
 msgstr ""
 
-#: manual/design/graph.md:50
+#: manual/design/graph.md:54
 msgid "the shape of the graph up to the node does not change"
 msgstr ""
 
-#: manual/design/graph.md:52
+#: manual/design/graph.md:56
 msgid "None of them uses a line number or a counter over the whole graph. An edit above a function moves its lines but no id; an edit inside a function changes the ids of the nodes after the edit in that function only. A callee expanded at two calls has two node ids and one site. Which later data attaches to the site and which to the id is the subject of the design note [structural identity and invocation context](identity.md)."
 msgstr ""
 
-#: manual/design/graph.md:59
+#: manual/design/graph.md:63
 msgid "Kinds carry their text"
 msgstr ""
 
-#: manual/design/graph.md:61
+#: manual/design/graph.md:65
 msgid "Each kind has the fields it needs and no other: an `Arm` has a pattern, its guard is an `ArmGuard` test of its own with the guard's text, a `Call` has a callee and a `Resolution`, and an unresolved call carries its reason as an `Unresolved` value. No node has an empty field that belongs to another kind."
 msgstr ""
 
-#: manual/design/graph.md:67
+#: manual/design/graph.md:71
 msgid "Arm guards are tests"
 msgstr ""
 
-#: manual/design/graph.md:69
+#: manual/design/graph.md:73
 msgid "A guard `p if g => b` is decided after the pattern matched, and when it fails the next arm is tried: it is a test, and the list of tests must hold it to be the list of all decisions. It is a node of its own (`ArmGuard`, under the arm's `guard` edge) rather than a flag on the arm, so that one node is one decision, the arm still means \"the pattern matched\", and an arm without a guard is not a test. The JSON schema moved to `rille.graph/1` with it."
 msgstr ""
 
-#: manual/design/graph.md:77
+#: manual/design/graph.md:81
 msgid "The document names its producer"
 msgstr ""
 
-#: manual/design/graph.md:79
+#: manual/design/graph.md:83
 msgid "A graph is an input of later analysis, so the document says what made it and from what: `Producer` (rille's name, version and commit, and the commit of the module's checkout) and the graph's `target`. A commit is `Known` or `Unknown` with a reason, never a guess. The model does not find these values; the executable does, and `Graph::document` places them after `schema`. `Graph::to_json` stays the graph alone, so tests and tools that build graphs by hand need no producer."
 msgstr ""
 
-#: manual/design/graph.md:89
+#: manual/design/graph.md:93
 msgid "The model has no types of MoonBit values: it records what is written."
 msgstr ""
 
-#: manual/design/graph.md:90
+#: manual/design/graph.md:94
 msgid "Texts are kept whole; cutting them is the renderers' choice."
 msgstr ""
 
-#: manual/design/graph.md:91
+#: manual/design/graph.md:95
 msgid "Renderers other than JSON live in their own layer."
 msgstr ""
 

@@ -15,7 +15,11 @@ model names every node in a way that stays the same while the source does.
 - Types carry the meaning: closed enums for node and edge kinds, a payload
   per kind, distinct types for the three kinds of name.
 - Invalid graphs cannot be built: the structs are read-only outside the
-  package and only `GraphBuilder` makes nodes.
+  package and only `GraphBuilder` makes nodes. A node's `kind` is private and
+  read through `Node::kind`, which returns a defensive copy (owning the
+  mutable arrays nested in an unresolved call), so a caller cannot mutate a
+  finished graph; `GraphBuilder::finish` also copies each node's kind and
+  edges.
 
 ## Design decisions
 
