@@ -3,3 +3,7 @@ import {
   "Luna-Flow/rille/syntax",
   "Luna-Flow/rille/graph",
 }
+
+import {
+  "moonbitlang/core/async",
+} for "test"
