@@ -1,0 +1,54 @@
+{
+  "before_findings": 118,
+  "after_findings": 113,
+  "before_discoveries": 47,
+  "after_discoveries": 46,
+  "before_by_rule": {
+    "structural/similar_loop_shape": 23,
+    "structural/repeated_condition_text": 18,
+    "structural/deep_nesting": 61,
+    "structural/similar_branch_shape": 2,
+    "structural/decision_density": 14
+  },
+  "after_by_rule": {
+    "structural/similar_loop_shape": 20,
+    "structural/repeated_condition_text": 17,
+    "structural/deep_nesting": 60,
+    "structural/similar_branch_shape": 2,
+    "structural/decision_density": 14
+  },
+  "resolved": [
+    {
+      "discovery": "structural/repeated_condition_text @ Resolver::methods_named",
+      "rule": "structural/repeated_condition_text",
+      "target": "Resolver::methods_named",
+      "summary": "condition `d in defs` repeats in Resolver::methods_named"
+    },
+    {
+      "discovery": "structural/deep_nesting @ Resolver::methods_named",
+      "rule": "structural/deep_nesting",
+      "target": "Resolver::methods_named",
+      "summary": "2 tests nested >= 2 deep in Resolver::methods_named"
+    },
+    {
+      "discovery": "structural/similar_loop_shape @ Resolver::methods_named",
+      "rule": "structural/similar_loop_shape",
+      "target": "Resolver::methods_named",
+      "summary": "2 loops share a body shape"
+    }
+  ],
+  "introduced": [
+    {
+      "discovery": "structural/repeated_condition_text @ reverse_method_index",
+      "rule": "structural/repeated_condition_text",
+      "target": "reverse_method_index",
+      "summary": "condition `method_suffix(key)` repeats in reverse_method_index"
+    },
+    {
+      "discovery": "structural/deep_nesting @ reverse_method_index",
+      "rule": "structural/deep_nesting",
+      "target": "reverse_method_index",
+      "summary": "1 tests nested >= 2 deep in reverse_method_index"
+    }
+  ]
+}

@@ -7,8 +7,11 @@
 /// The directory holding the self-analysis artifacts, created level by level
 /// (the fs helper creates one directory, not a whole path).
 fn ensure_out_dir() -> String {
-  for dir in ["research", "research/self-analysis", "research/self-analysis/001"] {
-    @fs.create_dir(dir) catch { _ => () }
+  for
+    dir in ["research", "research/self-analysis", "research/self-analysis/001"] {
+    @fs.create_dir(dir) catch {
+      _ => ()
+    }
   }
   "research/self-analysis/001"
 }
@@ -105,9 +108,7 @@ test "self-analysis baseline over every package entry" {
   for dir in dirs {
     entries.append(package_entries(workspace, package_path_of(dir)))
   }
-  let rules = audit_rules() catch {
-    e => fail("rules: \{e}")
-  }
+  let rules = audit_rules() catch { e => fail("rules: \{e}") }
   let batch = run_audit_batch(
     workspace,
     entries,
@@ -119,7 +120,9 @@ test "self-analysis baseline over every package entry" {
   @fs.write_string_to_file(
     out_dir + "/baseline.json",
     batch.to_json().stringify(indent=2) + "\n",
-  ) catch { _ => fail("write baseline.json failed") }
+  ) catch {
+    _ => fail("write baseline.json failed")
+  }
 
   let lines = StringBuilder()
   let by_rule : Map[String, Int32] = Map([])
@@ -194,7 +197,9 @@ test "self-analysis baseline over every package entry" {
   @fs.write_string_to_file(
     out_dir + "/benchmarks.json",
     Json::object(bm).stringify(indent=2) + "\n",
-  ) catch { _ => fail("write benchmarks.json failed") }
+  ) catch {
+    _ => fail("write benchmarks.json failed")
+  }
 
   println(
     "self-analysis: \{entries.length()} entries in \{dirs.length()} packages, \{findings_total} findings",
