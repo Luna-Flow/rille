@@ -78,7 +78,6 @@ errors are `NoDefinition`, `Ambiguous` (two or more definitions),
 ```mbti
 pub fn Resolver::field_type(Self, WrittenType, field~ : String) -> WrittenType?
 pub fn Resolver::methods_named(Self, home~ : String, method_name~ : String) -> Array[@graph.FnKey]
-pub fn Resolver::methods_named_scan(Self, home~ : String, method_name~ : String) -> Array[@graph.FnKey]
 pub fn Resolver::file_target(Self, file~ : String) -> @graph.TargetChoice
 ```
 
@@ -88,9 +87,7 @@ declaration writes one. `methods_named(home~, method_name~)` lists every
 (excluding string hashing) where `k` is the number of returned candidates:
 it is looked up in a reverse method index built once per package, and
 returns a defensive copy of the pre-sorted bucket, so a caller's mutation
-never changes the index. `methods_named_scan` is the linear suffix scan it
-replaces, kept public only as the differential oracle and benchmark
-baseline; production code uses `methods_named`. `file_target(file~)` is
+never changes the index. `file_target(file~)` is
 `Unknown(file~)` for a file of a package read so far whose target condition
 rille does not understand, else `Known`.
 

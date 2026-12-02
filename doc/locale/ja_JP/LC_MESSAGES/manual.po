@@ -164,7 +164,7 @@ msgstr "`version`（`--version` も同じ）は `rille <version> (commit <hash>)
 #: manual/api/config.md:101
 #: manual/api/graph.md:393
 #: manual/api/render.md:133
-#: manual/api/resolve.md:139
+#: manual/api/resolve.md:136
 #: manual/api/source.md:64
 #: manual/api/syntax.md:207
 #: manual/api/walk.md:65
@@ -463,13 +463,13 @@ msgstr "リゾルバは各パッケージを最初に必要になったときに
 msgid "`function(home~, name~)` finds `name` (or `Type::name`) as written in the package `home`: a definition of that package, else a value brought in by `using`. `qualified(home~, package_alias~, name~)` finds `@package_alias.name`. `type_method(type, method_name~)` finds `T::name` in the package that defines the written type `T`, inherent methods before `impl ... for T with name`. The errors are `NoDefinition`, `Ambiguous` (two or more definitions), `NotImported`, `OutsideModule` and, for `type_method`, `MissingMethod`."
 msgstr "`function(home~, name~)` は、パッケージ `home` に書かれたとおりの `name`（または `Type::name`）を見つける。そのパッケージの定義を探し、なければ `using` で取り込まれた値を探す。`qualified(home~, package_alias~, name~)` は `@package_alias.name` を見つける。`type_method(type, method_name~)` は、書かれた型 `T` を定義するパッケージで `T::name` を見つける。固有メソッドを `impl ... for T with name` より先に探す。エラーは `NoDefinition`、`Ambiguous`（定義が 2 つ以上）、`NotImported`、`OutsideModule`、および `type_method` では `MissingMethod` である。"
 
-#: manual/api/resolve.md:85
+#: manual/api/resolve.md:84
 #, fuzzy
-#| msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted: the candidates for a method call whose receiver type is not written. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
-msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted, in expected `O(1 + k)` per query (excluding string hashing) where `k` is the number of returned candidates: it is looked up in a reverse method index built once per package, and returns a defensive copy of the pre-sorted bucket, so a caller's mutation never changes the index. `methods_named_scan` is the linear suffix scan it replaces, kept public only as the differential oracle and benchmark baseline; production code uses `methods_named`. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
+#| msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted, in expected `O(1 + k)` per query (excluding string hashing) where `k` is the number of returned candidates: it is looked up in a reverse method index built once per package, and returns a defensive copy of the pre-sorted bucket, so a caller's mutation never changes the index. `methods_named_scan` is the linear suffix scan it replaces, kept public only as the differential oracle and benchmark baseline; production code uses `methods_named`. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
+msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted, in expected `O(1 + k)` per query (excluding string hashing) where `k` is the number of returned candidates: it is looked up in a reverse method index built once per package, and returns a defensive copy of the pre-sorted bucket, so a caller's mutation never changes the index. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
 msgstr "`field_type` は、レコード型のフィールドの宣言が型を書いていれば、その書かれた型を返す。`methods_named(home~, method_name~)` はパッケージのすべての `T::method_name` をソートして列挙する。これはレシーバの型が書かれていないメソッド呼び出しの候補である。`file_target(file~)` は、これまでに読んだパッケージのファイルのうちターゲット条件を rille が理解できないものに対して `Unknown(file~)`、それ以外では `Known` である。"
 
-#: manual/api/resolve.md:115
+#: manual/api/resolve.md:112
 msgid "A definition's `target` is `Unknown` when its file is one of the package's `unknown_target_files`. A `WrittenType` is a type name with the package it is written in, whose imports give its alias."
 msgstr "定義の `target` は、そのファイルがパッケージの `unknown_target_files` の 1 つであるとき `Unknown` である。`WrittenType` は型名と、それが書かれたパッケージの組であり、そのパッケージのインポートが別名を与える。"
 
