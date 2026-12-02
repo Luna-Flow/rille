@@ -25,6 +25,7 @@ pub fn GraphIndex::graph(Self) -> @graph.Graph
 pub fn GraphIndex::occurrences(Self, @graph.SiteId) -> Iter[@graph.Node]
 pub fn GraphIndex::parent(Self, @graph.NodeId) -> @graph.Node?
 pub fn GraphIndex::subtree(Self, @graph.NodeId) -> Iter[@graph.Node]
+pub fn GraphIndex::local_nodes(Self, @graph.NodeId) -> Iter[@graph.Node]
 pub fn GraphIndex::same_expansions(Self) -> Iter[ExpansionGroup]
 pub fn ExpansionGroup::representative(Self) -> @graph.NodeId
 pub fn ExpansionGroup::members(Self) -> Iter[@graph.NodeId]
@@ -35,6 +36,11 @@ query costs `O(1)` plus its output. All iteration is in graph pre-order.
 
 - `subtree` includes the requested node and is empty for an absent id;
   `parent` returns `None` for the root or an absent id.
+- `local_nodes(id)` is a function's own nodes in pre-order: the `Function`
+  node `id` and everything in its subtree that is not inside a nested
+  `Function` node (an expanded callee — even a recursive one with the same
+  key). It is empty for an id that is not in the graph or is not a function
+  node, and never compares function names to find the boundary.
 - `occurrences` returns every node at a site, not only test nodes; every node
   belongs to exactly one site.
 - `same_expansions` yields only groups of two or more expanded calls whose
