@@ -64,10 +64,10 @@ priv struct PackageIndex {
   inherent : Map[String, Array[Definition]]
   /// `Type::name` of trait implementations.
   impls : Map[String, Array[Definition]]
-  /// `method_name` to every `T::name` definition, inherent first and trait
-  /// implementations only where no inherent one exists (the same shadowing
-  /// as `lookup`). Built once per package.
-  mut methods_by_name : Map[String, Array[Definition]]
+  /// `method_name` to every `T::name` key of that method, inherent first and
+  /// trait implementations only where no inherent one exists (the same
+  /// shadowing as `lookup`), sorted once per bucket. Built once per package.
+  mut methods_by_name : Map[String, Array[@graph.FnKey]]
   value_usings : Map[String, (String, String)]
   type_usings : Map[String, (String, String)]
   fields : Map[String, Map[String, @syntax.TypeName]]
@@ -87,6 +87,9 @@ fn push_definition(
 
 ///|
 /// The part of a `T::name` key after `::`; `None` for a free function name.
+/// This is exactly the domain the old scan matched with `has_suffix("::" +
+/// method_name)`: a method name is an identifier, so it never contains `::`,
+/// and a key has exactly one `::` between the type and the method.
 fn method_suffix(key : String) -> String? {
   match key.find("::") {
     Some(i) => Some(key.clamped_view(start=i + 2).to_owned())
@@ -95,20 +98,22 @@ fn method_suffix(key : String) -> String? {
 }
 
 ///|
-/// The reverse index `method_name -> definitions`, with inherent definitions
+/// The reverse index `method_name -> sorted keys`, with inherent definitions
 /// shadowing trait implementations of the same `T::name`, as `lookup` does.
+/// Multiplicity is preserved: each definition pushes its key, so an ambiguous
+/// `T::name` contributes one equal key per definition, as the scan did.
 fn reverse_method_index(
   inherent : Map[String, Array[Definition]],
   impls : Map[String, Array[Definition]],
-) -> Map[String, Array[Definition]] {
-  let out : Map[String, Array[Definition]] = Map([])
+) -> Map[String, Array[@graph.FnKey]] {
+  let out : Map[String, Array[@graph.FnKey]] = Map([])
   fn push(name : String, defs : Array[Definition]) -> Unit {
     match out.get(name) {
       Some(arr) =>
         for d in defs {
-          arr.push(d)
+          arr.push(d.key)
         }
-      None => out[name] = defs.copy()
+      None => out[name] = defs.map(d => d.key)
     }
   }
   for key, defs in inherent {
@@ -124,6 +129,9 @@ fn reverse_method_index(
         None => ()
       }
     }
+  }
+  for _, keys in out {
+    keys.sort()
   }
   out
 }
@@ -386,23 +394,20 @@ pub fn Resolver::field_type(
 
 ///|
 /// Every `T::name` of the package `home`, for a call whose receiver type is
-/// not written; sorted. Looked up in the package's reverse method index.
+/// not written; sorted. Looked up in the package's reverse method index and
+/// returned as a defensive copy of the pre-sorted bucket, so a caller's
+/// mutation never changes the index. Expected `O(1 + k)` per query, excluding
+/// string hashing, where `k` is the number of returned candidates.
 pub fn Resolver::methods_named(
   self : Resolver,
   home~ : String,
   method_name~ : String,
 ) -> Array[@graph.FnKey] {
   guard self.index(home) is Some(index) else { return [] }
-  let out = []
   match index.methods_by_name.get(method_name) {
-    Some(defs) =>
-      for d in defs {
-        out.push(d.key)
-      }
-    None => ()
+    Some(keys) => keys.copy()
+    None => []
   }
-  out.sort()
-  out
 }
 
 ///|

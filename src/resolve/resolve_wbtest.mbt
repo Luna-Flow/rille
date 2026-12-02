@@ -116,3 +116,55 @@ test "methods_named returns inherent and trait-impl methods, inherent first" {
   assert_eq(resolver.methods_named(home="m", method_name="free_a"), [])
   assert_eq(resolver.methods_named(home="m", method_name="missing"), [])
 }
+
+///|
+/// A source with `types` types, each with `methods` methods `m0..m<methods-1>`.
+fn generated_source(types : Int32, methods : Int32) -> String {
+  let buf = StringBuilder()
+  for t in 0..<types {
+    buf.write_string("struct T\{t} {}\n")
+    for m in 0..<methods {
+      buf.write_string("fn T\{t}::m\{m}(self : T\{t}) -> Int { \{m} }\n")
+    }
+  }
+  buf.to_string()
+}
+
+///|
+// oracle: A (the old linear scan is the reference for the new index)
+test "methods_named agrees with the linear scan on generated fixtures" {
+  let resolver = Resolver::new(
+    test_workspace([("m", [("a.mbt", generated_source(20, 5))], [])]),
+  )
+  let probes = []
+  for m in 0..<5 {
+    probes.push("m\{m}")
+  }
+  for m in 0..<5 {
+    probes.push("missing\{m}")
+  }
+  probes.push("")
+  for name in probes {
+    assert_eq(
+      resolver.methods_named(home="m", method_name=name),
+      scan_methods_named(resolver, "m", name),
+    )
+  }
+}
+
+///|
+// oracle: A (a mutation of one result never changes the stored index)
+test "methods_named returns a defensive copy" {
+  let source =
+    #|struct A {}
+    #|fn A::size(self : A) -> Int { 1 }
+    #|fn A::name(self : A) -> String { "a" }
+  let resolver = Resolver::new(test_workspace([("m", [("a.mbt", source)], [])]))
+  let first = resolver.methods_named(home="m", method_name="size")
+  assert_eq(first.length(), 1)
+  ignore(first.pop())
+  // The index still holds the key; the next query returns a fresh copy.
+  let second = resolver.methods_named(home="m", method_name="size")
+  assert_eq(second.length(), 1)
+  assert_eq(names(second), ["A::size"])
+}
