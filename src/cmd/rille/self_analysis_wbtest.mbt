@@ -4,16 +4,26 @@
 // run it explicitly with `moon test --include-skipped` (or the `-i` index).
 
 ///|
-/// The directory holding the self-analysis artifacts, created level by level
-/// (the fs helper creates one directory, not a whole path).
-fn ensure_out_dir() -> String {
-  for
-    dir in ["research", "research/self-analysis", "research/self-analysis/001"] {
-    @fs.create_dir(dir) catch {
+/// The module root to analyze, from `RILLE_SELF_ANALYSIS_ROOT` (default `.`).
+fn self_analysis_root() -> String {
+  @env.get_env_var("RILLE_SELF_ANALYSIS_ROOT").unwrap_or(".")
+}
+
+///|
+/// The output directory, from `RILLE_SELF_ANALYSIS_OUT` (default
+/// `research/self-analysis/001`), created level by level.
+fn self_analysis_out() -> String {
+  let path = @env.get_env_var("RILLE_SELF_ANALYSIS_OUT").unwrap_or(
+    "research/self-analysis/001",
+  )
+  let mut prefix = ""
+  for part in path.split("/") {
+    prefix = if prefix == "" { part.to_owned() } else { "\{prefix}/\{part}" }
+    @fs.create_dir(prefix) catch {
       _ => ()
     }
   }
-  "research/self-analysis/001"
+  path
 }
 
 ///|
@@ -44,9 +54,10 @@ fn entry_name(def : @syntax.FunctionDef) -> String {
 ///|
 /// The package path (relative to the source directory) of a directory below
 /// `src`.
-fn package_path_of(dir : String) -> String {
-  if dir.has_prefix("src/") {
-    dir.clamped_view(start=4).to_owned()
+fn package_path_of(dir : String, root : String) -> String {
+  let prefix = root + "/src/"
+  if dir.has_prefix(prefix) {
+    dir.clamped_view(start=prefix.length()).to_owned()
   } else {
     dir
   }
@@ -96,25 +107,26 @@ fn status_name(status : @audit.RuleStatus) -> String {
 /// this module, then writes baseline.json, findings.jsonl and benchmarks.json.
 #skip("self-analysis baseline: writes research/ artifacts and reads the tree")
 test "self-analysis baseline over every package entry" {
-  let out_dir = ensure_out_dir()
+  let out_dir = self_analysis_out()
+  let root = self_analysis_root()
   let target = "native"
-  let workspace = module_workspace(".", "graph", target) catch {
+  let workspace = module_workspace(root, "graph", target) catch {
     e => fail("workspace: \{e.message()}")
   }
   let dirs : Array[String] = []
-  package_dirs_below("src", dirs)
+  package_dirs_below(root + "/src", dirs)
   dirs.sort()
   let entries : Array[@audit.BatchEntry] = []
   for dir in dirs {
-    entries.append(package_entries(workspace, package_path_of(dir)))
+    entries.append(package_entries(workspace, package_path_of(dir, root)))
   }
   let rules = audit_rules() catch { e => fail("rules: \{e}") }
   let batch = run_audit_batch(
     workspace,
     entries,
     rules,
-    producer("."),
-    source_provenance("."),
+    producer(root),
+    source_provenance(root),
   )
 
   @fs.write_string_to_file(
