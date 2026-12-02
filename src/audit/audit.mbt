@@ -37,15 +37,46 @@ pub(all) enum RuleStatus {
 }
 
 ///|
-/// The identity of a graph snapshot together with its producer, as exact
-/// structural equality. `canonical` is the deterministic `rille.graph/1`
-/// document with the producer, so equal strings are equal snapshots; it is
-/// computed once per subject and shared by its findings. A bare `NodeId` is
-/// graph-local and does not prove origin, so findings are matched by this
-/// key, never by node membership alone.
+/// The structural identity of one node: id, site, kind, span and ordered
+/// edges. `kind` is defensively copied so the snapshot does not alias the
+/// graph's mutable resolution payloads.
+#derive(Eq)
+priv struct NodeIdentity {
+  id : @graph.NodeId
+  site : @graph.SiteId
+  kind : @graph.NodeKind
+  span : @source.Span
+  edges : Array[@graph.Edge]
+}
+
+///|
+/// The structural identity of a producer.
+#derive(Eq)
+priv struct ProducerIdentity {
+  name : String
+  version : String
+  commit : @graph.Commit
+  module_commit : @graph.Commit
+}
+
+///|
+/// The identity of a graph snapshot together with its producer, by exact
+/// structural equality over graph metadata, nodes (id, site, kind, span and
+/// ordered edges) and producer identity. The `rille.graph/1` serialization
+/// is lossy (Ambiguous keeps only a start position and drops its name; FnKey
+/// texts can collide), so it is never used here. It is computed once per
+/// subject and shared by its findings. A bare `NodeId` is graph-local and
+/// does not prove origin, so findings are matched by this key, never by node
+/// membership alone.
 #derive(Eq)
 priv struct SnapshotKey {
-  canonical : String
+  module_name : String
+  package_path : String
+  entry : String
+  depth : Int32
+  target : String
+  nodes : Array[NodeIdentity]
+  producer : ProducerIdentity
 }
 
 ///|
@@ -53,7 +84,29 @@ fn snapshot_key(
   graph : @graph.Graph,
   producer : @graph.Producer,
 ) -> SnapshotKey {
-  { canonical: graph.document(producer).stringify(), }
+  {
+    module_name: graph.module_name,
+    package_path: graph.package_path,
+    entry: graph.entry,
+    depth: graph.depth,
+    target: graph.target,
+    nodes: graph
+    .nodes()
+    .map(node => {
+      id: node.id,
+      site: node.site,
+      kind: node.kind.copy(),
+      span: node.span,
+      edges: node.edges().collect(),
+    })
+    .collect(),
+    producer: {
+      name: producer.name,
+      version: producer.version,
+      commit: producer.commit,
+      module_commit: producer.module_commit,
+    },
+  }
 }
 
 ///|

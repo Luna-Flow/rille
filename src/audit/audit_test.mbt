@@ -377,3 +377,186 @@ test "a RunReport paired with the wrong graph is rejected" {
     ],
   })
 }
+
+///|
+/// f: call g with an `Ambiguous(name="f", definitions=[(key, span)])`
+/// resolution, where `key` is supplied by the caller.
+fn ambiguous_graph(key : @graph.FnKey) -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=0,
+    target="native",
+    root=f,
+    span=span(1),
+  )
+  let defs : Array[(@graph.FnKey, @source.Span)] = [(key, span(2))]
+  ignore(
+    b.add(
+      root,
+      Body,
+      Call(
+        callee="g",
+        resolution=Unresolved(Ambiguous(name="f", definitions=defs)),
+        target=Known,
+      ),
+      span(2),
+    ),
+  )
+  b.finish()
+}
+
+///|
+// oracle: A (FnKey textual encodings collide, so rille.graph/1 loses the
+// difference, but the typed snapshot identity keeps it)
+test "lossy documents are distinguished by snapshot identity" {
+  let key1 = @graph.FnKey::new("a::b", "c")
+  let key2 = @graph.FnKey::new("a", "b::c")
+  assert_true(key1 != key2)
+  assert_eq(key1.to_string(), key2.to_string())
+  let g1 = ambiguous_graph(key1)
+  let g2 = ambiguous_graph(key2)
+  assert_eq(
+    g1.document(producer()).stringify(),
+    g2.document(producer()).stringify(),
+  )
+  let subject1 = @audit.Subject::new(g1, producer())
+  let subject2 = @audit.Subject::new(g2, producer())
+  let finding = @audit.Finding::new(
+    subject1,
+    anchors=[g1.root().id],
+    summary="s",
+    evidence="e",
+  )
+  let rule = @audit.Rule::new(id="foreign", version="1", check=_ => {
+    @audit.RuleReport::complete([finding])
+  })
+  let report = @audit.RuleSet::singleton(rule)
+    .run(subject2)
+    .reports()
+    .next()
+    .unwrap()
+    .report()
+  assert_true(report.status() is Partial)
+}
+
+///|
+// oracle: A (a valid report attached to incompatible batch metadata is
+// rejected with a named mismatch)
+test "incompatible batch metadata is rejected" {
+  let graph = graph_with_cond("x > 0", 1)
+  let subject1 = subject(graph)
+  let rule = @audit.Rule::new(id="empty", version="1", check=_ => {
+    @audit.RuleReport::complete([])
+  })
+  let report = @audit.RuleSet::singleton(rule).run(subject1)
+  let entry = @audit.BatchEntry::new(package_path="", entry="f", depth=0)
+  let audit = @audit.EntryAudit::new(
+    entry~,
+    outcome=@audit.EntryOutcome::Run(subject1, report),
+  )
+  let batch = @audit.AuditBatch::new(
+    producer=producer(),
+    provenance=@audit.SourceProvenance::new(
+      Known("def"),
+      Unverified(reason="unchecked"),
+    ),
+    module_name="m",
+    target="js",
+    entries=[audit],
+  )
+  json_inspect(batch.to_json(), content={
+    "schema": "rille.audit/1",
+    "producer": {
+      "name": "rille",
+      "version": "0.0.2",
+      "commit": "abc",
+      "module_commit": "def",
+    },
+    "source_provenance": {
+      "head": { "commit": "def" },
+      "worktree": { "kind": "unverified", "reason": "unchecked" },
+    },
+    "module": "m",
+    "target": "js",
+    "entries": [
+      {
+        "package": "",
+        "entry": "f",
+        "depth": 0,
+        "result": "error",
+        "error": "target does not match the batch",
+      },
+    ],
+  })
+}
+
+///|
+// oracle: A (GraphBuilder::finish owns the resolution arrays, so mutating
+// the caller's array does not change the graph)
+test "mutating the original resolution array does not change the graph" {
+  let f = @graph.FnKey::new("m", "f")
+  let key = @graph.FnKey::new("m", "g")
+  let defs : Array[(@graph.FnKey, @source.Span)] = [(key, span(2))]
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=0,
+    target="native",
+    root=f,
+    span=span(1),
+  )
+  let call = b.add(
+    root,
+    Body,
+    Call(
+      callee="g",
+      resolution=Unresolved(Ambiguous(name="f", definitions=defs)),
+      target=Known,
+    ),
+    span(2),
+  )
+  let graph = b.finish()
+  defs.push((@graph.FnKey::new("m", "h"), span(3)))
+  match graph.node(call).unwrap().kind {
+    Call(resolution=Unresolved(Ambiguous(definitions=d, ..)), ..) =>
+      assert_eq(d.length(), 1)
+    _ => fail("expected an ambiguous call")
+  }
+}
+
+///|
+// oracle: A (the subject snapshot owns its resolution arrays, so mutating a
+// graph accessor payload does not change the snapshot)
+test "mutating a graph accessor payload does not change the snapshot" {
+  let graph = ambiguous_graph(@graph.FnKey::new("a::b", "c"))
+  let subject1 = @audit.Subject::new(graph, producer())
+  for node in graph.nodes() {
+    match node.kind {
+      Call(resolution=Unresolved(Ambiguous(definitions=d, ..)), ..) =>
+        d.push((@graph.FnKey::new("x", "y"), span(9)))
+      _ => ()
+    }
+  }
+  let fresh = ambiguous_graph(@graph.FnKey::new("a::b", "c"))
+  let subject2 = @audit.Subject::new(fresh, producer())
+  let finding = @audit.Finding::new(
+    subject1,
+    anchors=[fresh.root().id],
+    summary="s",
+    evidence="e",
+  )
+  let rule = @audit.Rule::new(id="ok", version="1", check=_ => {
+    @audit.RuleReport::complete([finding])
+  })
+  let report = @audit.RuleSet::singleton(rule)
+    .run(subject2)
+    .reports()
+    .next()
+    .unwrap()
+    .report()
+  assert_true(report.status() is Complete)
+}

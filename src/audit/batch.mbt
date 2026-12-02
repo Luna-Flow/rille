@@ -1,7 +1,9 @@
 // A batch of audited entries and the deterministic `rille.audit/1` document
 // for it. The document is separate from `rille.graph/1`: the graph keeps its
 // own schema, and this one adds the rule runs, statuses, findings and
-// failure reasons over a whole batch. A commit that is unknown or dirty is
+// failure reasons over a whole batch. Git `HEAD` is reported separately from
+// worktree cleanliness: the file-only loader records the worktree as
+// `Unverified`, never claims to have detected dirt, and an unknown commit is
 // preserved as unknown with its reason, never guessed.
 
 ///|
@@ -194,14 +196,57 @@ fn execution_json(graph : @graph.Graph, execution : RuleExecution) -> Json {
 }
 
 ///|
-fn entry_json(entry : EntryAudit) -> Json {
+/// The first mismatch between a subject's graph and the batch/entry it is
+/// paired with, or `None` when they are consistent.
+fn batch_mismatch(
+  entry : BatchEntry,
+  subject : Subject,
+  batch : AuditBatch,
+) -> String? {
+  let graph = subject.graph()
+  let producer = subject.producer()
+  if producer != batch.producer {
+    return Some("producer does not match the batch")
+  }
+  if graph.module_name != batch.module_name {
+    return Some("module does not match the batch")
+  }
+  if graph.target != batch.target {
+    return Some("target does not match the batch")
+  }
+  let full = if entry.package_path == "" {
+    batch.module_name
+  } else {
+    batch.module_name + "/" + entry.package_path
+  }
+  if graph.package_path != full {
+    return Some("package does not match the entry")
+  }
+  if graph.entry != entry.entry {
+    return Some("entry does not match the batch entry")
+  }
+  if graph.depth != entry.depth {
+    return Some("depth does not match the batch entry")
+  }
+  if batch.provenance.head != producer.module_commit {
+    return Some("provenance HEAD does not match the producer")
+  }
+  None
+}
+
+///|
+fn entry_json(entry : EntryAudit, batch : AuditBatch) -> Json {
   let m : Map[String, Json] = Map([])
   m["package"] = Json::string(entry.entry.package_path)
   m["entry"] = Json::string(entry.entry.entry)
   m["depth"] = Json::number(entry.entry.depth.to_double())
   match entry.outcome {
-    Run(subject, report) =>
-      if report.snapshot == subject.snapshot {
+    Run(subject, report) => {
+      let mismatch = batch_mismatch(entry.entry, subject, batch)
+      if mismatch is Some(message) {
+        m["result"] = Json::string("error")
+        m["error"] = Json::string(message)
+      } else if report.snapshot == subject.snapshot {
         m["result"] = Json::string("ok")
         m["rules"] = Json::array(
           report
@@ -215,6 +260,7 @@ fn entry_json(entry : EntryAudit) -> Json {
           "report does not belong to this graph snapshot",
         )
       }
+    }
     Failed(reason~) => {
       m["result"] = Json::string("error")
       m["error"] = Json::string(reason)
@@ -255,6 +301,6 @@ pub fn AuditBatch::to_json(self : AuditBatch) -> Json {
   m["source_provenance"] = provenance_json(self.provenance)
   m["module"] = Json::string(self.module_name)
   m["target"] = Json::string(self.target)
-  m["entries"] = Json::array(self.entries.map(entry_json))
+  m["entries"] = Json::array(self.entries.map(entry => entry_json(entry, self)))
   Json::object(m)
 }
