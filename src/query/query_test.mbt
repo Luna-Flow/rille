@@ -213,3 +213,68 @@ test "same expansions never emit a group of one" {
   let index = @query.GraphIndex::new(b.finish())
   assert_eq(index.same_expansions().count(), 0)
 }
+
+///|
+/// f: g(); g() with g's body `h()`, where the first h call is
+/// `DepthLimit(a::b, c)` and the second `DepthLimit(a, b::c)`. The old
+/// textual FnKey encoding collides ("a::b::c"), so the two g expansions must
+/// remain distinct.
+fn colliding_keys() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let g = @graph.FnKey::new("m", "g")
+  let h1 = @graph.FnKey::new("a::b", "c")
+  let h2 = @graph.FnKey::new("a", "b::c")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=1,
+    target="native",
+    root=f,
+    span=span(1),
+  )
+  let call1 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    span(2),
+  )
+  let fn1 = b.add(call1, Call, Function(g), span(4))
+  ignore(
+    b.add(
+      fn1,
+      Body,
+      Call(callee="h", resolution=DepthLimit(h1), target=Known),
+      span(5),
+    ),
+  )
+  let call2 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    span(3),
+  )
+  let fn2 = b.add(call2, Call, Function(g), span(4))
+  ignore(
+    b.add(
+      fn2,
+      Body,
+      Call(callee="h", resolution=DepthLimit(h2), target=Known),
+      span(5),
+    ),
+  )
+  b.finish()
+}
+
+///|
+// oracle: A (the two FnKeys collide as text but are unequal, so the two
+// expansions are not the same)
+test "FnKey encoding collisions stay distinct in same-expansion grouping" {
+  let graph = colliding_keys()
+  let h1 = @graph.FnKey::new("a::b", "c")
+  let h2 = @graph.FnKey::new("a", "b::c")
+  assert_true(h1 != h2)
+  assert_eq(h1.to_string(), h2.to_string())
+  let index = @query.GraphIndex::new(graph)
+  assert_eq(index.same_expansions().count(), 0)
+}
