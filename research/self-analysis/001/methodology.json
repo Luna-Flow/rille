@@ -1,0 +1,18 @@
+{
+  "raw_occurrences": 118,
+  "distinct_structural_findings": 48,
+  "anti_rewrite_examples": 1,
+  "rule_function_groups": 46,
+  "malformed_records": [],
+  "by_classification": {
+    "BENIGN": 22,
+    "METRIC": 72,
+    "ACTIONABLE": 9,
+    "ANTI_FP": 2,
+    "DEFERRED": 13
+  },
+  "opportunities": {
+    "methods_named-reverse-index": 9,
+    "parse-args-flag-parser": 6
+  }
+}

@@ -12,8 +12,12 @@ Baseline (before any rewrite):
 - `findings.jsonl` — one JSON object per finding (118), extracted from the
   baseline document: package, entry, rule, status, summary, evidence, sites and
   occurrence spans.
-- `classifications.jsonl` — one JSON object per finding, classified by
-  `classify.mbtx` (same order as `findings.jsonl`).
+- `classifications.jsonl` — one JSON object per raw occurrence, classified by
+  `classify.mbtx` against `evidence.jsonl` (same order as `findings.jsonl`).
+- `methodology.json` — the level counts: raw occurrences, distinct structural
+  findings, rule/function groups, opportunities, and any malformed records.
+- `evidence.jsonl` — the reviewed classification ledger (separate from the
+  classification script; see Taxonomy).
 - `benchmarks.json` — entry/finding counts by rule.
 
 After the first rewrite (`Resolver::methods_named` reverse index):
@@ -44,6 +48,16 @@ request. It overwrites `baseline.json`/`findings.jsonl`/`benchmarks.json` with
 the current state; snapshot those into `after_*` before a rewrite to preserve
 the baseline.
 
+## Levels
+
+- **Raw occurrences** — the lines of `findings.jsonl` (one per entry that
+  reaches a finding).
+- **Distinct structural findings** — raw occurrences deduplicated by the
+  complete package identity in the site set, the rule and its version.
+- **Rule/function groups** — structural findings grouped by `(rule, function)`.
+- **Opportunities** — independent engineering changes, each backed by one or
+  more reviewed findings.
+
 ## Taxonomy
 
 | Class | Meaning |
@@ -53,6 +67,9 @@ the baseline.
 | `METRIC` | an informational metric ("a metric, not a flaw") |
 | `BENIGN` | correct observation, inherent to the mechanical dispatch |
 | `ANTI_FP` | the code already defends against this class of false positive |
+| `UNKNOWN` | not yet reviewed (the default when `evidence.jsonl` has no entry) |
 
-A finding is also marked `duplicate` when it is the same source node reached
-through a depth-1 call expansion rather than through the node's own entry.
+`evidence.jsonl` is the reviewed ledger: `classify.mbtx` matches each finding by
+`(rule, function)` and then by a rule-level wildcard; anything unlisted is
+`UNKNOWN`, never guessed. The `validate_report` `similar_branch_shape` case is
+an anti-rewrite example, not a structural finding.
