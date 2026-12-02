@@ -76,7 +76,7 @@ formats start with one comment line (`#` in `text` and `tests`, `%%` in
 `mermaid`, `//` in `dot`):
 
 ```text
-# rille 0.0.2 (commit unknown: not embedded: built from a source checkout); module Luna-Flow/floating (commit a3e2f0b2...); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
+# rille 0.0.3 (commit unknown: not embedded: built from a source checkout); module Luna-Flow/floating (commit a3e2f0b2...); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
 ```
 
 `version` (also `--version`) prints `rille <version> (commit <hash>)`; a

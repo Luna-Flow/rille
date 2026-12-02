@@ -1,6 +1,7 @@
 # rille
 
-`rille` draws the decision graph of a MoonBit function: every test the
+`rille` is a composable structural analyzer for MoonBit. It draws the
+decision graph of a function: every test the
 function makes (`if`, `guard`, `match`, arm guard, loop condition), every
 early exit (`return`, `raise`, `abort`, `panic`) and every call, in the order
 the flow meets them, each with its text as written and its `file:line:col`.
@@ -13,9 +14,11 @@ It is written in MoonBit and serves the feedback loop of
 [floating](https://github.com/Luna-Flow/floating), where route reviews start
 from decision graphs that are drawn by hand today.
 
-Status: v0.2. `rille graph` draws a graph as JSON, a text tree, a test
-list, Mermaid or DOT, and every output names the rille and the source
-commit that produced it; `rille parse` checks that a source tree parses.
+Status: v0.3. `rille` is a composable structural analyzer: `rille graph`
+draws a graph as JSON, a text tree, a test list, Mermaid or DOT (every
+output names the rille and the source commit that produced it); `rille audit`
+runs five structural rules over a batch of entries and prints one
+`rille.audit/1` document; `rille parse` checks that a source tree parses.
 Against two graphs of floating drawn by hand, rille lists every test in the
 same order at the same line, up to differences of granularity
 ([verification](doc/manual/verification.md)).
@@ -73,6 +76,24 @@ Dependencies point downward: `source` depends on nothing; `syntax`,
 `config` and `graph` on `source` at most; `resolve` on `syntax` and
 `graph`; `walk` on `resolve`; `render` on `graph`; only `cmd/rille` reads files or
 prints.
+
+## Structural audit
+
+`rille audit` runs five structural rules over a batch of entries of one
+package and prints one `rille.audit/1` document:
+
+```sh
+rille audit --module <root> --package <path> \
+  --entry f --entry g --entry Type::m --depth 1
+```
+
+The rules are `repeated_condition_text` (min length 8), `deep_nesting`
+(min depth 2), `decision_density` (min 10 decisions), `similar_branch_shape`
+and `similar_loop_shape`. A finding is a structural hypothesis — its anchors,
+sites, summary and evidence — never a proof of a bug, a semantic equivalence
+or a safe rewrite. One resolver is reused for the batch, and a failed entry
+is recorded with its reason while the rest still run. See the
+[audit API](doc/manual/api/audit.md).
 
 ## JSON schema
 
@@ -213,7 +234,7 @@ produced it. Copy the producer line of the output as it is, or, from JSON,
 document's `package`, `entry`, `depth` and `target`:
 
 ```text
-# rille 0.0.2 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
+# rille 0.0.3 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
 ```
 
 The same rille version on the same module commit with the same package,
@@ -299,13 +320,18 @@ has shown it useful (the direction is set in
 - v0.2: completeness and reproducibility. Arm guards are tests (schema
   `rille.graph/1`); every output names its producer and the module's
   commit; texts are cut only in the human formats.
-- Next: keep the structure of a decision (`site`) apart from its occurrence
-  in a calling context (`id`), sharing structure across call sites without
-  losing per-call information, and filtering such as accessors only in
-  presentation (a design note comes first); then partition tables whose
-  paths carry their evidence (statically possible, dynamically observed,
-  proven unreachable, unobserved and unknown); costs per node later. Each
-  step is measured in the floating rounds that use it.
+- v0.3: the structural-analysis foundation — implemented. `rille audit`
+  runs five structural rules over a batch and reports structural
+  hypotheses; `query::GraphIndex` gives occurrence-local views and exact
+  same-expansion grouping; `flow` starts the effect algebra.
+- Local semantic analysis — next: keep the structure of a decision (`site`)
+  apart from its occurrence in a calling context (`id`), sharing structure
+  across call sites without losing per-call information, and filtering such
+  as accessors only in presentation (a design note comes first).
+- Finite semantic reasoning — later: partition tables whose paths carry
+  their evidence (statically possible, dynamically observed, proven
+  unreachable, unobserved and unknown); costs per node. Each step is
+  measured in the floating rounds that use it.
 
 ## Measuring the benefit
 
