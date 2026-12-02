@@ -194,10 +194,10 @@ pub fn Unresolved::message(Self) -> String
 pub struct Node {
   id : NodeId
   site : SiteId
-  kind : NodeKind
   span : @source.Span
   // private fields
 }
+pub fn Node::kind(Self) -> NodeKind
 pub fn Node::edges(Self) -> Iter[Edge]
 
 pub struct Edge {
@@ -206,9 +206,11 @@ pub struct Edge {
 }
 ```
 
-`edges` gives the edges to the children in source order; edges of one kind
-form a sequence (the `then` edges of an `if` are the steps of its
-then-branch).
+`kind` is a method, not a field: it returns a defensive copy of the node's
+kind, so mutating the returned value (including the arrays nested in an
+unresolved call) never changes the graph. `edges` gives the edges to the
+children in source order; edges of one kind form a sequence (the `then`
+edges of an `if` are the steps of its then-branch).
 
 ### `Graph`
 
@@ -467,10 +469,10 @@ pub fn GraphBuilder::new(module_name~ : String, package_path~ : String, entry~ :
 pub struct Node {
   id : NodeId
   site : SiteId
-  kind : NodeKind
   span : @source.Span
   // private fields
 }
+pub fn Node::kind(Self) -> NodeKind
 pub fn Node::edges(Self) -> Iter[Edge]
 pub fn Node::to_json(Self) -> @json.Json
 pub impl @json.ToJson for Node

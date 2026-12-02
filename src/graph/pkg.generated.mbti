@@ -81,11 +81,11 @@ pub fn GraphBuilder::new(module_name~ : String, package_path~ : String, entry~ :
 pub struct Node {
   id : NodeId
   site : SiteId
-  kind : NodeKind
   span : @source.Span
   // private fields
 }
 pub fn Node::edges(Self) -> Iter[Edge]
+pub fn Node::kind(Self) -> NodeKind
 pub fn Node::to_json(Self) -> @json.Json
 pub impl @json.ToJson for Node
 
@@ -115,6 +115,7 @@ pub(all) enum NodeKind {
   Call(callee~ : String, resolution~ : Resolution, target~ : TargetChoice)
   Closure(text~ : String)
 }
+pub fn NodeKind::copy(Self) -> Self
 pub fn NodeKind::is_exit(Self) -> Bool
 pub fn NodeKind::is_test(Self) -> Bool
 pub fn NodeKind::name(Self) -> String
@@ -138,6 +139,7 @@ pub(all) enum Resolution {
   Local(name~ : String)
   Unresolved(Unresolved)
 }
+pub fn Resolution::copy(Self) -> Self
 
 #derive(Compare, Eq, Hash, @debug.Debug)
 pub struct SiteId {
@@ -165,6 +167,7 @@ pub(all) enum Unresolved {
   ExternStub(FnKey)
 }
 pub fn Unresolved::code(Self) -> String
+pub fn Unresolved::copy(Self) -> Self
 pub fn Unresolved::message(Self) -> String
 
 // Type aliases

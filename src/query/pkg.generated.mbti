@@ -1,0 +1,31 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/query"
+
+import {
+  "Luna-Flow/rille/graph",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct ExpansionGroup {
+  // private fields
+}
+pub fn ExpansionGroup::members(Self) -> Iter[@graph.NodeId]
+pub fn ExpansionGroup::representative(Self) -> @graph.NodeId
+
+pub struct GraphIndex {
+  // private fields
+}
+pub fn GraphIndex::graph(Self) -> @graph.Graph
+pub fn GraphIndex::new(@graph.Graph) -> Self
+pub fn GraphIndex::occurrences(Self, @graph.SiteId) -> Iter[@graph.Node]
+pub fn GraphIndex::parent(Self, @graph.NodeId) -> @graph.Node?
+pub fn GraphIndex::same_expansions(Self) -> Iter[ExpansionGroup]
+pub fn GraphIndex::subtree(Self, @graph.NodeId) -> Iter[@graph.Node]
+
+// Type aliases
+
+// Traits

@@ -168,7 +168,9 @@ fn ref_commit(
 /// The commit checked out at `root` or at the nearest directory above it
 /// that has a `.git`: `Unknown` with the reason when there is none, when
 /// reading a `.git` is denied (the search stops there), or when `HEAD`
-/// names a ref without a commit. Only files are read.
+/// names a ref without a commit. Only files are read. This reports `HEAD`
+/// only; it does not verify worktree cleanliness, which callers must not
+/// infer from a known `HEAD`.
 fn module_commit(root : String) -> @graph.Commit {
   commit_at(root, read_file)
 }

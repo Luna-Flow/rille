@@ -1,0 +1,42 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/flow"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Effect {
+  // private fields
+}
+pub fn Effect::empty() -> Self
+pub fn Effect::join(Self, Self) -> Self
+pub fn Effect::kinds(Self) -> Array[EffectKind]
+pub fn Effect::may_have(Self, EffectKind) -> Bool
+pub fn Effect::singleton(EffectKind) -> Self
+pub fn Effect::subset_of(Self, Self) -> Bool
+pub fn Effect::to_string(Self) -> String
+pub fn Effect::unknown() -> Self
+pub impl Show for Effect
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum EffectKind {
+  ReadState
+  WriteState
+  Allocate
+  Raise
+  Abort
+  Suspend
+  External
+  Diverge
+}
+pub fn EffectKind::name(Self) -> String
+
+// Type aliases
+
+// Traits

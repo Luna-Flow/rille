@@ -39,7 +39,10 @@ fn sample() -> @graph.Graph raise @graph.GraphError {
 test "ids and sites come from the shape" {
   let graph = sample()
   inspect(
-    graph.nodes().map(n => "\{n.id} | \{n.site} | \{n.kind.name()}").join("\n"),
+    graph
+    .nodes()
+    .map(n => "\{n.id} | \{n.site} | \{n.kind().name()}")
+    .join("\n"),
     content=(
       #|m::f | m::f | fn
       #|m::f/body0 | m::f#body0 | if
@@ -60,7 +63,7 @@ test "lookups, children, tests" {
   let graph = sample()
   assert_eq(graph.length(), 9)
   let root = graph.root()
-  assert_true(root.kind is Function(_))
+  assert_true(root.kind() is Function(_))
   let ids = graph.nodes().map(n => n.id).collect()
   for id in ids {
     assert_true(graph.node(id) is Some(n) && n.id == id)
@@ -70,12 +73,12 @@ test "lookups, children, tests" {
   inspect(
     graph
     .children(test_if[0].1)
-    .map(c => "\{c.0.name()}:\{c.1.kind.name()}")
+    .map(c => "\{c.0.name()}:\{c.1.kind().name()}")
     .join(" "),
     content="then:call else:return",
   )
   inspect(
-    graph.tests().map(n => n.kind.name()).join(" "),
+    graph.tests().map(n => n.kind().name()).join(" "),
     content="if match arm_guard",
   )
 }

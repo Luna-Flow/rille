@@ -38,6 +38,17 @@ optional width, so that a call says which of the two it means. The JSON form is 
 the conditions of `--format tests --no-truncate` are those of the JSON
 form, with runs of white space made one space.
 
+### The tests view is four stages
+
+`test_list_view` separates numbering, visibility, folding and text
+rendering. Numbering is over the complete graph; visibility is decided by a
+test's owning function, never the caller of an expansion; hidden counts are
+computed independently of folding. Folding is conservative: an expansion is
+folded only when its tests are all visible and its representative's test
+numbers have actually been rendered, so a reference never names a hidden or
+unmaterialized number. `GraphIndex` is built only when folding is enabled;
+the default output and `rille.graph/1` are unchanged.
+
 ## Boundaries
 
 No layout of its own: Mermaid and Graphviz lay the diagrams out.

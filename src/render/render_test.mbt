@@ -242,3 +242,290 @@ test "width: cut at 80 by default, at the given width, or not at all" {
   assert_true(@render.mermaid(graph, cut=Full).contains(cond))
   assert_false(@render.mermaid(graph).contains(cond))
 }
+
+///|
+/// f: guard x != 0 else { panic() }; g(); g() — g has the body
+/// `if x > 0 { return 1 } else { return 0 }` and is expanded identically at
+/// both calls.
+fn fold_sample() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let g = @graph.FnKey::new("m", "g")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=1,
+    target="native",
+    root=f,
+    span=at(1),
+  )
+  let guard_node = b.add(root, Body, Guard(cond="x != 0"), at(2))
+  ignore(b.add(guard_node, Else, Panic, at(2)))
+  let call1 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    at(3),
+  )
+  let fn1 = b.add(call1, Call, Function(g), at(7))
+  let if1 = b.add(fn1, Body, If(cond="x > 0"), at(8))
+  ignore(b.add(if1, Then, Return(value=Some("1")), at(8)))
+  ignore(b.add(if1, Else, Return(value=Some("0")), at(8)))
+  let call2 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    at(4),
+  )
+  let fn2 = b.add(call2, Call, Function(g), at(7))
+  let if2 = b.add(fn2, Body, If(cond="x > 0"), at(8))
+  ignore(b.add(if2, Then, Return(value=Some("1")), at(8)))
+  ignore(b.add(if2, Else, Return(value=Some("0")), at(8)))
+  b.finish()
+}
+
+///|
+// oracle: A (hand-written list of the fold sample: T1 in f, T2/T3 the two
+// copies of g's `if`)
+test "fold collapses a repeated expansion to a reference line" {
+  let graph = fold_sample()
+  inspect(
+    @render.test_list(graph),
+    content=(
+      #|T1	guard	src/a.mbt:2	x != 0	f
+      #|T2	if	src/a.mbt:8	x > 0	g
+      #|T3	if	src/a.mbt:8	x > 0	g
+      #|
+    ),
+  )
+  inspect(
+    @render.test_list_view(graph, fold=true),
+    content=(
+      #|T1	guard	src/a.mbt:2	x != 0	f
+      #|T2	if	src/a.mbt:8	x > 0	g
+      #|T3	same as T2	g	call at src/a.mbt:4
+      #|
+    ),
+  )
+  // The default is the full list; explicit no-options is byte-identical.
+  assert_eq(@render.test_list(graph), @render.test_list_view(graph))
+  assert_eq(
+    @render.test_list(graph),
+    @render.test_list_view(graph, fold=false, hide=[]),
+  )
+}
+
+///|
+// oracle: A (hand-written list with g hidden: numbering is the full
+// graph's, and a summary line says what was hidden)
+test "hide drops the named function's tests and says what it hid" {
+  let graph = fold_sample()
+  inspect(
+    @render.test_list_view(graph, hide=["g"]),
+    content=(
+      #|T1	guard	src/a.mbt:2	x != 0	f
+      #|hidden: 2 tests in g (--hide)
+      #|
+    ),
+  )
+  inspect(
+    @render.test_list_view(graph, hide=["f"]),
+    content=(
+      #|T2	if	src/a.mbt:8	x > 0	g
+      #|T3	if	src/a.mbt:8	x > 0	g
+      #|hidden: 1 tests in f (--hide)
+      #|
+    ),
+  )
+}
+
+///|
+// oracle: A (folding never references hidden callee tests; the hidden count
+// is independent of folding)
+test "fold and hide compose: hide the callee" {
+  let graph = fold_sample()
+  inspect(
+    @render.test_list_view(graph, fold=true, hide=["g"]),
+    content=(
+      #|T1	guard	src/a.mbt:2	x != 0	f
+      #|hidden: 2 tests in g (--hide)
+      #|
+    ),
+  )
+}
+
+///|
+// oracle: A (the callee is visible, so the repeat folds; the hidden caller
+// test is only counted)
+test "fold and hide compose: hide the caller" {
+  let graph = fold_sample()
+  inspect(
+    @render.test_list_view(graph, fold=true, hide=["f"]),
+    content=(
+      #|T2	if	src/a.mbt:8	x > 0	g
+      #|T3	same as T2	g	call at src/a.mbt:4
+      #|hidden: 1 tests in f (--hide)
+      #|
+    ),
+  )
+}
+
+///|
+/// f: g(); g() with g's body `h()`, h's body `if x > 0 { ... }`. The outer
+/// repeat folds; the inner h repeat is inside the folded member and is never
+/// referenced.
+fn nested_fold() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let g = @graph.FnKey::new("m", "g")
+  let h = @graph.FnKey::new("m", "h")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=2,
+    target="native",
+    root=f,
+    span=at(1),
+  )
+  let call_g1 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    at(2),
+  )
+  let fn_g1 = b.add(call_g1, Call, Function(g), at(4))
+  let call_h1 = b.add(
+    fn_g1,
+    Body,
+    Call(callee="h", resolution=Expanded(h), target=Known),
+    at(5),
+  )
+  let fn_h1 = b.add(call_h1, Call, Function(h), at(7))
+  let if1 = b.add(fn_h1, Body, If(cond="x > 0"), at(8))
+  ignore(b.add(if1, Then, Return(value=Some("1")), at(8)))
+  ignore(b.add(if1, Else, Return(value=Some("0")), at(8)))
+  let call_g2 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    at(3),
+  )
+  let fn_g2 = b.add(call_g2, Call, Function(g), at(4))
+  let call_h2 = b.add(
+    fn_g2,
+    Body,
+    Call(callee="h", resolution=Expanded(h), target=Known),
+    at(5),
+  )
+  let fn_h2 = b.add(call_h2, Call, Function(h), at(7))
+  let if2 = b.add(fn_h2, Body, If(cond="x > 0"), at(8))
+  ignore(b.add(if2, Then, Return(value=Some("1")), at(8)))
+  ignore(b.add(if2, Else, Return(value=Some("0")), at(8)))
+  b.finish()
+}
+
+///|
+// oracle: A (the outer repeat folds; the inner repeat inside the folded
+// member is not emitted as a second reference)
+test "nested repeated expansions fold conservatively" {
+  let graph = nested_fold()
+  inspect(
+    @render.test_list_view(graph, fold=true),
+    content=(
+      #|T1	if	src/a.mbt:8	x > 0	h
+      #|T2	same as T1	g	call at src/a.mbt:3
+      #|
+    ),
+  )
+}
+
+///|
+/// f: g(); g() with g's body `h(); h()`, h's body `if x > 0 { ... }`. The
+/// inner h repeats fold first, which makes the outer g representative
+/// partially represented, so the outer g repeat must not fold.
+fn nested_partial() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let g = @graph.FnKey::new("m", "g")
+  let h = @graph.FnKey::new("m", "h")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=2,
+    target="native",
+    root=f,
+    span=at(1),
+  )
+  let g1 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    at(2),
+  )
+  let gn1 = b.add(g1, Call, Function(g), at(3))
+  let ha = b.add(
+    gn1,
+    Body,
+    Call(callee="h", resolution=Expanded(h), target=Known),
+    at(4),
+  )
+  let hna = b.add(ha, Call, Function(h), at(8))
+  let ifa = b.add(hna, Body, If(cond="x > 0"), at(9))
+  ignore(b.add(ifa, Then, Return(value=Some("1")), at(9)))
+  ignore(b.add(ifa, Else, Return(value=Some("0")), at(9)))
+  let hb = b.add(
+    gn1,
+    Body,
+    Call(callee="h", resolution=Expanded(h), target=Known),
+    at(5),
+  )
+  let hnb = b.add(hb, Call, Function(h), at(8))
+  let ifb = b.add(hnb, Body, If(cond="x > 0"), at(9))
+  ignore(b.add(ifb, Then, Return(value=Some("1")), at(9)))
+  ignore(b.add(ifb, Else, Return(value=Some("0")), at(9)))
+  let g2 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    at(3),
+  )
+  let gn2 = b.add(g2, Call, Function(g), at(3))
+  let hc = b.add(
+    gn2,
+    Body,
+    Call(callee="h", resolution=Expanded(h), target=Known),
+    at(6),
+  )
+  let hnc = b.add(hc, Call, Function(h), at(8))
+  let ifc = b.add(hnc, Body, If(cond="x > 0"), at(9))
+  ignore(b.add(ifc, Then, Return(value=Some("1")), at(9)))
+  ignore(b.add(ifc, Else, Return(value=Some("0")), at(9)))
+  let hd = b.add(
+    gn2,
+    Body,
+    Call(callee="h", resolution=Expanded(h), target=Known),
+    at(7),
+  )
+  let hnd = b.add(hd, Call, Function(h), at(8))
+  let ifd = b.add(hnd, Body, If(cond="x > 0"), at(9))
+  ignore(b.add(ifd, Then, Return(value=Some("1")), at(9)))
+  ignore(b.add(ifd, Else, Return(value=Some("0")), at(9)))
+  b.finish()
+}
+
+///|
+// oracle: A (the inner h repeats fold; the outer g repeat is left expanded
+// because its representative's T2 was folded away)
+test "nested folds with a partially represented representative stay conservative" {
+  let graph = nested_partial()
+  inspect(
+    @render.test_list_view(graph, fold=true),
+    content=(
+      #|T1	if	src/a.mbt:9	x > 0	h
+      #|T2	same as T1	h	call at src/a.mbt:5
+      #|T3	same as T1	h	call at src/a.mbt:6
+      #|T4	same as T1	h	call at src/a.mbt:7
+      #|
+    ),
+  )
+}

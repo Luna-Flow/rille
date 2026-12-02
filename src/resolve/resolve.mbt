@@ -164,6 +164,12 @@ pub fn Resolver::module_name(self : Resolver) -> String {
 }
 
 ///|
+/// The target the resolver's workspace chooses files for, such as `native`.
+pub fn Resolver::target(self : Resolver) -> String {
+  self.workspace.target
+}
+
+///|
 fn Resolver::index(self : Resolver, path : String) -> PackageIndex? {
   match self.packages.get(path) {
     Some(index) => index

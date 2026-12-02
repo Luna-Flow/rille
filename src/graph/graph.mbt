@@ -19,14 +19,24 @@ pub struct Edge {
 
 ///|
 /// One node: its id and site, its kind with its text, its span, and its
-/// edges to its children in source order.
+/// edges to its children in source order. `kind` is private: it is read
+/// through `Node::kind`, which returns a defensive copy, so a caller cannot
+/// mutate a stored graph's resolution payloads.
 #derive(Debug)
 pub struct Node {
   id : NodeId
   site : SiteId
-  kind : NodeKind
+  priv kind : NodeKind
   span : @source.Span
   priv edges : Array[Edge]
+}
+
+///|
+/// The kind of the node, as a defensive copy. Mutating the returned value
+/// (including the arrays nested in an unresolved call) never changes the
+/// graph. Within the package the stored kind is read directly.
+pub fn Node::kind(self : Node) -> NodeKind {
+  self.kind.copy()
 }
 
 ///|
@@ -220,7 +230,11 @@ pub fn GraphBuilder::finish(self : GraphBuilder) -> Graph {
     entry: self.entry,
     depth: self.depth,
     target: self.target,
-    nodes: self.nodes.map(node => { ..node, edges: node.edges.copy(), }),
+    nodes: self.nodes.map(node => {
+      ..node,
+      kind: node.kind.copy(),
+      edges: node.edges.copy(),
+    }),
     index: Map::from_iter(self.index.iter()),
   }
 }

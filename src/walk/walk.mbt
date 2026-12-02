@@ -463,7 +463,23 @@ pub fn draw(
   entry~ : String,
   depth~ : Int32,
 ) -> @graph.Graph raise DrawError {
-  let resolver = @resolve.Resolver::new(workspace)
+  draw_with(@resolve.Resolver::new(workspace), package_path~, entry~, depth~)
+}
+
+///|
+/// Draws with a resolver that already exists: its package cache is reused,
+/// so drawing several entries of one workspace loads each package once.
+/// The cache lives for one immutable source snapshot and target
+/// configuration (the workspace the resolver was made from); a caller that
+/// changes the source or target must make a new resolver. A package the
+/// loader cannot read is cached as absent (a negative cache), so later
+/// entries do not ask for it again.
+pub fn draw_with(
+  resolver : @resolve.Resolver,
+  package_path~ : String,
+  entry~ : String,
+  depth~ : Int32,
+) -> @graph.Graph raise DrawError {
   let def = match resolver.function(home=package_path, name=entry) {
     Ok(def) => def
     Err(reason) => {
@@ -481,7 +497,7 @@ pub fn draw(
     package_path~,
     entry~,
     depth~,
-    target=workspace.target,
+    target=resolver.target(),
     root=def.key,
     span=def.span,
   )

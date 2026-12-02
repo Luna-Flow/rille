@@ -239,3 +239,38 @@ pub fn NodeKind::is_exit(self : NodeKind) -> Bool {
     | Closure(..) => false
   }
 }
+
+///|
+/// A defensive copy of an unresolved call that owns its mutable arrays, so a
+/// later mutation of the original arrays cannot change a stored graph or
+/// snapshot.
+pub fn Unresolved::copy(self : Unresolved) -> Unresolved {
+  match self {
+    UntypedReceiver(method_name~, candidates~) =>
+      UntypedReceiver(method_name~, candidates=candidates.copy())
+    Ambiguous(name~, definitions~) =>
+      Ambiguous(name~, definitions=definitions.copy())
+    other => other
+  }
+}
+
+///|
+/// A defensive copy of a resolution that owns the mutable arrays nested in
+/// an unresolved call.
+pub fn Resolution::copy(self : Resolution) -> Resolution {
+  match self {
+    Unresolved(reason) => Unresolved(reason.copy())
+    other => other
+  }
+}
+
+///|
+/// A defensive copy of a node kind that owns the mutable arrays nested in a
+/// call resolution.
+pub fn NodeKind::copy(self : NodeKind) -> NodeKind {
+  match self {
+    Call(callee~, resolution~, target~) =>
+      Call(callee~, resolution=resolution.copy(), target~)
+    other => other
+  }
+}

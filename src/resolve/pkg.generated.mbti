@@ -40,6 +40,7 @@ pub fn Resolver::methods_named(Self, home~ : String, method_name~ : String) -> A
 pub fn Resolver::module_name(Self) -> String
 pub fn Resolver::new(Workspace) -> Self
 pub fn Resolver::qualified(Self, home~ : String, package_alias~ : String, name~ : String) -> Result[Definition, @graph.Unresolved]
+pub fn Resolver::target(Self) -> String
 pub fn Resolver::type_method(Self, WrittenType, method_name~ : String) -> Result[Definition, @graph.Unresolved]
 
 pub(all) struct Workspace {
