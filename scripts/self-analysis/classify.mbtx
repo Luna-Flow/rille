@@ -71,6 +71,7 @@ fn site_set(j : Json) -> String {
 /// A parsed finding record: its rule, function, summary and the raw JSON.
 struct Row {
   rule : String
+  rule_version : String
   function : String
   summary : String
   json : Json
@@ -97,29 +98,39 @@ fn read_rows(
         continue
       }
     }
-    let (rule, summary) = match j {
-      { "rule": String(r), "summary": String(s), .. } => (r, s)
+    let (rule, rule_version, summary) = match j {
+      { "rule": String(r), "rule_version": String(v), "summary": String(s), .. } => (r, v, s)
       _ => {
-        malformed.push("line \{i + 1}: missing rule or summary")
+        malformed.push("line \{i + 1}: missing rule, rule_version or summary")
         continue
       }
     }
-    rows.push({ rule, function: target_fn(j), summary, json: j, })
+    rows.push({ rule, rule_version, function: target_fn(j), summary, json: j, })
   }
   (rows, malformed)
 }
 
 ///|
 /// The reviewed ledger, as two maps: exact (rule, function) and rule wildcard.
-fn read_ledger(path : String) -> (Map[(String, String), Json], Map[String, Json]) raise {
+fn read_ledger(
+  path : String,
+) -> (Map[(String, String), Json], Map[String, Json], Array[String]) raise {
   let text = @fs.read_file_to_string(path)
   let exact : Map[(String, String), Json] = Map([])
   let wild : Map[String, Json] = Map([])
-  for line in text.split("\n") {
+  let malformed : Array[String] = []
+  let lines = text.split("\n").collect()
+  for i in 0..<lines.length() {
+    let line = lines[i]
     if line.is_blank() {
       continue
     }
-    let j = @json.parse(line) catch { _ => continue }
+    let j = @json.parse(line) catch {
+      _ => {
+        malformed.push("ledger line \{i + 1}: \{line[:120]}")
+        continue
+      }
+    }
     match j {
       { "rule": String(rule), "function": String(f), .. } => {
         if f == "*" {
@@ -128,21 +139,21 @@ fn read_ledger(path : String) -> (Map[(String, String), Json], Map[String, Json]
           exact[(rule, f)] = j
         }
       }
-      _ => ()
+      _ => malformed.push("ledger line \{i + 1}: missing rule or function")
     }
   }
-  (exact, wild)
+  (exact, wild, malformed)
 }
 
 ///|
 fn main {
   let (rows, malformed) = read_rows("research/self-analysis/001/findings.jsonl")
-  let (exact, wild) = read_ledger("scripts/self-analysis/evidence.jsonl")
+  let (exact, wild, ledger_malformed) = read_ledger("scripts/self-analysis/evidence.jsonl")
 
-  // Distinct structural findings: (rule, site set).
+  // Distinct structural findings: (rule, rule version, site set).
   let distinct : Map[String, Row] = Map([])
   for r in rows {
-    let key = "\{r.rule}|\{site_set(r.json)}"
+    let key = "\{r.rule}|\{r.rule_version}|\{site_set(r.json)}"
     if !distinct.contains(key) {
       distinct[key] = r
     }
@@ -210,16 +221,13 @@ fn main {
       _ => ()
     }
   }
+  let all_malformed = malformed + ledger_malformed
   let docs : Map[String, Json] = Map([])
   docs["raw_occurrences"] = Json::number(rows.length().to_double())
-  docs["distinct_structural_findings"] = Json::number(
-    (distinct.length() - anti_rewrite).to_double(),
-  )
+  docs["distinct_structural_findings"] = Json::number(distinct.length().to_double())
+  docs["rule_function_groups"] = Json::number(groups.length().to_double())
   docs["anti_rewrite_examples"] = Json::number(anti_rewrite.to_double())
-  docs["rule_function_groups"] = Json::number(
-    (groups.length() - anti_rewrite).to_double(),
-  )
-  docs["malformed_records"] = Json::array(malformed.map(Json::string))
+  docs["malformed_records"] = Json::array(all_malformed.map(Json::string))
   let cm : Map[String, Json] = Map([])
   for k, v in counts {
     cm[k] = Json::number(v.to_double())
@@ -239,6 +247,6 @@ fn main {
     println("\{k}: \{counts[k]}")
   }
   println(
-    "raw=\{rows.length()} distinct_struct=\{distinct.length() - anti_rewrite} anti_rewrite=\{anti_rewrite} groups=\{groups.length() - anti_rewrite} malformed=\{malformed.length()}",
+    "raw=\{rows.length()} distinct_struct=\{distinct.length()} groups=\{groups.length()} anti_rewrite=\{anti_rewrite} malformed=\{all_malformed.length()}",
   )
 }
