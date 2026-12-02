@@ -438,3 +438,94 @@ test "nested repeated expansions fold conservatively" {
     ),
   )
 }
+
+///|
+/// f: g(); g() with g's body `h(); h()`, h's body `if x > 0 { ... }`. The
+/// inner h repeats fold first, which makes the outer g representative
+/// partially represented, so the outer g repeat must not fold.
+fn nested_partial() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let g = @graph.FnKey::new("m", "g")
+  let h = @graph.FnKey::new("m", "h")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=2,
+    target="native",
+    root=f,
+    span=at(1),
+  )
+  let g1 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    at(2),
+  )
+  let gn1 = b.add(g1, Call, Function(g), at(3))
+  let ha = b.add(
+    gn1,
+    Body,
+    Call(callee="h", resolution=Expanded(h), target=Known),
+    at(4),
+  )
+  let hna = b.add(ha, Call, Function(h), at(8))
+  let ifa = b.add(hna, Body, If(cond="x > 0"), at(9))
+  ignore(b.add(ifa, Then, Return(value=Some("1")), at(9)))
+  ignore(b.add(ifa, Else, Return(value=Some("0")), at(9)))
+  let hb = b.add(
+    gn1,
+    Body,
+    Call(callee="h", resolution=Expanded(h), target=Known),
+    at(5),
+  )
+  let hnb = b.add(hb, Call, Function(h), at(8))
+  let ifb = b.add(hnb, Body, If(cond="x > 0"), at(9))
+  ignore(b.add(ifb, Then, Return(value=Some("1")), at(9)))
+  ignore(b.add(ifb, Else, Return(value=Some("0")), at(9)))
+  let g2 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    at(3),
+  )
+  let gn2 = b.add(g2, Call, Function(g), at(3))
+  let hc = b.add(
+    gn2,
+    Body,
+    Call(callee="h", resolution=Expanded(h), target=Known),
+    at(6),
+  )
+  let hnc = b.add(hc, Call, Function(h), at(8))
+  let ifc = b.add(hnc, Body, If(cond="x > 0"), at(9))
+  ignore(b.add(ifc, Then, Return(value=Some("1")), at(9)))
+  ignore(b.add(ifc, Else, Return(value=Some("0")), at(9)))
+  let hd = b.add(
+    gn2,
+    Body,
+    Call(callee="h", resolution=Expanded(h), target=Known),
+    at(7),
+  )
+  let hnd = b.add(hd, Call, Function(h), at(8))
+  let ifd = b.add(hnd, Body, If(cond="x > 0"), at(9))
+  ignore(b.add(ifd, Then, Return(value=Some("1")), at(9)))
+  ignore(b.add(ifd, Else, Return(value=Some("0")), at(9)))
+  b.finish()
+}
+
+///|
+// oracle: A (the inner h repeats fold; the outer g repeat is left expanded
+// because its representative's T2 was folded away)
+test "nested folds with a partially represented representative stay conservative" {
+  let graph = nested_partial()
+  inspect(
+    @render.test_list_view(graph, fold=true),
+    content=(
+      #|T1	if	src/a.mbt:9	x > 0	h
+      #|T2	same as T1	h	call at src/a.mbt:5
+      #|T3	same as T1	h	call at src/a.mbt:6
+      #|T4	same as T1	h	call at src/a.mbt:7
+      #|
+    ),
+  )
+}
