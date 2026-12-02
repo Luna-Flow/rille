@@ -605,7 +605,7 @@ msgid "`RuleSet::run` validates each report against the subject: findings made f
 msgstr ""
 
 #: manual/design/audit.md:30
-msgid "The `rille.audit/1` document is separate from `rille.graph/1` and keeps a fixed field order, so equal batches print equal text. A commit that is unknown or dirty is preserved as unknown with its reason, never guessed. Git `HEAD` is distinguished from worktree cleanliness: the file-only loader reports the worktree as `Unverified`."
+msgid "The `rille.audit/1` document is separate from `rille.graph/1` and keeps a fixed field order, so equal batches print equal text. An unknown commit is preserved as unknown with its reason, never guessed. Git `HEAD` is distinguished from worktree cleanliness: the file-only loader reports the worktree as `Unverified`."
 msgstr ""
 
 #: manual/design/audit.md:35

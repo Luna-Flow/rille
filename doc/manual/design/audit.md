@@ -28,8 +28,8 @@ rewrite.
   `Complete` report. A `RunReport` carries its snapshot, and the batch
   document rejects a report paired with a different graph.
 - The `rille.audit/1` document is separate from `rille.graph/1` and keeps a
-  fixed field order, so equal batches print equal text. A commit that is
-  unknown or dirty is preserved as unknown with its reason, never guessed.
+  fixed field order, so equal batches print equal text. An unknown commit is
+  preserved as unknown with its reason, never guessed.
   Git `HEAD` is distinguished from worktree cleanliness: the file-only loader
   reports the worktree as `Unverified`.
 - Structural rules scope to a function's own sites: an expanded callee's
