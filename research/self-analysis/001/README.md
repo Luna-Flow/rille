@@ -20,7 +20,7 @@ After the first rewrite (`Resolver::methods_named` reverse index):
 
 - `after.json`, `after_findings.jsonl`, `after_classifications.jsonl`,
   `after_benchmarks.json` — the same four artifacts regenerated after the
-  rewrite (253 entries, 113 findings).
+  rewrites (257 entries, 113 findings).
 - `differential.json` — the before/after diff by function: what was resolved and
   what was introduced.
 

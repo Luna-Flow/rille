@@ -1,8 +1,8 @@
 {
   "schema": "rille.self-analysis/benchmarks/1",
   "packages": 12,
-  "entries_total": 253,
-  "entries_ok": 253,
+  "entries_total": 257,
+  "entries_ok": 257,
   "entries_failed": 0,
   "findings_total": 113,
   "findings_by_rule": {
