@@ -242,3 +242,99 @@ test "width: cut at 80 by default, at the given width, or not at all" {
   assert_true(@render.mermaid(graph, cut=Full).contains(cond))
   assert_false(@render.mermaid(graph).contains(cond))
 }
+
+///|
+/// f: guard x != 0 else { panic() }; g(); g() — g has the body
+/// `if x > 0 { return 1 } else { return 0 }` and is expanded identically at
+/// both calls.
+fn fold_sample() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let g = @graph.FnKey::new("m", "g")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=1,
+    target="native",
+    root=f,
+    span=at(1),
+  )
+  let guard_node = b.add(root, Body, Guard(cond="x != 0"), at(2))
+  ignore(b.add(guard_node, Else, Panic, at(2)))
+  let call1 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    at(3),
+  )
+  let fn1 = b.add(call1, Call, Function(g), at(7))
+  let if1 = b.add(fn1, Body, If(cond="x > 0"), at(8))
+  ignore(b.add(if1, Then, Return(value=Some("1")), at(8)))
+  ignore(b.add(if1, Else, Return(value=Some("0")), at(8)))
+  let call2 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    at(4),
+  )
+  let fn2 = b.add(call2, Call, Function(g), at(7))
+  let if2 = b.add(fn2, Body, If(cond="x > 0"), at(8))
+  ignore(b.add(if2, Then, Return(value=Some("1")), at(8)))
+  ignore(b.add(if2, Else, Return(value=Some("0")), at(8)))
+  b.finish()
+}
+
+///|
+// oracle: A (hand-written list of the fold sample: T1 in f, T2/T3 the two
+// copies of g's `if`)
+test "fold collapses a repeated expansion to a reference line" {
+  let graph = fold_sample()
+  inspect(
+    @render.test_list(graph),
+    content=(
+      #|T1	guard	src/a.mbt:2	x != 0	f
+      #|T2	if	src/a.mbt:8	x > 0	g
+      #|T3	if	src/a.mbt:8	x > 0	g
+      #|
+    ),
+  )
+  inspect(
+    @render.test_list_view(graph, fold=true),
+    content=(
+      #|T1	guard	src/a.mbt:2	x != 0	f
+      #|T2	if	src/a.mbt:8	x > 0	g
+      #|T3	same as T2	g	call at src/a.mbt:4
+      #|
+    ),
+  )
+  // The default is the full list; explicit no-options is byte-identical.
+  assert_eq(@render.test_list(graph), @render.test_list_view(graph))
+  assert_eq(
+    @render.test_list(graph),
+    @render.test_list_view(graph, fold=false, hide=[]),
+  )
+}
+
+///|
+// oracle: A (hand-written list with g hidden: numbering is the full
+// graph's, and a summary line says what was hidden)
+test "hide drops the named function's tests and says what it hid" {
+  let graph = fold_sample()
+  inspect(
+    @render.test_list_view(graph, hide=["g"]),
+    content=(
+      #|T1	guard	src/a.mbt:2	x != 0	f
+      #|hidden: 2 tests in g (--hide)
+      #|
+    ),
+  )
+  inspect(
+    @render.test_list_view(graph, hide=["f"]),
+    content=(
+      #|T2	if	src/a.mbt:8	x > 0	g
+      #|T3	if	src/a.mbt:8	x > 0	g
+      #|hidden: 1 tests in f (--hide)
+      #|
+    ),
+  )
+}

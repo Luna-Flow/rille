@@ -28,6 +28,8 @@ fn run_graph(
   format : Format,
   target : String,
   cut : @render.Cut,
+  fold : Bool,
+  hide : Array[String],
 ) -> String raise CliError {
   let workspace = module_workspace(module_root, package_path, target)
   let full = if package_path == "" {
@@ -46,7 +48,7 @@ fn run_graph(
     Mermaid => @render.mermaid(graph, producer~, cut~)
     Dot => @render.dot(graph, producer~, cut~)
     Text => @render.text_tree(graph, producer~, cut~)
-    Tests => @render.test_list(graph, producer~, cut~)
+    Tests => @render.test_list_view(graph, producer~, cut~, fold~, hide~)
   }
 }
 
@@ -57,9 +59,24 @@ fn run(args : ArrayView[String]) -> String raise CliError {
     Ok(Help) => usage + "\n"
     Ok(Version) => version_text() + "\n"
     Ok(
-      Graph(module_root~, package_path~, entry~, depth~, format~, target~, cut~),
-    ) => run_graph(module_root, package_path, entry, depth, format, target, cut)
+      Graph(
+        module_root~,
+        package_path~,
+        entry~,
+        depth~,
+        format~,
+        target~,
+        cut~,
+        fold~,
+        hide~,
+      ),
+    ) =>
+      run_graph(
+        module_root, package_path, entry, depth, format, target, cut, fold, hide,
+      )
     Ok(Parse(dirs~)) => run_parse(dirs) + "\n"
+    Ok(Audit(module_root~, package_path~, entries~, depth~, target~)) =>
+      run_audit(module_root, package_path, entries, depth, target)
     Err(message) => raise Usage("\{message}\n\{usage}")
   }
 }

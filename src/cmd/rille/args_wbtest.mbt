@@ -13,6 +13,7 @@ test "graph arguments with defaults" {
         format=Json,
         target="native",
         cut=Width(80),
+        ..
       ),
     ),
   )
@@ -59,6 +60,25 @@ test "argument errors" {
   assert_true(parse_args(["frobnicate"]) is Err(_))
   assert_true(parse_args([]) is Ok(Help))
   assert_true(parse_args(["parse", "a", "b"]) is Ok(Parse(dirs=["a", "b"])))
+}
+
+///|
+// oracle: A (hand-written expected commands)
+test "fold and hide options" {
+  assert_true(
+    parse_args(["graph", "--module", "m", "--entry", "f", "--fold"])
+    is Ok(Graph(fold=true, hide=[], ..)),
+  )
+  assert_true(
+    parse_args([
+      "graph", "--module", "m", "--entry", "f", "--hide", "Binary::class,Binary::negative",
+    ])
+    is Ok(Graph(fold=false, hide=["Binary::class", "Binary::negative"], ..)),
+  )
+  assert_true(
+    parse_args(["graph", "--module", "m", "--entry", "f", "--hide", " a , , b "])
+    is Ok(Graph(hide=["a", "b"], ..)),
+  )
 }
 
 ///|
