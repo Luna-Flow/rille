@@ -52,26 +52,34 @@ msgid "Rule algebra (`audit`)"
 msgstr ""
 
 #: manual/api/audit.md:61
-msgid "`Finding::new` validates its anchors: non-empty, every one a node of the subject's graph; the sites are derived from the owning graph. `RuleSet` is a monoid under `combine` (ordered concatenation): `empty` is the unit, `combine` is associative and preserves duplicate rules. The runner assigns each execution its authoritative id, version and ordinal (from 1)."
+msgid "`Finding::new` validates its anchors: non-empty, every one a node of the subject's graph; the sites are derived from the owning graph. A `NodeId` is graph-local, so a finding also remembers the subject's snapshot identity (graph + producer, by exact structural equality); a finding returned for a different subject is diagnosed, never silently folded into a report. `RuleSet` is a monoid under `combine` (ordered concatenation): `empty` is the unit, `combine` is associative and preserves duplicate rules. The runner assigns each execution its authoritative id, version and ordinal (from 1), and validates every finding's ownership."
 msgstr ""
 
-#: manual/api/audit.md:67
+#: manual/api/audit.md:71
+msgid "Source provenance"
+msgstr ""
+
+#: manual/api/audit.md:79
+msgid "A known Git `HEAD` does not imply the analyzed files equal that commit's contents. The file-only loader reports `Unverified` for the worktree, even when `HEAD` is known."
+msgstr ""
+
+#: manual/api/audit.md:83
 msgid "Batch document"
 msgstr ""
 
-#: manual/api/audit.md:80
-msgid "`AuditBatch::to_json` is the deterministic `rille.audit/1` document, separate from `rille.graph/1`: schema, producer, module, target, and one entry per batch entry (entry order, then rule order, then finding order)."
+#: manual/api/audit.md:97
+msgid "`AuditBatch::to_json` is the deterministic `rille.audit/1` document, separate from `rille.graph/1`: schema, producer, source provenance, module, target, and one entry per batch entry (entry order, then rule order, then finding order). A `RunReport` paired with a different graph is rejected with a structured diagnostic, never serialized against another graph's spans."
 msgstr ""
 
-#: manual/api/audit.md:84
+#: manual/api/audit.md:103
 msgid "Experimental structural rules (`audit/structural`)"
 msgstr ""
 
-#: manual/api/audit.md:95
+#: manual/api/audit.md:114
 msgid "Thresholds are validated at construction (non-positive raises `RuleArgError`). Rule versions record the normalization (white space is collapsed) and the threshold. Every finding is a structural hypothesis, scoped to a function's own sites."
 msgstr ""
 
-#: manual/api/audit.md:100
+#: manual/api/audit.md:119
 msgid "See [the design](../design/audit.md)."
 msgstr ""
 
@@ -589,25 +597,29 @@ msgid "`RuleSet` is the free monoid over rules: `combine` is ordered concatenati
 msgstr ""
 
 #: manual/design/audit.md:18
-msgid "`Finding::new` validates anchors (non-empty, all nodes of the subject's graph) and derives sites from the owning graph; it rejects empty or foreign anchors with `FindingError`. Findings carry occurrence anchors; site grouping is derived, not fabricated."
-msgstr ""
-
-#: manual/design/audit.md:22
-msgid "The `rille.audit/1` document is separate from `rille.graph/1` and keeps a fixed field order, so equal batches print equal text. A commit that is unknown or dirty is preserved as unknown with its reason, never guessed."
+msgid "`Finding::new` validates anchors (non-empty, all nodes of the subject's graph) and derives sites from the owning graph; it rejects empty or foreign anchors with `FindingError`. Findings carry occurrence anchors; site grouping is derived, not fabricated. A finding also carries the subject's private snapshot identity — the deterministic `rille.graph/1` document with the producer, compared by exact structural equality, never by `physical_equal` or by bare `NodeId` membership, which cannot prove origin."
 msgstr ""
 
 #: manual/design/audit.md:25
-msgid "Structural rules scope to a function's own sites: an expanded callee's decisions are not the caller's complexity. D1 compares exact normalized text (not binding equality); D4/D17 are metrics; D6/D15 compare projected shapes, not full bodies."
+msgid "`RuleSet::run` validates each report against the subject: findings made for a different snapshot are dropped and the report is marked `Partial` with a diagnostic, so a foreign finding never silently disappears into a `Complete` report. A `RunReport` carries its snapshot, and the batch document rejects a report paired with a different graph."
 msgstr ""
 
 #: manual/design/audit.md:30
+msgid "The `rille.audit/1` document is separate from `rille.graph/1` and keeps a fixed field order, so equal batches print equal text. A commit that is unknown or dirty is preserved as unknown with its reason, never guessed. Git `HEAD` is distinguished from worktree cleanliness: the file-only loader reports the worktree as `Unverified`."
+msgstr ""
+
+#: manual/design/audit.md:35
+msgid "Structural rules scope to a function's own sites: an expanded callee's decisions are not the caller's complexity. D1 compares exact normalized text (not binding equality); D4/D17 are metrics; D6/D15 compare projected ordered forests, not full bodies, and skip the `call` edge so callee expansion does not change a local shape."
+msgstr ""
+
+#: manual/design/audit.md:41
 #: manual/design/cmd/rille.md:58
 #: manual/design/config.md:26
 #: manual/design/flow.md:22
 #: manual/design/graph.md:87
 #: manual/design/identity.md:117
-#: manual/design/query.md:25
-#: manual/design/render.md:41
+#: manual/design/query.md:30
+#: manual/design/render.md:52
 #: manual/design/resolve.md:49
 #: manual/design/source.md:25
 #: manual/design/syntax.md:40
@@ -615,11 +627,11 @@ msgstr ""
 msgid "Boundaries"
 msgstr "边界"
 
-#: manual/design/audit.md:32
+#: manual/design/audit.md:43
 msgid "No proof, coverage or correctness claims from structural hits; a finding is a hypothesis."
 msgstr ""
 
-#: manual/design/audit.md:34
+#: manual/design/audit.md:45
 msgid "Module-wide pair rules (D5/D16) need a corpus snapshot, not one subject; they stay out of the per-graph interface."
 msgstr ""
 
@@ -1143,18 +1155,18 @@ msgid "`GraphIndex` owns a snapshot of the graph and its indices. `new` builds t
 msgstr ""
 
 #: manual/design/query.md:16
-msgid "Same expansions compare the complete pre-order sequence of `(site, resolution)` of a callee subtree (identity.md decision 1). A `SiteId` path already encodes the tree shape, so equal sequences mean equal structures. Hashing is only a prefilter: grouping is by exact bottom-up structural interning, so a collision cannot join two different subtrees. The graph root is a `Function`, never a call expansion."
-msgstr ""
-
-#: manual/design/query.md:22
-msgid "Subtrees are contiguous in pre-order, so `subtree` is a slice; `parent` is a single lookup; `occurrences` groups every node by its one site."
+msgid "Same expansions compare the complete pre-order sequence of `(site, resolution)` of a callee subtree (identity.md decision 1). A `SiteId` path already encodes the tree shape, so equal sequences mean equal structures. Grouping is exact bottom-up structural interning over an ADT signature (`site`, `Resolution?`, children ids): a cheap structural hash only chooses the candidate bucket, and the decisive comparison is structural equality, so a hash collision never joins two different subtrees. Resolution and `Unresolved` are compared structurally, never by a delimiter-based string. The graph root is a `Function`, never a call expansion. Groups are recorded in first-occurrence order, without a final sort."
 msgstr ""
 
 #: manual/design/query.md:27
+msgid "Subtrees are contiguous in pre-order, so `subtree` is a slice; `parent` is a single lookup; `occurrences` groups every node by its one site."
+msgstr ""
+
+#: manual/design/query.md:32
 msgid "No mutation of the graph or its JSON form; the grouping is not stored in the graph."
 msgstr ""
 
-#: manual/design/query.md:29
+#: manual/design/query.md:34
 msgid "Graph-local ids are not compared across graphs: a caller uses the owning graph, and external reports carry graph identity."
 msgstr ""
 
@@ -1202,7 +1214,15 @@ msgstr "文本单行显示"
 msgid "Labels put source texts on one line and cut them at a width, by default `default_width` (80 characters), with `...` (a private helper, `one_line`, shared by the four renderers). The cut is a matter of presentation: a renderer takes `cut=Width(n)` for another width and `cut=Full` for none (`--width N`, `--no-truncate`). `Cut` is a closed type rather than an optional width, so that a call says which of the two it means. The JSON form is the data and is never cut; the conditions of `--format tests --no-truncate` are those of the JSON form, with runs of white space made one space."
 msgstr "标签把源代码文本放在一行上，并在一个宽度处截断，默认是 `default_width`（80 个字符），截断处加上 `...`（由四个渲染器共用的私有辅助函数 `one_line` 完成）。截断属于呈现：渲染器以 `cut=Width(n)` 取另一个宽度，以 `cut=Full` 不截断（`--width N`、`--no-truncate`）。`Cut` 是一个封闭类型而不是可选的宽度，这样调用处会写明它指的是两者中的哪一个。JSON 形式是数据，从不截断；`--format tests --no-truncate` 的条件与 JSON 形式中的相同，只是连续的空白被合并为一个空格。"
 
+#: manual/design/render.md:41
+msgid "The tests view is four stages"
+msgstr ""
+
 #: manual/design/render.md:43
+msgid "`test_list_view` separates numbering, visibility, folding and text rendering. Numbering is over the complete graph; visibility is decided by a test's owning function, never the caller of an expansion; hidden counts are computed independently of folding. Folding is conservative: an expansion is folded only when its tests are all visible and its representative's test numbers have actually been rendered, so a reference never names a hidden or unmaterialized number. `GraphIndex` is built only when folding is enabled; the default output and `rille.graph/1` are unchanged."
+msgstr ""
+
+#: manual/design/render.md:54
 msgid "No layout of its own: Mermaid and Graphviz lay the diagrams out."
 msgstr "没有自己的布局：图示由 Mermaid 和 Graphviz 布局。"
 
