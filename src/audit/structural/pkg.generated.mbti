@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/audit/structural"
+
+import {
+  "Luna-Flow/rille/audit",
+}
+
+// Values
+pub fn decision_density(min_decisions~ : Int32) -> @audit.Rule raise RuleArgError
+
+pub fn deep_nesting(min_depth~ : Int32) -> @audit.Rule raise RuleArgError
+
+pub fn repeated_condition_text(min_length~ : Int32) -> @audit.Rule raise RuleArgError
+
+pub fn similar_branch_shape() -> @audit.Rule
+
+pub fn similar_loop_shape() -> @audit.Rule
+
+// Errors
+pub suberror RuleArgError {
+  InvalidThreshold(what~ : String, value~ : Int32)
+}
+pub impl Show for RuleArgError
+
+// Types and methods
+
+// Type aliases
+
+// Traits
