@@ -1,0 +1,112 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/audit"
+
+import {
+  "Luna-Flow/rille/graph",
+  "Luna-Flow/rille/query",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+
+// Errors
+pub suberror FindingError {
+  EmptyAnchors
+  InvalidAnchor
+}
+pub impl Show for FindingError
+
+// Types and methods
+pub struct AuditBatch {
+  producer : @graph.Producer
+  module_name : String
+  target : String
+  entries : Array[EntryAudit]
+}
+pub fn AuditBatch::new(producer~ : @graph.Producer, module_name~ : String, target~ : String, entries~ : Array[EntryAudit]) -> Self
+pub fn AuditBatch::to_json(Self) -> @json.Json
+
+pub(all) struct BatchEntry {
+  package_path : String
+  entry : String
+  depth : Int32
+}
+pub fn BatchEntry::new(package_path~ : String, entry~ : String, depth~ : Int32) -> Self
+
+pub struct EntryAudit {
+  entry : BatchEntry
+  outcome : EntryOutcome
+}
+pub fn EntryAudit::new(entry~ : BatchEntry, outcome~ : EntryOutcome) -> Self
+
+pub(all) enum EntryOutcome {
+  Run(@graph.Graph, RunReport)
+  Failed(reason~ : String)
+}
+
+pub struct Finding {
+  // private fields
+}
+pub fn Finding::evidence(Self) -> String
+pub fn Finding::new(Subject, anchors~ : Array[@graph.NodeId], summary~ : String, evidence~ : String) -> Self raise FindingError
+pub fn Finding::occurrences(Self) -> Iter[@graph.NodeId]
+pub fn Finding::sites(Self) -> Iter[@graph.SiteId]
+pub fn Finding::summary(Self) -> String
+
+pub struct Rule {
+  // private fields
+}
+pub fn Rule::id(Self) -> String
+pub fn Rule::new(id~ : String, version~ : String, check~ : (Subject) -> RuleReport) -> Self
+pub fn Rule::version(Self) -> String
+
+pub struct RuleExecution {
+  // private fields
+}
+pub fn RuleExecution::id(Self) -> String
+pub fn RuleExecution::ordinal(Self) -> Int32
+pub fn RuleExecution::report(Self) -> RuleReport
+pub fn RuleExecution::version(Self) -> String
+
+pub struct RuleReport {
+  // private fields
+}
+pub fn RuleReport::complete(Array[Finding]) -> Self
+pub fn RuleReport::diagnostics(Self) -> Iter[String]
+pub fn RuleReport::findings(Self) -> Iter[Finding]
+pub fn RuleReport::partial(Array[Finding], Array[String]) -> Self
+pub fn RuleReport::skipped(Array[String]) -> Self
+pub fn RuleReport::status(Self) -> RuleStatus
+
+pub struct RuleSet {
+  // private fields
+}
+pub fn RuleSet::combine(Self, Self) -> Self
+pub fn RuleSet::empty() -> Self
+pub fn RuleSet::run(Self, Subject) -> RunReport
+pub fn RuleSet::singleton(Rule) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RuleStatus {
+  Complete
+  Partial
+  Skipped
+}
+
+pub struct RunReport {
+  // private fields
+}
+pub fn RunReport::reports(Self) -> Iter[RuleExecution]
+
+pub struct Subject {
+  // private fields
+}
+pub fn Subject::graph(Self) -> @graph.Graph
+pub fn Subject::index(Self) -> @query.GraphIndex
+pub fn Subject::new(@graph.Graph, @graph.Producer) -> Self
+pub fn Subject::producer(Self) -> @graph.Producer
+
+// Type aliases
+
+// Traits
