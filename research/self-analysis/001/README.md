@@ -27,6 +27,9 @@ After the first rewrite (`Resolver::methods_named` reverse index):
   rewrites (257 entries, 113 findings).
 - `differential.json` — the before/after diff by function: what was resolved and
   what was introduced.
+- `differential-experiment.json` — the four-combination protocol
+  (R0/R1 × S0/S1), pinned commits, configuration and the equivalence conclusion.
+- `performance.json` — the old-scan vs new-index benchmark measurements.
 
 Scripts:
 
