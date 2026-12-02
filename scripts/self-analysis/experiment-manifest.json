@@ -1,0 +1,31 @@
+{
+  "protocol": "rille.self-analysis/four-way/1",
+  "executed": true,
+  "configuration": {
+    "target": "native",
+    "depth": 1,
+    "rules": [
+      "structural/repeated_condition_text (min_length=8)",
+      "structural/deep_nesting (min_depth=2)",
+      "structural/decision_density (min_decisions=10)",
+      "structural/similar_branch_shape (version 2)",
+      "structural/similar_loop_shape (version 2)"
+    ]
+  },
+  "analyzers": {
+    "R0": { "commit": "762598a", "method_lookup": "linear suffix scan", "harness": "backported env-var driver (harness-only)" },
+    "R1": { "commit": "21bf37d", "method_lookup": "reverse method index" }
+  },
+  "sources": {
+    "S0": { "commit": "762598a" },
+    "S1": { "commit": "21bf37d" }
+  },
+  "runs": [
+    { "id": "A00", "analyzer": "R0", "source": "S0", "entries": 251, "findings": 118, "failed_entries": 0, "packages": 12 },
+    { "id": "A01", "analyzer": "R0", "source": "S1", "entries": 258, "findings": 115, "failed_entries": 0, "packages": 12 },
+    { "id": "A10", "analyzer": "R1", "source": "S0", "entries": 251, "findings": 118, "failed_entries": 0, "packages": 12 },
+    { "id": "A11", "analyzer": "R1", "source": "S1", "entries": 258, "findings": 115, "failed_entries": 0, "packages": 12 }
+  ],
+  "output_directories": "research/self-analysis/001/experiment/{A00,A01,A10,A11}/ (gitignored)",
+  "conclusion": "A00 == A10 and A01 == A11: the analyzer change (R0 -> R1) is behavior-preserving on both source snapshots. The 118 -> 115 finding change is caused only by the source change (S0 -> S1), not by the reverse index."
+}
