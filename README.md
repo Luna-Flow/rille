@@ -213,7 +213,7 @@ produced it. Copy the producer line of the output as it is, or, from JSON,
 document's `package`, `entry`, `depth` and `target`:
 
 ```text
-# rille 0.0.2 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
+# rille 0.0.3 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
 ```
 
 The same rille version on the same module commit with the same package,

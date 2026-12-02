@@ -6,6 +6,26 @@ All notable changes to this repository are recorded here. The format follows
 
 ## Unreleased
 
+## 0.0.3 - 2026-12-02
+
+### Added
+
+- `graph::Node::is_test`, `is_exit`, `is_function` and `kind_name`: read-only
+  classifiers over a node's stored kind, so a consumer that only classifies
+  does not pay for the defensive copy `Node::kind` makes.
+- `query::GraphIndex::local_nodes(id)`: a function's own nodes in pre-order —
+  the `Function` node `id` and its subtree with every nested `Function`
+  subtree (an expanded callee, recursive or not) skipped by `subtree_end`,
+  never by comparing function names. Empty for an id that is not in the
+  graph or is not a function node.
+
+### Changed
+
+- `resolve::Resolver::methods_named` looks up a per-package reverse method
+  index (pre-sorted `FnKey` buckets) instead of scanning every `T::name` key
+  twice per call. The output is unchanged; a four-way experiment (old scan vs
+  new index, on the pre- and post-change sources) confirmed it.
+
 ## 0.0.2 - 2026-12-02
 
 ### Changed

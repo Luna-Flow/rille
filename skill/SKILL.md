@@ -68,7 +68,7 @@ it: in JSON the `producer` object, in the other formats one comment line
 (`#` in `tests` and `text`, `%%` in `mermaid`, `//` in `dot`):
 
 ```text
-# rille 0.0.2 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
+# rille 0.0.3 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
 ```
 
 Paste that line as it is into any document that uses the graph: the same
