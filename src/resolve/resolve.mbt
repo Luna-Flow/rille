@@ -411,37 +411,6 @@ pub fn Resolver::methods_named(
 }
 
 ///|
-/// The linear suffix scan `methods_named` replaces, kept as the reference
-/// oracle and benchmark baseline. Public only so the differential test and
-/// benchmark harness can call it; production code uses `methods_named`. It
-/// scans every `T::name` key for the suffix on each call.
-pub fn Resolver::methods_named_scan(
-  self : Resolver,
-  home~ : String,
-  method_name~ : String,
-) -> Array[@graph.FnKey] {
-  guard self.index(home) is Some(index) else { return [] }
-  let suffix = "::" + method_name
-  let out = []
-  for key, defs in index.inherent {
-    if key.has_suffix(suffix) {
-      for d in defs {
-        out.push(d.key)
-      }
-    }
-  }
-  for key, defs in index.impls {
-    if key.has_suffix(suffix) && !index.inherent.contains(key) {
-      for d in defs {
-        out.push(d.key)
-      }
-    }
-  }
-  out.sort()
-  out
-}
-
-///|
 /// Whether a file (by its path in spans) of a package read so far has a
 /// target condition rille does not understand.
 pub fn Resolver::file_target(
