@@ -1,0 +1,15 @@
+{
+  "schema": "rille.self-analysis/benchmarks/1",
+  "packages": 12,
+  "entries_total": 251,
+  "entries_ok": 251,
+  "entries_failed": 0,
+  "findings_total": 118,
+  "findings_by_rule": {
+    "structural/similar_loop_shape": 23,
+    "structural/repeated_condition_text": 18,
+    "structural/deep_nesting": 61,
+    "structural/similar_branch_shape": 2,
+    "structural/decision_density": 14
+  }
+}

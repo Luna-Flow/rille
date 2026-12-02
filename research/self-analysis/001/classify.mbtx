@@ -1,0 +1,194 @@
+---
+// Classifies the raw findings.jsonl written by the baseline driver into
+// classifications.jsonl. Pure data step: reads one JSONL, writes another.
+// Re-run with `moonx run` / `mbtx` from the workspace root after the baseline
+// driver regenerates findings.jsonl.
+//
+// Taxonomy (see README.md):
+//   ACTIONABLE  a concrete code change is planned
+//   DEFERRED    a real repetition, investigated and consciously kept for now
+//   METRIC      an informational metric ("a metric, not a flaw")
+//   BENIGN      correct observation, inherent to the mechanical dispatch
+//   ANTI_FP     the code already defends against this class of false positive
+// A finding is also marked `duplicate` when it is the same source node reached
+// through a depth-1 call expansion instead of the node's own entry.
+import {
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs",
+}
+---
+
+///|
+/// The first occurrence's `file:line`, or `?`.
+fn first_loc(j : Json) -> String {
+  match j {
+    { "occurrences": Array(occ), .. } => {
+      for o in occ {
+        match o {
+          { "file": String(f), "line": Number(line, ..), .. } =>
+            return "\{f}:\{line.to_int()}"
+          _ => ()
+        }
+      }
+      "?"
+    }
+    _ => "?"
+  }
+}
+
+///|
+/// The function the finding lives in, from its first site (`pkg::Fn#path`).
+fn target_fn(j : Json) -> String {
+  match j {
+    { "sites": Array(sites), .. } => {
+      for s in sites {
+        match s {
+          String(t) => {
+            let after = match t.find("::") {
+              Some(i) => t.clamped_view(start=i + 2)
+              None => t
+            }
+            let name = match after.find("#") {
+              Some(k) => after.clamped_view(end=k)
+              None => after
+            }
+            return name.to_owned()
+          }
+          _ => ()
+        }
+      }
+      "?"
+    }
+    _ => "?"
+  }
+}
+
+///|
+/// The classification of a distinct source issue, keyed by `rule @ loc`.
+fn classify_issue(rule : String, loc : String) -> (String, String, String) {
+  // SA-002: the `if finding.belongs_to(subject)` guard in validate_report is
+  // the mechanism that drops findings from a foreign snapshot — rille's own
+  // defense against a cross-snapshot false positive.
+  if rule == "structural/similar_branch_shape" &&
+    loc.has_prefix("src/audit/audit.mbt") {
+    return (
+      "ANTI_FP",
+      "keep",
+      "the `if finding.belongs_to(subject)` guard drops and diagnoses findings from a different snapshot; shared branch shape here is benign",
+    )
+  }
+  // The three findings that converge on Resolver::methods_named (repeated
+  // `d in defs`, two loops sharing a body shape, deep nesting) all come from
+  // the same two `for d in defs` scans; one reverse index removes all three.
+  if loc == "src/resolve/resolve.mbt:351" {
+    return (
+      "ACTIONABLE",
+      "replace the two `for d in defs` scans with a reverse index `methods_by_name` built once per package (step 3)",
+      "repeated `d in defs`, shared loop shape and nesting share one cause",
+    )
+  }
+  if rule == "structural/deep_nesting" ||
+    rule == "structural/decision_density" {
+    return (
+      "METRIC",
+      "none",
+      "the rule itself reports this as a metric, not a flaw",
+    )
+  }
+  if rule == "structural/repeated_condition_text" {
+    if loc.has_prefix("src/cmd/rille/args.mbt") {
+      return (
+        "DEFERRED",
+        "candidate: extract a shared flag-parsing helper for `graph` and `audit`",
+        "the two subcommands repeat the same while/guard pattern",
+      )
+    }
+    if loc.has_prefix("src/render/render.mbt") {
+      return (
+        "DEFERRED",
+        "investigate in step 7 (render optimizations); likely keep",
+        "repeated iteration over graph.nodes()/rows in the renderers",
+      )
+    }
+  }
+  (
+    "BENIGN",
+    "none",
+    "correct observation, inherent to the mechanical dispatch",
+  )
+}
+
+///|
+fn main {
+  let text = @fs.read_file_to_string("research/self-analysis/001/findings.jsonl")
+  let rows : Array[Json] = []
+  for line in text.split("\n") {
+    if !line.is_blank() {
+      let j = @json.parse(line) catch { _ => continue }
+      rows.push(j)
+    }
+  }
+  // Group by (rule @ loc). The primary finding of a group is the one whose
+  // entry equals the function the finding lives in (reached as its own entry,
+  // not through a depth-1 call expansion); if none does, the first finding is
+  // primary.
+  let group_first : Map[String, Int32] = Map([])
+  let group_primary : Map[String, Int32] = Map([])
+  let mut id = 0
+  for j in rows {
+    let (rule, entry) = match j {
+      { "rule": String(r), "entry": String(e), .. } => (r, e)
+      _ => continue
+    }
+    let key = "\{rule} @ \{first_loc(j)}"
+    if !group_first.contains(key) {
+      group_first[key] = id
+      group_primary[key] = id
+    }
+    if entry == target_fn(j) {
+      group_primary[key] = id
+    }
+    id += 1
+  }
+  let out = StringBuilder()
+  let counts : Map[String, Int32] = Map([])
+  id = 0
+  for j in rows {
+    let (rule, entry, summary) = match j {
+      { "rule": String(r), "entry": String(e), "summary": String(s), .. } =>
+        (r, e, s)
+      _ => continue
+    }
+    let loc = first_loc(j)
+    let key = "\{rule} @ \{loc}"
+    let target = target_fn(j)
+    let (classification, action, note) = classify_issue(rule, loc)
+    let duplicate = entry != target
+    let primary = group_primary[key]
+    let m : Map[String, Json] = Map([])
+    m["finding_id"] = Json::number(id.to_double())
+    m["discovery"] = Json::string(key)
+    m["rule"] = Json::string(rule)
+    m["entry"] = Json::string(entry)
+    m["target"] = Json::string(target)
+    m["summary"] = Json::string(summary)
+    m["classification"] = Json::string(classification)
+    m["duplicate"] = Json::boolean(duplicate)
+    m["primary_finding_id"] = Json::number(primary.to_double())
+    m["action"] = Json::string(action)
+    m["note"] = Json::string(note)
+    out.write_string(Json::object(m).stringify())
+    out.write_char('\n')
+    counts[classification] = counts.get(classification).unwrap_or(0) + 1
+    id += 1
+  }
+  @fs.write_string_to_file(
+    "research/self-analysis/001/classifications.jsonl",
+    out.to_string(),
+  )
+  let keys = counts.keys().collect()
+  keys.sort()
+  for k in keys {
+    println("\{k}: \{counts[k]}")
+  }
+}
