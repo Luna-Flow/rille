@@ -37,12 +37,34 @@ pub(all) enum RuleStatus {
 }
 
 ///|
+/// The identity of a graph snapshot together with its producer, as exact
+/// structural equality. `canonical` is the deterministic `rille.graph/1`
+/// document with the producer, so equal strings are equal snapshots; it is
+/// computed once per subject and shared by its findings. A bare `NodeId` is
+/// graph-local and does not prove origin, so findings are matched by this
+/// key, never by node membership alone.
+#derive(Eq)
+priv struct SnapshotKey {
+  canonical : String
+}
+
+///|
+fn snapshot_key(
+  graph : @graph.Graph,
+  producer : @graph.Producer,
+) -> SnapshotKey {
+  { canonical: graph.document(producer).stringify(), }
+}
+
+///|
 /// A rule's input: a graph, the producer that drew it, and the graph's
-/// index. The graph is an immutable snapshot; the index is built once.
+/// index. The graph is an immutable snapshot; the index and the snapshot
+/// identity are built once.
 pub struct Subject {
   priv graph : @graph.Graph
   priv producer : @graph.Producer
   priv index : @query.GraphIndex
+  priv snapshot : SnapshotKey
 }
 
 ///|
@@ -50,7 +72,12 @@ pub fn Subject::new(
   graph : @graph.Graph,
   producer : @graph.Producer,
 ) -> Subject {
-  { graph, producer, index: @query.GraphIndex::new(graph), }
+  {
+    graph,
+    producer,
+    index: @query.GraphIndex::new(graph),
+    snapshot: snapshot_key(graph, producer),
+  }
 }
 
 ///|
@@ -77,6 +104,7 @@ pub fn Subject::producer(self : Subject) -> @graph.Producer {
 /// occurrences), the distinct sites they belong to (derived, in first
 /// appearance order), a one-line summary and the evidence behind it.
 pub struct Finding {
+  priv snapshot : SnapshotKey
   priv sites : Array[@graph.SiteId]
   priv occurrences : Array[@graph.NodeId]
   priv summary : String
@@ -86,7 +114,8 @@ pub struct Finding {
 ///|
 /// Makes a finding from graph-local node anchors. The anchors must be
 /// non-empty and every one must be a node of the subject's graph; the sites
-/// are derived from the owning graph, never guessed.
+/// are derived from the owning graph, never guessed. The finding remembers
+/// the subject's snapshot identity.
 pub fn Finding::new(
   subject : Subject,
   anchors~ : Array[@graph.NodeId],
@@ -102,7 +131,19 @@ pub fn Finding::new(
       sites.push(node.site)
     }
   }
-  { sites, occurrences: anchors.copy(), summary, evidence, }
+  {
+    snapshot: subject.snapshot,
+    sites,
+    occurrences: anchors.copy(),
+    summary,
+    evidence,
+  }
+}
+
+///|
+/// Whether the finding was made from the subject's snapshot.
+fn Finding::belongs_to(self : Finding, subject : Subject) -> Bool {
+  self.snapshot == subject.snapshot
 }
 
 ///|
@@ -269,8 +310,10 @@ pub fn RuleExecution::report(self : RuleExecution) -> RuleReport {
 
 ///|
 /// The result of running a rule set over a subject: one execution per rule,
-/// in order, duplicates preserved.
+/// in order, duplicates preserved, plus the snapshot identity of the subject
+/// it analyzed.
 pub struct RunReport {
+  priv snapshot : SnapshotKey
   priv executions : Array[RuleExecution]
 }
 
@@ -280,11 +323,36 @@ pub fn RunReport::reports(self : RunReport) -> Iter[RuleExecution] {
 }
 
 ///|
-/// Runs every rule over the subject, in order, and keeps every execution.
+/// Validates a report against the subject: findings made for a different
+/// snapshot are dropped and diagnosed, so a foreign finding never silently
+/// disappears inside a `Complete` report. Valid findings and every other
+/// execution are preserved.
+fn validate_report(subject : Subject, report : RuleReport) -> RuleReport {
+  let findings : Array[Finding] = []
+  let diagnostics = report.diagnostics().collect()
+  let mut invalid = false
+  for finding in report.findings() {
+    if finding.belongs_to(subject) {
+      findings.push(finding)
+    } else {
+      invalid = true
+      diagnostics.push("finding belongs to a different graph snapshot")
+    }
+  }
+  if invalid {
+    RuleReport::partial(findings, diagnostics)
+  } else {
+    report
+  }
+}
+
+///|
+/// Runs every rule over the subject, in order, validates each report's
+/// findings against the subject's snapshot, and keeps every execution.
 pub fn RuleSet::run(self : RuleSet, subject : Subject) -> RunReport {
   let executions = []
   for rule in self.rules {
-    let report = (rule.check)(subject)
+    let report = validate_report(subject, (rule.check)(subject))
     executions.push({
       id: rule.id(),
       version: rule.version(),
@@ -292,5 +360,5 @@ pub fn RuleSet::run(self : RuleSet, subject : Subject) -> RunReport {
       report,
     })
   }
-  { executions, }
+  { snapshot: subject.snapshot, executions, }
 }

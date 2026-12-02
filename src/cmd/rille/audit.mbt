@@ -23,6 +23,7 @@ fn run_audit_batch(
   entries : Array[@audit.BatchEntry],
   ruleset : @audit.RuleSet,
   producer : @graph.Producer,
+  provenance : @audit.SourceProvenance,
 ) -> @audit.AuditBatch {
   let resolver = @resolve.Resolver::new(workspace)
   let results = []
@@ -42,12 +43,16 @@ fn run_audit_batch(
     catch {
       e => Failed(reason="\{e}")
     } noraise {
-      graph => Run(graph, ruleset.run(@audit.Subject::new(graph, producer)))
+      graph => {
+        let subject = @audit.Subject::new(graph, producer)
+        Run(subject, ruleset.run(subject))
+      }
     }
     results.push(@audit.EntryAudit::new(entry~, outcome~))
   }
   @audit.AuditBatch::new(
     producer~,
+    provenance~,
     module_name=workspace.module_name,
     target=workspace.target,
     entries=results,
@@ -70,7 +75,13 @@ fn run_audit(
   let rules = audit_rules() catch {
     e => raise Internal("structural rule: \{e}")
   }
-  run_audit_batch(workspace, batch_entries, rules, producer(module_root))
+  run_audit_batch(
+    workspace,
+    batch_entries,
+    rules,
+    producer(module_root),
+    source_provenance(module_root),
+  )
   .to_json()
   .stringify(indent=2) +
   "\n"

@@ -26,6 +26,19 @@ fn build_commit_info() -> @graph.Commit {
 }
 
 ///|
+/// The source provenance of the module at `module_root`: its Git `HEAD` and
+/// the worktree state. The file-only loader reads `HEAD` and refs but does
+/// not verify worktree cleanliness, so it reports `Unverified` even when
+/// `HEAD` is known; a known `HEAD` does not imply the analyzed files equal
+/// that commit's contents.
+fn source_provenance(module_root : String) -> @audit.SourceProvenance {
+  @audit.SourceProvenance::new(
+    module_commit(module_root),
+    Unverified(reason="worktree cleanliness was not checked"),
+  )
+}
+
+///|
 /// The line `rille --version` prints.
 fn version_text() -> String {
   let commit = match build_commit_info() {

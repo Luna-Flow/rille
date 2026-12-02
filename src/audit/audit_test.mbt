@@ -39,6 +39,39 @@ fn subject(graph : @graph.Graph) -> @audit.Subject {
 }
 
 ///|
+fn producer() -> @graph.Producer {
+  {
+    name: "rille",
+    version: "0.0.2",
+    commit: Known("abc"),
+    module_commit: Known("def"),
+  }
+}
+
+///|
+/// f: if <cond> { return 1 } else { return 0 }, built from the same root
+/// key and edge paths so the if node keeps the same NodeId across graphs.
+fn graph_with_cond(
+  cond : String,
+  line : Int32,
+) -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=0,
+    target="native",
+    root=f,
+    span=span(line),
+  )
+  let if_node = b.add(root, Body, If(cond~), span(line))
+  ignore(b.add(if_node, Then, Return(value=Some("1")), span(line)))
+  ignore(b.add(if_node, Else, Return(value=Some("0")), span(line)))
+  b.finish()
+}
+
+///|
 /// The id and ordinal of every execution of a run, in order.
 fn run_ids(ruleset : @audit.RuleSet, subject : @audit.Subject) -> String {
   ruleset.run(subject).reports().map(r => "\{r.ordinal()}:\{r.id()}").join(" ")
@@ -247,4 +280,100 @@ test "two custom rules combine and keep their own ids and versions" {
     .join(" "),
     content="1:if_nodes/1 2:tests/2",
   )
+}
+
+///|
+// oracle: A (the same root key and edge paths give the same NodeId, but
+// different conditions give different graphs)
+test "distinct graphs can share graph-local NodeIds" {
+  let g1 = graph_with_cond("x > 0", 1)
+  let g2 = graph_with_cond("y > 0", 1)
+  let if1 = g1.tests().next().unwrap()
+  let if2 = g2.tests().next().unwrap()
+  assert_eq(if1.id, if2.id)
+  assert_true(if1.kind != if2.kind)
+}
+
+///|
+// oracle: A (a finding made for one subject is foreign to another, so the
+// report becomes Partial with a diagnostic, never silently Complete)
+test "a foreign finding is diagnosed, not silently dropped" {
+  let g1 = graph_with_cond("x > 0", 1)
+  let g2 = graph_with_cond("y > 0", 1)
+  let subject1 = subject(g1)
+  let subject2 = subject(g2)
+  let anchor = g1.root().id
+  let foreign = @audit.Finding::new(
+    subject1,
+    anchors=[anchor],
+    summary="s",
+    evidence="e",
+  )
+  let rule = @audit.Rule::new(id="foreign", version="1", check=_ => {
+    @audit.RuleReport::complete([foreign])
+  })
+  let report = @audit.RuleSet::singleton(rule)
+    .run(subject2)
+    .reports()
+    .next()
+    .unwrap()
+    .report()
+  assert_true(report.status() is Partial)
+  assert_eq(report.findings().count(), 0)
+  assert_eq(report.diagnostics().collect(), [
+    "finding belongs to a different graph snapshot",
+  ])
+}
+
+///|
+// oracle: A (pairing a RunReport with a different graph is rejected in the
+// batch document)
+test "a RunReport paired with the wrong graph is rejected" {
+  let g1 = graph_with_cond("x > 0", 1)
+  let g2 = graph_with_cond("y > 0", 1)
+  let subject1 = subject(g1)
+  let subject2 = subject(g2)
+  let rule = @audit.Rule::new(id="empty", version="1", check=_ => {
+    @audit.RuleReport::complete([])
+  })
+  let report = @audit.RuleSet::singleton(rule).run(subject1)
+  let entry = @audit.BatchEntry::new(package_path="", entry="f", depth=0)
+  let audit = @audit.EntryAudit::new(
+    entry~,
+    outcome=@audit.EntryOutcome::Run(subject2, report),
+  )
+  let batch = @audit.AuditBatch::new(
+    producer=producer(),
+    provenance=@audit.SourceProvenance::new(
+      Known("def"),
+      Unverified(reason="unchecked"),
+    ),
+    module_name="m",
+    target="native",
+    entries=[audit],
+  )
+  json_inspect(batch.to_json(), content={
+    "schema": "rille.audit/1",
+    "producer": {
+      "name": "rille",
+      "version": "0.0.2",
+      "commit": "abc",
+      "module_commit": "def",
+    },
+    "source_provenance": {
+      "head": { "commit": "def" },
+      "worktree": { "kind": "unverified", "reason": "unchecked" },
+    },
+    "module": "m",
+    "target": "native",
+    "entries": [
+      {
+        "package": "",
+        "entry": "f",
+        "depth": 0,
+        "result": "error",
+        "error": "report does not belong to this graph snapshot",
+      },
+    ],
+  })
 }

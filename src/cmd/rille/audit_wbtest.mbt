@@ -38,6 +38,14 @@ fn batch_producer() -> @graph.Producer {
 }
 
 ///|
+fn batch_provenance() -> @audit.SourceProvenance {
+  @audit.SourceProvenance::new(
+    Known("def"),
+    Unverified(reason="worktree cleanliness was not checked"),
+  )
+}
+
+///|
 fn entries() -> Array[@audit.BatchEntry] {
   [
     @audit.BatchEntry::new(package_path="", entry="f", depth=0),
@@ -56,6 +64,7 @@ test "the batch reuses one resolver and keeps per-entry results" {
     entries(),
     @audit.RuleSet::empty(),
     batch_producer(),
+    batch_provenance(),
   )
   assert_eq(loads.val, 1)
   json_inspect(batch.to_json(), content={
@@ -65,6 +74,13 @@ test "the batch reuses one resolver and keeps per-entry results" {
       "version": "0.0.2",
       "commit": "abc",
       "module_commit": "def",
+    },
+    "source_provenance": {
+      "head": { "commit": "def" },
+      "worktree": {
+        "kind": "unverified",
+        "reason": "worktree cleanliness was not checked",
+      },
     },
     "module": "m",
     "target": "native",
@@ -92,12 +108,14 @@ test "the audit document is deterministic" {
     entries(),
     @audit.RuleSet::empty(),
     batch_producer(),
+    batch_provenance(),
   )
   let b = run_audit_batch(
     counting_workspace(loads2),
     entries(),
     @audit.RuleSet::empty(),
     batch_producer(),
+    batch_provenance(),
   )
   assert_eq(a.to_json().stringify(indent=2), b.to_json().stringify(indent=2))
 }

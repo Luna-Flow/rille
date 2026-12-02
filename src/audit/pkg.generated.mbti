@@ -19,12 +19,10 @@ pub impl Show for FindingError
 
 // Types and methods
 pub struct AuditBatch {
-  producer : @graph.Producer
-  module_name : String
-  target : String
-  entries : Array[EntryAudit]
+  // private fields
 }
-pub fn AuditBatch::new(producer~ : @graph.Producer, module_name~ : String, target~ : String, entries~ : Array[EntryAudit]) -> Self
+pub fn AuditBatch::entries(Self) -> Iter[EntryAudit]
+pub fn AuditBatch::new(producer~ : @graph.Producer, provenance~ : SourceProvenance, module_name~ : String, target~ : String, entries~ : Array[EntryAudit]) -> Self
 pub fn AuditBatch::to_json(Self) -> @json.Json
 
 pub(all) struct BatchEntry {
@@ -41,7 +39,7 @@ pub struct EntryAudit {
 pub fn EntryAudit::new(entry~ : BatchEntry, outcome~ : EntryOutcome) -> Self
 
 pub(all) enum EntryOutcome {
-  Run(@graph.Graph, RunReport)
+  Run(Subject, RunReport)
   Failed(reason~ : String)
 }
 
@@ -99,6 +97,13 @@ pub struct RunReport {
 }
 pub fn RunReport::reports(Self) -> Iter[RuleExecution]
 
+#derive(Eq, @debug.Debug)
+pub(all) struct SourceProvenance {
+  head : @graph.Commit
+  worktree : WorktreeState
+}
+pub fn SourceProvenance::new(@graph.Commit, WorktreeState) -> Self
+
 pub struct Subject {
   // private fields
 }
@@ -106,6 +111,13 @@ pub fn Subject::graph(Self) -> @graph.Graph
 pub fn Subject::index(Self) -> @query.GraphIndex
 pub fn Subject::new(@graph.Graph, @graph.Producer) -> Self
 pub fn Subject::producer(Self) -> @graph.Producer
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WorktreeState {
+  Clean
+  Dirty
+  Unverified(reason~ : String)
+}
 
 // Type aliases
 

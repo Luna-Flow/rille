@@ -22,10 +22,38 @@ pub fn BatchEntry::new(
 }
 
 ///|
+/// The cleanliness of the worktree a snapshot was read from. A known Git
+/// `HEAD` does not imply the analyzed files equal that commit's contents.
+#derive(Eq, Debug)
+pub(all) enum WorktreeState {
+  Clean
+  Dirty
+  Unverified(reason~ : String)
+}
+
+///|
+/// Where a source snapshot came from: the Git `HEAD` and what is known
+/// about the worktree. The file-only loader does not check cleanliness, so
+/// it reports `Unverified` even when `HEAD` is known.
+#derive(Eq, Debug)
+pub(all) struct SourceProvenance {
+  head : @graph.Commit
+  worktree : WorktreeState
+}
+
+///|
+pub fn SourceProvenance::new(
+  head : @graph.Commit,
+  worktree : WorktreeState,
+) -> SourceProvenance {
+  { head, worktree, }
+}
+
+///|
 /// What became of one entry.
 pub(all) enum EntryOutcome {
-  /// The entry drew, and its rules ran over the drawn graph.
-  Run(@graph.Graph, RunReport)
+  /// The entry drew, and its rules ran over the drawn subject.
+  Run(Subject, RunReport)
   /// Drawing the entry failed; the reason (a `DrawError` as text).
   Failed(reason~ : String)
 }
@@ -46,23 +74,32 @@ pub fn EntryAudit::new(
 }
 
 ///|
-/// The audited batch: the producer that drew it, the module and target, and
-/// every entry in order.
+/// The audited batch: the producer that drew it, the source provenance, the
+/// module and target, and every entry in order. Fields are private; the
+/// entries are exposed by read-only iteration.
 pub struct AuditBatch {
-  producer : @graph.Producer
-  module_name : String
-  target : String
-  entries : Array[EntryAudit]
+  priv producer : @graph.Producer
+  priv provenance : SourceProvenance
+  priv module_name : String
+  priv target : String
+  priv entries : Array[EntryAudit]
 }
 
 ///|
 pub fn AuditBatch::new(
   producer~ : @graph.Producer,
+  provenance~ : SourceProvenance,
   module_name~ : String,
   target~ : String,
   entries~ : Array[EntryAudit],
 ) -> AuditBatch {
-  { producer, module_name, target, entries: entries.copy(), }
+  { producer, provenance, module_name, target, entries: entries.copy(), }
+}
+
+///|
+/// The batch's entries, in order.
+pub fn AuditBatch::entries(self : AuditBatch) -> Iter[EntryAudit] {
+  self.entries.iter()
 }
 
 ///|
@@ -163,15 +200,21 @@ fn entry_json(entry : EntryAudit) -> Json {
   m["entry"] = Json::string(entry.entry.entry)
   m["depth"] = Json::number(entry.entry.depth.to_double())
   match entry.outcome {
-    Run(graph, report) => {
-      m["result"] = Json::string("ok")
-      m["rules"] = Json::array(
-        report
-        .reports()
-        .map(execution => execution_json(graph, execution))
-        .collect(),
-      )
-    }
+    Run(subject, report) =>
+      if report.snapshot == subject.snapshot {
+        m["result"] = Json::string("ok")
+        m["rules"] = Json::array(
+          report
+          .reports()
+          .map(execution => execution_json(subject.graph(), execution))
+          .collect(),
+        )
+      } else {
+        m["result"] = Json::string("error")
+        m["error"] = Json::string(
+          "report does not belong to this graph snapshot",
+        )
+      }
     Failed(reason~) => {
       m["result"] = Json::string("error")
       m["error"] = Json::string(reason)
@@ -181,14 +224,35 @@ fn entry_json(entry : EntryAudit) -> Json {
 }
 
 ///|
+fn provenance_json(provenance : SourceProvenance) -> Json {
+  let m : Map[String, Json] = Map([])
+  let head : Map[String, Json] = Map([])
+  commit_fields(provenance.head, "commit", head)
+  m["head"] = Json::object(head)
+  m["worktree"] = match provenance.worktree {
+    Clean => Json::object(Map([("kind", Json::string("clean"))]))
+    Dirty => Json::object(Map([("kind", Json::string("dirty"))]))
+    Unverified(reason~) =>
+      Json::object(
+        Map([
+          ("kind", Json::string("unverified")),
+          ("reason", Json::string(reason)),
+        ]),
+      )
+  }
+  Json::object(m)
+}
+
+///|
 /// The document `rille audit` prints: schema `rille.audit/1`, the producer,
-/// module and target, and one entry per batch entry in order. Entry order,
-/// then rule order, then documented finding order are all preserved, so
-/// equal batches print equal text.
+/// source provenance, module and target, and one entry per batch entry in
+/// order. Entry order, then rule order, then documented finding order are
+/// all preserved, so equal batches print equal text.
 pub fn AuditBatch::to_json(self : AuditBatch) -> Json {
   let m : Map[String, Json] = Map([])
   m["schema"] = Json::string("rille.audit/1")
   m["producer"] = producer_json(self.producer)
+  m["source_provenance"] = provenance_json(self.provenance)
   m["module"] = Json::string(self.module_name)
   m["target"] = Json::string(self.target)
   m["entries"] = Json::array(self.entries.map(entry_json))
