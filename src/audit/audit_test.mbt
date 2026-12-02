@@ -83,7 +83,7 @@ fn if_nodes_rule(subject : @audit.Subject) -> @audit.RuleReport {
   let anchors = subject
     .graph()
     .nodes()
-    .filter(n => n.kind is If(..))
+    .filter(n => n.kind() is If(..))
     .map(n => n.id)
     .collect()
   if anchors.length() == 0 {
@@ -233,7 +233,7 @@ test "a custom rule uses the checked factory" {
   assert_true(report.status() is Complete)
   let findings = report.findings().collect()
   assert_eq(findings.length(), 1)
-  let if_node = graph.nodes().filter(n => n.kind is If(..)).next().unwrap()
+  let if_node = graph.nodes().filter(n => n.kind() is If(..)).next().unwrap()
   assert_eq(findings[0].summary(), "if nodes")
   assert_eq(findings[0].occurrences().next().unwrap(), if_node.id)
   assert_eq(findings[0].sites().next().unwrap(), if_node.site)
@@ -244,7 +244,7 @@ test "a custom rule uses the checked factory" {
 test "a finding derives distinct sites, keeping given occurrences" {
   let graph = sample()
   let s = subject(graph)
-  let if_node = graph.nodes().filter(n => n.kind is If(..)).next().unwrap()
+  let if_node = graph.nodes().filter(n => n.kind() is If(..)).next().unwrap()
   let finding = @audit.Finding::new(
     s,
     anchors=[if_node.id, if_node.id],
@@ -291,7 +291,7 @@ test "distinct graphs can share graph-local NodeIds" {
   let if1 = g1.tests().next().unwrap()
   let if2 = g2.tests().next().unwrap()
   assert_eq(if1.id, if2.id)
-  assert_true(if1.kind != if2.kind)
+  assert_true(if1.kind() != if2.kind())
 }
 
 ///|
@@ -521,7 +521,7 @@ test "mutating the original resolution array does not change the graph" {
   )
   let graph = b.finish()
   defs.push((@graph.FnKey::new("m", "h"), span(3)))
-  match graph.node(call).unwrap().kind {
+  match graph.node(call).unwrap().kind() {
     Call(resolution=Unresolved(Ambiguous(definitions=d, ..)), ..) =>
       assert_eq(d.length(), 1)
     _ => fail("expected an ambiguous call")
@@ -535,7 +535,7 @@ test "mutating a graph accessor payload does not change the snapshot" {
   let graph = ambiguous_graph(@graph.FnKey::new("a::b", "c"))
   let subject1 = @audit.Subject::new(graph, producer())
   for node in graph.nodes() {
-    match node.kind {
+    match node.kind() {
       Call(resolution=Unresolved(Ambiguous(definitions=d, ..)), ..) =>
         d.push((@graph.FnKey::new("x", "y"), span(9)))
       _ => ()
@@ -559,4 +559,135 @@ test "mutating a graph accessor payload does not change the snapshot" {
     .unwrap()
     .report()
   assert_true(report.status() is Complete)
+}
+
+///|
+/// f: call m with an `UntypedReceiver(method_name="m", candidates)`
+/// resolution.
+fn untyped_graph(
+  candidates : Array[@graph.FnKey],
+) -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=0,
+    target="native",
+    root=f,
+    span=span(1),
+  )
+  ignore(
+    b.add(
+      root,
+      Body,
+      Call(
+        callee="m",
+        resolution=Unresolved(UntypedReceiver(method_name="m", candidates~)),
+        target=Known,
+      ),
+      span(2),
+    ),
+  )
+  b.finish()
+}
+
+///|
+/// Attempts to mutate an ambiguous call's definitions through a defensive
+/// copy; the graph must be unaffected.
+fn mutate_ambiguous(node : @graph.Node) -> Unit {
+  match node.kind() {
+    Call(resolution=Unresolved(Ambiguous(definitions=d, ..)), ..) =>
+      d.push((@graph.FnKey::new("x", "y"), span(9)))
+    _ => ()
+  }
+}
+
+///|
+// oracle: A (Node::kind returns a defensive copy, so mutating it never
+// changes the graph)
+test "graph accessor cannot mutate the graph" {
+  let graph = ambiguous_graph(@graph.FnKey::new("a::b", "c"))
+  let before = graph.document(producer()).stringify()
+  for node in graph.nodes() {
+    mutate_ambiguous(node)
+  }
+  let after = graph.document(producer()).stringify()
+  assert_eq(before, after)
+  // Exact structural equality, not only JSON equality: a subject over the
+  // graph still matches a subject over a freshly built, identical graph.
+  let subject = @audit.Subject::new(graph, producer())
+  let fresh_subject = @audit.Subject::new(
+    ambiguous_graph(@graph.FnKey::new("a::b", "c")),
+    producer(),
+  )
+  let finding = @audit.Finding::new(
+    subject,
+    anchors=[graph.root().id],
+    summary="s",
+    evidence="e",
+  )
+  let rule = @audit.Rule::new(id="ok", version="1", check=_ => {
+    @audit.RuleReport::complete([finding])
+  })
+  assert_true(
+    @audit.RuleSet::singleton(rule)
+    .run(fresh_subject)
+    .reports()
+    .next()
+    .unwrap()
+    .report()
+    .status()
+    is Complete,
+  )
+}
+
+///|
+// oracle: A (the candidates array is also a defensive copy)
+test "untouched candidate arrays cannot mutate the graph" {
+  let graph = untyped_graph([@graph.FnKey::new("m", "a")])
+  let before = graph.document(producer()).stringify()
+  for node in graph.nodes() {
+    match node.kind() {
+      Call(resolution=Unresolved(UntypedReceiver(candidates=c, ..)), ..) =>
+        c.push(@graph.FnKey::new("m", "b"))
+      _ => ()
+    }
+  }
+  assert_eq(before, graph.document(producer()).stringify())
+}
+
+///|
+// oracle: A (every public accessor yields defensive copies, so the graph
+// never changes through any of them)
+test "every public accessor returns a defensive copy" {
+  let graph = ambiguous_graph(@graph.FnKey::new("a::b", "c"))
+  let index = @query.GraphIndex::new(graph)
+  let subject = @audit.Subject::new(graph, producer())
+  let before = graph.document(producer()).stringify()
+  let call_node = graph.children(graph.root()).collect()[0].1
+  for node in graph.nodes() {
+    mutate_ambiguous(node)
+  }
+  match graph.node(call_node.id) {
+    Some(n) => mutate_ambiguous(n)
+    None => ()
+  }
+  for child in graph.children(graph.root()) {
+    mutate_ambiguous(child.1)
+  }
+  for node in index.occurrences(call_node.site) {
+    mutate_ambiguous(node)
+  }
+  match index.parent(call_node.id) {
+    Some(n) => mutate_ambiguous(n)
+    None => ()
+  }
+  for node in index.subtree(call_node.id) {
+    mutate_ambiguous(node)
+  }
+  for node in subject.graph().nodes() {
+    mutate_ambiguous(node)
+  }
+  assert_eq(before, graph.document(producer()).stringify())
 }

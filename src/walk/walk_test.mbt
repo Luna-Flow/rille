@@ -75,8 +75,8 @@ fn outline(graph : @graph.Graph) -> String {
     if edge != "" {
       buf.write_string("\{edge}: ")
     }
-    buf.write_string("\{node.kind.name()} @\{node.span.start_line}")
-    let text = kind_text(node.kind)
+    buf.write_string("\{node.kind().name()} @\{node.span.start_line}")
+    let text = kind_text(node.kind())
     if text != "" {
       buf.write_string(" \{text}")
     }

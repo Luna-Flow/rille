@@ -81,11 +81,11 @@ pub fn GraphBuilder::new(module_name~ : String, package_path~ : String, entry~ :
 pub struct Node {
   id : NodeId
   site : SiteId
-  kind : NodeKind
   span : @source.Span
   // private fields
 }
 pub fn Node::edges(Self) -> Iter[Edge]
+pub fn Node::kind(Self) -> NodeKind
 pub fn Node::to_json(Self) -> @json.Json
 pub impl @json.ToJson for Node
 

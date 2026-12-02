@@ -123,11 +123,11 @@ fn label(
     Some(n) => "T\{n} "
     None => ""
   }
-  let text = kind_text(node.kind, cut)
+  let text = kind_text(node.kind(), cut)
   if text == "" {
-    "\{number}\{node.kind.name()}"
+    "\{number}\{node.kind().name()}"
   } else {
-    "\{number}\{node.kind.name()} \{text}"
+    "\{number}\{node.kind().name()} \{text}"
   }
 }
 
@@ -153,11 +153,11 @@ pub fn text_tree(
       Some(e) => buf.write_string("\{e.name()}: ")
     }
     buf.write_string(label(node, numbers, cut))
-    let note = call_note(node.kind)
+    let note = call_note(node.kind())
     if note != "" {
       buf.write_string("  \{note}")
     }
-    match node.kind {
+    match node.kind() {
       Function(_) => buf.write_string("  [\{node.span.start_text()}]\n")
       _ => buf.write_string("  :\{node.span.start_line}\n")
     }
@@ -233,7 +233,7 @@ fn test_row_text(
   owner : String,
   cut : Cut,
 ) -> String {
-  "T\{number}\t\{node.kind.name()}\t\{node.span.file}:\{node.span.start_line}\t\{kind_text(node.kind, cut)}\t\{owner}\n"
+  "T\{number}\t\{node.kind().name()}\t\{node.span.file}:\{node.span.start_line}\t\{kind_text(node.kind(), cut)}\t\{owner}\n"
 }
 
 ///|
@@ -249,7 +249,7 @@ fn expansion_test_range(
       let mut first : Int32? = None
       let mut last : Int32? = None
       for node in index.subtree(body) {
-        if node.kind.is_test() {
+        if node.kind().is_test() {
           match numbers.get(node.id) {
             Some(n) => {
               if first is None {
@@ -356,7 +356,7 @@ pub fn test_list_view(
     fn visit(node : @graph.Node) -> Unit {
       match fold_rep.get(node.id) {
         Some(representative) => {
-          let callee = match node.kind {
+          let callee = match node.kind() {
             Call(resolution=Expanded(key), ..) => key.name
             _ => ""
           }
@@ -450,11 +450,11 @@ pub fn mermaid(
     let text = mermaid_escape(
       "\{label(node, numbers, cut)} :\{node.span.start_line}",
     )
-    let shaped = if node.kind.is_test() {
+    let shaped = if node.kind().is_test() {
       "{\"\{text}\"}"
-    } else if node.kind.is_exit() {
+    } else if node.kind().is_exit() {
       "([\"\{text}\"])"
-    } else if node.kind is Function(_) {
+    } else if node.kind() is Function(_) {
       "(\"\{text}\")"
     } else {
       "[\"\{text}\"]"
@@ -506,7 +506,7 @@ pub fn dot(
     let text = dot_escape(
       "\{label(node, numbers, cut)}\n:\{node.span.start_line}",
     )
-    let style = match node.kind {
+    let style = match node.kind() {
       If(..)
       | Guard(..)
       | Match(..)

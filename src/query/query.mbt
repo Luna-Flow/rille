@@ -116,7 +116,12 @@ pub fn ExpansionGroup::members(self : ExpansionGroup) -> Iter[@graph.NodeId] {
 ///|
 /// A read-only snapshot of a graph with the indices a consumer asks for:
 /// occurrences by site, parents, subtrees and same expansions. `new` builds
-/// every index once in `O(N)` space and expected `O(N)` time; a query then
+/// every index once in `O(N)` space plus the stored identity payloads, and
+/// expected `O(N)` time, where hashing and structural comparison of a
+/// subtree signature is proportional to the total size of its site and
+/// resolution payloads (FnKey names, spans, candidate and definition arrays),
+/// not merely the node count; same-expansion interning hashes each signature
+/// once and, on a collision, scans only that candidate bucket. A query then
 /// costs `O(1)` plus its output. The graph is kept whole and never changed.
 pub struct GraphIndex {
   priv graph : @graph.Graph
@@ -212,7 +217,7 @@ fn same_expansion_groups(
     }
     let sig : Sig = {
       site: node.site,
-      resolution: node_resolution(node.kind),
+      resolution: node_resolution(node.kind()),
       children,
     }
     let pre = sig_prefilter(sig.site, sig.resolution, children)
@@ -250,7 +255,7 @@ fn same_expansion_groups(
   let group_index : Map[Int32, Int32] = Map([])
   for i in 0..<n {
     let node = nodes[i]
-    if node.kind is Call(resolution=Expanded(_), ..) {
+    if node.kind() is Call(resolution=Expanded(_), ..) {
       match call_child(node) {
         Some(child) => {
           let sig_id = sig_ids[position[child]]

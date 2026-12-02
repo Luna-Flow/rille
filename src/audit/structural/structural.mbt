@@ -62,7 +62,7 @@ fn functions(graph : @graph.Graph) -> Array[(@graph.Node, @graph.FnKey)] {
   graph
   .nodes()
   .filter_map(n => {
-    match n.kind {
+    match n.kind() {
       Function(key) => Some((n, key))
       _ => None
     }
@@ -80,7 +80,7 @@ fn own_tests(
 ) -> Array[@graph.Node] {
   index
   .subtree(function.id)
-  .filter(n => n.kind.is_test() && n.site.function == key)
+  .filter(n => n.kind().is_test() && n.site.function == key)
   .collect()
 }
 
@@ -96,10 +96,10 @@ fn own_test_depths(
   let out = []
   fn visit(node : @graph.Node, depth : Int32) -> Unit {
     if node.site.function == key {
-      if node.kind.is_test() {
+      if node.kind().is_test() {
         out.push((node, depth))
       }
-      let next = if node.kind.is_test() { depth + 1 } else { depth }
+      let next = if node.kind().is_test() { depth + 1 } else { depth }
       for child in graph.children(node) {
         visit(child.1, next)
       }
@@ -143,7 +143,7 @@ fn append_shape(
   node : @graph.Node,
   out : Array[ShapeToken],
 ) -> Unit {
-  out.push(Enter(node.kind.name()))
+  out.push(Enter(node.kind().name()))
   for child in graph.children(node) {
     let (edge, child_node) = child
     if edge is Call {
@@ -201,7 +201,7 @@ fn repeated_condition_check(
   for (function, key) in functions(graph) {
     let by_text : Map[String, Array[@graph.NodeId]] = Map([])
     for node in own_tests(subject.index(), function, key) {
-      let text = normalize(condition_text(node.kind))
+      let text = normalize(condition_text(node.kind()))
       if text.length() >= min_length {
         match by_text.get(text) {
           Some(arr) => arr.push(node.id)
@@ -330,7 +330,7 @@ fn similar_branch_check(subject : @audit.Subject) -> @audit.RuleReport {
   let findings = []
   for (function, key) in functions(graph) {
     for node in subject.index().subtree(function.id) {
-      if node.site.function == key && node.kind is If(..) {
+      if node.site.function == key && node.kind() is If(..) {
         let then_shape = forest_shape(graph, node, Then)
         let else_shape = forest_shape(graph, node, Else)
         if then_shape.length() > 0 && then_shape == else_shape {
@@ -372,9 +372,9 @@ fn similar_loop_check(subject : @audit.Subject) -> @audit.RuleReport {
     for node in subject.index().subtree(function.id) {
       if node.site.function == key &&
         (
-          node.kind is While(..) ||
-          node.kind is For(..) ||
-          node.kind is ForIn(..)
+          node.kind() is While(..) ||
+          node.kind() is For(..) ||
+          node.kind() is ForIn(..)
         ) {
         let shape = forest_shape(graph, node, Body)
         if shape.length() == 0 {

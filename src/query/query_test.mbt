@@ -117,7 +117,7 @@ test "occurrences group every node by site, in pre-order" {
   let graph = identical()
   let index = @query.GraphIndex::new(graph)
   let nodes = graph.nodes().collect()
-  let ifs = nodes.filter(n => n.kind is If(..))
+  let ifs = nodes.filter(n => n.kind() is If(..))
   assert_eq(ifs.length(), 2)
   // Both `if` nodes have the same site (the source place), different ids.
   assert_eq(ifs[0].site, ifs[1].site)
@@ -137,16 +137,19 @@ test "parent and subtree follow the tree" {
   let graph = identical()
   let index = @query.GraphIndex::new(graph)
   let nodes = graph.nodes().collect()
-  let ifs = nodes.filter(n => n.kind is If(..))
+  let ifs = nodes.filter(n => n.kind() is If(..))
   // Parent of an `if` is its `Function` node; the root has no parent.
   let fn1 = index.parent(ifs[0].id).unwrap()
-  assert_true(fn1.kind is Function(_))
+  assert_true(fn1.kind() is Function(_))
   assert_true(index.parent(graph.root().id) is None)
   // Subtree includes the node itself and is contiguous in pre-order.
   let sub = index.subtree(fn1.id).collect()
   assert_eq(sub.length(), 4)
   assert_eq(sub[0].id, fn1.id)
-  inspect(sub.map(n => n.kind.name()).join(" "), content="fn if return return")
+  inspect(
+    sub.map(n => n.kind().name()).join(" "),
+    content="fn if return return",
+  )
   // A subtree can be reached by its id alone, not only by a node value.
   assert_eq(index.subtree(sub[1].id).count(), 3)
   // A foreign id names no node, so no parent and an empty subtree.
@@ -161,7 +164,7 @@ test "same expansions group identical callee subtrees" {
   let index = @query.GraphIndex::new(graph)
   let calls = graph
     .nodes()
-    .filter(n => n.kind is Call(resolution=Expanded(_), ..))
+    .filter(n => n.kind() is Call(resolution=Expanded(_), ..))
     .collect()
   assert_eq(calls.length(), 2)
   let groups = index.same_expansions().collect()
@@ -181,7 +184,7 @@ test "same expansions split callee subtrees whose resolutions differ" {
   let index = @query.GraphIndex::new(graph)
   let calls = graph
     .nodes()
-    .filter(n => n.kind is Call(callee="g", resolution=Expanded(_), ..))
+    .filter(n => n.kind() is Call(callee="g", resolution=Expanded(_), ..))
     .collect()
   assert_eq(calls.length(), 2)
   assert_eq(index.same_expansions().count(), 0)

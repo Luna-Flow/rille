@@ -95,7 +95,7 @@ fn snapshot_key(
     .map(node => {
       id: node.id,
       site: node.site,
-      kind: node.kind.copy(),
+      kind: node.kind(),
       span: node.span,
       edges: node.edges().collect(),
     })
