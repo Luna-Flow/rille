@@ -220,7 +220,11 @@ pub fn GraphBuilder::finish(self : GraphBuilder) -> Graph {
     entry: self.entry,
     depth: self.depth,
     target: self.target,
-    nodes: self.nodes.map(node => { ..node, edges: node.edges.copy(), }),
+    nodes: self.nodes.map(node => {
+      ..node,
+      kind: node.kind.copy(),
+      edges: node.edges.copy(),
+    }),
     index: Map::from_iter(self.index.iter()),
   }
 }
