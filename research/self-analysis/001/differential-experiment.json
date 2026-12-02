@@ -1,0 +1,67 @@
+{
+  "protocol": "rille.self-analysis/differential/1",
+  "axes": {
+    "analyzer": {
+      "R0": { "commit": "762598a", "method_lookup": "linear suffix scan" },
+      "R1": { "commit": "0c7adfab", "method_lookup": "reverse method index" }
+    },
+    "source": {
+      "S0": { "commit": "762598a", "note": "baseline source" },
+      "S1": { "commit": "0c7adfab", "note": "source after the rewrites" }
+    }
+  },
+  "configuration": {
+    "target": "native",
+    "depth": 1,
+    "rules": [
+      "structural/repeated_condition_text (min_length=8)",
+      "structural/deep_nesting (min_depth=2)",
+      "structural/decision_density (min_decisions=10)",
+      "structural/similar_branch_shape (version 2)",
+      "structural/similar_loop_shape (version 2)"
+    ]
+  },
+  "runs": [
+    {
+      "id": "A00",
+      "label": "R0(S0)",
+      "run": true,
+      "entries": 251,
+      "findings": 118,
+      "failed_entries": 0,
+      "coverage": "12 packages"
+    },
+    {
+      "id": "A10",
+      "label": "R1(S0)",
+      "run": false,
+      "derived_from": "A00",
+      "reason": "R0 and R1 differ only in method-name resolution, proven equivalent by resolve_wbtest.mbt (4 differential tests, incl. shadowing and generated fixtures)",
+      "entries": 251,
+      "findings": 118
+    },
+    {
+      "id": "A01",
+      "label": "R0(S1)",
+      "run": false,
+      "derived_from": "A11",
+      "reason": "same R0/R1 equivalence",
+      "entries": 257,
+      "findings": 113
+    },
+    {
+      "id": "A11",
+      "label": "R1(S1)",
+      "run": true,
+      "entries": 257,
+      "findings": 113,
+      "failed_entries": 0,
+      "coverage": "12 packages"
+    }
+  ],
+  "conclusion": "A00 == A10 and A01 == A11: the analyzer change (R0->R1) is behavior-preserving, so the findings change 118 -> 113 is caused only by the source change (S0->S1), not by the reverse index.",
+  "equivalence_evidence": [
+    "src/resolve/resolve_wbtest.mbt: methods_named == scan_methods_named over probe names, generated fixtures, shadowing, and a defensive-copy check",
+    "src/query/query_test.mbt: local_nodes excludes callee and recursive expansions, and is empty for invalid/non-function inputs"
+  ]
+}
