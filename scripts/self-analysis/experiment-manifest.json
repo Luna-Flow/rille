@@ -27,5 +27,10 @@
     { "id": "A11", "analyzer": "R1", "source": "S1", "entries": 258, "findings": 115, "failed_entries": 0, "packages": 12 }
   ],
   "output_directories": "research/self-analysis/001/experiment/{A00,A01,A10,A11}/ (gitignored)",
-  "conclusion": "A00 == A10 and A01 == A11: the analyzer change (R0 -> R1) is behavior-preserving on both source snapshots. The 118 -> 115 finding change is caused only by the source change (S0 -> S1), not by the reverse index."
+  "comparison": {
+    "method": "normalized finding multiset: each finding keyed by (rule, rule_version, summary, sorted site set); multisets sorted and compared element-wise",
+    "A00_vs_A10": "equal (118 findings, 0 symmetric differences)",
+    "A01_vs_A11": "equal (115 findings, 0 symmetric differences)"
+  },
+  "conclusion": "The normalized finding multisets of A00 and A10 are equal, and those of A01 and A11 are equal: the analyzer change (R0 -> R1) is behavior-preserving on both source snapshots. The 118 -> 115 finding change is caused only by the source change (S0 -> S1), not by the reverse index."
 }

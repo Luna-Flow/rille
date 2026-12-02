@@ -41,8 +41,8 @@ moonx run scripts/self-analysis/classify.mbtx
 ### Four-way experiment (executed, see experiment-manifest.json)
 
 ```sh
-# R0 = 762598a (linear scan), R1 = HEAD (reverse index)
-# S0 = 762598a (baseline source), S1 = HEAD (current source)
+# R0 = 762598a (linear scan), R1 = 21bf37d (reverse index)
+# S0 = 762598a (baseline source), S1 = 21bf37d (current source)
 git worktree add --detach /tmp/s0 762598a
 cp src/cmd/rille/self_analysis_wbtest.mbt /tmp/s0/src/cmd/rille/
 
@@ -55,9 +55,10 @@ cp src/cmd/rille/self_analysis_wbtest.mbt /tmp/s0/src/cmd/rille/
 # A11 = R1(S1): in <repo>, defaults, OUT=.../A11
 ```
 
-Results: `A00 == A10` (251 entries, 118 findings) and `A01 == A11` (258 entries,
-115 findings) — the analyzer change is behavior-preserving on both snapshots,
-and the finding change comes only from the source change.
+Results: the normalized finding multisets of A00 and A10 are equal (118
+findings each) and those of A01 and A11 are equal (115 findings each) — the
+analyzer change is behavior-preserving on both snapshots, and the finding
+change comes only from the source change. See `experiment-manifest.json`.
 
 ### Benchmark
 
@@ -66,3 +67,14 @@ moon test --include-skipped --filter "*reverse-index*" --deny-warn
 ```
 
 See `performance-manifest.json` for the measured numbers.
+
+## Follow-up tasks (not in PR #22)
+
+- Cross-entry finding deduplication in the audit (a shared callee's findings
+  repeat once per entry).
+- A shared flag-parser for `graph`/`audit` in `args.mbt`, and single-pass
+  iteration over `graph.nodes()`/`rows` in the renderers (the `DEFERRED`
+  findings).
+- Standalone Core and Floating benchmark workloads for the method index.
+- Storing the owner directly on a definition so the reverse-index build can
+  express inherent-over-trait-impl shadowing in one pass.
