@@ -61,6 +61,16 @@ pub fn Node::kind_name(self : Node) -> String {
 }
 
 ///|
+/// Whether the node is a function body (the entry, or an expanded callee),
+/// read directly without copying its kind's mutable payloads.
+pub fn Node::is_function(self : Node) -> Bool {
+  match self.kind {
+    Function(_) => true
+    _ => false
+  }
+}
+
+///|
 /// The edges to the children, in source order. Edges of one kind form a
 /// sequence: the `then` edges of an `if` are the steps of its then-branch.
 pub fn Node::edges(self : Node) -> Iter[Edge] {

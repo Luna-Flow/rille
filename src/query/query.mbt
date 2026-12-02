@@ -318,15 +318,38 @@ pub fn GraphIndex::subtree(
 }
 
 ///|
-/// The function's own nodes: its subtree with the nodes of expanded callees
-/// (whose site belongs to another function) excluded, so a rule scoped to
-/// one function does not count a callee's decisions as the caller's.
+/// The function's own nodes: the `Function` node `id` and every node of its
+/// subtree that is not inside a nested `Function` node, in pre-order. A nested
+/// `Function` node is an expanded callee (even a recursive one with the same
+/// key), so its whole subtree is skipped by `subtree_end`, never by comparing
+/// function names. Empty for an id that is not in the graph or is not a
+/// function node.
 pub fn GraphIndex::local_nodes(
   self : GraphIndex,
-  function : @graph.Node,
+  id : @graph.NodeId,
 ) -> Iter[@graph.Node] {
-  let key = function.site.function
-  self.subtree(function.id).filter(n => n.site.function == key)
+  match self.position.get(id) {
+    None => empty_nodes()
+    Some(root) =>
+      if !self.nodes[root].is_function() {
+        empty_nodes()
+      } else {
+        let out = []
+        let end = self.subtree_end[root]
+        out.push(self.nodes[root])
+        let mut i = root + 1
+        while i < end {
+          let node = self.nodes[i]
+          if node.is_function() {
+            i = self.subtree_end[i]
+          } else {
+            out.push(node)
+            i += 1
+          }
+        }
+        out.iter()
+      }
+  }
 }
 
 ///|

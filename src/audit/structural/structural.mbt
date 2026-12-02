@@ -77,7 +77,7 @@ fn own_tests(
   index : @query.GraphIndex,
   function : @graph.Node,
 ) -> Array[@graph.Node] {
-  index.local_nodes(function).filter(n => n.is_test()).collect()
+  index.local_nodes(function.id).filter(n => n.is_test()).collect()
 }
 
 ///|
@@ -89,16 +89,18 @@ fn own_test_depths(
   function : @graph.Node,
 ) -> Array[(@graph.Node, Int32)] {
   let out = []
-  let key = function.site.function
   fn visit(node : @graph.Node, depth : Int32) -> Unit {
-    if node.site.function == key {
-      if node.is_test() {
-        out.push((node, depth))
-      }
-      let next = if node.is_test() { depth + 1 } else { depth }
-      for child in graph.children(node) {
-        visit(child.1, next)
-      }
+    // A nested function node is an expanded callee; its subtree is not this
+    // function's own, so do not descend (nor count its tests).
+    if node.is_function() && node.id != function.id {
+      return
+    }
+    if node.is_test() {
+      out.push((node, depth))
+    }
+    let next = if node.is_test() { depth + 1 } else { depth }
+    for child in graph.children(node) {
+      visit(child.1, next)
     }
   }
   visit(function, 0)
@@ -325,7 +327,7 @@ fn similar_branch_check(subject : @audit.Subject) -> @audit.RuleReport {
   let graph = subject.graph()
   let findings = []
   for (function, _) in functions(graph) {
-    for node in subject.index().local_nodes(function) {
+    for node in subject.index().local_nodes(function.id) {
       if node.kind() is If(..) {
         let then_shape = forest_shape(graph, node, Then)
         let else_shape = forest_shape(graph, node, Else)
@@ -365,7 +367,7 @@ fn similar_loop_check(subject : @audit.Subject) -> @audit.RuleReport {
   let findings = []
   for (function, _) in functions(graph) {
     let by_shape : Map[Array[ShapeToken], Array[@graph.NodeId]] = Map([])
-    for node in subject.index().local_nodes(function) {
+    for node in subject.index().local_nodes(function.id) {
       if node.kind() is While(..) ||
         node.kind() is For(..) ||
         node.kind() is ForIn(..) {

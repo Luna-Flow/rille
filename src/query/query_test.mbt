@@ -281,3 +281,91 @@ test "FnKey encoding collisions stay distinct in same-expansion grouping" {
   let index = @query.GraphIndex::new(graph)
   assert_eq(index.same_expansions().count(), 0)
 }
+
+///|
+/// f: `if x > 0 { g() }` — `g` is expanded once, with its own test inside.
+fn with_callee() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let g = @graph.FnKey::new("m", "g")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=1,
+    target="native",
+    root=f,
+    span=span(1),
+  )
+  let if0 = b.add(root, Body, If(cond="x > 0"), span(2))
+  let call = b.add(
+    if0,
+    Then,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    span(3),
+  )
+  let gfn = b.add(call, Call, Function(g), span(5))
+  let gif = b.add(gfn, Body, If(cond="y > 0"), span(6))
+  ignore(b.add(gif, Then, Return(value=Some("1")), span(6)))
+  ignore(b.add(gif, Else, Return(value=Some("0")), span(6)))
+  b.finish()
+}
+
+///|
+/// f: `if x > 0 { f() }` — the recursive expansion has the same FnKey as the
+/// root, so name-equality would wrongly keep its body.
+fn recursive() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=1,
+    target="native",
+    root=f,
+    span=span(1),
+  )
+  let if0 = b.add(root, Body, If(cond="x > 0"), span(2))
+  let call = b.add(
+    if0,
+    Then,
+    Call(callee="f", resolution=Expanded(f), target=Known),
+    span(3),
+  )
+  let ffn = b.add(call, Call, Function(f), span(5))
+  let inner = b.add(ffn, Body, If(cond="x > 0"), span(6))
+  ignore(b.add(inner, Then, Return(value=Some("1")), span(6)))
+  b.finish()
+}
+
+///|
+fn local_kinds(index : @query.GraphIndex, id : @graph.NodeId) -> Array[String] {
+  index.local_nodes(id).map(n => n.kind_name()).collect()
+}
+
+///|
+// oracle: A (a nested Function subtree is a callee, not the caller's own)
+test "local_nodes excludes an expanded callee's subtree" {
+  let graph = with_callee()
+  let index = @query.GraphIndex::new(graph)
+  assert_eq(local_kinds(index, graph.root().id), ["fn", "if", "call"])
+}
+
+///|
+// oracle: A (the recursive Function node has the same key as the root)
+test "local_nodes excludes a recursive expansion even with the same key" {
+  let graph = recursive()
+  let index = @query.GraphIndex::new(graph)
+  assert_eq(local_kinds(index, graph.root().id), ["fn", "if", "call"])
+}
+
+///|
+// oracle: A (empty for an id that is not in the graph or is not a function)
+test "local_nodes is empty for invalid or non-function inputs" {
+  let graph = with_callee()
+  let index = @query.GraphIndex::new(graph)
+  let foreign = tiny().root().id
+  assert_eq(local_kinds(index, foreign), [])
+  // The `if` node is a test, not a function body.
+  let ifs = graph.nodes().filter(n => n.kind() is If(..)).collect()
+  assert_eq(local_kinds(index, ifs[0].id), [])
+}
