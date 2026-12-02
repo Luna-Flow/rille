@@ -16,9 +16,19 @@ fn self_analysis_out() -> String {
   let path = @env.get_env_var("RILLE_SELF_ANALYSIS_OUT").unwrap_or(
     "research/self-analysis/001",
   )
-  let mut prefix = ""
+  let absolute = path.has_prefix("/")
+  let mut prefix = if absolute { "/" } else { "" }
   for part in path.split("/") {
-    prefix = if prefix == "" { part.to_owned() } else { "\{prefix}/\{part}" }
+    if part == "" {
+      continue
+    }
+    prefix = if prefix == "/" {
+      "/\{part}"
+    } else if prefix == "" {
+      part.to_owned()
+    } else {
+      "\{prefix}/\{part}"
+    }
     @fs.create_dir(prefix) catch {
       _ => ()
     }
