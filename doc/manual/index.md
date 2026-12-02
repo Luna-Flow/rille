@@ -1,6 +1,6 @@
 # rille
 
-This manual documents the `0.0.2` release of `Luna-Flow/rille`.
+This manual documents the `0.0.3` release of `Luna-Flow/rille`.
 
 ## Overview
 
