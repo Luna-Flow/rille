@@ -59,27 +59,46 @@ pub fn Finding::evidence(Self) -> String
 ```
 
 `Finding::new` validates its anchors: non-empty, every one a node of the
-subject's graph; the sites are derived from the owning graph. `RuleSet` is a
-monoid under `combine` (ordered concatenation): `empty` is the unit, `combine`
-is associative and preserves duplicate rules. The runner assigns each
-execution its authoritative id, version and ordinal (from 1).
+subject's graph; the sites are derived from the owning graph. A `NodeId` is
+graph-local, so a finding also remembers the subject's snapshot identity
+(graph + producer, by exact structural equality); a finding returned for a
+different subject is diagnosed, never silently folded into a report.
+`RuleSet` is a monoid under `combine` (ordered concatenation): `empty` is the
+unit, `combine` is associative and preserves duplicate rules. The runner
+assigns each execution its authoritative id, version and ordinal (from 1),
+and validates every finding's ownership.
+
+## Source provenance
+
+```mbti
+pub(all) enum WorktreeState { Clean; Dirty; Unverified(reason~ : String) }
+pub(all) struct SourceProvenance
+pub fn SourceProvenance::new(@graph.Commit, WorktreeState) -> Self
+```
+
+A known Git `HEAD` does not imply the analyzed files equal that commit's
+contents. The file-only loader reports `Unverified` for the worktree, even
+when `HEAD` is known.
 
 ## Batch document
 
 ```mbti
 pub(all) struct BatchEntry
-pub(all) enum EntryOutcome { Run(@graph.Graph, RunReport); Failed(reason~ : String) }
+pub(all) enum EntryOutcome { Run(Subject, RunReport); Failed(reason~ : String) }
 pub struct EntryAudit
 pub struct AuditBatch
 pub fn BatchEntry::new(package_path~ : String, entry~ : String, depth~ : Int32) -> Self
 pub fn EntryAudit::new(entry~ : BatchEntry, outcome~ : EntryOutcome) -> Self
-pub fn AuditBatch::new(producer~ : @graph.Producer, module_name~ : String, target~ : String, entries~ : Array[EntryAudit]) -> Self
+pub fn AuditBatch::new(producer~ : @graph.Producer, provenance~ : SourceProvenance, module_name~ : String, target~ : String, entries~ : Array[EntryAudit]) -> Self
+pub fn AuditBatch::entries(Self) -> Iter[EntryAudit]
 pub fn AuditBatch::to_json(Self) -> Json
 ```
 
 `AuditBatch::to_json` is the deterministic `rille.audit/1` document, separate
-from `rille.graph/1`: schema, producer, module, target, and one entry per
-batch entry (entry order, then rule order, then finding order).
+from `rille.graph/1`: schema, producer, source provenance, module, target,
+and one entry per batch entry (entry order, then rule order, then finding
+order). A `RunReport` paired with a different graph is rejected with a
+structured diagnostic, never serialized against another graph's spans.
 
 ## Experimental structural rules (`audit/structural`)
 

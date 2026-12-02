@@ -18,14 +18,25 @@ rewrite.
 - `Finding::new` validates anchors (non-empty, all nodes of the subject's
   graph) and derives sites from the owning graph; it rejects empty or foreign
   anchors with `FindingError`. Findings carry occurrence anchors; site
-  grouping is derived, not fabricated.
+  grouping is derived, not fabricated. A finding also carries the subject's
+  private snapshot identity — the deterministic `rille.graph/1` document with
+  the producer, compared by exact structural equality, never by
+  `physical_equal` or by bare `NodeId` membership, which cannot prove origin.
+- `RuleSet::run` validates each report against the subject: findings made for
+  a different snapshot are dropped and the report is marked `Partial` with a
+  diagnostic, so a foreign finding never silently disappears into a
+  `Complete` report. A `RunReport` carries its snapshot, and the batch
+  document rejects a report paired with a different graph.
 - The `rille.audit/1` document is separate from `rille.graph/1` and keeps a
   fixed field order, so equal batches print equal text. A commit that is
   unknown or dirty is preserved as unknown with its reason, never guessed.
+  Git `HEAD` is distinguished from worktree cleanliness: the file-only loader
+  reports the worktree as `Unverified`.
 - Structural rules scope to a function's own sites: an expanded callee's
   decisions are not the caller's complexity. D1 compares exact normalized
   text (not binding equality); D4/D17 are metrics; D6/D15 compare projected
-  shapes, not full bodies.
+  ordered forests, not full bodies, and skip the `call` edge so callee
+  expansion does not change a local shape.
 
 ## Boundaries
 

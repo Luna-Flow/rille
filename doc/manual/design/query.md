@@ -16,9 +16,14 @@ presentation data, not a deduplication.
 - Same expansions compare the complete pre-order sequence of
   `(site, resolution)` of a callee subtree (identity.md decision 1). A
   `SiteId` path already encodes the tree shape, so equal sequences mean equal
-  structures. Hashing is only a prefilter: grouping is by exact bottom-up
-  structural interning, so a collision cannot join two different subtrees.
-  The graph root is a `Function`, never a call expansion.
+  structures. Grouping is exact bottom-up structural interning over an ADT
+  signature (`site`, `Resolution?`, children ids): a cheap structural hash
+  only chooses the candidate bucket, and the decisive comparison is
+  structural equality, so a hash collision never joins two different
+  subtrees. Resolution and `Unresolved` are compared structurally, never by
+  a delimiter-based string. The graph root is a `Function`, never a call
+  expansion. Groups are recorded in first-occurrence order, without a final
+  sort.
 - Subtrees are contiguous in pre-order, so `subtree` is a slice; `parent` is a
   single lookup; `occurrences` groups every node by its one site.
 
