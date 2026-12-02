@@ -318,6 +318,18 @@ pub fn GraphIndex::subtree(
 }
 
 ///|
+/// The function's own nodes: its subtree with the nodes of expanded callees
+/// (whose site belongs to another function) excluded, so a rule scoped to
+/// one function does not count a callee's decisions as the caller's.
+pub fn GraphIndex::local_nodes(
+  self : GraphIndex,
+  function : @graph.Node,
+) -> Iter[@graph.Node] {
+  let key = function.site.function
+  self.subtree(function.id).filter(n => n.site.function == key)
+}
+
+///|
 /// The groups of two or more expanded calls whose callee subtrees are the
 /// same, ordered by their first member in pre-order.
 pub fn GraphIndex::same_expansions(self : GraphIndex) -> Iter[ExpansionGroup] {

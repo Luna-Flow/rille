@@ -76,12 +76,8 @@ fn functions(graph : @graph.Graph) -> Array[(@graph.Node, @graph.FnKey)] {
 fn own_tests(
   index : @query.GraphIndex,
   function : @graph.Node,
-  key : @graph.FnKey,
 ) -> Array[@graph.Node] {
-  index
-  .subtree(function.id)
-  .filter(n => n.kind().is_test() && n.site.function == key)
-  .collect()
+  index.local_nodes(function).filter(n => n.is_test()).collect()
 }
 
 ///|
@@ -91,15 +87,15 @@ fn own_tests(
 fn own_test_depths(
   graph : @graph.Graph,
   function : @graph.Node,
-  key : @graph.FnKey,
 ) -> Array[(@graph.Node, Int32)] {
   let out = []
+  let key = function.site.function
   fn visit(node : @graph.Node, depth : Int32) -> Unit {
     if node.site.function == key {
-      if node.kind().is_test() {
+      if node.is_test() {
         out.push((node, depth))
       }
-      let next = if node.kind().is_test() { depth + 1 } else { depth }
+      let next = if node.is_test() { depth + 1 } else { depth }
       for child in graph.children(node) {
         visit(child.1, next)
       }
@@ -143,7 +139,7 @@ fn append_shape(
   node : @graph.Node,
   out : Array[ShapeToken],
 ) -> Unit {
-  out.push(Enter(node.kind().name()))
+  out.push(Enter(node.kind_name()))
   for child in graph.children(node) {
     let (edge, child_node) = child
     if edge is Call {
@@ -200,7 +196,7 @@ fn repeated_condition_check(
   let findings = []
   for (function, key) in functions(graph) {
     let by_text : Map[String, Array[@graph.NodeId]] = Map([])
-    for node in own_tests(subject.index(), function, key) {
+    for node in own_tests(subject.index(), function) {
       let text = normalize(condition_text(node.kind()))
       if text.length() >= min_length {
         match by_text.get(text) {
@@ -251,7 +247,7 @@ fn deep_nesting_check(
   let graph = subject.graph()
   let findings = []
   for (function, key) in functions(graph) {
-    let deep = own_test_depths(graph, function, key)
+    let deep = own_test_depths(graph, function)
       .filter(p => p.1 >= min_depth)
       .map(p => p.0)
     if deep.length() > 0 {
@@ -295,7 +291,7 @@ fn decision_density_check(
   let graph = subject.graph()
   let findings = []
   for (function, key) in functions(graph) {
-    let tests = own_tests(subject.index(), function, key)
+    let tests = own_tests(subject.index(), function)
     if tests.length() >= min_decisions {
       let name = key.name
       match
@@ -328,9 +324,9 @@ pub fn similar_branch_shape() -> @audit.Rule {
 fn similar_branch_check(subject : @audit.Subject) -> @audit.RuleReport {
   let graph = subject.graph()
   let findings = []
-  for (function, key) in functions(graph) {
-    for node in subject.index().subtree(function.id) {
-      if node.site.function == key && node.kind() is If(..) {
+  for (function, _) in functions(graph) {
+    for node in subject.index().local_nodes(function) {
+      if node.kind() is If(..) {
         let then_shape = forest_shape(graph, node, Then)
         let else_shape = forest_shape(graph, node, Else)
         if then_shape.length() > 0 && then_shape == else_shape {
@@ -367,15 +363,12 @@ pub fn similar_loop_shape() -> @audit.Rule {
 fn similar_loop_check(subject : @audit.Subject) -> @audit.RuleReport {
   let graph = subject.graph()
   let findings = []
-  for (function, key) in functions(graph) {
+  for (function, _) in functions(graph) {
     let by_shape : Map[Array[ShapeToken], Array[@graph.NodeId]] = Map([])
-    for node in subject.index().subtree(function.id) {
-      if node.site.function == key &&
-        (
-          node.kind() is While(..) ||
-          node.kind() is For(..) ||
-          node.kind() is ForIn(..)
-        ) {
+    for node in subject.index().local_nodes(function) {
+      if node.kind() is While(..) ||
+        node.kind() is For(..) ||
+        node.kind() is ForIn(..) {
         let shape = forest_shape(graph, node, Body)
         if shape.length() == 0 {
           continue

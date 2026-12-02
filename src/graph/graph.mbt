@@ -40,6 +40,27 @@ pub fn Node::kind(self : Node) -> NodeKind {
 }
 
 ///|
+/// Whether the node is a test, read directly without copying its kind's
+/// mutable payloads.
+pub fn Node::is_test(self : Node) -> Bool {
+  self.kind.is_test()
+}
+
+///|
+/// Whether the node leaves the function early, read directly without copying
+/// its kind's mutable payloads.
+pub fn Node::is_exit(self : Node) -> Bool {
+  self.kind.is_exit()
+}
+
+///|
+/// The name of the node's kind in output, read directly without copying its
+/// kind's mutable payloads.
+pub fn Node::kind_name(self : Node) -> String {
+  self.kind.name()
+}
+
+///|
 /// The edges to the children, in source order. Edges of one kind form a
 /// sequence: the `then` edges of an `if` are the steps of its then-branch.
 pub fn Node::edges(self : Node) -> Iter[Edge] {

@@ -20,6 +20,7 @@ pub struct GraphIndex {
   // private fields
 }
 pub fn GraphIndex::graph(Self) -> @graph.Graph
+pub fn GraphIndex::local_nodes(Self, @graph.Node) -> Iter[@graph.Node]
 pub fn GraphIndex::new(@graph.Graph) -> Self
 pub fn GraphIndex::occurrences(Self, @graph.SiteId) -> Iter[@graph.Node]
 pub fn GraphIndex::parent(Self, @graph.NodeId) -> @graph.Node?

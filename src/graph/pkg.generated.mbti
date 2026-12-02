@@ -85,7 +85,10 @@ pub struct Node {
   // private fields
 }
 pub fn Node::edges(Self) -> Iter[Edge]
+pub fn Node::is_exit(Self) -> Bool
+pub fn Node::is_test(Self) -> Bool
 pub fn Node::kind(Self) -> NodeKind
+pub fn Node::kind_name(Self) -> String
 pub fn Node::to_json(Self) -> @json.Json
 pub impl @json.ToJson for Node
 
