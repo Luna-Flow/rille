@@ -587,3 +587,51 @@ test "a package's own fail is a call, not an exit" {
     ),
   )
 }
+
+///|
+// oracle: A (counting loader: each package is read once per resolver; draw
+// delegates to draw_with and gives the same bytes)
+test "draw_with reuses the resolver cache; draw delegates" {
+  let loads : Ref[Int32] = { val: 0, }
+  let ws : @resolve.Workspace = {
+    module_name: "m",
+    target: "native",
+    load: (path : String) => {
+      loads.val += 1
+      Some({
+        path,
+        files: [
+          {
+            path: "a.mbt",
+            text: "fn f() -> Int { g() }\nfn g() -> Int { if true { 1 } else { 2 } }\n",
+          },
+        ],
+        imports: Map([]),
+        unknown_target_files: [],
+      })
+    },
+  }
+  let resolver = @resolve.Resolver::new(ws)
+  let g1 = @walk.draw_with(resolver, package_path="m", entry="f", depth=1)
+  let g2 = @walk.draw_with(resolver, package_path="m", entry="g", depth=0)
+  // Both entries needed the one package; the cache read it once.
+  assert_eq(loads.val, 1)
+  assert_eq(g1.entry, "f")
+  assert_eq(g2.entry, "g")
+  // draw (a fresh resolver) gives the same graph, byte for byte.
+  let via_draw = @walk.draw(ws, package_path="m", entry="f", depth=1)
+  assert_eq(g1.to_json().stringify(), via_draw.to_json().stringify())
+  // The fresh resolver loaded the package once more.
+  assert_eq(loads.val, 2)
+}
+
+///|
+// oracle: A (the resolver reports the target of its workspace)
+test "Resolver::target is the workspace target" {
+  let ws : @resolve.Workspace = {
+    module_name: "m",
+    target: "js",
+    load: _ => None,
+  }
+  assert_eq(@resolve.Resolver::new(ws).target(), "js")
+}
