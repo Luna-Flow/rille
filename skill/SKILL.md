@@ -1,19 +1,22 @@
 ---
 name: rille
-description: "Draw the decision graph of a MoonBit function: every test (if, guard, match, arm guard, loop), early exit and call in the order the flow meets them, with condition text and file:line, following calls into the module. Use it before reviewing, rewriting or testing a function's branches."
+description: "Draw the decision graph of a MoonBit function (every test, early exit and call in the order the flow meets them, with condition text and file:line), and run a batch structural audit with five rules. Use it before reviewing, rewriting or testing a function's branches."
 ---
 
 # rille
 
 Use this skill when you need to know which tests a MoonBit function makes and
-in what order: reviewing a route, planning a rewrite, choosing test cases per
-branch, or checking a hand-drawn branch diagram. rille reads the source only
-(no types, no running): what it cannot resolve from the source it marks
-`unresolved` instead of guessing.
+in what order (reviewing a route, planning a rewrite, choosing test cases per
+branch), or when you want a batch structural audit of several entries to find
+repeated conditions, deep nesting, decision density or similar branch/loop
+shapes before you read them. rille reads the source only (no types, no
+running): what it cannot resolve from the source it marks `unresolved` instead
+of guessing.
 
 Do not use it to evaluate code, to find what a value is at run time, or for
 calls whose meaning depends on inferred types or traits: those stay
-unresolved by design.
+`unresolved` by design. A structural finding is a hypothesis to read, not a
+proof of a bug, a semantic equivalence or a safe rewrite.
 
 ## Run
 
@@ -38,7 +41,9 @@ moonrun --policy policy.json _build/wasm/release/build/cmd/rille/rille.wasm \
 ```text
 rille graph --module <root> --package <path> --entry <name>
             [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
-            [--width N | --no-truncate]
+            [--width N | --no-truncate] [--fold] [--hide NAMES]
+rille audit --module <root> --package <path> --entry <name> [--entry <name>...]
+             [--depth N] [--target T]
 rille parse <dir>...
 rille version
 rille help
@@ -57,9 +62,52 @@ rille help
 - `--width N`, `--no-truncate`: the human formats cut texts at 80
   characters; `--no-truncate` keeps them whole (use it to diff a list
   against a hand graph). JSON is never cut.
+- `--fold` (tests format only): collapse a repeated expansion — a call whose
+  callee subtree has the same sites and resolutions as an earlier one — to
+  one "same as" line.
+- `--hide NAMES` (tests format only): a comma-separated list of function
+  names whose tests are not listed, ending with a `hidden:` summary; numbers
+  stay the numbers of the full graph.
+- `audit`: run the five structural rules over every `--entry` (repeatable) of
+  the package and print one `rille.audit/1` JSON document; see below.
 - `parse`: checks that every `.mbt` file below the directories parses.
 - `version` (or `--version`): rille's version and the commit it was built
   from.
+
+## Structural audit
+
+`rille audit` runs five structural rules over every `--entry` (repeatable) of
+one package and prints one `rille.audit/1` document; one resolver is reused
+for the batch, and a failed entry is recorded with its reason while the rest
+still run. The rules, with their defaults:
+
+| Rule | Finds |
+| --- | --- |
+| `structural/repeated_condition_text` | a function's tests whose normalized condition text repeats (min length 8) |
+| `structural/deep_nesting` | tests nested at least 2 decisions deep |
+| `structural/decision_density` | functions with at least 10 of their own tests |
+| `structural/similar_branch_shape` | an `if` whose then and else project to the same shape |
+| `structural/similar_loop_shape` | loops whose bodies project to the same shape |
+
+A finding is a structural hypothesis: its summary and evidence point at
+anchors and sites, never a proof of a bug, a semantic equivalence or a safe
+rewrite. Each finding belongs to the exact snapshot it was made from; a
+foreign finding is dropped and diagnosed.
+
+Recommended workflow:
+
+1. Run a **batch structural audit** over the candidate entries.
+2. **Prioritize** findings by rule and by the function they point at.
+3. **Inspect the decision graph** of the interesting functions
+   (`rille graph --format tests`), and follow `depth_limit`/`unresolved`
+   calls as needed.
+4. **Read the source** at the reported `file:line`.
+5. **Validate** any rewrite obligation independently: rille proves nothing
+   about equivalence.
+
+The CLI audits one package at a time; it does not scan a whole repository.
+Every audit document names its producer and the module's commit; the worktree
+is reported as unverified, never claimed clean.
 
 ## Reading the output
 

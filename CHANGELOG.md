@@ -10,21 +10,62 @@ All notable changes to this repository are recorded here. The format follows
 
 ### Added
 
+- Structural analysis: `rille audit` runs a composable `RuleSet` of five
+  structural rules over a batch of entries and prints one `rille.audit/1`
+  document. The rules are `structural/repeated_condition_text`,
+  `structural/deep_nesting`, `structural/decision_density`,
+  `structural/similar_branch_shape` and `structural/similar_loop_shape`. A
+  finding is a structural hypothesis — its anchors, sites, summary and
+  evidence — never a proof of a bug, a semantic equivalence or a safe
+  rewrite.
+- `audit::Subject`, `Rule`, `RuleSet`, `RuleReport`, `RunReport`, `Finding`,
+  `RuleExecution`, `BatchEntry`, `EntryAudit` and `AuditBatch`: rules are an
+  ordered monoid (`empty` and `combine`), a report is complete, partial or
+  skipped, and a batch reuses one resolver so each package is read once while
+  a failed entry never aborts the rest.
+- Typed snapshot identity: a finding remembers the exact structural snapshot
+  (`SnapshotKey`) it was made from; `RuleSet::run` validates every report and
+  drops and diagnoses a finding that belongs to a different snapshot. A bare
+  `NodeId` or the lossy `rille.graph/1` serialization is never used for
+  finding ownership.
+- `query::GraphIndex`: read-only derived views — occurrences by site,
+  parents, subtrees, `local_nodes` (a function's own nodes with every nested
+  `Function` subtree skipped by `subtree_end`), and exact same-expansion
+  grouping (a cheap structural hash chooses the bucket; structural ADT
+  equality decides, so a hash collision never joins two different subtrees).
+- `--fold` and `--hide` on `rille graph --format tests`: `--fold` collapses a
+  repeated expansion (a call whose callee subtree has the same sites and
+  resolutions as an earlier one) to one "same as" line; `--hide NAMES` hides
+  the listed function names and ends with a `hidden:` summary, keeping the
+  full graph's numbers.
 - `graph::Node::is_test`, `is_exit`, `is_function` and `kind_name`: read-only
   classifiers over a node's stored kind, so a consumer that only classifies
   does not pay for the defensive copy `Node::kind` makes.
-- `query::GraphIndex::local_nodes(id)`: a function's own nodes in pre-order —
-  the `Function` node `id` and its subtree with every nested `Function`
-  subtree (an expanded callee, recursive or not) skipped by `subtree_end`,
-  never by comparing function names. Empty for an id that is not in the
-  graph or is not a function node.
+- `flow`: a possible-effects summary algebra (provisional) — a bitset over
+  eight `EffectKind`s with `join` as set union, `empty` as its unit and
+  `unknown` as its absorbing element.
 
 ### Changed
 
+- `resolve::Resolver` is reusable: `walk::draw_with` draws several entries of
+  one workspace through one resolver, so each package is read and indexed
+  once; a package that cannot be read is cached as absent.
+- `graph` nodes are immutable snapshots: `GraphBuilder::finish` copies every
+  node's kind and edges, and `Node::kind` returns a defensive copy, so a
+  caller cannot mutate a stored graph's resolution payloads.
 - `resolve::Resolver::methods_named` looks up a per-package reverse method
   index (pre-sorted `FnKey` buckets) instead of scanning every `T::name` key
-  twice per call. The output is unchanged; a four-way experiment (old scan vs
-  new index, on the pre- and post-change sources) confirmed it.
+  twice per call; the output is unchanged. A four-way experiment (old scan vs
+  new index, on the pre- and post-change sources) found equal normalized
+  finding multisets; a synthetic method-lookup benchmark (not a whole-analyzer
+  speedup) recorded warm-query and incremental-build costs in
+  `scripts/self-analysis/performance-manifest.json`.
+- Self-analysis iteration 001: a skipped driver
+  (`src/cmd/rille/self_analysis_wbtest.mbt`) enumerates every entry of every
+  package and writes the whole-repo audit, and `scripts/self-analysis/` holds
+  the classify/diff tools, the reviewed evidence ledger, and the compact
+  experiment and performance manifests. The raw research output is generated
+  under `research/` and is not committed.
 
 ## 0.0.2 - 2026-12-02
 
