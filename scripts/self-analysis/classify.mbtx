@@ -137,7 +137,7 @@ fn read_ledger(path : String) -> (Map[(String, String), Json], Map[String, Json]
 ///|
 fn main {
   let (rows, malformed) = read_rows("research/self-analysis/001/findings.jsonl")
-  let (exact, wild) = read_ledger("research/self-analysis/001/evidence.jsonl")
+  let (exact, wild) = read_ledger("scripts/self-analysis/evidence.jsonl")
 
   // Distinct structural findings: (rule, site set).
   let distinct : Map[String, Row] = Map([])

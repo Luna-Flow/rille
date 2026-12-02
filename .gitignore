@@ -1,6 +1,9 @@
 target/
 .mooncakes/
 .DS_Store
+
+# Self-analysis research data (generated locally, never tracked)
+research/
 .vscode/
 .idea/
 *.swp
