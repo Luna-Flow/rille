@@ -338,3 +338,103 @@ test "hide drops the named function's tests and says what it hid" {
     ),
   )
 }
+
+///|
+// oracle: A (folding never references hidden callee tests; the hidden count
+// is independent of folding)
+test "fold and hide compose: hide the callee" {
+  let graph = fold_sample()
+  inspect(
+    @render.test_list_view(graph, fold=true, hide=["g"]),
+    content=(
+      #|T1	guard	src/a.mbt:2	x != 0	f
+      #|hidden: 2 tests in g (--hide)
+      #|
+    ),
+  )
+}
+
+///|
+// oracle: A (the callee is visible, so the repeat folds; the hidden caller
+// test is only counted)
+test "fold and hide compose: hide the caller" {
+  let graph = fold_sample()
+  inspect(
+    @render.test_list_view(graph, fold=true, hide=["f"]),
+    content=(
+      #|T2	if	src/a.mbt:8	x > 0	g
+      #|T3	same as T2	g	call at src/a.mbt:4
+      #|hidden: 1 tests in f (--hide)
+      #|
+    ),
+  )
+}
+
+///|
+/// f: g(); g() with g's body `h()`, h's body `if x > 0 { ... }`. The outer
+/// repeat folds; the inner h repeat is inside the folded member and is never
+/// referenced.
+fn nested_fold() -> @graph.Graph raise @graph.GraphError {
+  let f = @graph.FnKey::new("m", "f")
+  let g = @graph.FnKey::new("m", "g")
+  let h = @graph.FnKey::new("m", "h")
+  let (b, root) = @graph.GraphBuilder::new(
+    module_name="m",
+    package_path="m",
+    entry="f",
+    depth=2,
+    target="native",
+    root=f,
+    span=at(1),
+  )
+  let call_g1 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    at(2),
+  )
+  let fn_g1 = b.add(call_g1, Call, Function(g), at(4))
+  let call_h1 = b.add(
+    fn_g1,
+    Body,
+    Call(callee="h", resolution=Expanded(h), target=Known),
+    at(5),
+  )
+  let fn_h1 = b.add(call_h1, Call, Function(h), at(7))
+  let if1 = b.add(fn_h1, Body, If(cond="x > 0"), at(8))
+  ignore(b.add(if1, Then, Return(value=Some("1")), at(8)))
+  ignore(b.add(if1, Else, Return(value=Some("0")), at(8)))
+  let call_g2 = b.add(
+    root,
+    Body,
+    Call(callee="g", resolution=Expanded(g), target=Known),
+    at(3),
+  )
+  let fn_g2 = b.add(call_g2, Call, Function(g), at(4))
+  let call_h2 = b.add(
+    fn_g2,
+    Body,
+    Call(callee="h", resolution=Expanded(h), target=Known),
+    at(5),
+  )
+  let fn_h2 = b.add(call_h2, Call, Function(h), at(7))
+  let if2 = b.add(fn_h2, Body, If(cond="x > 0"), at(8))
+  ignore(b.add(if2, Then, Return(value=Some("1")), at(8)))
+  ignore(b.add(if2, Else, Return(value=Some("0")), at(8)))
+  b.finish()
+}
+
+///|
+// oracle: A (the outer repeat folds; the inner repeat inside the folded
+// member is not emitted as a second reference)
+test "nested repeated expansions fold conservatively" {
+  let graph = nested_fold()
+  inspect(
+    @render.test_list_view(graph, fold=true),
+    content=(
+      #|T1	if	src/a.mbt:8	x > 0	h
+      #|T2	same as T1	g	call at src/a.mbt:3
+      #|
+    ),
+  )
+}

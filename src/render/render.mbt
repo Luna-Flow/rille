@@ -205,9 +205,41 @@ fn test_range_text(first : Int32, last : Int32) -> String {
 }
 
 ///|
-/// The range of test numbers inside an expanded call's callee subtree; empty
-/// when it has no tests.
-fn expansion_range(
+/// A numbered test row: its number in the complete graph, its node, and its
+/// owning function — the site's function, never the caller of an expanded
+/// occurrence.
+priv struct TestRow {
+  number : Int32
+  node : @graph.Node
+  owner : @graph.FnKey
+}
+
+///|
+/// The tests of the complete graph, numbered 1.. in pre-order, with their
+/// owning functions.
+fn collect_test_rows(graph : @graph.Graph) -> Array[TestRow] {
+  let rows : Array[TestRow] = []
+  for node in graph.tests() {
+    rows.push({ number: rows.length() + 1, node, owner: node.site.function, })
+  }
+  rows
+}
+
+///|
+/// One line of a test: number, kind, `file:line`, text, function.
+fn test_row_text(
+  number : Int32,
+  node : @graph.Node,
+  owner : String,
+  cut : Cut,
+) -> String {
+  "T\{number}\t\{node.kind.name()}\t\{node.span.file}:\{node.span.start_line}\t\{kind_text(node.kind, cut)}\t\{owner}\n"
+}
+
+///|
+/// The test numbers inside an expanded call's callee subtree, as a
+/// contiguous `first..last` range; empty when it has no tests.
+fn expansion_test_range(
   index : @query.GraphIndex,
   numbers : Map[@graph.NodeId, Int32],
   call : @graph.Node,
@@ -217,14 +249,16 @@ fn expansion_range(
       let mut first : Int32? = None
       let mut last : Int32? = None
       for node in index.subtree(body) {
-        match numbers.get(node.id) {
-          Some(t) => {
-            if first is None {
-              first = Some(t)
+        if node.kind.is_test() {
+          match numbers.get(node.id) {
+            Some(n) => {
+              if first is None {
+                first = Some(n)
+              }
+              last = Some(n)
             }
-            last = Some(t)
+            None => ()
           }
-          None => ()
         }
       }
       match (first, last) {
@@ -237,14 +271,34 @@ fn expansion_range(
 }
 
 ///|
-/// `test_list` with presentation options. `fold` collapses each repeated
-/// expansion after the first to one reference line naming the first
-/// expansion (`T8-T9  same as T2-T3  f  call at a.mbt:4`); a repeat is
-/// "the same" only when its callee subtree has the same sites and the same
-/// resolutions. `hide` is an explicit list of function names whose tests
-/// are not listed. Numbers are the numbers of the full graph, and hiding
-/// ends with a `hidden:` summary. The graph and `rille.graph/1` never
-/// change.
+/// Whether every number in `first..last` has been directly rendered.
+fn range_all_rendered(
+  first : Int32,
+  last : Int32,
+  rendered : Map[Int32, Unit],
+) -> Bool {
+  let mut ok = true
+  for n = first; n <= last; n = n + 1 {
+    if !rendered.contains(n) {
+      ok = false
+      break
+    }
+  }
+  ok
+}
+
+///|
+/// `test_list` with presentation options, in four stages: numbering over the
+/// complete graph, a visibility projection from each test's owning function,
+/// a conservative folding of repeated expansions, then text rendering.
+/// Hidden counts are computed from the owning function, independently of
+/// folding, and numbers stay the numbers of the complete graph.
+///
+/// Folding is conservative: an expansion is folded only when its tests are
+/// all visible and its representative's test numbers have actually been
+/// rendered, so a reference never names a hidden or unmaterialized number.
+/// `GraphIndex` is built only when folding is enabled. The graph and
+/// `rille.graph/1` never change.
 pub fn test_list_view(
   graph : @graph.Graph,
   producer? : @graph.Producer,
@@ -252,34 +306,56 @@ pub fn test_list_view(
   fold~ : Bool = false,
   hide~ : Array[String] = [],
 ) -> String {
-  let numbers = test_numbers(graph)
-  let index = @query.GraphIndex::new(graph)
-  let fold_to : Map[@graph.NodeId, @graph.NodeId] = Map([])
-  if fold {
+  let rows = collect_test_rows(graph)
+  let hidden : Map[String, Unit] = Map::from_array(hide.map(name => (name, ())))
+  let numbers : Map[@graph.NodeId, Int32] = Map([])
+  for row in rows {
+    numbers[row.node.id] = row.number
+  }
+
+  // Hidden statistics, from the owning function, independent of folding.
+  let hidden_seen : Map[String, Unit] = Map([])
+  let hidden_order : Array[String] = []
+  let mut hidden_count = 0
+  for row in rows {
+    if hidden.contains(row.owner.name) {
+      hidden_count += 1
+      if !hidden_seen.contains(row.owner.name) {
+        hidden_seen[row.owner.name] = ()
+        hidden_order.push(row.owner.name)
+      }
+    }
+  }
+
+  let buf = StringBuilder()
+  buf.write_string(header(graph, producer, "#"))
+
+  if !fold {
+    // No folding: emit every visible test, without building a GraphIndex.
+    for row in rows {
+      if !hidden.contains(row.owner.name) {
+        buf.write_string(
+          test_row_text(row.number, row.node, row.owner.name, cut),
+        )
+      }
+    }
+  } else {
+    // Folding: build the index, plan conservative folds and render in
+    // pre-order, interleaving test rows and reference rows.
+    let index = @query.GraphIndex::new(graph)
+    let fold_rep : Map[@graph.NodeId, @graph.NodeId] = Map([])
     for group in index.same_expansions() {
       let representative = group.representative()
       for other in group.members() {
         if other != representative {
-          fold_to[other] = representative
+          fold_rep[other] = representative
         }
       }
     }
-  }
-  let hidden : Map[String, Unit] = Map::from_array(hide.map(name => (name, ())))
-  let buf = StringBuilder()
-  buf.write_string(header(graph, producer, "#"))
-  let hidden_count : Ref[Int32] = { val: 0, }
-  let hidden_seen : Map[String, Unit] = Map([])
-  let hidden_order : Array[String] = []
-  fn visit(node : @graph.Node, owner : String) -> Unit {
-    let function_name = match node.kind {
-      Function(key) => key.name
-      _ => owner
-    }
-    let is_hidden = hidden.contains(function_name)
-    match fold_to.get(node.id) {
-      Some(representative) => {
-        if !is_hidden {
+    let rendered : Map[Int32, Unit] = Map([])
+    fn visit(node : @graph.Node) -> Unit {
+      match fold_rep.get(node.id) {
+        Some(representative) => {
           let callee = match node.kind {
             Call(resolution=Expanded(key), ..) => key.name
             _ => ""
@@ -287,44 +363,43 @@ pub fn test_list_view(
           let rep_node = graph.node(representative).unwrap()
           match
             (
-              expansion_range(index, numbers, node),
-              expansion_range(index, numbers, rep_node),
+              expansion_test_range(index, numbers, node),
+              expansion_test_range(index, numbers, rep_node),
             ) {
             (Some((member_first, member_last)), Some((rep_first, rep_last))) =>
-              buf.write_string(
-                "\{test_range_text(member_first, member_last)}\tsame as \{test_range_text(rep_first, rep_last)}\t\{callee}\tcall at \{node.span.file}:\{node.span.start_line}\n",
-              )
+              if !hidden.contains(callee) &&
+                range_all_rendered(rep_first, rep_last, rendered) {
+                buf.write_string(
+                  "\{test_range_text(member_first, member_last)}\tsame as \{test_range_text(rep_first, rep_last)}\t\{callee}\tcall at \{node.span.file}:\{node.span.start_line}\n",
+                )
+                return
+              }
             _ => ()
           }
         }
-        return
+        None => ()
       }
-      None => ()
-    }
-    match numbers.get(node.id) {
-      Some(n) =>
-        if is_hidden {
-          hidden_count.val += 1
-          if !hidden_seen.contains(function_name) {
-            hidden_seen[function_name] = ()
-            hidden_order.push(function_name)
+      match numbers.get(node.id) {
+        Some(n) => {
+          let owner = node.site.function.name
+          if !hidden.contains(owner) {
+            buf.write_string(test_row_text(n, node, owner, cut))
+            rendered[n] = ()
           }
-        } else {
-          buf.write_string(
-            "T\{n}\t\{node.kind.name()}\t\{node.span.file}:\{node.span.start_line}\t\{kind_text(node.kind, cut)}\t\{function_name}\n",
-          )
         }
-      None => ()
+        None => ()
+      }
+      for child in graph.children(node) {
+        visit(child.1)
+      }
     }
-    for child in graph.children(node) {
-      visit(child.1, function_name)
-    }
+    visit(graph.root())
   }
-  visit(graph.root(), "")
-  if hidden_count.val > 0 {
+
+  if hidden_count > 0 {
     hidden_order.sort()
     buf.write_string(
-      "hidden: \{hidden_count.val} tests in \{hidden_order.join(", ")} (--hide)\n",
+      "hidden: \{hidden_count} tests in \{hidden_order.join(", ")} (--hide)\n",
     )
   }
   buf.to_string()
