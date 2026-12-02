@@ -162,9 +162,9 @@ msgstr "`version`（`--version` も同じ）は `rille <version> (commit <hash>)
 
 #: manual/api/cmd/rille.md:89
 #: manual/api/config.md:101
-#: manual/api/graph.md:385
+#: manual/api/graph.md:393
 #: manual/api/render.md:133
-#: manual/api/resolve.md:133
+#: manual/api/resolve.md:139
 #: manual/api/source.md:64
 #: manual/api/syntax.md:207
 #: manual/api/walk.md:65
@@ -309,45 +309,45 @@ msgstr "`code` は出力用の短い名前（`untyped_receiver`、`missing_metho
 msgid "Graphs"
 msgstr "グラフ"
 
-#: manual/api/graph.md:209
+#: manual/api/graph.md:213
 #, fuzzy
-#| msgid "`edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
-msgid "`kind` is a method, not a field: it returns a defensive copy of the node's kind, so mutating the returned value (including the arrays nested in an unresolved call) never changes the graph. `edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
+#| msgid "`kind` is a method, not a field: it returns a defensive copy of the node's kind, so mutating the returned value (including the arrays nested in an unresolved call) never changes the graph. `edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
+msgid "`kind` is a method, not a field: it returns a defensive copy of the node's kind, so mutating the returned value (including the arrays nested in an unresolved call) never changes the graph. `edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch). `is_test`, `is_exit`, `is_function` and `kind_name` are read-only classifiers that inspect the stored kind directly — they never make the defensive copy — and answer the same questions as `kind().is_test()`, `kind().is_exit()`, `kind() is Function(_)` and `kind().name()`."
 msgstr "`edges` は子へのエッジをソース順に返す。同じ種類のエッジは列をなす（`if` の `then` エッジは then 分岐のステップである）。"
 
-#: manual/api/graph.md:234
+#: manual/api/graph.md:242
 msgid "`target` is the target whose files the graph was drawn from. `nodes` gives every node in pre-order, the order in which the flow meets them; `tests` the test nodes in that order. `node` finds a node by id in constant time; `children` follows a node's edges."
 msgstr "`target` はグラフを描画するファイルを選んだターゲットである。`nodes` はすべてのノードを先行順、すなわちフローが出会う順に返し、`tests` は判定ノードを同じ順に返す。`node` は ID からノードを定数時間で見つけ、`children` はノードのエッジを辿る。"
 
-#: manual/api/graph.md:250
+#: manual/api/graph.md:258
 msgid "`new` makes a builder whose root is the `Function` node of `root`. `add` adds a child under an edge and returns its id; the parent must be on the open path (the last node added or one of its ancestors), and adding to an ancestor closes the nodes below it. `finish` returns the graph built so far; the builder may go on without changing it."
 msgstr "`new` は、ルートが `root` の `Function` ノードであるビルダーを作る。`add` はエッジの下に子を追加してその ID を返す。親は開いた経路上（最後に追加したノードかその祖先）になければならず、祖先に追加するとその下のノードは閉じる。`finish` はそれまでに構築したグラフを返す。ビルダーはそのグラフを変えずに続行できる。"
 
-#: manual/api/graph.md:279
+#: manual/api/graph.md:287
 msgid "`UnknownParent`: the parent is not a node of this builder. `ClosedParent`: it is, but adding to it would break pre-order."
 msgstr "`UnknownParent`：親がこのビルダーのノードではない。`ClosedParent`：ノードではあるが、そこに追加すると先行順が崩れる。"
 
-#: manual/api/graph.md:282
+#: manual/api/graph.md:290
 msgid "JSON form"
 msgstr "JSON 形式"
 
-#: manual/api/graph.md:292
+#: manual/api/graph.md:300
 msgid "The document of schema `rille.graph/1`, with fields in a fixed order. As printed by rille (`Graph::document`) it has `producer` after `schema`; `Graph::to_json` gives the same document without it."
 msgstr "スキーマ `rille.graph/1` の文書。フィールドの順序は固定である。rille が出力するもの（`Graph::document`）は `schema` の後に `producer` を持つ。`Graph::to_json` はそれを除いた同じ文書を与える。"
 
-#: manual/api/graph.md:327
+#: manual/api/graph.md:335
 msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, arm_guard, while, and for when written); `scrutinee` (match); `pattern` (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
 msgstr "`kind` の後にはその種類のテキストが続く：`function`（fn）、`cond`（if、guard、arm_guard、while、および記述がある場合の for）、`scrutinee`（match）、`pattern`（arm）、`binders` と `iterable`（for_in）、`value`（記述がある場合の return、raise）、`args`（abort）、`callee`、`resolution`、および `Unknown` の `TargetChoice` ではファイルを持つ `target_unknown`（call）、`text`（closure）。`resolution` は、`target` を伴う `status` `expanded`、`back_edge`、`depth_limit`、`name` を伴う `local`、または `reason`（`Unresolved::code`）、`message`、理由が持つ場合は `candidates` を伴う `unresolved` のいずれかである。"
 
-#: manual/api/graph.md:337
+#: manual/api/graph.md:345
 msgid "Producer"
 msgstr "Producer"
 
-#: manual/api/graph.md:358
+#: manual/api/graph.md:366
 msgid "What produced a graph: the tool's `name` and `version`, the `commit` it was built from, and the `module_commit` checked out at the analysed module's root (its `HEAD`; uncommitted changes in the working tree are not seen). A commit that is not known is `Unknown` with the reason, never a guess."
 msgstr "グラフを生成したもの：ツールの `name` と `version`、ビルド元の `commit`、および解析したモジュールのルートでチェックアウトされている `module_commit`（その `HEAD`。作業ツリーのコミットされていない変更は見えない）。不明なコミットは理由を伴う `Unknown` であり、決して推測しない。"
 
-#: manual/api/graph.md:363
+#: manual/api/graph.md:371
 msgid "`tool_text` is `rille 0.1.0 (commit <hash>)` or `rille 0.1.0 (commit unknown: <reason>)`. `summary` adds the module and its commit, the package, entry, depth and target of the graph, on one line; the renderers print it as a comment. `to_json` is the `producer` object, fields in this order: `name`, `version`, `commit`, `module` and `module_commit`; a commit that is not known is `null` and is followed by `commit_unknown` or `module_commit_unknown` with the reason. `document` is what `rille graph --format json` prints: the graph's JSON form with `producer` after `schema`."
 msgstr "`tool_text` は `rille 0.1.0 (commit <hash>)` または `rille 0.1.0 (commit unknown: <reason>)` である。`summary` はこれにモジュールとそのコミット、グラフのパッケージ、エントリ、深さ、ターゲットを加えて 1 行にしたものであり、レンダラはこれをコメントとして出力する。`to_json` は `producer` オブジェクトであり、フィールドは `name`、`version`、`commit`、`module`、`module_commit` の順である。不明なコミットは `null` であり、その後に理由を持つ `commit_unknown` または `module_commit_unknown` が続く。`document` は `rille graph --format json` が出力するものであり、`schema` の後に `producer` を置いたグラフの JSON 形式である。"
 
@@ -363,23 +363,27 @@ msgstr ""
 msgid "Types and methods"
 msgstr ""
 
-#: manual/api/query.md:33
+#: manual/api/query.md:34
 msgid "`new` builds every index once in `O(N)` space and expected `O(N)` time; a query costs `O(1)` plus its output. All iteration is in graph pre-order."
 msgstr ""
 
-#: manual/api/query.md:36
+#: manual/api/query.md:37
 msgid "`subtree` includes the requested node and is empty for an absent id; `parent` returns `None` for the root or an absent id."
 msgstr ""
 
-#: manual/api/query.md:38
+#: manual/api/query.md:39
+msgid "`local_nodes(id)` is a function's own nodes in pre-order: the `Function` node `id` and everything in its subtree that is not inside a nested `Function` node (an expanded callee — even a recursive one with the same key). It is empty for an id that is not in the graph or is not a function node, and never compares function names to find the boundary."
+msgstr ""
+
+#: manual/api/query.md:44
 msgid "`occurrences` returns every node at a site, not only test nodes; every node belongs to exactly one site."
 msgstr ""
 
-#: manual/api/query.md:40
+#: manual/api/query.md:46
 msgid "`same_expansions` yields only groups of two or more expanded calls whose callee subtrees are the same: the complete pre-order sequence of `(site, resolution)` is equal. A repeat that differs in one resolution is not the same. Grouping is by exact bottom-up interning, so no collision can join two different subtrees; the representative is the first member in pre-order."
 msgstr ""
 
-#: manual/api/query.md:47
+#: manual/api/query.md:53
 msgid "See [the design](../design/query.md)."
 msgstr ""
 
@@ -459,11 +463,13 @@ msgstr "リゾルバは各パッケージを最初に必要になったときに
 msgid "`function(home~, name~)` finds `name` (or `Type::name`) as written in the package `home`: a definition of that package, else a value brought in by `using`. `qualified(home~, package_alias~, name~)` finds `@package_alias.name`. `type_method(type, method_name~)` finds `T::name` in the package that defines the written type `T`, inherent methods before `impl ... for T with name`. The errors are `NoDefinition`, `Ambiguous` (two or more definitions), `NotImported`, `OutsideModule` and, for `type_method`, `MissingMethod`."
 msgstr "`function(home~, name~)` は、パッケージ `home` に書かれたとおりの `name`（または `Type::name`）を見つける。そのパッケージの定義を探し、なければ `using` で取り込まれた値を探す。`qualified(home~, package_alias~, name~)` は `@package_alias.name` を見つける。`type_method(type, method_name~)` は、書かれた型 `T` を定義するパッケージで `T::name` を見つける。固有メソッドを `impl ... for T with name` より先に探す。エラーは `NoDefinition`、`Ambiguous`（定義が 2 つ以上）、`NotImported`、`OutsideModule`、および `type_method` では `MissingMethod` である。"
 
-#: manual/api/resolve.md:84
-msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted: the candidates for a method call whose receiver type is not written. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
+#: manual/api/resolve.md:85
+#, fuzzy
+#| msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted: the candidates for a method call whose receiver type is not written. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
+msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted, in expected `O(1 + k)` per query (excluding string hashing) where `k` is the number of returned candidates: it is looked up in a reverse method index built once per package, and returns a defensive copy of the pre-sorted bucket, so a caller's mutation never changes the index. `methods_named_scan` is the linear suffix scan it replaces, kept public only as the differential oracle and benchmark baseline; production code uses `methods_named`. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
 msgstr "`field_type` は、レコード型のフィールドの宣言が型を書いていれば、その書かれた型を返す。`methods_named(home~, method_name~)` はパッケージのすべての `T::method_name` をソートして列挙する。これはレシーバの型が書かれていないメソッド呼び出しの候補である。`file_target(file~)` は、これまでに読んだパッケージのファイルのうちターゲット条件を rille が理解できないものに対して `Unknown(file~)`、それ以外では `Known` である。"
 
-#: manual/api/resolve.md:109
+#: manual/api/resolve.md:115
 msgid "A definition's `target` is `Unknown` when its file is one of the package's `unknown_target_files`. A `WrittenType` is a type name with the package it is written in, whose imports give its alias."
 msgstr "定義の `target` は、そのファイルがパッケージの `unknown_target_files` の 1 つであるとき `Unknown` である。`WrittenType` は型名と、それが書かれたパッケージの組であり、そのパッケージのインポートが別名を与える。"
 
@@ -620,7 +626,7 @@ msgstr ""
 #: manual/design/flow.md:22
 #: manual/design/graph.md:91
 #: manual/design/identity.md:117
-#: manual/design/query.md:30
+#: manual/design/query.md:35
 #: manual/design/render.md:52
 #: manual/design/resolve.md:49
 #: manual/design/source.md:25
@@ -1164,11 +1170,15 @@ msgstr ""
 msgid "Subtrees are contiguous in pre-order, so `subtree` is a slice; `parent` is a single lookup; `occurrences` groups every node by its one site."
 msgstr ""
 
-#: manual/design/query.md:32
+#: manual/design/query.md:29
+msgid "`local_nodes` is a function's own nodes: the `Function` node and its subtree with every nested `Function` subtree (an expanded callee, recursive or not) skipped by `subtree_end`. The boundary is the `Function` node kind, never function-name equality, so a recursive expansion with the same key is still a callee, not the caller's own body."
+msgstr ""
+
+#: manual/design/query.md:37
 msgid "No mutation of the graph or its JSON form; the grouping is not stored in the graph."
 msgstr ""
 
-#: manual/design/query.md:34
+#: manual/design/query.md:39
 msgid "Graph-local ids are not compared across graphs: a caller uses the owning graph, and external reports carry graph identity."
 msgstr ""
 
