@@ -4,16 +4,7 @@
 
 ///|
 fn all_kinds() -> Array[@flow.EffectKind] {
-  [
-    ReadState,
-    WriteState,
-    Allocate,
-    Raise,
-    Abort,
-    Suspend,
-    External,
-    Diverge,
-  ]
+  [ReadState, WriteState, Allocate, Raise, Abort, Suspend, External, Diverge]
 }
 
 ///|
@@ -49,7 +40,9 @@ test "empty, unknown and singleton" {
   assert_eq(unknown.kinds().length(), 8)
   inspect(@flow.Effect::empty().to_string(), content="")
   inspect(
-    @flow.Effect::singleton(WriteState).join(@flow.Effect::singleton(Raise)).to_string(),
+    @flow.Effect::singleton(WriteState)
+    .join(@flow.Effect::singleton(Raise))
+    .to_string(),
     content="write_state,raise",
   )
 }
@@ -106,6 +99,53 @@ test "subset_of is a partial order" {
       let ab = a.subset_of(b)
       let ba = b.subset_of(a)
       assert_eq(ab && ba, a == b)
+    }
+  }
+}
+
+///|
+/// Independent finite-set oracle: an 8-bit Boolean vector per summary. The
+/// expected results are built from the vectors, never from `Effect::join`,
+/// so a wrong union (AND, XOR, a projection, a wrong bit, ...) is rejected.
+fn oracle_membership(mask : Int32) -> Array[Bool] {
+  let bits = [1, 2, 4, 8, 16, 32, 64, 128]
+  Array::makei(8, i => (mask & bits[i]) != 0)
+}
+
+///|
+fn oracle_union(a : Array[Bool], b : Array[Bool]) -> Array[Bool] {
+  Array::makei(8, i => a[i] || b[i])
+}
+
+///|
+fn oracle_subset(a : Array[Bool], b : Array[Bool]) -> Bool {
+  for i in 0..<8 {
+    if a[i] && !b[i] {
+      return false
+    }
+  }
+  true
+}
+
+///|
+// oracle: A (the mathematical definition, checked against the independent
+// finite-set model over every pair of the 256 summaries)
+test "Effect agrees with the finite-set oracle" {
+  let effects = all_effects()
+  let kinds = all_kinds()
+  for i in 0..<256 {
+    let a = oracle_membership(i)
+    for k in 0..<8 {
+      assert_eq(effects[i].may_have(kinds[k]), a[k])
+    }
+    for j in 0..<256 {
+      let b = oracle_membership(j)
+      let expected = oracle_union(a, b)
+      let actual = effects[i].join(effects[j])
+      for k in 0..<8 {
+        assert_eq(actual.may_have(kinds[k]), expected[k])
+      }
+      assert_eq(effects[i].subset_of(effects[j]), oracle_subset(a, b))
     }
   }
 }

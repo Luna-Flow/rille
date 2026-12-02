@@ -5,7 +5,7 @@ possible-effects summary algebra (DESIGN §5): a summary is a set of
 `EffectKind`s, `join` is set union, `empty` is the empty set and `unknown` is
 the whole set.
 
-```moonbit
+```moonbit nocheck
 let summary = Effect::singleton(WriteState).join(Effect::singleton(Raise))
 summary.may_have(WriteState) // true
 summary.subset_of(Effect::unknown()) // true

@@ -48,11 +48,11 @@ pub fn EffectKind::name(self : EffectKind) -> String {
 /// summary), and `join` is set union.
 #derive(Eq, Debug)
 pub struct Effect {
-  priv bits : Int
+  priv bits : Int32
 }
 
 ///|
-fn bit_of(kind : EffectKind) -> Int {
+fn bit_of(kind : EffectKind) -> Int32 {
   match kind {
     ReadState => 1
     WriteState => 2
