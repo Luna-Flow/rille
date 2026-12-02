@@ -2,4 +2,7 @@ import {
   "Luna-Flow/rille/source",
   "Luna-Flow/rille/syntax",
   "Luna-Flow/rille/graph",
+  "moonbitlang/core/async",
 }
+
+warnings = "-unused_package"

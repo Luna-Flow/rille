@@ -1,0 +1,159 @@
+---
+// Compares the baseline findings.jsonl with after_findings.jsonl and writes
+// differential.json: the findings a rewrite resolved, the ones it introduced,
+// and the before/after totals. Re-run with `moonx run` / `mbtx` from the
+// workspace root after regenerating the two findings files.
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs",
+}
+---
+
+///|
+fn target_fn(j : Json) -> String {
+  match j {
+    { "sites": Array(sites), .. } => {
+      for s in sites {
+        match s {
+          String(t) => {
+            let after = match t.find("::") {
+              Some(i) => t.clamped_view(start=i + 2)
+              None => t
+            }
+            let name = match after.find("#") {
+              Some(k) => after.clamped_view(end=k)
+              None => after
+            }
+            return name.to_owned()
+          }
+          _ => ()
+        }
+      }
+      "?"
+    }
+    _ => "?"
+  }
+}
+
+///|
+/// Reads a findings file into an array of (discovery, rule, target, summary),
+/// plus the malformed lines it refused to drop silently.
+fn read_findings(
+  path : String,
+) -> (Array[(String, String, String, String)], Array[String]) raise {
+  let text = @fs.read_file_to_string(path)
+  let out = []
+  let malformed : Array[String] = []
+  let lines = text.split("\n").collect()
+  for i in 0..<lines.length() {
+    let line = lines[i]
+    if line.is_blank() {
+      continue
+    }
+    let j = @json.parse(line) catch {
+      _ => {
+        malformed.push("\{path} line \{i + 1}: \{line[:120]}")
+        continue
+      }
+    }
+    let (rule, rule_version, summary) = match j {
+      { "rule": String(r), "rule_version": String(v), "summary": String(s), .. } => (r, v, s)
+      _ => {
+        malformed.push("\{path} line \{i + 1}: missing rule, rule_version or summary")
+        continue
+      }
+    }
+    let key = "\{rule} v\{rule_version} @ \{target_fn(j)}"
+    out.push((key, rule, target_fn(j), summary))
+  }
+  (out, malformed)
+}
+
+///|
+fn by_rule(rows : Array[(String, String, String, String)]) -> Map[String, Int32] {
+  let m : Map[String, Int32] = Map([])
+  for r in rows {
+    m[r.1] = m.get(r.1).unwrap_or(0) + 1
+  }
+  m
+}
+
+///|
+fn discover(rows : Array[(String, String, String, String)]) -> Map[String, (String, String, String)] {
+  let m : Map[String, (String, String, String)] = Map([])
+  for r in rows {
+    if !m.contains(r.0) {
+      m[r.0] = (r.1, r.2, r.3)
+    }
+  }
+  m
+}
+
+///|
+fn main {
+  let args = @env.args()[1:]
+  let before_commit = match args {
+    [b, ..] => b
+    _ => ""
+  }
+  let after_commit = match args {
+    [_, a, ..] => a
+    _ => ""
+  }
+  let (before, before_malformed) = read_findings("research/self-analysis/001/findings.jsonl")
+  let (after, after_malformed) = read_findings("research/self-analysis/001/after_findings.jsonl")
+  let before_disc = discover(before)
+  let after_disc = discover(after)
+
+  let resolved = []
+  for key in before_disc.keys() {
+    if !after_disc.contains(key) {
+      let (rule, target, summary) = before_disc[key]
+      resolved.push(Json::object(Map([
+        ("discovery", Json::string(key)),
+        ("rule", Json::string(rule)),
+        ("target", Json::string(target)),
+        ("summary", Json::string(summary)),
+      ])))
+    }
+  }
+  let introduced = []
+  for key in after_disc.keys() {
+    if !before_disc.contains(key) {
+      let (rule, target, summary) = after_disc[key]
+      introduced.push(Json::object(Map([
+        ("discovery", Json::string(key)),
+        ("rule", Json::string(rule)),
+        ("target", Json::string(target)),
+        ("summary", Json::string(summary)),
+      ])))
+    }
+  }
+  let rule_json = (m : Map[String, Int32]) => {
+    let out : Map[String, Json] = Map([])
+    for k, v in m {
+      out[k] = Json::number(v.to_double())
+    }
+    Json::object(out)
+  }
+  let doc : Map[String, Json] = Map([])
+  doc["before_source_commit"] = Json::string(before_commit)
+  doc["after_source_commit"] = Json::string(after_commit)
+  doc["before_findings"] = Json::number(before.length().to_double())
+  doc["after_findings"] = Json::number(after.length().to_double())
+  doc["before_discoveries"] = Json::number(before_disc.length().to_double())
+  doc["after_discoveries"] = Json::number(after_disc.length().to_double())
+  doc["before_by_rule"] = rule_json(by_rule(before))
+  doc["after_by_rule"] = rule_json(by_rule(after))
+  doc["resolved"] = Json::array(resolved)
+  doc["introduced"] = Json::array(introduced)
+  doc["malformed_records"] = Json::array((before_malformed + after_malformed).map(Json::string))
+  @fs.write_string_to_file(
+    "research/self-analysis/001/differential.json",
+    Json::object(doc).stringify(indent=2) + "\n",
+  )
+  println(
+    "before \{before.length()} findings (\{before_disc.length()} discoveries); after \{after.length()} findings (\{after_disc.length()} discoveries); resolved \{resolved.length()}, introduced \{introduced.length()}",
+  )
+}

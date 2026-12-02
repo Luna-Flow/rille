@@ -1,0 +1,252 @@
+---
+// Classifies the raw findings.jsonl written by the baseline driver.
+//
+// Methodology (see README.md):
+//   - Raw occurrences are the lines of findings.jsonl.
+//   - Distinct structural findings deduplicate occurrences by the complete
+//     package identity carried in the site set, the rule and its version.
+//   - Rule/function groups deduplicate structural findings by (rule, function).
+//   - A classification is looked up in a separate reviewed evidence ledger
+//     (evidence.jsonl), matched first by (rule, function) and then by a
+//     rule-level wildcard; anything unlisted is UNKNOWN, never guessed.
+//
+// It writes classifications.jsonl (one line per raw occurrence) and
+// methodology.json (the level counts, the opportunity list, and any malformed
+// records it refused to drop silently).
+import {
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs",
+}
+---
+
+///|
+/// The function a finding lives in, from its first site (`pkg::Fn#path`).
+fn target_fn(j : Json) -> String {
+  match j {
+    { "sites": Array(sites), .. } => {
+      for s in sites {
+        match s {
+          String(t) => {
+            let after = match t.find("::") {
+              Some(i) => t.clamped_view(start=i + 2)
+              None => t
+            }
+            let name = match after.find("#") {
+              Some(k) => after.clamped_view(end=k)
+              None => after
+            }
+            return name.to_owned()
+          }
+          _ => ()
+        }
+      }
+      "?"
+    }
+    _ => "?"
+  }
+}
+
+///|
+/// The site set of a finding, sorted: the complete package identity of every
+/// anchor, independent of the order the rule listed it and of the entry that
+/// reached it.
+fn site_set(j : Json) -> String {
+  match j {
+    { "sites": Array(sites), .. } => {
+      let ss = []
+      for s in sites {
+        match s {
+          String(t) => ss.push(t)
+          _ => ()
+        }
+      }
+      ss.sort()
+      Json::array(ss.map(Json::string)).stringify()
+    }
+    _ => "?"
+  }
+}
+
+///|
+/// A parsed finding record: its rule, function, summary and the raw JSON.
+struct Row {
+  rule : String
+  rule_version : String
+  function : String
+  summary : String
+  json : Json
+}
+
+///|
+/// Reads findings.jsonl into rows plus a list of malformed lines (with their
+/// 1-based line numbers and the raw text), never silently dropping a record.
+fn read_rows(
+  path : String,
+) -> (Array[Row], Array[String]) raise {
+  let text = @fs.read_file_to_string(path)
+  let rows : Array[Row] = []
+  let malformed : Array[String] = []
+  let lines = text.split("\n").collect()
+  for i in 0..<lines.length() {
+    let line = lines[i]
+    if line.is_blank() {
+      continue
+    }
+    let j = @json.parse(line) catch {
+      _ => {
+        malformed.push("line \{i + 1}: \{line[:120]}")
+        continue
+      }
+    }
+    let (rule, rule_version, summary) = match j {
+      { "rule": String(r), "rule_version": String(v), "summary": String(s), .. } => (r, v, s)
+      _ => {
+        malformed.push("line \{i + 1}: missing rule, rule_version or summary")
+        continue
+      }
+    }
+    rows.push({ rule, rule_version, function: target_fn(j), summary, json: j, })
+  }
+  (rows, malformed)
+}
+
+///|
+/// The reviewed ledger, as two maps: exact (rule, function) and rule wildcard.
+fn read_ledger(
+  path : String,
+) -> (Map[(String, String), Json], Map[String, Json], Array[String]) raise {
+  let text = @fs.read_file_to_string(path)
+  let exact : Map[(String, String), Json] = Map([])
+  let wild : Map[String, Json] = Map([])
+  let malformed : Array[String] = []
+  let lines = text.split("\n").collect()
+  for i in 0..<lines.length() {
+    let line = lines[i]
+    if line.is_blank() {
+      continue
+    }
+    let j = @json.parse(line) catch {
+      _ => {
+        malformed.push("ledger line \{i + 1}: \{line[:120]}")
+        continue
+      }
+    }
+    match j {
+      { "rule": String(rule), "function": String(f), .. } => {
+        if f == "*" {
+          wild[rule] = j
+        } else {
+          exact[(rule, f)] = j
+        }
+      }
+      _ => malformed.push("ledger line \{i + 1}: missing rule or function")
+    }
+  }
+  (exact, wild, malformed)
+}
+
+///|
+fn main {
+  let (rows, malformed) = read_rows("research/self-analysis/001/findings.jsonl")
+  let (exact, wild, ledger_malformed) = read_ledger("scripts/self-analysis/evidence.jsonl")
+
+  // Distinct structural findings: (rule, rule version, site set).
+  let distinct : Map[String, Row] = Map([])
+  for r in rows {
+    let key = "\{r.rule}|\{r.rule_version}|\{site_set(r.json)}"
+    if !distinct.contains(key) {
+      distinct[key] = r
+    }
+  }
+  // Rule/function groups: (rule, function).
+  let groups : Map[String, Unit] = Map([])
+  for r in rows {
+    groups["\{r.rule}|\{r.function}"] = ()
+  }
+
+  // Classify each raw occurrence; UNKNOWN unless the ledger says otherwise.
+  let out = StringBuilder()
+  let counts : Map[String, Int32] = Map([])
+  let opportunities : Map[String, Int32] = Map([])
+  let mut id = 0
+  for r in rows {
+    let lookup = match exact.get((r.rule, r.function)) {
+      Some(j) => Some(j)
+      None => wild.get(r.rule)
+    }
+    let (classification, opportunity, justification) = match lookup {
+      Some(j) =>
+        match j {
+          { "classification": String(c), .. } => {
+            let opp = match j {
+              { "opportunity": String(o), .. } => o
+              _ => ""
+            }
+            let just = match j {
+              { "justification": String(jt), .. } => jt
+              _ => ""
+            }
+            (c, opp, just)
+          }
+          _ => ("UNKNOWN", "", "")
+        }
+      None => ("UNKNOWN", "", "")
+    }
+    let m : Map[String, Json] = Map([])
+    m["finding_id"] = Json::number(id.to_double())
+    m["rule"] = Json::string(r.rule)
+    m["function"] = Json::string(r.function)
+    m["summary"] = Json::string(r.summary)
+    m["classification"] = Json::string(classification)
+    m["opportunity"] = Json::string(opportunity)
+    m["justification"] = Json::string(justification)
+    out.write_string(Json::object(m).stringify())
+    out.write_char('\n')
+    counts[classification] = counts.get(classification).unwrap_or(0) + 1
+    if opportunity != "" {
+      opportunities[opportunity] = opportunities.get(opportunity).unwrap_or(0) + 1
+    }
+    id += 1
+  }
+  @fs.write_string_to_file(
+    "research/self-analysis/001/classifications.jsonl",
+    out.to_string(),
+  )
+
+  let mut anti_rewrite = 0
+  for key in distinct.keys() {
+    let r = distinct[key]
+    match exact.get((r.rule, r.function)) {
+      Some({ "classification": String("ANTI_FP"), .. }) => anti_rewrite += 1
+      _ => ()
+    }
+  }
+  let all_malformed = malformed + ledger_malformed
+  let docs : Map[String, Json] = Map([])
+  docs["raw_occurrences"] = Json::number(rows.length().to_double())
+  docs["distinct_structural_findings"] = Json::number(distinct.length().to_double())
+  docs["rule_function_groups"] = Json::number(groups.length().to_double())
+  docs["anti_rewrite_examples"] = Json::number(anti_rewrite.to_double())
+  docs["malformed_records"] = Json::array(all_malformed.map(Json::string))
+  let cm : Map[String, Json] = Map([])
+  for k, v in counts {
+    cm[k] = Json::number(v.to_double())
+  }
+  docs["by_classification"] = Json::object(cm)
+  let om : Map[String, Json] = Map([])
+  for k, v in opportunities {
+    om[k] = Json::number(v.to_double())
+  }
+  docs["opportunities"] = Json::object(om)
+  @fs.write_string_to_file(
+    "research/self-analysis/001/methodology.json",
+    Json::object(docs).stringify(indent=2) + "\n",
+  )
+
+  for k in counts.keys().collect()..sort() {
+    println("\{k}: \{counts[k]}")
+  }
+  println(
+    "raw=\{rows.length()} distinct_struct=\{distinct.length()} groups=\{groups.length()} anti_rewrite=\{anti_rewrite} malformed=\{all_malformed.length()}",
+  )
+}

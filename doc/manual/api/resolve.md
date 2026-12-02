@@ -83,8 +83,11 @@ pub fn Resolver::file_target(Self, file~ : String) -> @graph.TargetChoice
 
 `field_type` gives the written type of a field of a record type, if its
 declaration writes one. `methods_named(home~, method_name~)` lists every
-`T::method_name` of the package, sorted: the candidates for a method call
-whose receiver type is not written. `file_target(file~)` is
+`T::method_name` of the package, sorted, in expected `O(1 + k)` per query
+(excluding string hashing) where `k` is the number of returned candidates:
+it is looked up in a reverse method index built once per package, and
+returns a defensive copy of the pre-sorted bucket, so a caller's mutation
+never changes the index. `file_target(file~)` is
 `Unknown(file~)` for a file of a package read so far whose target condition
 rille does not understand, else `Known`.
 

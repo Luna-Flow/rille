@@ -26,6 +26,11 @@ presentation data, not a deduplication.
   sort.
 - Subtrees are contiguous in pre-order, so `subtree` is a slice; `parent` is a
   single lookup; `occurrences` groups every node by its one site.
+- `local_nodes` is a function's own nodes: the `Function` node and its
+  subtree with every nested `Function` subtree (an expanded callee, recursive
+  or not) skipped by `subtree_end`. The boundary is the `Function` node kind,
+  never function-name equality, so a recursive expansion with the same key is
+  still a callee, not the caller's own body.
 
 ## Boundaries
 

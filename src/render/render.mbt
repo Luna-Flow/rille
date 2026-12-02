@@ -125,9 +125,9 @@ fn label(
   }
   let text = kind_text(node.kind(), cut)
   if text == "" {
-    "\{number}\{node.kind().name()}"
+    "\{number}\{node.kind_name()}"
   } else {
-    "\{number}\{node.kind().name()} \{text}"
+    "\{number}\{node.kind_name()} \{text}"
   }
 }
 
@@ -233,7 +233,7 @@ fn test_row_text(
   owner : String,
   cut : Cut,
 ) -> String {
-  "T\{number}\t\{node.kind().name()}\t\{node.span.file}:\{node.span.start_line}\t\{kind_text(node.kind(), cut)}\t\{owner}\n"
+  "T\{number}\t\{node.kind_name()}\t\{node.span.file}:\{node.span.start_line}\t\{kind_text(node.kind(), cut)}\t\{owner}\n"
 }
 
 ///|
@@ -249,7 +249,7 @@ fn expansion_test_range(
       let mut first : Int32? = None
       let mut last : Int32? = None
       for node in index.subtree(body) {
-        if node.kind().is_test() {
+        if node.is_test() {
           match numbers.get(node.id) {
             Some(n) => {
               if first is None {
@@ -450,9 +450,9 @@ pub fn mermaid(
     let text = mermaid_escape(
       "\{label(node, numbers, cut)} :\{node.span.start_line}",
     )
-    let shaped = if node.kind().is_test() {
+    let shaped = if node.is_test() {
       "{\"\{text}\"}"
-    } else if node.kind().is_exit() {
+    } else if node.is_exit() {
       "([\"\{text}\"])"
     } else if node.kind() is Function(_) {
       "(\"\{text}\")"

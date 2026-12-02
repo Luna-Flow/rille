@@ -162,9 +162,9 @@ msgstr "`version`（也可用 `--version`）打印 `rille <version> (commit <has
 
 #: manual/api/cmd/rille.md:89
 #: manual/api/config.md:101
-#: manual/api/graph.md:385
+#: manual/api/graph.md:393
 #: manual/api/render.md:133
-#: manual/api/resolve.md:133
+#: manual/api/resolve.md:136
 #: manual/api/source.md:64
 #: manual/api/syntax.md:207
 #: manual/api/walk.md:65
@@ -309,45 +309,45 @@ msgstr "`code` 是用于输出的简短名称（`untyped_receiver`、`missing_me
 msgid "Graphs"
 msgstr "图"
 
-#: manual/api/graph.md:209
+#: manual/api/graph.md:213
 #, fuzzy
-#| msgid "`edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
-msgid "`kind` is a method, not a field: it returns a defensive copy of the node's kind, so mutating the returned value (including the arrays nested in an unresolved call) never changes the graph. `edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
+#| msgid "`kind` is a method, not a field: it returns a defensive copy of the node's kind, so mutating the returned value (including the arrays nested in an unresolved call) never changes the graph. `edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch)."
+msgid "`kind` is a method, not a field: it returns a defensive copy of the node's kind, so mutating the returned value (including the arrays nested in an unresolved call) never changes the graph. `edges` gives the edges to the children in source order; edges of one kind form a sequence (the `then` edges of an `if` are the steps of its then-branch). `is_test`, `is_exit`, `is_function` and `kind_name` are read-only classifiers that inspect the stored kind directly — they never make the defensive copy — and answer the same questions as `kind().is_test()`, `kind().is_exit()`, `kind() is Function(_)` and `kind().name()`."
 msgstr "`edges` 按源码顺序给出通向子节点的边；同一种类的边构成一个序列（`if` 的 `then` 边就是其 then 分支的各个步骤）。"
 
-#: manual/api/graph.md:234
+#: manual/api/graph.md:242
 msgid "`target` is the target whose files the graph was drawn from. `nodes` gives every node in pre-order, the order in which the flow meets them; `tests` the test nodes in that order. `node` finds a node by id in constant time; `children` follows a node's edges."
 msgstr "`target` 是绘制该图时所取文件对应的目标。`nodes` 按先序给出每个节点，即控制流经过它们的顺序；`tests` 按同样顺序给出判定节点。`node` 以常数时间按 id 查找节点；`children` 沿节点的边前进。"
 
-#: manual/api/graph.md:250
+#: manual/api/graph.md:258
 msgid "`new` makes a builder whose root is the `Function` node of `root`. `add` adds a child under an edge and returns its id; the parent must be on the open path (the last node added or one of its ancestors), and adding to an ancestor closes the nodes below it. `finish` returns the graph built so far; the builder may go on without changing it."
 msgstr "`new` 创建一个构建器，其根是 `root` 的 `Function` 节点。`add` 在一条边下添加一个子节点并返回其 id；父节点必须在开放路径上（最后添加的节点或其祖先之一），向祖先添加会关闭它下面的节点。`finish` 返回目前已构建的图；构建器之后可以继续，而不会改变该图。"
 
-#: manual/api/graph.md:279
+#: manual/api/graph.md:287
 msgid "`UnknownParent`: the parent is not a node of this builder. `ClosedParent`: it is, but adding to it would break pre-order."
 msgstr "`UnknownParent`：父节点不是本构建器的节点。`ClosedParent`：它是，但向它添加会破坏先序。"
 
-#: manual/api/graph.md:282
+#: manual/api/graph.md:290
 msgid "JSON form"
 msgstr "JSON 形式"
 
-#: manual/api/graph.md:292
+#: manual/api/graph.md:300
 msgid "The document of schema `rille.graph/1`, with fields in a fixed order. As printed by rille (`Graph::document`) it has `producer` after `schema`; `Graph::to_json` gives the same document without it."
 msgstr "模式 `rille.graph/1` 的文档，字段顺序固定。由 rille 打印时（`Graph::document`），`producer` 位于 `schema` 之后；`Graph::to_json` 给出不含它的同一文档。"
 
-#: manual/api/graph.md:327
+#: manual/api/graph.md:335
 msgid "After `kind` come the texts of the kind: `function` (fn); `cond` (if, guard, arm_guard, while, and for when written); `scrutinee` (match); `pattern` (arm); `binders` and `iterable` (for_in); `value` (return when written, raise); `args` (abort); `callee`, `resolution` and, for a `TargetChoice` of `Unknown`, `target_unknown` with the file (call); `text` (closure). A `resolution` has `status` `expanded`, `back_edge` or `depth_limit` with `target`; `local` with `name`; or `unresolved` with `reason` (the `Unresolved::code`), `message` and, where the reason has them, `candidates`."
 msgstr "`kind` 之后是该种类的文本：`function`（fn）；`cond`（if、guard、arm_guard、while，以及写出条件时的 for）；`scrutinee`（match）；`pattern`（arm）；`binders` 和 `iterable`（for_in）；`value`（写出时的 return，以及 raise）；`args`（abort）；`callee`、`resolution`，以及对 `Unknown` 的 `TargetChoice` 带有文件的 `target_unknown`（call）；`text`（closure）。`resolution` 的 `status` 为 `expanded`、`back_edge` 或 `depth_limit` 时带 `target`；为 `local` 时带 `name`；为 `unresolved` 时带 `reason`（即 `Unresolved::code`）、`message`，以及在该原因有候选时的 `candidates`。"
 
-#: manual/api/graph.md:337
+#: manual/api/graph.md:345
 msgid "Producer"
 msgstr "生成者"
 
-#: manual/api/graph.md:358
+#: manual/api/graph.md:366
 msgid "What produced a graph: the tool's `name` and `version`, the `commit` it was built from, and the `module_commit` checked out at the analysed module's root (its `HEAD`; uncommitted changes in the working tree are not seen). A commit that is not known is `Unknown` with the reason, never a guess."
 msgstr "图的生成者：工具的 `name` 和 `version`、构建它所用的 `commit`，以及被分析模块根目录处检出的 `module_commit`（其 `HEAD`；工作树中未提交的更改不可见）。未知的提交是带有原因的 `Unknown`，从不猜测。"
 
-#: manual/api/graph.md:363
+#: manual/api/graph.md:371
 msgid "`tool_text` is `rille 0.1.0 (commit <hash>)` or `rille 0.1.0 (commit unknown: <reason>)`. `summary` adds the module and its commit, the package, entry, depth and target of the graph, on one line; the renderers print it as a comment. `to_json` is the `producer` object, fields in this order: `name`, `version`, `commit`, `module` and `module_commit`; a commit that is not known is `null` and is followed by `commit_unknown` or `module_commit_unknown` with the reason. `document` is what `rille graph --format json` prints: the graph's JSON form with `producer` after `schema`."
 msgstr "`tool_text` 为 `rille 0.1.0 (commit <hash>)` 或 `rille 0.1.0 (commit unknown: <reason>)`。`summary` 在一行中再加上模块及其提交，以及图的包、入口、深度和目标；渲染器把它打印为注释。`to_json` 是 `producer` 对象，字段顺序为：`name`、`version`、`commit`、`module` 和 `module_commit`；未知的提交为 `null`，其后跟随带有原因的 `commit_unknown` 或 `module_commit_unknown`。`document` 是 `rille graph --format json` 所打印的内容：图的 JSON 形式，`producer` 位于 `schema` 之后。"
 
@@ -363,23 +363,27 @@ msgstr ""
 msgid "Types and methods"
 msgstr ""
 
-#: manual/api/query.md:33
+#: manual/api/query.md:34
 msgid "`new` builds every index once in `O(N)` space and expected `O(N)` time; a query costs `O(1)` plus its output. All iteration is in graph pre-order."
 msgstr ""
 
-#: manual/api/query.md:36
+#: manual/api/query.md:37
 msgid "`subtree` includes the requested node and is empty for an absent id; `parent` returns `None` for the root or an absent id."
 msgstr ""
 
-#: manual/api/query.md:38
+#: manual/api/query.md:39
+msgid "`local_nodes(id)` is a function's own nodes in pre-order: the `Function` node `id` and everything in its subtree that is not inside a nested `Function` node (an expanded callee — even a recursive one with the same key). It is empty for an id that is not in the graph or is not a function node, and never compares function names to find the boundary."
+msgstr ""
+
+#: manual/api/query.md:44
 msgid "`occurrences` returns every node at a site, not only test nodes; every node belongs to exactly one site."
 msgstr ""
 
-#: manual/api/query.md:40
+#: manual/api/query.md:46
 msgid "`same_expansions` yields only groups of two or more expanded calls whose callee subtrees are the same: the complete pre-order sequence of `(site, resolution)` is equal. A repeat that differs in one resolution is not the same. Grouping is by exact bottom-up interning, so no collision can join two different subtrees; the representative is the first member in pre-order."
 msgstr ""
 
-#: manual/api/query.md:47
+#: manual/api/query.md:53
 msgid "See [the design](../design/query.md)."
 msgstr ""
 
@@ -460,10 +464,12 @@ msgid "`function(home~, name~)` finds `name` (or `Type::name`) as written in the
 msgstr "`function(home~, name~)` 按包 `home` 中所写的样子查找 `name`（或 `Type::name`）：先找该包的定义，否则找由 `using` 引入的值。`qualified(home~, package_alias~, name~)` 查找 `@package_alias.name`。`type_method(type, method_name~)` 在定义所写类型 `T` 的包中查找 `T::name`，固有方法先于 `impl ... for T with name`。错误有 `NoDefinition`、`Ambiguous`（两个或更多定义）、`NotImported`、`OutsideModule`，以及 `type_method` 的 `MissingMethod`。"
 
 #: manual/api/resolve.md:84
-msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted: the candidates for a method call whose receiver type is not written. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
+#, fuzzy
+#| msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted, in expected `O(1 + k)` per query (excluding string hashing) where `k` is the number of returned candidates: it is looked up in a reverse method index built once per package, and returns a defensive copy of the pre-sorted bucket, so a caller's mutation never changes the index. `methods_named_scan` is the linear suffix scan it replaces, kept public only as the differential oracle and benchmark baseline; production code uses `methods_named`. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
+msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted, in expected `O(1 + k)` per query (excluding string hashing) where `k` is the number of returned candidates: it is looked up in a reverse method index built once per package, and returns a defensive copy of the pre-sorted bucket, so a caller's mutation never changes the index. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
 msgstr "如果记录类型的某个字段在声明中写出了类型，`field_type` 给出这个写出的类型。`methods_named(home~, method_name~)` 按排序列出该包中所有的 `T::method_name`：即接收者类型未写出的方法调用的候选。对已读取的包中目标条件为 rille 所不理解的文件，`file_target(file~)` 为 `Unknown(file~)`，否则为 `Known`。"
 
-#: manual/api/resolve.md:109
+#: manual/api/resolve.md:112
 msgid "A definition's `target` is `Unknown` when its file is one of the package's `unknown_target_files`. A `WrittenType` is a type name with the package it is written in, whose imports give its alias."
 msgstr "当定义所在的文件属于包的 `unknown_target_files` 时，该定义的 `target` 为 `Unknown`。`WrittenType` 是一个类型名连同它被写出时所在的包，该包的导入给出其别名。"
 
@@ -620,7 +626,7 @@ msgstr ""
 #: manual/design/flow.md:22
 #: manual/design/graph.md:91
 #: manual/design/identity.md:117
-#: manual/design/query.md:30
+#: manual/design/query.md:35
 #: manual/design/render.md:52
 #: manual/design/resolve.md:49
 #: manual/design/source.md:25
@@ -1164,11 +1170,15 @@ msgstr ""
 msgid "Subtrees are contiguous in pre-order, so `subtree` is a slice; `parent` is a single lookup; `occurrences` groups every node by its one site."
 msgstr ""
 
-#: manual/design/query.md:32
+#: manual/design/query.md:29
+msgid "`local_nodes` is a function's own nodes: the `Function` node and its subtree with every nested `Function` subtree (an expanded callee, recursive or not) skipped by `subtree_end`. The boundary is the `Function` node kind, never function-name equality, so a recursive expansion with the same key is still a callee, not the caller's own body."
+msgstr ""
+
+#: manual/design/query.md:37
 msgid "No mutation of the graph or its JSON form; the grouping is not stored in the graph."
 msgstr ""
 
-#: manual/design/query.md:34
+#: manual/design/query.md:39
 msgid "Graph-local ids are not compared across graphs: a caller uses the owning graph, and external reports carry graph identity."
 msgstr ""
 

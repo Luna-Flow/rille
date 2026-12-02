@@ -1,0 +1,10 @@
+{"rule":"structural/deep_nesting","function":"*","classification":"METRIC","justification":"the rule reports itself as 'a metric, not a flaw' (structural.mbt)"}
+{"rule":"structural/decision_density","function":"*","classification":"METRIC","justification":"the rule reports itself as 'a metric, not a flaw' (structural.mbt)"}
+{"rule":"structural/similar_branch_shape","function":"validate_report","classification":"ANTI_FP","justification":"the `if finding.belongs_to(subject)` guard drops and diagnoses findings from a different snapshot; a valid structural observation but an invalid rewrite recommendation"}
+{"rule":"structural/repeated_condition_text","function":"Resolver::methods_named","classification":"ACTIONABLE","opportunity":"methods_named-reverse-index","justification":"two identical `for d in defs` suffix scans"}
+{"rule":"structural/similar_loop_shape","function":"Resolver::methods_named","classification":"ACTIONABLE","opportunity":"methods_named-reverse-index","justification":"the two scans share a body shape"}
+{"rule":"structural/deep_nesting","function":"Resolver::methods_named","classification":"ACTIONABLE","opportunity":"methods_named-reverse-index","justification":"the two scans nest two tests deep"}
+{"rule":"structural/repeated_condition_text","function":"parse_args","classification":"DEFERRED","opportunity":"parse-args-flag-parser","justification":"the `graph` and `audit` flag parsers repeat the same while/guard pattern"}
+{"rule":"structural/repeated_condition_text","function":"dot","classification":"DEFERRED","justification":"the renderer iterates graph.nodes() twice"}
+{"rule":"structural/repeated_condition_text","function":"mermaid","classification":"DEFERRED","justification":"the renderer iterates graph.nodes() twice"}
+{"rule":"structural/repeated_condition_text","function":"test_list_view","classification":"DEFERRED","justification":"the renderer iterates rows twice"}

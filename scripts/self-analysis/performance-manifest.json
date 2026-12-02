@@ -1,0 +1,63 @@
+{
+  "protocol": "rille.self-analysis/performance/1",
+  "backend": "native",
+  "harness": "src/resolve/resolve_wbtest.mbt (skipped test; methods_named vs scan_methods_named in one process)",
+  "scan_iters": 20000,
+  "index_iters": 200000,
+  "repetitions": 3,
+  "clock": "moonbitlang/core/async now() (millisecond resolution)",
+  "runs_ms": [
+    {
+      "package_size": 50,
+      "cold_build_ms": 84,
+      "incremental_ms_per_100_builds": [4, 3, 1],
+      "dense_scan_ms": [60, 54, 52],
+      "dense_index_ms": [36, 35, 34],
+      "sparse_scan_ms": [28, 28, 28],
+      "sparse_index_ms": [12, 13, 12],
+      "missing_scan_ms": [29, 28, 27],
+      "missing_index_ms": [6, 7, 7],
+      "per_query_scan_ms": 0.0026,
+      "per_query_index_ms": 0.00017,
+      "per_build_ms": 0.01,
+      "break_even_queries": 4.12
+    },
+    {
+      "package_size": 200,
+      "cold_build_ms": 193,
+      "incremental_ms_per_100_builds": [4, 3, 4],
+      "dense_scan_ms": [198, 202, 200],
+      "dense_index_ms": [109, 112, 112],
+      "sparse_scan_ms": [100, 101, 103],
+      "sparse_index_ms": [13, 13, 12],
+      "missing_scan_ms": [101, 100, 101],
+      "missing_index_ms": [6, 6, 7],
+      "per_query_scan_ms": 0.01,
+      "per_query_index_ms": 0.00056,
+      "per_build_ms": 0.04,
+      "break_even_queries": 4.24
+    },
+    {
+      "package_size": 800,
+      "cold_build_ms": 788,
+      "incremental_ms_per_100_builds": [13, 14, 14],
+      "dense_scan_ms": [802, 812, 813],
+      "dense_index_ms": [407, 404, 409],
+      "sparse_scan_ms": [401, 400, 402],
+      "sparse_index_ms": [12, 13, 12],
+      "missing_scan_ms": [402, 402, 404],
+      "missing_index_ms": [6, 7, 7],
+      "per_query_scan_ms": 0.04065,
+      "per_query_index_ms": 0.002045,
+      "per_build_ms": 0.14,
+      "break_even_queries": 3.63
+    }
+  ],
+  "break_even_method": "per_build_ms (measured incremental cost / 100) divided by (per_query_scan_ms - per_query_index_ms), dense case, last repetition",
+  "memory_overhead": "one array per distinct method name plus one FnKey reference per method definition; O(total method definitions)",
+  "unavailable_workloads": {
+    "Core": "NOT_RUN",
+    "Floating": "NOT_RUN",
+    "reason": "no standalone Core or Floating benchmark corpus is wired into this repository"
+  }
+}

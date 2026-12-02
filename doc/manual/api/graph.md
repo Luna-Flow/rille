@@ -199,6 +199,10 @@ pub struct Node {
 }
 pub fn Node::kind(Self) -> NodeKind
 pub fn Node::edges(Self) -> Iter[Edge]
+pub fn Node::is_test(Self) -> Bool
+pub fn Node::is_exit(Self) -> Bool
+pub fn Node::is_function(Self) -> Bool
+pub fn Node::kind_name(Self) -> String
 
 pub struct Edge {
   kind : EdgeKind
@@ -210,7 +214,11 @@ pub struct Edge {
 kind, so mutating the returned value (including the arrays nested in an
 unresolved call) never changes the graph. `edges` gives the edges to the
 children in source order; edges of one kind form a sequence (the `then`
-edges of an `if` are the steps of its then-branch).
+edges of an `if` are the steps of its then-branch). `is_test`, `is_exit`,
+`is_function` and `kind_name` are read-only classifiers that inspect the
+stored kind directly — they never make the defensive copy — and answer the
+same questions as `kind().is_test()`, `kind().is_exit()`,
+`kind() is Function(_)` and `kind().name()`.
 
 ### `Graph`
 

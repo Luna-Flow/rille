@@ -318,6 +318,41 @@ pub fn GraphIndex::subtree(
 }
 
 ///|
+/// The function's own nodes: the `Function` node `id` and every node of its
+/// subtree that is not inside a nested `Function` node, in pre-order. A nested
+/// `Function` node is an expanded callee (even a recursive one with the same
+/// key), so its whole subtree is skipped by `subtree_end`, never by comparing
+/// function names. Empty for an id that is not in the graph or is not a
+/// function node.
+pub fn GraphIndex::local_nodes(
+  self : GraphIndex,
+  id : @graph.NodeId,
+) -> Iter[@graph.Node] {
+  match self.position.get(id) {
+    None => empty_nodes()
+    Some(root) =>
+      if !self.nodes[root].is_function() {
+        empty_nodes()
+      } else {
+        let out = []
+        let end = self.subtree_end[root]
+        out.push(self.nodes[root])
+        let mut i = root + 1
+        while i < end {
+          let node = self.nodes[i]
+          if node.is_function() {
+            i = self.subtree_end[i]
+          } else {
+            out.push(node)
+            i += 1
+          }
+        }
+        out.iter()
+      }
+  }
+}
+
+///|
 /// The groups of two or more expanded calls whose callee subtrees are the
 /// same, ordered by their first member in pre-order.
 pub fn GraphIndex::same_expansions(self : GraphIndex) -> Iter[ExpansionGroup] {
