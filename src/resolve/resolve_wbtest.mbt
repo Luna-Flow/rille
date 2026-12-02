@@ -27,35 +27,6 @@ fn names(keys : Array[@graph.FnKey]) -> Array[String] {
 }
 
 ///|
-/// The linear scan that `methods_named` replaces: the reference oracle for the
-/// differential test, reimplemented here (whitebox) over the private index.
-fn scan_methods_named(
-  resolver : Resolver,
-  home : String,
-  method_name : String,
-) -> Array[@graph.FnKey] {
-  guard resolver.index(home) is Some(index) else { return [] }
-  let suffix = "::" + method_name
-  let out = []
-  for key, defs in index.inherent {
-    if key.has_suffix(suffix) {
-      for d in defs {
-        out.push(d.key)
-      }
-    }
-  }
-  for key, defs in index.impls {
-    if key.has_suffix(suffix) && !index.inherent.contains(key) {
-      for d in defs {
-        out.push(d.key)
-      }
-    }
-  }
-  out.sort()
-  out
-}
-
-///|
 // oracle: A (the old linear scan is the reference for the new index)
 test "methods_named agrees with the linear scan on every name" {
   let source =
@@ -78,7 +49,7 @@ test "methods_named agrees with the linear scan on every name" {
   for name in probes {
     assert_eq(
       resolver.methods_named(home="m", method_name=name),
-      scan_methods_named(resolver, "m", name),
+      resolver.methods_named_scan(home="m", method_name=name),
     )
   }
 }
@@ -147,7 +118,7 @@ test "methods_named agrees with the linear scan on generated fixtures" {
   for name in probes {
     assert_eq(
       resolver.methods_named(home="m", method_name=name),
-      scan_methods_named(resolver, "m", name),
+      resolver.methods_named_scan(home="m", method_name=name),
     )
   }
 }
