@@ -3,6 +3,10 @@
 | I want to | Run |
 | --- | --- |
 | see the options | `rille help` |
+| list the module for a target | `rille inventory --module <root>` |
+| scan a repository, package, file or function | `rille scan --module <root> [--package P] [--file F] [--entry E]` |
+| query stored candidates | `rille findings --db <dir> --limit 20` |
+| read one candidate's evidence | `rille inspect --db <dir> --id <candidate>` |
 | draw a decision graph | `rille graph --module <root> --package <path> --entry <name>` |
 | check that a source tree parses | `rille parse <dir>...` |
 
@@ -21,6 +25,19 @@ moon build --target native --release src/cmd/rille
 _build/native/release/build/cmd/rille/rille.exe graph --module ../floating/library \
   --package binary --entry Binary::pown_ctx --depth 2 > pown.json
 ```
+
+### Inventory, scan and inspect
+
+```bash
+rille inventory --module ../floating/library --target native
+rille scan --module ../floating/library --package interval \
+  --profile evidence --out analysis/interval
+rille findings --db analysis/interval --limit 10
+rille inspect --db analysis/interval --id cand-... --view evidence
+```
+
+A scan writes only with an explicit `--out`; a WASM policy must allow writing
+that directory. Without `--out`, the scan is stdout-only.
 
 ### Run sandboxed on wasm
 

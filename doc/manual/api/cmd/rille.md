@@ -20,6 +20,14 @@ moon run src/cmd/rille -- help
 ## Command line
 
 ```text
+rille inventory --module <root> [--target T]
+rille scan --module <root> [--package P...] [--file F...] [--entry E...]
+           [--profile structural|evidence] [--findings selected|reachable]
+           [--depth N] [--target T] [--out DIR]
+rille findings --db DIR [--rule R] [--package P] [--file F]
+                [--limit N] [--cursor C] [--max-output-bytes B]
+rille inspect --db DIR --id ID [--view summary|evidence|graph]
+              [--max-nodes N] [--max-output-bytes B]
 rille graph --module <root> --package <path> --entry <name>
             [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
             [--width N | --no-truncate]
@@ -38,6 +46,12 @@ definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`. An
 unknown command or option, a missing value or a depth that is not a natural
 number prints a message and the usage.
 
+`inventory` prints one `rille.inventory/1` document; `scan` prints one
+`rille.scan/1` document, or writes a `rille.analysis/1` dataset when `--out`
+is given. `findings` and `inspect` are bounded read-only queries over that
+dataset; a cursor is valid only for the snapshot and filters that produced
+it. See the [workflow tutorial](../../tutorial/workflow.md).
+
 The exit status says which kind of failure stopped a run; a failure prints
 `rille: <message>` first:
 
@@ -45,7 +59,7 @@ The exit status says which kind of failure stopped a run; a failure prints
 | --- | --- |
 | 0 | success (also `help` and `version`) |
 | 1 | a defect of rille itself |
-| 2 | usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width` |
+| 2 | usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width`, ambiguous/unknown selector, stale cursor |
 | 3 | a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`) |
 | 4 | a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status) |
 | 5 | the entry cannot be drawn: no definition, two or more, an `extern` stub |
@@ -76,7 +90,7 @@ formats start with one comment line (`#` in `text` and `tests`, `%%` in
 `mermaid`, `//` in `dot`):
 
 ```text
-# rille 0.0.3 (commit unknown: not embedded: built from a source checkout); module Luna-Flow/floating (commit a3e2f0b2...); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
+# rille 0.0.4 (commit unknown: not embedded: built from a source checkout); module Luna-Flow/floating (commit a3e2f0b2...); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
 ```
 
 `version` (also `--version`) prints `rille <version> (commit <hash>)`; a

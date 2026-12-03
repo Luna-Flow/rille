@@ -57,6 +57,13 @@ the JSON document, a comment line at the top of the other formats.
 
 ## Boundaries
 
+`inventory`, `scan`, `findings` and `inspect` keep the same boundary. The
+inventory and scan build a pure `Repository`/`Workspace`; only the
+executable reads the module. `scan --out DIR` is the only path that writes
+analysis artifacts, and it requires both the explicit output path and a
+WASM policy that allows writing `DIR`. Every other command is stdout-only.
+
+
 The executable reads files through `moonbitlang/x/fs`, which has an
 implementation for every backend: it builds and runs on native, wasm,
 wasm-gc and js, and its tests run on each. On the linear-memory wasm backend
