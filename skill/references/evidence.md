@@ -52,5 +52,7 @@ A candidate has two separate judgments:
   `transformation_correctness: proven` without a named transformation is
   invalid and rejected by `rille validate`.
 
-Neither a structural candidate nor a proven atomic proposition implies a
-correct rewrite on its own.
+A `proven` obligation status does **not** establish transformation
+correctness: correctness requires independently verifying a concrete, named
+transformation. Neither a structural candidate nor a proven atomic proposition
+implies a correct rewrite on its own.

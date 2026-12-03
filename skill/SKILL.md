@@ -22,13 +22,16 @@ conflates them:
 | --- | --- | --- |
 | **structural candidate** | A rule matched: repeated condition text, deep nesting, decision density, similar branch/loop shape. | No. It is a hypothesis to read. |
 | **atomic evidence** | One proposition with a `proven` / `refuted` / `unknown` judgment, under a recorded model and assumptions. | No, by itself. |
-| `obligation_status` | The judgment over the full set of rewrite obligations. `unknown` unless every necessary obligation is `proven`. | Only when `proven`. |
-| `transformation_correctness` | The judgment of a *named* transformation. This release never attaches one, so it stays `unknown`. | Only when a transformation exists and is `proven`. |
+| `obligation_status` | The judgment over the full set of rewrite obligations. `unknown` unless every necessary obligation is `proven`. | No. It proves the obligations, not the transformation. |
+| `transformation_correctness` | The judgment of a *named* transformation. This release never attaches one, so it stays `unknown`. | Only for a named transformation that was independently verified. |
 
 Rules that always hold:
 
 - **No structural finding or proven atomic proposition alone establishes
   rewrite correctness.**
+- **A proven obligation set does not establish transformation correctness.**
+  Correctness requires independently verifying a concrete, named
+  transformation.
 - **A changed reaching definition does not necessarily establish a changed
   runtime value** — that observation is `unknown` for the value.
 - `unknown` is never promoted to `proven`. Do not treat missing evidence as
@@ -46,10 +49,10 @@ moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 \
 Three policies ship with this skill (replace the absolute paths):
 
 - `policy.readonly.example.json` — read the module only; no writes. For
-  `inventory`, stdout-only `scan`, `findings`, `inspect`, `graph`, `audit`,
-  `parse`.
+  `inventory`, stdout-only `scan`, `graph`, `audit`, `parse`.
 - `policy.query.example.json` — read one analysis directory only; no writes.
-  For `findings`, `inspect` and `validate` over an already-written dataset.
+  For `findings`, `inspect` and `validate`, which read the dataset directory,
+  not the module.
 - `policy.artifact.example.json` — read the module and write one analysis
   directory. For `scan --out <dir>`.
 

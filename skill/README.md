@@ -14,8 +14,8 @@ does not name: no network, environment or process access.
 
 | Policy | Reads | Writes | For |
 | --- | --- | --- | --- |
-| `policy.readonly.example.json` | the module | — | `inventory`, stdout `scan`, `findings`, `inspect`, `graph`, `audit`, `parse` |
-| `policy.query.example.json` | one analysis directory | — | `findings`, `inspect`, `validate` over a stored dataset |
+| `policy.readonly.example.json` | the module | — | `inventory`, stdout `scan`, `graph`, `audit`, `parse` |
+| `policy.query.example.json` | one analysis directory | — | `findings`, `inspect`, `validate` (they read the dataset directory, not the module) |
 | `policy.artifact.example.json` | the module and the analysis directory | one analysis directory | `scan --out <dir>` |
 
 The `query` policy deliberately does **not** grant write access: querying a

@@ -39,16 +39,18 @@ Goal: audit one package end to end.
 Goal: audit one file while keeping cross-file resolution.
 
 1. `inventory --module <root>`; note the file's package.
-2. `scan --module <root> --file <path>` (optionally `--entry <name>`). The scan
-   still resolves callees from the rest of the package and module.
-3. Page findings and inspect as in B.
+2. `scan --module <root> --file <path> --profile evidence --out <dir>` under the
+   artifact policy (optionally `--entry <name>`). The scan still resolves
+   callees from the rest of the package and module.
+3. `validate --db <dir>`, then page findings and inspect as in B.
 
 ## D. Repository audit
 
 Goal: audit a deliberately chosen scope with coverage accounting.
 
-1. `inventory --module <root>` once; read `accounting` and
-   `accounting_violations` (both must be empty).
+1. `inventory --module <root>` once; check that `accounting_violations` is
+   empty. `accounting` holds the derived counters; it is not expected to be
+   empty.
 2. Choose a scope explicitly — a package, a set of files, or a set of entries —
    rather than every entry.
 3. `scan --module <root> <selectors> --profile evidence --out <dir>`.
