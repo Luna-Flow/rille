@@ -106,8 +106,12 @@ fn cw_evidence(
     "candidate": candidate,
     "dataset": "dataset-x",
     "proposition": proposition,
-    "judgment": { "judgment": judgment, "reason": "because " + proposition },
-    "model": { "id": "model-1", "kind": "k", "assumptions": [], "domain": [] },
+    "judgment": if judgment == "proven" {
+      { "judgment": judgment, "verification": "checked " + proposition }
+    } else {
+      { "judgment": judgment, "reason": "because " + proposition }
+    },
+    "model": null,
     "assumptions": [],
     "verification_method": "method",
     "necessary": necessary,
@@ -355,8 +359,10 @@ test "compact: evidence is read once per listed candidate" {
   assert_eq(io.reads(), 1)
   let summary = cw_component(cw_items(page)[0], "evidence_summary")
   assert_eq(cw_string(summary, "status"), "available")
-  assert_eq(cw_number(summary, "unknown"), 1)
-  assert_eq(cw_number(summary, "proven"), 0)
+  let raw = cw_component(summary, "raw_judgment_counts")
+  assert_eq(cw_number(raw, "unknown"), 1)
+  assert_eq(cw_number(raw, "proven"), 0)
+  assert_eq(cw_number(summary, "structural_observation_count"), 1)
 }
 
 ///|
@@ -660,7 +666,7 @@ test "compact: a structural dataset reports evidence as not requested" {
   let page = cw_compact_page(view, 10, None, true, io)
   let summary = cw_component(cw_items(page)[0], "evidence_summary")
   assert_eq(cw_string(summary, "status"), "not_requested")
-  assert_true(json_field(summary, "proven") is Some(Json::Null))
+  assert_true(json_field(summary, "raw_judgment_counts") is Some(Json::Null))
   assert_eq(io.reads(), 0)
 }
 

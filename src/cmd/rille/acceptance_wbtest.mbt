@@ -788,7 +788,7 @@ test "a structural dataset reports no evidence rather than a zero" {
   // The dataset holds no evidence records at all: the summary says so instead
   // of reporting zero proven and zero refuted as if it had looked.
   assert_true(page.contains("\"status\":\"not_requested\""))
-  assert_true(page.contains("\"proven\":null"))
+  assert_true(page.contains("\"raw_judgment_counts\":null"))
 }
 
 ///|

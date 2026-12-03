@@ -87,7 +87,7 @@ What they add, in one line each:
 | `inventory --format summary` | `rille.inventory-summary/1` counts for the selected packages | the module |
 | `scan --format summary` | `rille.scan-summary/1`, after writing the dataset | the module, and writes `--out` |
 | `findings --format compact` | `rille.findings/2`: one exact first site per candidate, counts, unique packages/files, `next_action` | dataset metadata only |
-| `findings --with-evidence` | the same plus a bounded evidence summary per listed candidate | the listed candidates' evidence files |
+| `findings --with-evidence` | the same plus a bounded evidence summary per listed candidate: raw and effective judgment counts, current, historical, structural, undecided and rejected counts, and at most three excerpts with their admission | the listed candidates' evidence files, through the same validated reader as `validate` and `obligations` |
 | `findings --group-by rule` | `rille.finding-groups/1` | dataset metadata only |
 | `inspect --id A --id B` | `rille.inspect-batch/1` in request order | the union of the planned artifacts, once each |
 | `obligations` | `rille.obligations/1`: the rewrite plan of one candidate for one named rewrite | the candidate's own evidence file |

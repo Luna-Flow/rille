@@ -449,36 +449,6 @@ pub fn DatasetView::module_name(self : DatasetView) -> String {
 }
 
 ///|
-/// The rank of an evidence record for the excerpt: necessary refuted,
-/// necessary unknown, other refuted, other unknown, proven.
-fn excerpt_rank(record : Json) -> Int32 {
-  let necessary = at(record, "necessary").stringify() == "true"
-  let judgment = match json_field(at(record, "judgment"), "judgment") {
-    Some(Json::String(text)) => text
-    _ => ""
-  }
-  if necessary && judgment == "refuted" {
-    0
-  } else if necessary && judgment == "unknown" {
-    1
-  } else if judgment == "refuted" {
-    2
-  } else if judgment == "unknown" {
-    3
-  } else {
-    4
-  }
-}
-
-///|
-fn evidence_reason(record : Json) -> String {
-  match json_field(at(record, "judgment"), "reason") {
-    Some(Json::String(text)) => text
-    _ => ""
-  }
-}
-
-///|
 fn evidence_model_id(record : Json) -> Json {
   match json_field(record, "model") {
     Some(model) =>
@@ -493,14 +463,6 @@ fn evidence_model_id(record : Json) -> Json {
 ///|
 fn evidence_judgment(record : Json) -> String {
   match json_field(at(record, "judgment"), "judgment") {
-    Some(Json::String(text)) => text
-    _ => ""
-  }
-}
-
-///|
-fn evidence_string(record : Json, key : String) -> String {
-  match json_field(record, key) {
     Some(Json::String(text)) => text
     _ => ""
   }
@@ -532,9 +494,44 @@ fn expected_evidence_dataset(
 }
 
 ///|
-/// The bounded evidence summary of one candidate: counts over every record in
-/// its file plus at most three exact excerpts. A missing or invalid record is
-/// an error, never a zero.
+/// The excerpt order: necessary refutations, necessary unknowns, other
+/// refutations, other unknowns, proofs; by id within a rank.
+fn excerpt_rank(record : CandidateEvidence) -> Int32 {
+  let judgment = record.judgment()
+  if record.necessary() && judgment == "refuted" {
+    0
+  } else if record.necessary() && judgment == "unknown" {
+    1
+  } else if judgment == "refuted" {
+    2
+  } else if judgment == "unknown" {
+    3
+  } else {
+    4
+  }
+}
+
+///|
+fn judgment_counts(counts : Map[String, Int32]) -> Json {
+  let m : Map[String, Json] = Map([])
+  for key in ["proven", "refuted", "unknown"] {
+    m[key] = Json::number(counts.get(key).unwrap_or(0).to_double())
+  }
+  Json::object(m)
+}
+
+///|
+/// The bounded evidence summary of one candidate, read through the one
+/// validated reader (`DatasetView::evidence_set`) and interpreted by the shared
+/// semantic admission (`interpret_evidence`): a record any other consumer
+/// refuses is an error here too, never a count.
+///
+/// It counts the raw judgments as stored and the effective ones a consumer may
+/// act on, separately: a withdrawn Boolean record keeps its raw `proven` but is
+/// a historical observation whose effective judgment is `unknown`, and a
+/// structural observation is counted as such, never as a semantic proof. At
+/// most three excerpts, each with its interpretation; no model, path or record
+/// is copied whole.
 fn evidence_summary_of(
   view : DatasetView,
   compact : Compact,
@@ -543,72 +540,30 @@ fn evidence_summary_of(
   let m : Map[String, Json] = Map([])
   if view.profile() == "structural" {
     m["status"] = Json::string("not_requested")
-    m["proven"] = Json::null()
-    m["refuted"] = Json::null()
-    m["unknown"] = Json::null()
+    m["raw_judgment_counts"] = Json::null()
+    m["effective_judgment_counts"] = Json::null()
     m["propositions"] = Json::array([])
     m["omitted_propositions"] = Json::number(0)
     return Json::object(m)
   }
-  let digest = strip_candidate_prefix(compact.id)
-  let path = "evidence/" + digest + ".jsonl"
-  let records : Array[Json] = if compact.evidence_ids.length() == 0 {
-    []
-  } else {
-    parse_jsonl(io.read(path))
+  let set = view.evidence_set(id=compact.id, io~)
+  let records = set.records()
+  let raw : Map[String, Int32] = Map([])
+  let effective : Map[String, Int32] = Map([])
+  let by_admission : Map[String, Int32] = Map([])
+  let interpreted : Map[String, EvidenceInterpretation] = Map([])
+  let bump = (counts : Map[String, Int32], key : String) => {
+    counts[key] = counts.get(key).unwrap_or(0) + 1
   }
-  // Every record must be this candidate's, and the declared ids must match
-  // the stored ones exactly.
-  let stored : Map[String, Unit] = Map([])
-  // A stored evidence record names the analysis key of its dataset (the
-  // producer's identity, unchanged since 0.0.4). A record that carries the
-  // dataset id instead is a dataset written by a different producer, and is
-  // accepted only when the manifest has no analysis key at all.
-  let expected_dataset = expected_evidence_dataset(view, compact.id)
-  let mut proven = 0
-  let mut refuted = 0
-  let mut unknown = 0
   for record in records {
-    let context = "evidence of \{compact.id}"
-    let id = require_string(record, "id", context)
-    if stored.contains(id) {
-      raise InvalidJson(message="\{context}: duplicate evidence id \{id}")
-    }
-    stored[id] = ()
-    let candidate = require_string(record, "candidate", context)
-    if candidate != compact.id {
-      raise InvalidJson(
-        message="\{context}: a record belongs to candidate \{candidate}",
-      )
-    }
-    let dataset = require_string(record, "dataset", context)
-    if dataset != expected_dataset {
-      raise InvalidJson(
-        message="\{context}: a record belongs to dataset \{dataset}, the dataset is \{expected_dataset}",
-      )
-    }
-    ignore(require_string(record, "proposition", context))
-    ignore(require_bool(record, "necessary", context))
-    ignore(require_string(record, "verification_method", context))
-    match evidence_judgment(record) {
-      "proven" => proven += 1
-      "refuted" => refuted += 1
-      "unknown" => unknown += 1
-      other =>
-        raise InvalidJson(message="\{context}: unknown judgment \{other}")
-    }
+    let interpretation = set.interpret(record)
+    interpreted[record.id()] = interpretation
+    bump(raw, interpretation.raw_judgment())
+    bump(effective, interpretation.effective_judgment())
+    bump(by_admission, interpretation.admission().text())
   }
-  for id in compact.evidence_ids {
-    if !stored.contains(id) {
-      raise InvalidJson(
-        message="evidence of \{compact.id}: declared \{id} has no record",
-      )
-    }
-  }
-  if stored.length() != compact.evidence_ids.length() {
-    raise InvalidJson(
-      message="evidence of \{compact.id}: \{stored.length()} records for \{compact.evidence_ids.length()} declared ids",
-    )
+  let count = (admission : EvidenceAdmission) => {
+    Json::number(by_admission.get(admission.text()).unwrap_or(0).to_double())
   }
   let ordered = records.copy()
   ordered.sort_by((a, b) => {
@@ -616,31 +571,46 @@ fn evidence_summary_of(
     if rank != 0 {
       return rank
     }
-    evidence_string(a, "id").compare(evidence_string(b, "id"))
+    a.id().compare(b.id())
   })
   let excerpts : Array[Json] = []
-  let mut i = 0
-  while i < ordered.length() && i < 3 {
-    let record = ordered[i]
+  for record in ordered {
+    if excerpts.length() >= 3 {
+      break
+    }
+    let interpretation = interpreted.get(record.id()).unwrap()
     let item : Map[String, Json] = Map([])
-    item["id"] = Json::string(evidence_string(record, "id"))
-    item["proposition"] = Json::string(evidence_string(record, "proposition"))
-    item["judgment"] = Json::string(evidence_judgment(record))
-    item["necessary"] = Json::boolean(
-      at(record, "necessary").stringify() == "true",
+    item["id"] = Json::string(record.id())
+    item["proposition"] = Json::string(record.proposition())
+    item["judgment"] = Json::string(interpretation.raw_judgment())
+    item["effective_judgment"] = Json::string(
+      interpretation.effective_judgment(),
     )
-    item["model_id"] = evidence_model_id(record)
-    item["verification_method"] = Json::string(
-      evidence_string(record, "verification_method"),
+    item["admission"] = Json::string(interpretation.admission().text())
+    item["admission_reason"] = Json::string(interpretation.reason())
+    item["necessary"] = Json::boolean(record.necessary())
+    item["model_id"] = match record.model_id() {
+      Some(id) => Json::string(id)
+      None => Json::null()
+    }
+    item["verification_method"] = Json::string(record.verification_method())
+    item["reason"] = Json::string(
+      if record.judgment() == "proven" {
+        ""
+      } else {
+        record.detail()
+      },
     )
-    item["reason"] = Json::string(evidence_reason(record))
     excerpts.push(Json::object(item))
-    i += 1
   }
   m["status"] = Json::string("available")
-  m["proven"] = Json::number(proven.to_double())
-  m["refuted"] = Json::number(refuted.to_double())
-  m["unknown"] = Json::number(unknown.to_double())
+  m["raw_judgment_counts"] = judgment_counts(raw)
+  m["effective_judgment_counts"] = judgment_counts(effective)
+  m["current_semantic_count"] = count(CurrentSemantic)
+  m["historical_observation_count"] = count(Historical)
+  m["structural_observation_count"] = count(Structural)
+  m["undecided_count"] = count(Undecided)
+  m["rejected_count"] = count(Rejected)
   m["propositions"] = Json::array(excerpts)
   m["omitted_propositions"] = Json::number(
     (ordered.length() - excerpts.length()).to_double(),

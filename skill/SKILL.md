@@ -108,8 +108,11 @@ They reduce mechanical queries; they do not prove anything by themselves.
    family because it is first, and never dismiss a whole group from its size
    or rule name: each candidate is judged on its own sites.
 4. **Fetch evidence only for chosen candidates.** `--with-evidence` adds a
-   bounded summary with at most three exact propositions. `inspect --id A --id
-   B` reads several candidates in one request.
+   bounded summary with at most three exact propositions. It counts the raw
+   judgments as stored and the effective ones apart: a Boolean record of a
+   withdrawn semantic model is a `historical_observation` whose effective
+   judgment is `unknown`, and a structural observation is never a semantic
+   proof. `inspect --id A --id B` reads several candidates in one request.
 5. **Choose the cheapest adequate oracle.** A direct source read or a written
    contract can come before any evidence query; `unknown` means unresolved and
    is never a reason to reject a candidate. Fetch analyzer evidence when it is
