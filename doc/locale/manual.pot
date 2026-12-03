@@ -295,7 +295,7 @@ msgid "`flow` holds semantic helpers over a decision graph. The first piece is t
 msgstr ""
 
 #: manual/api/flow.md:16
-#: manual/design/semantic.md:99
+#: manual/design/semantic.md:116
 msgid "Effects"
 msgstr ""
 
@@ -795,7 +795,7 @@ msgstr ""
 
 #: manual/design/audit.md:11
 #: manual/design/query.md:10
-#: manual/design/reason.md:32
+#: manual/design/reason.md:33
 msgid "Decisions"
 msgstr ""
 
@@ -1144,7 +1144,7 @@ msgid "a local fact about one exact site and its own path premise; an unreachabl
 msgstr ""
 
 #: manual/design/evidence.md:35
-msgid "what could not be modeled, with its reason (recorded only when something was unsupported)"
+msgid "always `unknown`: what could not be modeled, with its reason (recorded only when something was unsupported)"
 msgstr ""
 
 #: manual/design/evidence.md:37
@@ -1770,54 +1770,54 @@ msgid "Domain"
 msgstr ""
 
 #: manual/design/reason.md:5
-msgid "A model is an ordered finite domain of immutable Boolean parameters from one semantic model and source snapshot. Names are unique; the default maximum is 12 variables and the implementation rejects a larger maximum. Every model records its id, kind, assumptions and evaluation budget."
+msgid "A model is an ordered finite domain of immutable Boolean parameters from one semantic model and source snapshot. Names are unique; the default maximum is `model_max_variables` (the [semantic model limits](semantic.md#model-version-and-limits)) and the implementation rejects a larger maximum. Every model records its id, kind, assumptions and evaluation budget."
 msgstr ""
 
-#: manual/design/reason.md:10
+#: manual/design/reason.md:11
 msgid "Formulas"
 msgstr ""
 
-#: manual/design/reason.md:17
+#: manual/design/reason.md:18
 msgid "Only `Bool` literals and immutable `Bool` parameters from the same model are atoms. A comparison, field access, call or any other expression outside the subset is not approximated as an atom: the projection reports `unknown` with the unsupported reason. Consequently a concrete program equivalence is never claimed from opaque predicates."
 msgstr ""
 
-#: manual/design/reason.md:23
-msgid "An immutable local `Bool` binding is not an atom: its definition is substituted, because a condition that names an alias and a condition that spells the expression out can only be compared through the definition. The substitution is bounded at four aliases in a chain; a longer chain is reported as unsupported instead of followed, and the bindings the definition names stay part of the condition's value facts, so a stable alias cannot hide a parameter whose value moves. A mutable local is never substituted: it can change between the two uses."
+#: manual/design/reason.md:24
+msgid "An immutable local `Bool` binding is not an atom: its definition is substituted, because a condition that names an alias and a condition that spells the expression out can only be compared through the definition. The substitution is bounded at `substitution_depth` aliases in a chain; a longer chain is reported as unsupported instead of followed, and the bindings the definition names stay part of the condition's value facts, so a stable alias cannot hide a parameter whose value moves. A mutable local is never substituted: it can change between the two uses."
 msgstr ""
 
-#: manual/design/reason.md:34
+#: manual/design/reason.md:35
 msgid "`satisfiable(model, f)`: `Proven(proof, witness)` when a witness is found; `Refuted` when the domain is exhausted; `Unknown` when the budget is exhausted or an atom is outside the domain."
 msgstr ""
 
-#: manual/design/reason.md:37
+#: manual/design/reason.md:38
 msgid "`implies(model, a, b)`: exhaustive search for `a && !b`. A counterexample is `Refuted`; no counterexample is `Proven` with the number of assignments checked."
 msgstr ""
 
-#: manual/design/reason.md:40
+#: manual/design/reason.md:41
 msgid "`equivalent`: both implications."
 msgstr ""
 
-#: manual/design/reason.md:41
+#: manual/design/reason.md:42
 msgid "`contradiction`: no satisfying assignment."
 msgstr ""
 
-#: manual/design/reason.md:42
+#: manual/design/reason.md:43
 msgid "`tautology`: no assignment satisfies the negation."
 msgstr ""
 
-#: manual/design/reason.md:44
+#: manual/design/reason.md:45
 msgid "`predicate_equivalence` is a universal statement over the candidate's exact sites: every site's condition is equivalent to every other's in one finite Boolean model, with no path assumed. It is not qualified by the branch decisions that reach the sites, because two sites' paths can be jointly unsatisfiable, and under such a premise any pair would be vacuously equal. One counterexample between two compatible sites refutes it; a site outside the subset, incompatible models or a missing site leave it `unknown`. What a path establishes is recorded separately for each site: `path_unsatisfiable`, `path_implies_condition` and `path_implies_negation`, where an unsatisfiable path makes both implications `unknown` rather than vacuously `proven`."
 msgstr ""
 
-#: manual/design/reason.md:55
+#: manual/design/reason.md:56
 msgid "Every proof records the method, model, assumptions, domain size and number of assignments checked. A proposition is proven only under those explicitly recorded assumptions."
 msgstr ""
 
-#: manual/design/reason.md:59
+#: manual/design/reason.md:60
 msgid "Oracles"
 msgstr ""
 
-#: manual/design/reason.md:61
+#: manual/design/reason.md:62
 msgid "The decision evaluator is a bit-mask evaluator. An independent reference evaluator uses an explicit variable-to-value map and a separate structural traversal. Tests enumerate small domains and compare both evaluators on every assignment, in addition to hand-written truth tables for implication, equivalence, contradiction and counterexamples."
 msgstr ""
 
@@ -2066,42 +2066,86 @@ msgid "**State.** For each binding the analysis keeps the set of reaching defini
 msgstr ""
 
 #: manual/design/semantic.md:66
-msgid "**Aliases.** An unannotated, single, simple, immutable `let` outside a loop whose initializer itself projects is admitted as an alias. It is valid only while its own definition and every dependency still reach with the same single definition; lexical scope decides which binding a name refers to. Substitution nests at most 4 definitions deep (`substitution_depth`)."
+msgid "**Aliases.** An unannotated, single, simple, immutable `let` outside a loop whose initializer itself projects is admitted as an alias. It is valid only while its own definition and every dependency still reach with the same single definition; lexical scope decides which binding a name refers to. Substitution nests at most `substitution_depth` definitions deep (see [Model version and limits](#model-version-and-limits))."
 msgstr ""
 
-#: manual/design/semantic.md:71
+#: manual/design/semantic.md:72
 msgid "**Joins.** At a branch join the reaching definitions are unioned, and an alias survives only when both sides hold the same alias and it still reaches. A loop body is analyzed once and joined with its entry state."
 msgstr ""
 
-#: manual/design/semantic.md:74
+#: manual/design/semantic.md:75
 msgid "**Invalidation.** An unknown call, an unsupported construct or a write with no lexical binding discards the aliases and the path premise (and invalidates mutable bindings), rather than assuming purity."
 msgstr ""
 
-#: manual/design/semantic.md:77
-msgid "**Bounds.** A formula has at most 256 nodes (`formula_node_limit`, counting expanded alias nodes); a larger one makes the condition unsupported. A function with more than 12 `Bool` parameters (`model_max_variables`) gets no finite model, so none of its conditions is decided. Neither bound is approximated."
+#: manual/design/semantic.md:78
+msgid "**Bounds.** A formula has at most `formula_node_limit` nodes (counting expanded alias nodes); a larger one makes the condition unsupported. A function with more than `model_max_variables` `Bool` parameters gets no finite model, so none of its conditions is decided. One query enumerates at most `model_evaluation_budget` assignments. No bound is approximated."
 msgstr ""
 
-#: manual/design/semantic.md:83
-msgid "Two different formulas come out of this:"
+#: manual/design/semantic.md:84
+msgid "Model version and limits"
 msgstr ""
 
-#: manual/design/semantic.md:85
-msgid "the **global condition formula** of each site, which `predicate_equivalence` compares over every valuation of one model, with no path assumed;"
+#: manual/design/semantic.md:86
+msgid "The model's version and bounds are constants of `src/semantic/version.mbt` and `src/dataset/admission.mbt`; they are part of the analysis configuration identity, so evidence produced under other values is not interchangeable with this model's. This table is the one place the documentation states them."
 msgstr ""
 
-#: manual/design/semantic.md:87
-msgid "the **path premise** of each exact site (`None` when unavailable, never `True`), from which the local `path_unsatisfiable`, `path_implies_condition` and `path_implies_negation` records are decided. An unsatisfiable path makes both implications `unknown`."
+#: manual/design/semantic.md:91
+msgid "Constant"
 msgstr ""
 
-#: manual/design/semantic.md:92
-msgid "Regions"
+#: manual/design/semantic.md:91
+msgid "Value"
+msgstr ""
+
+#: manual/design/semantic.md:91
+msgid "What it bounds"
+msgstr ""
+
+#: manual/design/semantic.md:93
+msgid "the current semantic model; `semantic-local/2` and `/3` are withdrawn"
 msgstr ""
 
 #: manual/design/semantic.md:94
+msgid "the only program model kind a Boolean judgment is decided in"
+msgstr ""
+
+#: manual/design/semantic.md:95
+msgid "local `Bool` aliases one condition is resolved through"
+msgstr ""
+
+#: manual/design/semantic.md:96
+msgid "expression nodes one condition formula may visit"
+msgstr ""
+
+#: manual/design/semantic.md:97
+msgid "`Bool` variables of one finite model"
+msgstr ""
+
+#: manual/design/semantic.md:98
+msgid "assignments one finite Boolean query may enumerate"
+msgstr ""
+
+#: manual/design/semantic.md:100
+msgid "Two different formulas come out of this:"
+msgstr ""
+
+#: manual/design/semantic.md:102
+msgid "the **global condition formula** of each site, which `predicate_equivalence` compares over every valuation of one model, with no path assumed;"
+msgstr ""
+
+#: manual/design/semantic.md:104
+msgid "the **path premise** of each exact site (`None` when unavailable, never `True`), from which the local `path_unsatisfiable`, `path_implies_condition` and `path_implies_negation` records are decided. An unsatisfiable path makes both implications `unknown`."
+msgstr ""
+
+#: manual/design/semantic.md:109
+msgid "Regions"
+msgstr ""
+
+#: manual/design/semantic.md:111
 msgid "Regions are classified independently of whether their semantics are analyzable: function entry, conditional evaluation, then/else branches, loop initialization, iterable evaluation, loop condition, loop body, loop update, normal loop exit, call receiver, call arguments, closure bodies and handlers."
 msgstr ""
 
-#: manual/design/semantic.md:101
+#: manual/design/semantic.md:118
 msgid "Effects reuse `flow.Effect`, a finite powerset over eight categories. Join is set union, `empty` is the unit and `unknown` is absorbing. A call is unknown; purity is never inferred from the absence of visible calls. A loop adds `diverge` because it may not terminate. An unsupported construct or closure is unknown with an explicit reason. Equal effect-category sets say nothing about order, commutativity or behavior."
 msgstr ""
 

@@ -396,3 +396,125 @@ test "a judgment is admitted only over the subject its proposition takes" {
     assert_eq(i.effective_judgment(), record.judgment, msg=what)
   }
 }
+
+///|
+/// The subject each current Boolean judgment is admitted over:
+/// (proposition, judgment, subject scope, number of sites, path premise).
+/// The documentation's admission table is checked against these rows by the
+/// documentation fact checker, and the test below checks them against
+/// `interpret_evidence` over every combination: a row admits exactly the
+/// records it describes, and no record outside the rows is admitted.
+let admission_contract : Array[(String, String, String, String, String)] = [
+  (
+    "predicate_equivalence", "proven", "all_sites", "at least two", "not required",
+  ),
+  (
+    "predicate_equivalence", "refuted", "site_pair", "exactly two", "not required",
+  ),
+  ("path_unsatisfiable", "proven", "exact_site", "exactly one", "available"),
+  ("path_unsatisfiable", "refuted", "exact_site", "exactly one", "available"),
+  ("path_implies_condition", "proven", "exact_site", "exactly one", "available"),
+  (
+    "path_implies_condition", "refuted", "exact_site", "exactly one", "available",
+  ),
+  ("path_implies_negation", "proven", "exact_site", "exactly one", "available"),
+  ("path_implies_negation", "refuted", "exact_site", "exactly one", "available"),
+]
+
+///|
+/// What each admission lets a consumer act on: the raw judgment, or
+/// `unknown`.
+let admission_effects : Array[(String, String)] = [
+  ("current_semantic_evidence", "raw"),
+  ("structural_observation", "raw"),
+  ("historical_observation", "unknown"),
+  ("undecided_evidence", "unknown"),
+  ("rejected_semantic_evidence", "unknown"),
+]
+
+///|
+fn adm_count_holds(text : String, n : Int32) -> Bool {
+  match text {
+    "exactly one" => n == 1
+    "exactly two" => n == 2
+    "at least two" => n >= 2
+    _ => false
+  }
+}
+
+///|
+test "the admission contract is exactly what interpret_evidence admits" {
+  let premise = Some(PathSubject::new(formula=Some("a#0"), provenance=["root"]))
+  let no_premise = Some(PathSubject::new(formula=None, provenance=[]))
+  let mut admitted = 0
+  for proposition in boolean_semantic_propositions {
+    for judgment in ["proven", "refuted"] {
+      for scope in [AllSites, SitePair, ExactSite] {
+        for n in 1..<=4 {
+          for available in [true, false] {
+            let sites : Array[SiteRef] = []
+            for i in 0..<n {
+              sites.push(adm_site("if\{i}"))
+            }
+            let record = adm_evidence(
+              proposition~,
+              judgment~,
+              scope~,
+              sites~,
+              path=if available { premise } else { no_premise },
+            )
+            let current = adm_interpret(record).admission() == CurrentSemantic
+            let described = admission_contract
+              .iter()
+              .any(row => {
+                row.0 == proposition &&
+                row.1 == judgment &&
+                row.2 == scope.text() &&
+                adm_count_holds(row.3, n) &&
+                (row.4 == "not required" || available)
+              })
+            let what = "\{proposition} \{judgment} \{scope.text()} \{n} premise=\{available}"
+            assert_eq(current, described, msg=what)
+            if current {
+              admitted += 1
+            }
+          }
+        }
+      }
+    }
+  }
+  // Proof over 2..4 sites and refutation over 2, either premise (8), and six
+  // path rows over one site with a premise (6).
+  assert_eq(admitted, 14)
+}
+
+///|
+test "each admission's effective judgment is as documented" {
+  let cases = [
+    adm_evidence(),
+    adm_evidence(proposition="same_condition_text"),
+    adm_evidence(identity=Some(adm_identity(version="semantic-local/3"))),
+    adm_evidence(judgment="unknown"),
+    adm_evidence(subject=false),
+  ]
+  for record in cases {
+    let i = adm_interpret(record)
+    let effect = admission_effects
+      .iter()
+      .find_first(row => row.0 == i.admission().text())
+    match effect {
+      Some((_, "raw")) =>
+        assert_eq(i.effective_judgment(), record.judgment, msg=i.reason())
+      Some((_, "unknown")) => {
+        assert_eq(i.effective_judgment(), "unknown", msg=i.reason())
+        assert_true(record.judgment != "unknown" || i.reason() == "undecided")
+      }
+      _ => fail("no documented effect for \{i.admission().text()}")
+    }
+  }
+  // Every admission is covered by a case.
+  let seen = cases.map(r => adm_interpret(r).admission().text())
+  for row in admission_effects {
+    assert_true(seen.contains(row.0), msg=row.0)
+  }
+}

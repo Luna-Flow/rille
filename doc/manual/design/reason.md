@@ -4,7 +4,8 @@
 
 A model is an ordered finite domain of immutable Boolean parameters from one
 semantic model and source snapshot. Names are unique; the default maximum is
-12 variables and the implementation rejects a larger maximum. Every model
+`model_max_variables` (the [semantic model limits](semantic.md#model-version-and-limits))
+and the implementation rejects a larger maximum. Every model
 records its id, kind, assumptions and evaluation budget.
 
 ## Formulas
@@ -23,7 +24,7 @@ claimed from opaque predicates.
 An immutable local `Bool` binding is not an atom: its definition is
 substituted, because a condition that names an alias and a condition that
 spells the expression out can only be compared through the definition. The
-substitution is bounded at four aliases in a chain; a longer chain is reported
+substitution is bounded at `substitution_depth` aliases in a chain; a longer chain is reported
 as unsupported instead of followed, and the bindings the definition names stay
 part of the condition's value facts, so a stable alias cannot hide a parameter
 whose value moves. A mutable local is never substituted: it can change between

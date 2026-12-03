@@ -562,6 +562,9 @@ struct Invocation {
   class : String?
   args : Array[String]
   mode : Mode
+  /// a whole command (fenced, or an inline span that starts with `rille`,
+  /// `rille_run` or `moon run`), not a fragment such as `scan --out <dir>`
+  complete : Bool
 }
 
 ///|
@@ -636,7 +639,7 @@ fn invocation(
   if !is_ident(args[0], allow_dash=true) {
     return None
   }
-  Some({ location, class, args, mode })
+  Some({ location, class, args, mode, complete: mode is Fenced || start > 0 })
 }
 
 ///|
@@ -656,7 +659,8 @@ fn invocations(
     match p {
       Some((n, t)) =>
         match invocation(t, "\{path}:\{n}", Fenced, commands) {
-          Some(inv) => out.push(inv)
+          // a synopsis with optional `[...]` parts is not a runnable command
+          Some(inv) => out.push({ ..inv, complete: !t.contains("[") })
           None => ()
         }
       None => ()
@@ -707,7 +711,13 @@ fn invocations(
       None =>
         for span in code_spans(ls[i]) {
           match invocation(span, "\{path}:\{i + 1}", Inline, commands) {
-            Some(inv) => out.push(inv)
+            // a span in a table row abbreviates a step of a trace or a
+            // gate, not a runnable command
+            Some(inv) =>
+              out.push({
+                ..inv,
+                complete: inv.complete && !t.has_prefix("|") && !span.contains("["),
+              })
             None => ()
           }
         }
@@ -1975,6 +1985,1196 @@ fn Checker::bundle(self : Checker) -> Unit {
   }
 }
 
+// ------------------------------------------------- prose and code tables
+
+///|
+/// Splits `text` into sentences, each tagged with `line`.
+fn push_sentences(
+  out : Array[(Int32, String)],
+  line : Int32,
+  text : String,
+) -> Unit {
+  let b = StringBuilder()
+  let cs = chars(text)
+  for k in 0..<cs.length() {
+    b.write_char(cs[k])
+    let end = (cs[k] == '.' || cs[k] == '!' || cs[k] == '?') &&
+      (k + 1 == cs.length() || cs[k + 1] == ' ')
+    if end {
+      let t = trim(b.to_string())
+      if t != "" {
+        out.push((line, t))
+      }
+      b.reset()
+    }
+  }
+  let t = trim(b.to_string())
+  if t != "" {
+    out.push((line, t))
+  }
+}
+
+///|
+fn is_separator(t : String) -> Bool {
+  t.has_prefix("|") && t.iter().all(c => c == '|' || c == '-' || c == ' ' || c == ':')
+}
+
+///|
+fn starts_item(t : String) -> Bool {
+  if t.has_prefix("- ") || t.has_prefix("* ") || t.has_prefix("#") {
+    return true
+  }
+  let cs = chars(t)
+  let mut k = 0
+  while k < cs.length() && cs[k] >= '0' && cs[k] <= '9' {
+    k = k + 1
+  }
+  k > 0 && k + 1 < cs.length() && cs[k] == '.' && cs[k + 1] == ' '
+}
+
+///|
+/// The prose of a markdown text as units with the line each starts on: the
+/// sentences of each paragraph and list item, each heading, and each table
+/// row prefixed by its header row. Fenced code is skipped.
+fn units(text : String) -> Array[(Int32, String)] {
+  let out : Array[(Int32, String)] = []
+  let ls = lines(text)
+  let mut fence = false
+  let para : Array[String] = []
+  let mut start = 0
+  let mut header = ""
+  for i in 0..<ls.length() {
+    let t = trim(ls[i])
+    let fence_line = t.has_prefix("```") || t.has_prefix("~~~")
+    let table_line = !fence && t.has_prefix("|")
+    if fence_line || fence || table_line || t == "" || starts_item(t) {
+      if para.length() > 0 {
+        push_sentences(out, start, para.join(" "))
+        para.clear()
+      }
+    }
+    if fence_line {
+      fence = !fence
+      continue
+    }
+    if fence || t == "" {
+      continue
+    }
+    if table_line {
+      if is_separator(t) {
+        continue
+      }
+      if i + 1 < ls.length() && is_separator(trim(ls[i + 1])) {
+        header = t
+        continue
+      }
+      out.push((i + 1, header + " " + t))
+      continue
+    }
+    if para.length() == 0 {
+      start = i + 1
+    }
+    para.push(t)
+  }
+  if para.length() > 0 {
+    push_sentences(out, start, para.join(" "))
+  }
+  out
+}
+
+///|
+/// The lowercase words of a text, letters and apostrophes only.
+fn lower_words(text : String) -> Array[String] {
+  let out : Array[String] = []
+  let b = StringBuilder()
+  for c in text {
+    if (c >= 'a' && c <= 'z') || c == '\'' {
+      b.write_char(c)
+    } else if c >= 'A' && c <= 'Z' {
+      b.write_char(Int::unsafe_to_char(c.to_int() + 32))
+    } else {
+      let w = b.to_string()
+      if w != "" {
+        out.push(w)
+      }
+      b.reset()
+    }
+  }
+  let w = b.to_string()
+  if w != "" {
+    out.push(w)
+  }
+  out
+}
+
+///|
+/// Whether a sentence states a negation.
+fn negated(text : String) -> Bool {
+  lower_words(text).iter().any(w => {
+    [
+      "not", "never", "no", "nothing", "none", "neither", "nor", "without", "cannot",
+    ].contains(w) ||
+    w.has_suffix("n't")
+  })
+}
+
+///|
+/// The text with every inline code span removed.
+fn without_code(text : String) -> String {
+  let b = StringBuilder()
+  let mut inside = false
+  for c in text {
+    if c == '`' {
+      inside = !inside
+    } else if !inside {
+      b.write_char(c)
+    }
+  }
+  b.to_string()
+}
+
+///|
+/// The decimal value of the digits of `text` (commas and underscores are
+/// separators), or None when it has no digit or another character.
+fn number_of(text : String) -> Int64? {
+  let mut n : Int64 = 0
+  let mut any = false
+  for c in trim(text).trim(chars="`") {
+    if c >= '0' && c <= '9' {
+      n = n * 10L + (c.to_int() - '0'.to_int()).to_int64()
+      any = true
+    } else if c != ',' && c != '_' {
+      return None
+    }
+  }
+  if any {
+    Some(n)
+  } else {
+    None
+  }
+}
+
+///|
+/// The right-hand side of `let <name> : <type> = <value>` in source text.
+fn let_value(text : String, name : String) -> String? {
+  for line in lines(text) {
+    let t = trim(line)
+    if t.has_prefix("pub let \{name} :") || t.has_prefix("let \{name} :") {
+      match t.find("=") {
+        Some(at) => return Some(trim(t.clamped_view(start=at + 1).to_owned()))
+        None => ()
+      }
+    }
+  }
+  None
+}
+
+///|
+/// The string literals of the `let <name>` binding of a source file, by
+/// line: one array per line that has any.
+fn let_rows(text : String, name : String) -> Array[(String, Array[String])] {
+  let out : Array[(String, Array[String])] = []
+  let marker = "let \{name} :"
+  let body = match region(text, marker) {
+    Some(b) => b
+    None => return out
+  }
+  for line in lines(body).iter().drop(1) {
+    let lits = string_literals(line)
+    if lits.length() > 0 {
+      out.push((line, lits))
+    }
+  }
+  out
+}
+
+///|
+/// The digits after the last string literal of a line, such as the `32` of
+/// `("inspect", "--id", "max", 32),`.
+fn trailing_number(line : String) -> Int64? {
+  match line.rev_find("\"") {
+    Some(at) => {
+      let rest = line.clamped_view(start=at + 1).to_owned()
+      number_of(rest.trim(chars=",)( ").to_owned())
+    }
+    None => None
+  }
+}
+
+///|
+fn word_number(w : String) -> Int32? {
+  let names = [
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    "ten",
+  ]
+  for k in 0..<names.length() {
+    if names[k] == w {
+      return Some(k)
+    }
+  }
+  None
+}
+
+///|
+/// The semantic model versions a sentence names: `semantic-local/N`, and a
+/// code span `/N` in a sentence about a model.
+fn model_versions(text : String) -> Array[Int32] {
+  let out : Array[Int32] = []
+  let marker = "semantic-local/"
+  let mut rest = text
+  while true {
+    match rest.find(marker) {
+      Some(at) => {
+        let after = rest.clamped_view(start=at + marker.length()).to_owned()
+        let mut n = 0
+        let mut any = false
+        for c in after {
+          if c >= '0' && c <= '9' {
+            n = n * 10 + (c.to_int() - '0'.to_int())
+            any = true
+          } else {
+            break
+          }
+        }
+        if any && !out.contains(n) {
+          out.push(n)
+        }
+        rest = after
+      }
+      None => break
+    }
+  }
+  if text.contains(marker) || lower_words(text).contains("model") ||
+    lower_words(text).contains("models") {
+    for span in code_spans(text) {
+      if span.has_prefix("/") {
+        match number_of(span.clamped_view(start=1).to_owned()) {
+          Some(n) =>
+            if !out.contains(n.to_int()) {
+              out.push(n.to_int())
+            }
+          None => ()
+        }
+      }
+    }
+  }
+  out
+}
+
+///|
+fn version_number(v : String) -> Int32? {
+  match v.find("/") {
+    Some(at) =>
+      match number_of(v.clamped_view(start=at + 1).to_owned()) {
+        Some(n) => Some(n.to_int())
+        None => None
+      }
+    None => None
+  }
+}
+
+///|
+/// Words that mark a model version as no longer current.
+fn says_withdrawn(text : String) -> Bool {
+  lower_words(text).iter().any(w => {
+    [
+      "withdrawn", "historical", "legacy", "unrecognized", "older", "trusted", "future",
+    ].contains(w)
+  })
+}
+
+// ------------------------------------------------- semantic capabilities
+
+///|
+fn Checker::prose(self : Checker) -> Array[(String, Int32, String)] {
+  let out : Array[(String, Int32, String)] = []
+  for path in docs(self.repo, self.fact) {
+    match self.repo.text(path) {
+      Some(text) =>
+        for u in units(text) {
+          out.push((path, u.0, u.1))
+        }
+      None => ()
+    }
+  }
+  if self.fact.location.contains(HELP) {
+    match self.repo.text(HELP) {
+      Some(text) =>
+        for u in units(text) {
+          out.push((HELP, u.0, u.1))
+        }
+      None => ()
+    }
+  }
+  out
+}
+
+///|
+/// The proposition tables equal the catalog the producers are tested
+/// against: the same names (or a subset, for a table about some producers),
+/// the same necessary flags, and a row that is never established says so.
+fn Checker::propositions(self : Checker) -> Unit {
+  let source = "src/evidence/catalog_wbtest.mbt"
+  let text = match self.need(source) {
+    Some(t) => t
+    None => return
+  }
+  let catalog : Map[String, (Bool, String)] = Map([])
+  let order : Array[String] = []
+  for row in let_rows(text, "proposition_catalog") {
+    let (line, lits) = row
+    if lits.length() == 2 {
+      catalog[lits[0]] = (line.contains("true"), lits[1])
+      order.push(lits[0])
+    }
+  }
+  if catalog.length() == 0 {
+    self.fail(source, "no proposition_catalog rows")
+    return
+  }
+  let tables = match self.fact.params.get("tables") {
+    Some(Array(items)) => items
+    _ => []
+  }
+  for t in tables {
+    let (file, header, complete, necessary) = match t {
+      {
+        "file": String(file),
+        "header": String(header),
+        "complete": complete,
+        "necessary_column": Number(n, ..),
+        ..
+      } => (file, header, complete is True, n.to_int())
+      _ => {
+        self.fail("scripts/doccheck/facts.json", "a table needs file, header, complete and necessary_column")
+        continue
+      }
+    }
+    let doc = match self.need(file) {
+      Some(d) => d
+      None => continue
+    }
+    let rows = match table(doc, header) {
+      Some(r) => r
+      None => {
+        self.fail(file, "table `\{header}` not found")
+        continue
+      }
+    }
+    let seen : Array[String] = []
+    for row in rows {
+      let (n, cs) = row
+      let loc = "\{file}:\{n}"
+      let names = backticked(cs[0])
+      for name in names {
+        seen.push(name)
+        match catalog.get(name) {
+          None =>
+            self.fail(loc, "`\{name}` is not a proposition the producers record")
+          Some((flag, judgments)) => {
+            if necessary >= 0 && necessary < cs.length() {
+              let doc_flag = trim(cs[necessary]) == "yes"
+              if doc_flag != flag {
+                self.fail(
+                  loc,
+                  "`\{name}` necessary is \{flag} in the producers, \{doc_flag} here",
+                )
+              }
+            }
+            if judgments == "unknown" {
+              let body = cs.join(" | ")
+              if !(body.contains("always `unknown`") ||
+                body.contains("never proven")) {
+                self.fail(
+                  loc,
+                  "`\{name}` is never established in this release; its row must say always `unknown` or never proven",
+                )
+              }
+            }
+          }
+        }
+      }
+    }
+    if complete {
+      for name in order {
+        if !seen.contains(name) {
+          self.fail(file, "the producers record `\{name}`; the table lacks it")
+        }
+      }
+    }
+  }
+}
+
+///|
+fn Checker::constant(self : Checker, file : String, name : String) -> String? {
+  match self.need(file) {
+    Some(text) =>
+      match let_value(text, name) {
+        Some(v) => Some(v)
+        None => {
+          self.fail(file, "no `let \{name}`")
+          None
+        }
+      }
+    None => None
+  }
+}
+
+///|
+/// The rows of the model limits table, by constant name.
+fn Checker::limits_table(self : Checker) -> Map[String, (String, String)] {
+  let out : Map[String, (String, String)] = Map([])
+  let file = param(self.fact, "limits_file")
+  let doc = match self.need(file) {
+    Some(d) => d
+    None => return out
+  }
+  match table(doc, param(self.fact, "limits_header")) {
+    Some(rows) =>
+      for row in rows {
+        let (n, cs) = row
+        if cs.length() >= 2 {
+          out[strip_ticks(cs[0])] = ("\{file}:\{n}", strip_ticks(cs[1]))
+        }
+      }
+    None => self.fail(file, "the model limits table is not found")
+  }
+  out
+}
+
+///|
+/// The current model is the source's, everywhere: the version constant and
+/// the admission's current list agree, the limits table states it, and no
+/// sentence describes another version as current.
+fn Checker::semantic_current(self : Checker) -> Unit {
+  let version = match self.constant("src/semantic/version.mbt", "model_version") {
+    Some(v) => strip_ticks(v.trim(chars="\"").to_owned())
+    None => return
+  }
+  let current = match self.need("src/dataset/admission.mbt") {
+    Some(t) => let_rows(t, "current_semantic_versions").map(r => r.1).flatten()
+    None => return
+  }
+  match let_value(self.repo.text("src/dataset/admission.mbt").unwrap_or(""), "current_semantic_versions") {
+    Some(v) =>
+      for lit in string_literals(v) {
+        if !current.contains(lit) {
+          current.push(lit)
+        }
+      }
+    None => ()
+  }
+  if !current.contains(version) {
+    self.fail(
+      "src/dataset/admission.mbt",
+      "current_semantic_versions does not contain model_version \{version}",
+    )
+  }
+  let current_numbers = current.filter_map(version_number)
+  match self.limits_table().get("model_version") {
+    Some((loc, value)) =>
+      if value != version {
+        self.fail(loc, "the table says `\{value}`; model_version is `\{version}`")
+      }
+    None => self.fail(param(self.fact, "limits_file"), "no `model_version` row")
+  }
+  for u in self.prose() {
+    let (file, n, text) = u
+    let words = lower_words(text)
+    let says_current = words.iter().any(w => w.has_prefix("current"))
+    if !says_current || says_withdrawn(text) {
+      continue
+    }
+    for v in model_versions(text) {
+      if !current_numbers.contains(v) {
+        self.fail(
+          "\{file}:\{n}",
+          "`semantic-local/\{v}` is described as current; the current model is \{version}",
+        )
+      }
+    }
+  }
+}
+
+///|
+/// The withdrawn models are the ones the admission names, and every
+/// sentence that names a non-current model says it is withdrawn,
+/// historical, legacy or unrecognized.
+fn Checker::semantic_withdrawn(self : Checker) -> Unit {
+  let text = match self.need("src/dataset/admission.mbt") {
+    Some(t) => t
+    None => return
+  }
+  let withdrawn : Array[Int32] = []
+  match region(text, "fn withdrawn_detail(") {
+    Some(body) =>
+      for line in lines(body) {
+        if line.contains("version == \"") {
+          for lit in string_literals(line) {
+            match version_number(lit) {
+              Some(n) => withdrawn.push(n)
+              None => ()
+            }
+          }
+        }
+      }
+    None => self.fail("src/dataset/admission.mbt", "no withdrawn_detail")
+  }
+  let current = let_value(text, "current_semantic_versions")
+    .unwrap_or("")
+    |> string_literals
+  let current_numbers = current.filter_map(version_number)
+  let documented : Array[Int32] = []
+  for u in self.prose() {
+    let (file, n, sentence) = u
+    for v in model_versions(sentence) {
+      if current_numbers.contains(v) {
+        continue
+      }
+      if says_withdrawn(sentence) {
+        if withdrawn.contains(v) && !documented.contains(v) {
+          documented.push(v)
+        }
+      } else {
+        self.fail(
+          "\{file}:\{n}",
+          "`semantic-local/\{v}` is not current, and the sentence does not say it is withdrawn",
+        )
+      }
+    }
+  }
+  for v in withdrawn {
+    if !documented.contains(v) {
+      self.fail(
+        "skill/references/evidence.md",
+        "the withdrawn model `semantic-local/\{v}` is never documented as withdrawn",
+      )
+    }
+  }
+}
+
+///|
+/// The Boolean program model kind is the source's in the limits table and
+/// wherever a document names one.
+fn Checker::model_kind(self : Checker) -> Unit {
+  let kind = match self.constant("src/dataset/admission.mbt", "boolean_program_model_kind") {
+    Some(v) => v.trim(chars="\"").to_owned()
+    None => return
+  }
+  match self.limits_table().get("boolean_program_model_kind") {
+    Some((loc, value)) =>
+      if value != kind {
+        self.fail(loc, "the table says `\{value}`; the model kind is `\{kind}`")
+      }
+    None =>
+      self.fail(param(self.fact, "limits_file"), "no `boolean_program_model_kind` row")
+  }
+  for u in self.prose() {
+    let (file, n, text) = u
+    for span in code_spans(text) {
+      if span.has_suffix("_parameters") && span != kind {
+        self.fail("\{file}:\{n}", "`\{span}` is not the model kind `\{kind}`")
+      }
+    }
+  }
+}
+
+///|
+/// The model bounds in the limits table are the source constants, and a
+/// sentence that names a bound by its constant states no other number.
+fn Checker::model_limits(self : Checker) -> Unit {
+  let names = [
+    "substitution_depth", "formula_node_limit", "model_max_variables", "model_evaluation_budget",
+  ]
+  let values : Map[String, Int64] = Map([])
+  for name in names {
+    match self.constant("src/semantic/version.mbt", name) {
+      Some(v) =>
+        match number_of(v) {
+          Some(n) => values[name] = n
+          None => self.fail("src/semantic/version.mbt", "`\{name}` is not a number")
+        }
+      None => ()
+    }
+  }
+  let rows = self.limits_table()
+  for name in names {
+    match (rows.get(name), values.get(name)) {
+      (Some((loc, text)), Some(want)) =>
+        if number_of(text) != Some(want) {
+          self.fail(loc, "`\{name}` is \{want} in the source; the table says \{text}")
+        }
+      (None, _) =>
+        self.fail(param(self.fact, "limits_file"), "no `\{name}` row in the model limits table")
+      _ => ()
+    }
+  }
+  for u in self.prose() {
+    let (file, n, text) = u
+    if text.has_prefix("| Constant") {
+      continue
+    }
+    for name in names {
+      if !code_spans(text).contains(name) {
+        continue
+      }
+      for w in words(without_code(text)) {
+        match number_of(w.trim(chars=".,;:()").to_owned()) {
+          Some(k) if Some(k) != values.get(name) =>
+            self.fail("\{file}:\{n}", "`\{name}` is \{values.get(name).unwrap_or(0L)}, not \{k}")
+          _ => ()
+        }
+      }
+    }
+  }
+}
+
+///|
+/// The rows of the `admission_contract` of the admission tests:
+/// (proposition, judgment, scope, sites, premise).
+fn Checker::contract_rows(self : Checker, name : String, width : Int32) -> Array[Array[String]] {
+  let source = "src/dataset/admission_wbtest.mbt"
+  match self.need(source) {
+    Some(text) => {
+      let rows = let_rows(text, name).map(r => r.1).filter(r => r.length() == width)
+      if rows.length() == 0 {
+        self.fail(source, "no `\{name}` rows")
+      }
+      rows
+    }
+    None => []
+  }
+}
+
+///|
+/// The subject table states exactly the admission contract the admission is
+/// tested against: each proposition and judgment with its scope, its number
+/// of sites and whether a path premise is needed.
+fn Checker::admission_subjects(self : Checker) -> Unit {
+  let contract = self.contract_rows("admission_contract", 5)
+  let file = param(self.fact, "file")
+  let doc = match self.need(file) {
+    Some(d) => d
+    None => return
+  }
+  let rows = match table(doc, param(self.fact, "header")) {
+    Some(r) => r
+    None => {
+      self.fail(file, "the subject table is not found")
+      return
+    }
+  }
+  let documented : Array[String] = []
+  for row in rows {
+    let (n, cs) = row
+    if cs.length() < 5 {
+      self.fail("\{file}:\{n}", "row has fewer than five cells")
+      continue
+    }
+    for p in backticked(cs[0]) {
+      for j in backticked(cs[1]) {
+        let key = [p, j, strip_ticks(cs[2]), trim(cs[3]), trim(cs[4])].join(" | ")
+        documented.push(key)
+        if !contract.iter().any(c => c.join(" | ") == key) {
+          self.fail("\{file}:\{n}", "`\{key}` is not what the admission admits")
+        }
+      }
+    }
+  }
+  for c in contract {
+    let key = c.join(" | ")
+    if !documented.contains(key) {
+      self.fail(file, "the admission admits `\{key}`; the table lacks it")
+    }
+  }
+}
+
+///|
+/// The admission table's effective judgments are the tested ones: the raw
+/// judgment, or `unknown`.
+fn Checker::admission_effects(self : Checker) -> Unit {
+  let effects = self.contract_rows("admission_effects", 2)
+  let file = param(self.fact, "file")
+  let doc = match self.need(file) {
+    Some(d) => d
+    None => return
+  }
+  let rows = match table(doc, param(self.fact, "header")) {
+    Some(r) => r
+    None => {
+      self.fail(file, "the admission table is not found")
+      return
+    }
+  }
+  let seen : Array[String] = []
+  for row in rows {
+    let (n, cs) = row
+    if cs.length() < 3 {
+      continue
+    }
+    let name = strip_ticks(cs[0])
+    seen.push(name)
+    let documented = if cs[2].contains("raw") {
+      "raw"
+    } else if cs[2].contains("`unknown`") {
+      "unknown"
+    } else {
+      "?"
+    }
+    match effects.iter().find_first(e => e[0] == name) {
+      Some(e) =>
+        if e[1] != documented {
+          self.fail(
+            "\{file}:\{n}",
+            "`\{name}` gives the \{e[1]} judgment; the table says \{trim(cs[2])}",
+          )
+        }
+      None => self.fail("\{file}:\{n}", "`\{name}` is not an admission")
+    }
+  }
+  for e in effects {
+    if !seen.contains(e[0]) {
+      self.fail(file, "the admission `\{e[0]}` is missing")
+    }
+  }
+}
+
+// ------------------------------------------------- obligations and claims
+
+///|
+/// The plan rows that name an analyzer proposition, as `kind.row`, with
+/// their subject constructor.
+fn dischargeable_rows(text : String) -> Array[(String, String)] {
+  let out : Array[(String, String)] = []
+  let name_of = arms(text, "pub fn RewriteKind::name(", first_of_row=false)
+  let body = match region(text, "pub fn RewriteKind::obligations(") {
+    Some(b) => b
+    None => return out
+  }
+  let mut current = ""
+  let mut state = -1
+  let mut key = ""
+  let mut proposition = ""
+  for line in lines(body) {
+    let t = trim(line)
+    match t.find("=>") {
+      Some(at) => {
+        let ctor = trim(t.clamped_view(end=at).to_owned())
+        if is_ctor(ctor) {
+          current = match name_of.get(ctor) {
+            Some([n, ..]) => n
+            _ => ctor
+          }
+        }
+      }
+      None => ()
+    }
+    if t.contains("row(") {
+      state = 0
+      continue
+    }
+    if state == 0 || state == 1 {
+      for lit in string_literals(t) {
+        if state == 0 {
+          key = lit
+          state = 1
+        } else if state == 1 {
+          proposition = lit
+          state = 2
+        }
+      }
+      continue
+    }
+    if state == 2 {
+      let subject = t.trim(chars=",").to_owned()
+      if proposition != "" {
+        out.push(("\{current}.\{key}", subject))
+      }
+      state = -1
+    }
+  }
+  out
+}
+
+///|
+/// The analyzer-dischargeable rows are the ones the code gives a
+/// proposition: the documented list names exactly them, a stated count is
+/// their number, and no sentence says another kind is proven automatically.
+fn Checker::dischargeable(self : Checker) -> Unit {
+  let source = "src/obligation/obligation.mbt"
+  let text = match self.need(source) {
+    Some(t) => t
+    None => return
+  }
+  let rows = dischargeable_rows(text)
+  if rows.length() == 0 {
+    self.fail(source, "no plan row names a proposition")
+    return
+  }
+  let k = kinds_of(text)
+  let machine_kinds = rows.map(r => r.0.split(".").next().unwrap().to_owned())
+  // the documented list
+  let file = param(self.fact, "file")
+  match self.need(file) {
+    Some(doc) => {
+      let after = param(self.fact, "after")
+      let before = param(self.fact, "before")
+      match (doc.find(after), doc.find(before)) {
+        (Some(a), Some(b)) if a < b => {
+          let list = doc.clamped_view(start=a, end=b).to_owned()
+          let named : Array[String] = []
+          for line in lines(list) {
+            for span in code_spans(line) {
+              let parts = span.split(".").map(p => p.to_owned()).to_array()
+              if parts.length() == 2 && k.names.contains(parts[0]) && !named.contains(span) {
+                named.push(span)
+              }
+            }
+          }
+          for r in rows {
+            if !named.contains(r.0) {
+              self.fail(file, "`\{r.0}` can be discharged by the analyzer; the list lacks it")
+            }
+            // the list item that names the row, over its continuation lines
+            let ls = lines(list)
+            let item_lines : Array[String] = []
+            let mut inside = false
+            for l in ls {
+              let t = trim(l)
+              if t.has_prefix("- ") || t == "" {
+                inside = t.contains("`\{r.0}`")
+              }
+              if inside {
+                item_lines.push(t)
+              }
+            }
+            let item = item_lines.join(" ")
+            let wanted = if r.1 == "ExactSite" { "exact_site" } else { "global" }
+            if item != "" && !item.contains(wanted) {
+              self.fail(file, "`\{r.0}` is decided over `\{r.1}`; its item must say \{wanted}")
+            }
+          }
+          for span in named {
+            if !rows.iter().any(r => r.0 == span) {
+              self.fail(file, "`\{span}` is listed as dischargeable; no analyzer record discharges it")
+            }
+          }
+        }
+        _ => self.fail(file, "the dischargeable list is not found")
+      }
+    }
+    None => ()
+  }
+  for u in self.prose() {
+    let (path, n, sentence) = u
+    let ws = lower_words(sentence)
+    // "Only two rows can be discharged": the count is the code's
+    if ws.contains("discharged") {
+      for i in 0..<(ws.length() - 1) {
+        if ws[i] == "only" {
+          match word_number(ws[i + 1]) {
+            Some(count) =>
+              if count != rows.length() {
+                self.fail("\{path}:\{n}", "says \{ws[i + 1]} rows can be discharged; the code has \{rows.length()}")
+              }
+            None => ()
+          }
+        }
+      }
+    }
+    // a kind without an analyzer row is never proven automatically
+    let claims = (ws.iter().any(w => w.has_prefix("automatic")) ||
+      sentence.contains("by the analyzer")) &&
+      ws.iter().any(w => w.has_prefix("prov") || w.has_prefix("discharg"))
+    if claims && !negated(sentence) {
+      for span in code_spans(sentence) {
+        if k.names.contains(span) && !machine_kinds.contains(span) {
+          self.fail(
+            "\{path}:\{n}",
+            "`\{span}` has no row the analyzer can discharge; nothing about it is proven automatically",
+          )
+        }
+      }
+    }
+  }
+}
+
+///|
+/// No sentence says a plan, record or command certifies a transformation:
+/// every sentence that speaks of certifying (outside code) is a negation.
+fn Checker::certification(self : Checker) -> Unit {
+  for u in self.prose() {
+    let (path, n, sentence) = u
+    let prose = without_code(sentence)
+    if lower_words(prose).iter().any(w => w.has_prefix("certif")) && !negated(prose) {
+      self.fail("\{path}:\{n}", "a sentence says something certifies: \{sentence}")
+    }
+  }
+}
+
+// ------------------------------------------------- commands and schemas
+
+///|
+/// Whether `args` gives `spec` (a flag, or a flag and its value). A
+/// placeholder value is `None`: the example does not say.
+fn gives(args : Array[String], spec : String) -> Bool? {
+  let words = spec.split(" ").map(w => w.to_owned()).to_array()
+  for i in 0..<args.length() {
+    let a = args[i]
+    let (flag, inline) = match a.find("=") {
+      Some(at) => (a.clamped_view(end=at).to_owned(), Some(a.clamped_view(start=at + 1).to_owned()))
+      None => (a, None)
+    }
+    if flag != words[0] {
+      continue
+    }
+    if words.length() == 1 {
+      return Some(true)
+    }
+    let value = match inline {
+      Some(v) => Some(v)
+      None => if i + 1 < args.length() { Some(args[i + 1]) } else { None }
+    }
+    match value {
+      Some(v) if is_placeholder(v) => return None
+      Some(v) if v == words[1] => return Some(true)
+      _ => ()
+    }
+  }
+  Some(false)
+}
+
+///|
+/// Every whole command example meets the command contracts the parser is
+/// tested against: a condition it meets brings its required flag, and none
+/// of its forbidden ones.
+fn Checker::contracts(self : Checker) -> Unit {
+  let source = "src/cmd/rille/contracts_wbtest.mbt"
+  let rows = match self.need(source) {
+    Some(text) => let_rows(text, "command_contracts").map(r => r.1).filter(r => r.length() == 4)
+    None => return
+  }
+  if rows.length() == 0 {
+    self.fail(source, "no command_contracts rows")
+    return
+  }
+  for inv in self.all_invocations() {
+    if !inv.complete {
+      continue
+    }
+    let args = inv.args
+    let key = if args[0] == "ledger" && args.length() > 1 {
+      "ledger " + args[1]
+    } else {
+      args[0]
+    }
+    for row in rows {
+      if row[0] != key {
+        continue
+      }
+      let holds = if row[1] == "" { Some(true) } else { gives(args, row[1]) }
+      if holds != Some(true) {
+        continue
+      }
+      match (row[2], gives(args, row[3])) {
+        ("requires", Some(false)) => {
+          let when = if row[1] == "" { "" } else { " \{row[1]}" }
+          self.fail(inv.location, "`\{key}\{when}` requires `\{row[3]}`")
+        }
+        ("forbids", Some(true)) =>
+          self.fail(inv.location, "`\{key} \{row[1]}` forbids `\{row[3]}`")
+        _ => ()
+      }
+    }
+  }
+}
+
+///|
+/// The `rille.<name>/<n>` identifiers of a text.
+fn schema_ids(text : String) -> Array[String] {
+  let out : Array[String] = []
+  let cs = chars(text)
+  let mut i = 0
+  while i + 6 < cs.length() {
+    if slice(cs, i, i + 6) == "rille." && (i == 0 || !(cs[i - 1] >= 'a' && cs[i - 1] <= 'z')) {
+      let mut j = i + 6
+      while j < cs.length() &&
+        ((cs[j] >= 'a' && cs[j] <= 'z') || cs[j] == '-' || cs[j] == '_') {
+        j = j + 1
+      }
+      if j < cs.length() && cs[j] == '/' && j > i + 6 {
+        let mut k = j + 1
+        while k < cs.length() && cs[k] >= '0' && cs[k] <= '9' {
+          k = k + 1
+        }
+        if k > j + 1 {
+          out.push(slice(cs, i, k))
+          i = k
+          continue
+        }
+      }
+    }
+    i = i + 1
+  }
+  out
+}
+
+///|
+/// Every schema identifier a document names is one the source writes, and
+/// every output schema an encoder writes is documented.
+fn Checker::schemas(self : Checker) -> Unit {
+  let known : Array[String] = []
+  let outputs : Array[String] = []
+  for path, text in self.repo.files {
+    if !(path.has_prefix("src/") && path.has_suffix(".mbt")) ||
+      path.has_suffix("_test.mbt") ||
+      path.has_suffix("_wbtest.mbt") {
+      continue
+    }
+    for line in lines(text) {
+      let t = trim(line)
+      if t.has_prefix("//") || t.has_prefix("#|") {
+        continue
+      }
+      for lit in string_literals(line) {
+        for id in schema_ids(lit) {
+          if lit.has_prefix(id) && !known.contains(id) {
+            known.push(id)
+          }
+          let output = line.contains("[\"schema\"]") ||
+            line.contains("schema=") ||
+            line.contains("let schema_version")
+          if output && lit == id && !outputs.contains(id) {
+            outputs.push(id)
+          }
+        }
+      }
+    }
+  }
+  if outputs.length() == 0 {
+    self.fail("src/", "no output schema found in the encoders")
+    return
+  }
+  let documented : Array[String] = []
+  for path in docs(self.repo, self.fact) {
+    let text = self.repo.text(path).unwrap_or("")
+    let ls = lines(text)
+    for i in 0..<ls.length() {
+      for id in schema_ids(ls[i]) {
+        if !documented.contains(id) {
+          documented.push(id)
+        }
+        if !known.contains(id) {
+          self.fail("\{path}:\{i + 1}", "`\{id}` is not a schema the source writes")
+        }
+      }
+    }
+  }
+  outputs.sort()
+  for id in outputs {
+    if !documented.contains(id) {
+      self.fail("src/", "the encoders write `\{id}`; no document names it")
+    }
+  }
+}
+
+///|
+/// Every stated maximum or default of a registered flag is the parser's:
+/// "at most N", "up to N" or "maximum N" after the flag, "default N" after
+/// it, or "default(s) ... --flag N" just before it.
+fn Checker::limits(self : Checker) -> Unit {
+  let source = "src/cmd/rille/contracts_wbtest.mbt"
+  let rows : Array[(String, String, Int64)] = []
+  match self.need(source) {
+    Some(text) =>
+      for row in let_rows(text, "command_limits") {
+        let (line, lits) = row
+        match trailing_number(line) {
+          Some(n) if lits.length() == 3 => rows.push((lits[1], lits[2], n))
+          _ => ()
+        }
+      }
+    None => return
+  }
+  if rows.length() == 0 {
+    self.fail(source, "no command_limits rows")
+    return
+  }
+  let flags : Array[String] = []
+  for r in rows {
+    if !flags.contains(r.0) {
+      flags.push(r.0)
+    }
+  }
+  let check = (loc : String, flag : String, bound : String, n : Int64) => {
+    let known = rows.filter(r => r.0 == flag && r.1 == bound)
+    if known.length() > 0 && !known.iter().any(r => r.2 == n) {
+      let values = known.map(r => r.2.to_string()).join(" or ")
+      self.fail(loc, "the \{bound} of `\{flag}` is \{values}, not \{n}")
+    }
+  }
+  for u in self.prose() {
+    let (path, line, sentence) = u
+    let loc = "\{path}:\{line}"
+    let text = sentence.replace_all(old="`", new="")
+    for flag in flags {
+      let mut from = 0
+      while true {
+        let rest = text.clamped_view(start=from).to_owned()
+        let at = match rest.find(flag) {
+          Some(a) => from + a
+          None => break
+        }
+        let end_flag = at + flag.length()
+        from = end_flag
+        let next_char = text.clamped_view(start=end_flag, end=end_flag + 1).to_owned()
+        if next_char != "" && (next_char.has_prefix("-") || (next_char >= "a" && next_char <= "z")) {
+          continue
+        }
+        let tail = text.clamped_view(start=end_flag).to_owned()
+        let segment = match tail.find("--") {
+          Some(e) => tail.clamped_view(end=e).to_owned()
+          None => tail
+        }
+        let sw = words(segment.replace_all(old="(", new=" ").replace_all(old=")", new=" "))
+        for i in 0..<sw.length() {
+          let w = sw[i].to_lower()
+          let next = if i + 1 < sw.length() {
+            number_of(sw[i + 1].trim(chars=".,;:").to_owned())
+          } else {
+            None
+          }
+          let next2 = if i + 2 < sw.length() {
+            number_of(sw[i + 2].trim(chars=".,;:").to_owned())
+          } else {
+            None
+          }
+          match (w, next, next2) {
+            ("maximum", Some(n), _) | ("max", Some(n), _) => check(loc, flag, "max", n)
+            ("at", _, Some(n)) if i + 1 < sw.length() && sw[i + 1] == "most" =>
+              check(loc, flag, "max", n)
+            ("up", _, Some(n)) if i + 1 < sw.length() && sw[i + 1] == "to" =>
+              check(loc, flag, "max", n)
+            ("default", Some(n), _) => check(loc, flag, "default", n)
+            _ => ()
+          }
+        }
+        // "defaults to --limit 20", "Default --limit 20"
+        let before = text.clamped_view(start=if at > 16 { at - 16 } else { 0 }, end=at).to_lower()
+        if before.contains("default") {
+          let first = words(segment)
+          if first.length() > 0 {
+            match number_of(first[0].trim(chars=".,;:()").to_owned()) {
+              Some(n) => check(loc, flag, "default", n)
+              None => ()
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 ///|
 fn run_fact(repo : Repo, f : Fact) -> Array[Failure] {
   let c : Checker = { fact: f, repo, failures: [] }
@@ -1996,6 +3196,18 @@ fn run_fact(repo : Repo, f : Fact) -> Array[Failure] {
     "cli_synopsis" => c.synopsis()
     "exit_table" => c.exits()
     "bundle_catalog" => c.bundle()
+    "proposition_catalog" => c.propositions()
+    "semantic_current" => c.semantic_current()
+    "semantic_withdrawn" => c.semantic_withdrawn()
+    "model_kind" => c.model_kind()
+    "model_limits" => c.model_limits()
+    "admission_subjects" => c.admission_subjects()
+    "admission_effects" => c.admission_effects()
+    "dischargeable_rows" => c.dischargeable()
+    "certification_claims" => c.certification()
+    "cli_contracts" => c.contracts()
+    "schema_names" => c.schemas()
+    "command_limits" => c.limits()
     other => c.fail("scripts/doccheck/facts.json", "unknown verify \{other}")
   }
   // registered exceptions: each names a file, a text its failure message
@@ -2102,6 +3314,10 @@ let skipped : Array[String] = [
 
 ///|
 fn wanted_text(path : String) -> Bool {
+  (path.has_prefix("src/") &&
+  path.has_suffix(".mbt") &&
+  !path.has_suffix("_test.mbt") &&
+  !path.has_suffix("_wbtest.mbt")) ||
   path.has_suffix(".md") ||
   path.has_suffix(".mbti") ||
   path.has_suffix(".sh") ||

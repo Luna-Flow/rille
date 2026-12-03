@@ -312,5 +312,236 @@
       "index": "skill/SKILL.md",
       "bundle": "skill/"
     }
+  },
+  {
+    "fact_id": "proposition-catalog",
+    "documentation_location": [
+      "skill/references/evidence.md",
+      "doc/manual/design/evidence.md"
+    ],
+    "code_authority": [
+      "src/evidence/catalog_wbtest.mbt",
+      "src/evidence/evidence.mbt"
+    ],
+    "expected_fact": "The proposition tables name only propositions the evidence producers record, with their necessary flags; the evidence reference lists every one; a proposition never established in this release is described as always unknown.",
+    "verification_method": "proposition_catalog",
+    "params": {
+      "tables": [
+        {
+          "file": "skill/references/evidence.md",
+          "header": "| Proposition | What it may establish |",
+          "complete": true,
+          "necessary_column": -1
+        },
+        {
+          "file": "doc/manual/design/evidence.md",
+          "header": "| Proposition | What the record establishes | Necessary |",
+          "complete": false,
+          "necessary_column": 2
+        }
+      ]
+    }
+  },
+  {
+    "fact_id": "current-semantic-model",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/semantic/version.mbt",
+      "src/dataset/admission.mbt"
+    ],
+    "expected_fact": "The current semantic model is model_version, which the admission's current list contains; the limits table states it and no sentence describes another version as current.",
+    "verification_method": "semantic_current",
+    "params": {
+      "limits_file": "doc/manual/design/semantic.md",
+      "limits_header": "| Constant | Value |"
+    }
+  },
+  {
+    "fact_id": "withdrawn-semantic-models",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/dataset/admission.mbt"
+    ],
+    "expected_fact": "Every withdrawn model the admission names is documented as withdrawn, and every sentence naming a non-current model says it is withdrawn, historical, legacy or unrecognized.",
+    "verification_method": "semantic_withdrawn"
+  },
+  {
+    "fact_id": "boolean-model-kind",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/dataset/admission.mbt"
+    ],
+    "expected_fact": "The Boolean program model kind in the limits table and in every document is boolean_program_model_kind.",
+    "verification_method": "model_kind",
+    "params": {
+      "limits_file": "doc/manual/design/semantic.md",
+      "limits_header": "| Constant | Value |"
+    }
+  },
+  {
+    "fact_id": "semantic-model-limits",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/semantic/version.mbt"
+    ],
+    "expected_fact": "The limits table states substitution_depth, formula_node_limit, model_max_variables and model_evaluation_budget as the source defines them, and no sentence naming one of them states another number.",
+    "verification_method": "model_limits",
+    "params": {
+      "limits_file": "doc/manual/design/semantic.md",
+      "limits_header": "| Constant | Value |"
+    }
+  },
+  {
+    "fact_id": "admission-subjects",
+    "documentation_location": [
+      "skill/references/evidence.md"
+    ],
+    "code_authority": [
+      "src/dataset/admission_wbtest.mbt",
+      "src/dataset/admission.mbt"
+    ],
+    "expected_fact": "The subject table lists exactly the proposition, judgment, subject scope, site count and path premise combinations interpret_evidence admits, as the admission contract test enumerates them.",
+    "verification_method": "admission_subjects",
+    "params": {
+      "file": "skill/references/evidence.md",
+      "header": "| Proposition | Judgment | Subject |"
+    }
+  },
+  {
+    "fact_id": "admission-effects",
+    "documentation_location": [
+      "skill/references/evidence.md"
+    ],
+    "code_authority": [
+      "src/dataset/admission_wbtest.mbt",
+      "src/dataset/admission.mbt"
+    ],
+    "expected_fact": "The admission table gives every admission the effective judgment the admission test checks: the raw one for current semantic evidence and structural observations, unknown otherwise.",
+    "verification_method": "admission_effects",
+    "params": {
+      "file": "skill/references/evidence.md",
+      "header": "| Admission | When | Effective judgment |"
+    }
+  },
+  {
+    "fact_id": "machine-dischargeable-rows",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "The documented analyzer-dischargeable plan rows are exactly the rows the code gives a proposition, with their subject; a stated count is their number, and no sentence says a kind without such a row is proven automatically.",
+    "verification_method": "dischargeable_rows",
+    "params": {
+      "file": "skill/references/transformations.md",
+      "after": "Only two rows can be discharged",
+      "before": "No other proposition discharges a row"
+    }
+  },
+  {
+    "fact_id": "transformation-certification-claims",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "No sentence says that a plan, a record or a command certifies a transformation.",
+    "verification_method": "certification_claims",
+    "params": {
+      "exceptions": [
+        {
+          "file": "skill/examples/ledger-session.md",
+          "contains": "as a transformation certificate",
+          "reason": "an item of the list of mistakes the session avoids"
+        }
+      ]
+    }
+  },
+  {
+    "fact_id": "cli-required-arguments",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/cmd/rille/contracts_wbtest.mbt",
+      "src/cmd/rille/args.mbt"
+    ],
+    "expected_fact": "Every whole command example meets the command contracts the parser is tested against: scan --format summary with --out, inventory --package with --format summary, findings --with-evidence with --format compact, findings --group-by without --limit, --cursor or --with-evidence, obligations with --db, --id and --kind, ledger validate with --db and --ledger.",
+    "verification_method": "cli_contracts",
+    "params": {
+      "exceptions": [
+        {
+          "file": "skill/references/procedures/P40-abstraction.md",
+          "contains": "`obligations` requires `--db`",
+          "reason": "a deliberately invalid command, named only to forbid inventing a kind; it is expected to fail without --db and --id"
+        },
+        {
+          "file": "skill/references/procedures/P40-abstraction.md",
+          "contains": "`obligations` requires `--id`",
+          "reason": "the same deliberately invalid command"
+        }
+      ]
+    }
+  },
+  {
+    "fact_id": "output-schema-names",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/"
+    ],
+    "expected_fact": "Every schema identifier a document names is one the source writes, and every output schema an encoder writes is documented.",
+    "verification_method": "schema_names",
+    "params": {
+      "exceptions": [
+        {
+          "file": "README.md",
+          "contains": "rille.graph/0",
+          "reason": "the release history names the first graph schema of 0.0.1"
+        }
+      ]
+    }
+  },
+  {
+    "fact_id": "command-limits",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/",
+      "<help>"
+    ],
+    "code_authority": [
+      "src/cmd/rille/contracts_wbtest.mbt",
+      "src/cmd/rille/args.mbt"
+    ],
+    "expected_fact": "Every stated maximum or default of inspect --id, inspect --max-nodes, findings --limit, ledger query --limit and coverage --limit is the parser's.",
+    "verification_method": "command_limits"
   }
 ]

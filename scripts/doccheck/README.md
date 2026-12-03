@@ -53,15 +53,44 @@ the run: a fact is never skipped.
 | `cli_synopsis` | the CLI page's usage block is the help's usage block, word for word |
 | `exit_table` | the exit-status table lists the statuses the CLI and the runner return |
 | `bundle_catalog` | the skill publish job lists every file the skill index links and every example policy |
+| `proposition_catalog` | the proposition tables name exactly the propositions of the catalog, with its necessary flags; a proposition the catalog never establishes is not described as established |
+| `semantic_current` | every model the documentation calls current is `model_version` |
+| `semantic_withdrawn` | the models the documentation calls withdrawn are those admission withdraws |
+| `model_kind` | the documented Boolean model kind is `boolean_program_model_kind` |
+| `model_limits` | the limits table gives each semantic constant its value in the source |
+| `admission_subjects` | the admission subject table equals the admission contract table |
+| `admission_effects` | the admission effect table equals the admission effect table of the tests |
+| `dischargeable_rows` | the obligation rows said to be dischargeable are the rows that name an analyzer proposition |
+| `certification_claims` | no sentence says that a command, plan or proposition certifies or proves a transformation |
+| `cli_contracts` | every complete command example meets the command contract table |
+| `schema_names` | every `rille.<name>/<n>` schema identifier occurs in the source |
+| `command_limits` | every stated bound or default of a flag equals the command limit table |
+
+## Contract tables
+
+Some facts have no single constant to read. The tables they compare against
+are written in white-box tests, and those tests check each row against the
+running code, so a row cannot only be written down:
+
+| Table | File | Checked against |
+| --- | --- | --- |
+| `proposition_catalog` | `src/evidence/catalog_wbtest.mbt` | the propositions, necessary flags and judgments the producers record over fixtures |
+| `admission_contract`, `admission_effects` | `src/dataset/admission_wbtest.mbt` | `admit` over every proposition, judgment, scope and site count |
+| `command_contracts`, `command_limits` | `src/cmd/rille/contracts_wbtest.mbt` | `parse_args`, and `run` where the parser leaves a check to the command |
+
+A command example is complete when it is a fenced command line or an inline
+span starting with a command, outside a table, with no `[...]` optional part.
+Synopses and fragments are not complete and are checked only for their flags.
 
 ## Exceptions
 
 A fact may list `params.exceptions`, each with `file`, `contains` (text of the
 failure message) and `reason`. A failure in that file whose message contains
 that text is excused. An exception that excuses nothing fails the fact, so an
-exception cannot outlive what it was written for. There is one:
-P40 names `rille obligations --kind abstraction_design` only to forbid
-inventing it.
+exception cannot outlive what it was written for. P40 names
+`rille obligations --kind abstraction_design` only to forbid inventing it, so
+both its kind and its missing arguments are excused; the ledger session says
+that a ledger is not usable "as a transformation certificate".
 
 ## Mutations
 
@@ -76,7 +105,11 @@ kinds, a rule without its prefix, kind/rule pairs changed in the
 documentation and in the code, broken links and removed files, missing
 procedure files and traces, contradictory version labels, policy, kind,
 triage, trace, exit-status and bundle tables gone stale from either side,
-interface drift, and an unused exception.
+interface drift, an unused exception, renamed, invented and overclaimed
+propositions, a changed current or withdrawn model, changed semantic limits
+in the documentation and in the source, changed admission scopes and
+effects, a claim that an analyzer proves a transformation, examples missing a
+required argument, a changed schema identifier and changed flag bounds.
 
 ## Adding a fact
 

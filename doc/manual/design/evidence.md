@@ -32,7 +32,7 @@ distinct exact sites:
 | `same_runtime_value` | always `unknown`: no runtime value is computed in this release, whatever the binding and reaching-definition comparison found | no |
 | `predicate_equivalence` | every exact site's condition is equivalent in one finite Boolean model, with no path assumed: a proof over all sites, or a refutation naming the differing site pair and a counterexample | yes |
 | `path_unsatisfiable`, `path_implies_condition`, `path_implies_negation` | a local fact about one exact site and its own path premise; an unreachable path makes both implications `unknown`, never vacuously proven | no |
-| `unsupported_semantics` | what could not be modeled, with its reason (recorded only when something was unsupported) | no |
+| `unsupported_semantics` | always `unknown`: what could not be modeled, with its reason (recorded only when something was unsupported) | no |
 
 Only `predicate_equivalence` is marked necessary. The path facts are separate
 exact-site records; none of them is part of the global proof, and two

@@ -67,18 +67,35 @@ with a reason. The projection is local and conservative:
   whose initializer itself projects is admitted as an alias. It is valid only
   while its own definition and every dependency still reach with the same
   single definition; lexical scope decides which binding a name refers to.
-  Substitution nests at most 4 definitions deep (`substitution_depth`).
+  Substitution nests at most `substitution_depth` definitions deep (see
+  [Model version and limits](#model-version-and-limits)).
 - **Joins.** At a branch join the reaching definitions are unioned, and an
   alias survives only when both sides hold the same alias and it still
   reaches. A loop body is analyzed once and joined with its entry state.
 - **Invalidation.** An unknown call, an unsupported construct or a write with
   no lexical binding discards the aliases and the path premise (and
   invalidates mutable bindings), rather than assuming purity.
-- **Bounds.** A formula has at most 256 nodes (`formula_node_limit`, counting
+- **Bounds.** A formula has at most `formula_node_limit` nodes (counting
   expanded alias nodes); a larger one makes the condition unsupported. A
-  function with more than 12 `Bool` parameters (`model_max_variables`) gets no
-  finite model, so none of its conditions is decided. Neither bound is
-  approximated.
+  function with more than `model_max_variables` `Bool` parameters gets no
+  finite model, so none of its conditions is decided. One query enumerates at
+  most `model_evaluation_budget` assignments. No bound is approximated.
+
+## Model version and limits
+
+The model's version and bounds are constants of `src/semantic/version.mbt`
+and `src/dataset/admission.mbt`; they are part of the analysis configuration
+identity, so evidence produced under other values is not interchangeable with
+this model's. This table is the one place the documentation states them.
+
+| Constant | Value | What it bounds |
+| --- | --- | --- |
+| `model_version` | `semantic-local/4` | the current semantic model; `semantic-local/2` and `/3` are withdrawn |
+| `boolean_program_model_kind` | `immutable_bool_parameters` | the only program model kind a Boolean judgment is decided in |
+| `substitution_depth` | 4 | local `Bool` aliases one condition is resolved through |
+| `formula_node_limit` | 256 | expression nodes one condition formula may visit |
+| `model_max_variables` | 12 | `Bool` variables of one finite model |
+| `model_evaluation_budget` | 1,000,000 | assignments one finite Boolean query may enumerate |
 
 Two different formulas come out of this:
 

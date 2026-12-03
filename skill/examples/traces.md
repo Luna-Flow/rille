@@ -134,7 +134,7 @@ Claim: the two passes of `two_pass_next` can be fused.
 | G2 | claim; fused form; no similar_loop_shape candidate covers `two_pass_next` (its candidate is `repeated_condition_text`), so the `fuse_loops` checklist is applied by hand | obligations written: domain, dependence/alias freedom, exits, exceptions, observable order | pass | G3 | step 36 (the candidate list) |
 | G3 | output and trace on `[]`, `[3]`, `[3, 5]` | `[3, 5]`: two passes `[16, 10]`, fused `[6, 10]` | fail: counterexample | `rejected` | `p60_test.mbt` "a forward dependence breaks fusion at length 2"; mutant `p60-fused` |
 
-Narrow-then-defer branch: the dependence-free pair `two_pass_same`, which has the similar_loop_shape candidate. G2: `rille_run query obligations --kind fuse_loops` is `incomplete`, four rows `missing` and `observable_order_preserved` `unknown` (step 49). G3: the
+Narrow-then-defer branch: the dependence-free pair `two_pass_same`, which has the similar_loop_shape candidate. G2: `rille_run query obligations --db <dir> --id <candidate> --kind fuse_loops` is `incomplete`, four rows `missing` and `observable_order_preserved` `unknown` (step 49). G3: the
 outputs agree on all four inputs, but the effect order changes from two
 elements on (`A0, B0, A1, B1`). The claim "fusion preserves output and trace"
 fails, so it returns to G2 once, narrowed to "fusion preserves output". That

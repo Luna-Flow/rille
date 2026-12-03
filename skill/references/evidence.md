@@ -30,6 +30,7 @@ Read one record at a time; never collapse several into a single vague claim.
 | `path_implies_condition` / `path_implies_negation` | one site's path premise forces its condition true / false; `unknown` when the path is unreachable, never vacuously proven |
 | `same_effect_kinds` | the two regions have the same effect kinds |
 | `behavior_equivalence` | always `unknown`: equal shapes and equal effect kinds do not imply equal behavior |
+| `unsupported_semantics` | always `unknown`: names what could not be modeled and why; recorded only when something was unsupported |
 
 ## Which candidates carry records
 
@@ -54,9 +55,25 @@ never rewritten; what a consumer may act on is the *effective* judgment:
 | `undecided_evidence` | a current Boolean record whose raw judgment is `unknown` | `unknown` |
 | `rejected_semantic_evidence` | no model or subject, an abstract or other model kind, wrong assumptions, a subject scope the proposition does not take (`incompatible_proposition_subject`), a foreign declaration, an invalid witness | `unknown` |
 
-The subject scope each Boolean judgment needs: a `predicate_equivalence` proof
-covers `all_sites` (two or more); its refutation names a `site_pair`; a path
-proposition names one `exact_site` with a path formula.
+The subject each Boolean judgment is admitted over (any other subject is
+`incompatible_proposition_subject`):
+
+| Proposition | Judgment | Subject | Sites | Path premise |
+| --- | --- | --- | --- | --- |
+| `predicate_equivalence` | `proven` | `all_sites` | at least two | not required |
+| `predicate_equivalence` | `refuted` | `site_pair` | exactly two | not required |
+| `path_unsatisfiable` | `proven`, `refuted` | `exact_site` | exactly one | available |
+| `path_implies_condition` | `proven`, `refuted` | `exact_site` | exactly one | available |
+| `path_implies_negation` | `proven`, `refuted` | `exact_site` | exactly one | available |
+
+So a `predicate_equivalence` proof over a pair, its refutation over all sites,
+a path fact over several sites and a path fact without an available premise
+are all rejected.
+
+The model version, model kind and the model's bounds (alias substitution
+depth, formula size, variable domain, evaluation budget) are stated once, in
+the rille manual's semantic design page (`doc/manual/design/semantic.md`,
+"Model version and limits").
 
 ## Interpretation rules
 
