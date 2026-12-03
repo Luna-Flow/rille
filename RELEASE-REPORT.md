@@ -95,46 +95,38 @@ results remain under `evaluation/raw/` as historical evidence.
   examples, and `references/{commands,workflow,evidence,troubleshooting}.md`.
   `SKILL.md` frontmatter is `name: rille` with a 269-character description.
 
-## Proposed publication commands
+## Publication
 
-```bash
-# 1. Module
-moon publish
+Released on 2026-12-03 from `main`:
 
-# 2. Verify the executable
-moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 version
+| Artifact | Coordinate | How |
+| --- | --- | --- |
+| Module | `Luna-Flow/rille@0.0.4` | `publish-package` workflow, run `47039258256`, organisation secret `LUNA_MOONCAKE` |
+| Skill | `Luna-Flow/rille@0.0.4` | `publish-skill` workflow, run `47039904073`, same secret |
+| Tag | `v0.0.4` → `ec895ad6bb55c3d5c84123c029438fcb691907b6` | annotated tag, `rille 0.0.4` |
 
-# 3. Skill
-moonx moonbit-community/skills \
-  --moon-home "${MOON_HOME:-$HOME/.moon}" \
-  publish ./skill --version 0.0.4
+Both artifacts belong to the `Luna-Flow` namespace, so both are published by
+`workflow_dispatch` jobs that write the organisation credential into
+`~/.moon/credentials.json` for the duration of the job. A local `moon publish`
+or `moonx moonbit-community/skills publish` runs as the logged-in account
+(`KCN-judu`): the module upload is rejected with `403 User mismatch`, and the
+skill would be published under the wrong owner. Each job was run with its
+validation input first (`dry_run=true`). Commands and verification steps:
+`RELEASE-CHECKLIST.md`.
 
-# 4. Verify the Skill
-moonx moonbit-community/skills download Luna-Flow/rille@0.0.4 \
-  --extract ./release-verification
-```
+## Resolved and not-run checks
 
-Full order and failure handling: `RELEASE-CHECKLIST.md`. Nothing has been
-published, merged to `main`, or tagged; the publication steps await maintainer
-approval.
-
-## Unresolved blockers and not-run checks
-
-- **`moon publish --dry-run` returns 403.** Packaging and validation succeed
-  (module check, packaged-zip check, extracted-package check), then the server
-  rejects the upload: `Server status: 403 Forbidden, detail: User mismatch: The
-  username in the module config file (Luna-Flow) does not match the
-  authenticated user's username (KCN-judu).` The authenticated Mooncakes account
-  must own the `Luna-Flow` namespace (or the module owner must change) before
-  publishing; this cannot be fixed from the repository.
-- **`moon info` is NOT_RUN.** The command is not on the process-spawn allowlist
-  of this environment; every attempt is refused with
-  `Sandbox policy blocked process spawn` / `@process.run(): Permission denied`.
-  Recorded `NOT_RUN`, not counted as PASS. `moon check` regenerates
-  `pkg.generated.mbti` for every checked package and leaves the tree clean, so
-  the committed interfaces are current.
+- **The local `moon publish --dry-run` 403 no longer blocks the release.** The
+  server answered `403 User mismatch: The username in the module config file
+  (Luna-Flow) does not match the authenticated user's username (KCN-judu)` for
+  the local account. The `publish-package` workflow publishes with
+  `LUNA_MOONCAKE` instead: its dry run ends with `Server status: 202 Accepted`
+  and its publish run with `Server status: 200 OK`.
+- **`moon info` runs in CI.** The `public interface` step of `ci.yml` runs it and
+  ends with `Finished. moon: no work to do`, so no `.mbti` file changed. It stays
+  `NOT_RUN` locally, where the command is not on the process-spawn allowlist and
+  is refused with `Sandbox policy blocked process spawn` /
+  `@process.run(): Permission denied`.
 - **`moon package --dry-run` is NOT_RUN.** The tool answers `dry-run is not
   implemented for package`; `moon package --list` (200 files) and the publish
   dry-run's packaged-zip validation were used instead.
-- The `Luna-Flow` namespace ownership on mooncakes.io could not be verified from
-  here; the 403 above is the concrete evidence that it is still unresolved.
