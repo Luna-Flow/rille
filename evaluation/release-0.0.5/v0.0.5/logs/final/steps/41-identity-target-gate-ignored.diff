@@ -1,0 +1,13 @@
+diff --git a<scratch>/final-src/src/inventory/inventory.mbt b<scratch>/final-mutant-target-gate-ignored/src/inventory/inventory.mbt
+index 388e9fe..5660cf6 100644
+--- a<scratch>/final-src/src/inventory/inventory.mbt
++++ b<scratch>/final-mutant-target-gate-ignored/src/inventory/inventory.mbt
+@@ -223,7 +223,7 @@ pub(all) enum DeclarationTarget {
+ /// Whether the declaration can be an entry: it has a body and its `#cfg`
+ /// does not exclude the target.
+ pub fn Declaration::is_entry(self : Declaration) -> Bool {
+-  self.has_body && !(self.target is Excluded(_))
++  self.has_body
+ }
+ 
+ ///|

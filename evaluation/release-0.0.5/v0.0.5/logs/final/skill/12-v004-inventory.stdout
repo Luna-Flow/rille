@@ -1,0 +1,1463 @@
+{
+  "schema": "rille.inventory/1",
+  "module": "example/procedures",
+  "source": "src",
+  "target": "native",
+  "packages": [
+    {
+      "path": "p10",
+      "status": "complete",
+      "reasons": [],
+      "files": [
+        {
+          "path": "src/p10/p10.mbt",
+          "package": "p10",
+          "target": "known",
+          "selected": true,
+          "readable": true,
+          "digest": "c5de88d6eac0c71ba10338292ae5416aa9bf0254ef9ff4ff7eda4a8599d21847",
+          "declarations": [
+            "p10:src/p10/p10.mbt:9:1 twice_immutable",
+            "p10:src/p10/p10.mbt:29:1 twice_mutable",
+            "p10:src/p10/p10.mbt:50:1 merged"
+          ]
+        },
+        {
+          "path": "src/p10/p10_test.mbt",
+          "package": "p10",
+          "target": "known",
+          "selected": false,
+          "excluded": "test_file",
+          "readable": true,
+          "digest": "1ee20c8149eb822dbeb1b145730a8bfe25e949bfe4b6638a79f75001369bef09",
+          "declarations": []
+        }
+      ]
+    },
+    {
+      "path": "p20",
+      "status": "complete",
+      "reasons": [],
+      "files": [
+        {
+          "path": "src/p20/p20.mbt",
+          "package": "p20",
+          "target": "known",
+          "selected": true,
+          "readable": true,
+          "digest": "e3f783634e6ac4583d90364e75c03d99b42a84d93e638e4f3d0d11c295531e0b",
+          "declarations": [
+            "p20:src/p20/p20.mbt:10:1 find_full",
+            "p20:src/p20/p20.mbt:34:1 find_head",
+            "p20:src/p20/p20.mbt:52:1 count_guarded",
+            "p20:src/p20/p20.mbt:80:1 count_unguarded",
+            "p20:src/p20/p20.mbt:107:1 count_advance_one"
+          ]
+        },
+        {
+          "path": "src/p20/p20_test.mbt",
+          "package": "p20",
+          "target": "known",
+          "selected": false,
+          "excluded": "test_file",
+          "readable": true,
+          "digest": "358f24cbb305e1c7f61e45a7d814c8a1ede507ec5b62fe232b3c9992e21f0971",
+          "declarations": []
+        }
+      ]
+    },
+    {
+      "path": "p30",
+      "status": "complete",
+      "reasons": [],
+      "files": [
+        {
+          "path": "src/p30/p30.mbt",
+          "package": "p30",
+          "target": "known",
+          "selected": true,
+          "readable": true,
+          "digest": "c685d0fd1080e7d1a5f354ba014e26cccdd81cb073841c60eef7ce7679a34d21",
+          "declarations": [
+            "p30:src/p30/p30.mbt:14:1 Sink::new",
+            "p30:src/p30/p30.mbt:19:1 advance",
+            "p30:src/p30/p30.mbt:26:1 store",
+            "p30:src/p30/p30.mbt:32:1 store_until_empty",
+            "p30:src/p30/p30.mbt:47:1 store_skipping_empty",
+            "p30:src/p30/p30.mbt:63:1 store_next",
+            "p30:src/p30/p30.mbt:74:1 store_until_empty_extracted",
+            "p30:src/p30/p30.mbt:87:1 store_skipping_empty_extracted",
+            "p30:src/p30/p30.mbt:100:1 store_next_reordered",
+            "p30:src/p30/p30.mbt:110:1 store_until_empty_reordered",
+            "p30:src/p30/p30.mbt:125:1 store_until_empty_lost_exit"
+          ]
+        },
+        {
+          "path": "src/p30/p30_test.mbt",
+          "package": "p30",
+          "target": "known",
+          "selected": false,
+          "excluded": "test_file",
+          "readable": true,
+          "digest": "3562148776b359e24f17fbfb8ec40ad642c0cc6e336cb5cbe2d98a7eeba62323",
+          "declarations": []
+        }
+      ]
+    },
+    {
+      "path": "p40",
+      "status": "complete",
+      "reasons": [],
+      "files": [
+        {
+          "path": "src/p40/p40.mbt",
+          "package": "p40",
+          "target": "known",
+          "selected": true,
+          "readable": true,
+          "digest": "40f3ff44bcc3e3ed83b49e034d4ec8230ab997fc629ed860b353c3b31e4535c3",
+          "declarations": [
+            "p40:src/p40/p40.mbt:7:1 percent_before",
+            "p40:src/p40/p40.mbt:19:1 byte_before",
+            "p40:src/p40/p40.mbt:31:1 wrap_degrees",
+            "p40:src/p40/p40.mbt:44:1 clamp",
+            "p40:src/p40/p40.mbt:55:1 percent",
+            "p40:src/p40/p40.mbt:60:1 byte",
+            "p40:src/p40/p40.mbt:66:1 clamp_exclusive"
+          ]
+        },
+        {
+          "path": "src/p40/p40_test.mbt",
+          "package": "p40",
+          "target": "known",
+          "selected": false,
+          "excluded": "test_file",
+          "readable": true,
+          "digest": "8a2f712f134436c7fc0c5b97b21479fdca867c16f394963914aa89ccb4787473",
+          "declarations": []
+        }
+      ]
+    },
+    {
+      "path": "p50",
+      "status": "complete",
+      "reasons": [],
+      "files": [
+        {
+          "path": "src/p50/p50.mbt",
+          "package": "p50",
+          "target": "known",
+          "selected": true,
+          "readable": true,
+          "digest": "a3b2bf771fc71365a60b26ea5786908d6527950675801c5aaaa3f06296de01d3",
+          "declarations": [
+            "p50:src/p50/p50.mbt:6:1 test_a",
+            "p50:src/p50/p50.mbt:12:1 test_b",
+            "p50:src/p50/p50.mbt:19:1 nested",
+            "p50:src/p50/p50.mbt:35:1 flattened",
+            "p50:src/p50/p50.mbt:48:1 early_return",
+            "p50:src/p50/p50.mbt:64:1 conjunction"
+          ]
+        },
+        {
+          "path": "src/p50/p50_test.mbt",
+          "package": "p50",
+          "target": "known",
+          "selected": false,
+          "excluded": "test_file",
+          "readable": true,
+          "digest": "7f8dd6d31cdd26be711b3b2aa3873e6e67f337aa1344c4dfa5132454b9fa8a3b",
+          "declarations": []
+        }
+      ]
+    },
+    {
+      "path": "p60",
+      "status": "complete",
+      "reasons": [],
+      "files": [
+        {
+          "path": "src/p60/p60.mbt",
+          "package": "p60",
+          "target": "known",
+          "selected": true,
+          "readable": true,
+          "digest": "9ca1134ad89fc1afa7128281b6a7a52daee39c9e847dcfd6ce4dbb51fac7ee6f",
+          "declarations": [
+            "p60:src/p60/p60.mbt:7:1 two_pass_next",
+            "p60:src/p60/p60.mbt:25:1 fused_next",
+            "p60:src/p60/p60.mbt:41:1 two_pass_same",
+            "p60:src/p60/p60.mbt:58:1 fused_same"
+          ]
+        },
+        {
+          "path": "src/p60/p60_test.mbt",
+          "package": "p60",
+          "target": "known",
+          "selected": false,
+          "excluded": "test_file",
+          "readable": true,
+          "digest": "bbe868832808219016bc98be6a516cfd1e58b018d5af8c7218e2195c92ba83c5",
+          "declarations": []
+        }
+      ]
+    },
+    {
+      "path": "p70",
+      "status": "complete",
+      "reasons": [],
+      "files": [
+        {
+          "path": "src/p70/p70.mbt",
+          "package": "p70",
+          "target": "known",
+          "selected": true,
+          "readable": true,
+          "digest": "c7066ffc28e2e4a2cec33dc1ac1da57f5317ece5e0f583956836e986c54c409e",
+          "declarations": [
+            "p70:src/p70/p70.mbt:7:1 last_index_before_fix",
+            "p70:src/p70/p70.mbt:20:1 last_index"
+          ]
+        },
+        {
+          "path": "src/p70/p70_test.mbt",
+          "package": "p70",
+          "target": "known",
+          "selected": false,
+          "excluded": "test_file",
+          "readable": true,
+          "digest": "09665877fe4e35bcc49ebec97517956a1aa75ac50f30b030cc135d8c09c3f8cc",
+          "declarations": []
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "src/p10/p10.mbt",
+      "package": "p10",
+      "target": "known",
+      "selected": true,
+      "readable": true,
+      "digest": "c5de88d6eac0c71ba10338292ae5416aa9bf0254ef9ff4ff7eda4a8599d21847",
+      "declarations": [
+        "p10:src/p10/p10.mbt:9:1 twice_immutable",
+        "p10:src/p10/p10.mbt:29:1 twice_mutable",
+        "p10:src/p10/p10.mbt:50:1 merged"
+      ]
+    },
+    {
+      "path": "src/p10/p10_test.mbt",
+      "package": "p10",
+      "target": "known",
+      "selected": false,
+      "excluded": "test_file",
+      "readable": true,
+      "digest": "1ee20c8149eb822dbeb1b145730a8bfe25e949bfe4b6638a79f75001369bef09",
+      "declarations": []
+    },
+    {
+      "path": "src/p20/p20.mbt",
+      "package": "p20",
+      "target": "known",
+      "selected": true,
+      "readable": true,
+      "digest": "e3f783634e6ac4583d90364e75c03d99b42a84d93e638e4f3d0d11c295531e0b",
+      "declarations": [
+        "p20:src/p20/p20.mbt:10:1 find_full",
+        "p20:src/p20/p20.mbt:34:1 find_head",
+        "p20:src/p20/p20.mbt:52:1 count_guarded",
+        "p20:src/p20/p20.mbt:80:1 count_unguarded",
+        "p20:src/p20/p20.mbt:107:1 count_advance_one"
+      ]
+    },
+    {
+      "path": "src/p20/p20_test.mbt",
+      "package": "p20",
+      "target": "known",
+      "selected": false,
+      "excluded": "test_file",
+      "readable": true,
+      "digest": "358f24cbb305e1c7f61e45a7d814c8a1ede507ec5b62fe232b3c9992e21f0971",
+      "declarations": []
+    },
+    {
+      "path": "src/p30/p30.mbt",
+      "package": "p30",
+      "target": "known",
+      "selected": true,
+      "readable": true,
+      "digest": "c685d0fd1080e7d1a5f354ba014e26cccdd81cb073841c60eef7ce7679a34d21",
+      "declarations": [
+        "p30:src/p30/p30.mbt:14:1 Sink::new",
+        "p30:src/p30/p30.mbt:19:1 advance",
+        "p30:src/p30/p30.mbt:26:1 store",
+        "p30:src/p30/p30.mbt:32:1 store_until_empty",
+        "p30:src/p30/p30.mbt:47:1 store_skipping_empty",
+        "p30:src/p30/p30.mbt:63:1 store_next",
+        "p30:src/p30/p30.mbt:74:1 store_until_empty_extracted",
+        "p30:src/p30/p30.mbt:87:1 store_skipping_empty_extracted",
+        "p30:src/p30/p30.mbt:100:1 store_next_reordered",
+        "p30:src/p30/p30.mbt:110:1 store_until_empty_reordered",
+        "p30:src/p30/p30.mbt:125:1 store_until_empty_lost_exit"
+      ]
+    },
+    {
+      "path": "src/p30/p30_test.mbt",
+      "package": "p30",
+      "target": "known",
+      "selected": false,
+      "excluded": "test_file",
+      "readable": true,
+      "digest": "3562148776b359e24f17fbfb8ec40ad642c0cc6e336cb5cbe2d98a7eeba62323",
+      "declarations": []
+    },
+    {
+      "path": "src/p40/p40.mbt",
+      "package": "p40",
+      "target": "known",
+      "selected": true,
+      "readable": true,
+      "digest": "40f3ff44bcc3e3ed83b49e034d4ec8230ab997fc629ed860b353c3b31e4535c3",
+      "declarations": [
+        "p40:src/p40/p40.mbt:7:1 percent_before",
+        "p40:src/p40/p40.mbt:19:1 byte_before",
+        "p40:src/p40/p40.mbt:31:1 wrap_degrees",
+        "p40:src/p40/p40.mbt:44:1 clamp",
+        "p40:src/p40/p40.mbt:55:1 percent",
+        "p40:src/p40/p40.mbt:60:1 byte",
+        "p40:src/p40/p40.mbt:66:1 clamp_exclusive"
+      ]
+    },
+    {
+      "path": "src/p40/p40_test.mbt",
+      "package": "p40",
+      "target": "known",
+      "selected": false,
+      "excluded": "test_file",
+      "readable": true,
+      "digest": "8a2f712f134436c7fc0c5b97b21479fdca867c16f394963914aa89ccb4787473",
+      "declarations": []
+    },
+    {
+      "path": "src/p50/p50.mbt",
+      "package": "p50",
+      "target": "known",
+      "selected": true,
+      "readable": true,
+      "digest": "a3b2bf771fc71365a60b26ea5786908d6527950675801c5aaaa3f06296de01d3",
+      "declarations": [
+        "p50:src/p50/p50.mbt:6:1 test_a",
+        "p50:src/p50/p50.mbt:12:1 test_b",
+        "p50:src/p50/p50.mbt:19:1 nested",
+        "p50:src/p50/p50.mbt:35:1 flattened",
+        "p50:src/p50/p50.mbt:48:1 early_return",
+        "p50:src/p50/p50.mbt:64:1 conjunction"
+      ]
+    },
+    {
+      "path": "src/p50/p50_test.mbt",
+      "package": "p50",
+      "target": "known",
+      "selected": false,
+      "excluded": "test_file",
+      "readable": true,
+      "digest": "7f8dd6d31cdd26be711b3b2aa3873e6e67f337aa1344c4dfa5132454b9fa8a3b",
+      "declarations": []
+    },
+    {
+      "path": "src/p60/p60.mbt",
+      "package": "p60",
+      "target": "known",
+      "selected": true,
+      "readable": true,
+      "digest": "9ca1134ad89fc1afa7128281b6a7a52daee39c9e847dcfd6ce4dbb51fac7ee6f",
+      "declarations": [
+        "p60:src/p60/p60.mbt:7:1 two_pass_next",
+        "p60:src/p60/p60.mbt:25:1 fused_next",
+        "p60:src/p60/p60.mbt:41:1 two_pass_same",
+        "p60:src/p60/p60.mbt:58:1 fused_same"
+      ]
+    },
+    {
+      "path": "src/p60/p60_test.mbt",
+      "package": "p60",
+      "target": "known",
+      "selected": false,
+      "excluded": "test_file",
+      "readable": true,
+      "digest": "bbe868832808219016bc98be6a516cfd1e58b018d5af8c7218e2195c92ba83c5",
+      "declarations": []
+    },
+    {
+      "path": "src/p70/p70.mbt",
+      "package": "p70",
+      "target": "known",
+      "selected": true,
+      "readable": true,
+      "digest": "c7066ffc28e2e4a2cec33dc1ac1da57f5317ece5e0f583956836e986c54c409e",
+      "declarations": [
+        "p70:src/p70/p70.mbt:7:1 last_index_before_fix",
+        "p70:src/p70/p70.mbt:20:1 last_index"
+      ]
+    },
+    {
+      "path": "src/p70/p70_test.mbt",
+      "package": "p70",
+      "target": "known",
+      "selected": false,
+      "excluded": "test_file",
+      "readable": true,
+      "digest": "09665877fe4e35bcc49ebec97517956a1aa75ac50f30b030cc135d8c09c3f8cc",
+      "declarations": []
+    }
+  ],
+  "declarations": [
+    {
+      "id": {
+        "package": "p10",
+        "file": "src/p10/p10.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "merged",
+        "start": [
+          50,
+          1
+        ]
+      },
+      "display": "merged",
+      "reference": "p10:src/p10/p10.mbt:50:1 merged",
+      "span": {
+        "file": "src/p10/p10.mbt",
+        "start": [
+          50,
+          1
+        ],
+        "end": [
+          59,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p10",
+        "file": "src/p10/p10.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "twice_mutable",
+        "start": [
+          29,
+          1
+        ]
+      },
+      "display": "twice_mutable",
+      "reference": "p10:src/p10/p10.mbt:29:1 twice_mutable",
+      "span": {
+        "file": "src/p10/p10.mbt",
+        "start": [
+          29,
+          1
+        ],
+        "end": [
+          46,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p10",
+        "file": "src/p10/p10.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "twice_immutable",
+        "start": [
+          9,
+          1
+        ]
+      },
+      "display": "twice_immutable",
+      "reference": "p10:src/p10/p10.mbt:9:1 twice_immutable",
+      "span": {
+        "file": "src/p10/p10.mbt",
+        "start": [
+          9,
+          1
+        ],
+        "end": [
+          24,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p20",
+        "file": "src/p20/p20.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "find_full",
+        "start": [
+          10,
+          1
+        ]
+      },
+      "display": "find_full",
+      "reference": "p20:src/p20/p20.mbt:10:1 find_full",
+      "span": {
+        "file": "src/p20/p20.mbt",
+        "start": [
+          10,
+          1
+        ],
+        "end": [
+          28,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p20",
+        "file": "src/p20/p20.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "find_head",
+        "start": [
+          34,
+          1
+        ]
+      },
+      "display": "find_head",
+      "reference": "p20:src/p20/p20.mbt:34:1 find_head",
+      "span": {
+        "file": "src/p20/p20.mbt",
+        "start": [
+          34,
+          1
+        ],
+        "end": [
+          47,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p20",
+        "file": "src/p20/p20.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "count_guarded",
+        "start": [
+          52,
+          1
+        ]
+      },
+      "display": "count_guarded",
+      "reference": "p20:src/p20/p20.mbt:52:1 count_guarded",
+      "span": {
+        "file": "src/p20/p20.mbt",
+        "start": [
+          52,
+          1
+        ],
+        "end": [
+          76,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p20",
+        "file": "src/p20/p20.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "count_unguarded",
+        "start": [
+          80,
+          1
+        ]
+      },
+      "display": "count_unguarded",
+      "reference": "p20:src/p20/p20.mbt:80:1 count_unguarded",
+      "span": {
+        "file": "src/p20/p20.mbt",
+        "start": [
+          80,
+          1
+        ],
+        "end": [
+          102,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p20",
+        "file": "src/p20/p20.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "count_advance_one",
+        "start": [
+          107,
+          1
+        ]
+      },
+      "display": "count_advance_one",
+      "reference": "p20:src/p20/p20.mbt:107:1 count_advance_one",
+      "span": {
+        "file": "src/p20/p20.mbt",
+        "start": [
+          107,
+          1
+        ],
+        "end": [
+          127,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p30",
+        "file": "src/p30/p30.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "store",
+        "start": [
+          26,
+          1
+        ]
+      },
+      "display": "store",
+      "reference": "p30:src/p30/p30.mbt:26:1 store",
+      "span": {
+        "file": "src/p30/p30.mbt",
+        "start": [
+          26,
+          1
+        ],
+        "end": [
+          28,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p30",
+        "file": "src/p30/p30.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "advance",
+        "start": [
+          19,
+          1
+        ]
+      },
+      "display": "advance",
+      "reference": "p30:src/p30/p30.mbt:19:1 advance",
+      "span": {
+        "file": "src/p30/p30.mbt",
+        "start": [
+          19,
+          1
+        ],
+        "end": [
+          23,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p30",
+        "file": "src/p30/p30.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "store_next",
+        "start": [
+          63,
+          1
+        ]
+      },
+      "display": "store_next",
+      "reference": "p30:src/p30/p30.mbt:63:1 store_next",
+      "span": {
+        "file": "src/p30/p30.mbt",
+        "start": [
+          63,
+          1
+        ],
+        "end": [
+          70,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p30",
+        "file": "src/p30/p30.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "store_until_empty",
+        "start": [
+          32,
+          1
+        ]
+      },
+      "display": "store_until_empty",
+      "reference": "p30:src/p30/p30.mbt:32:1 store_until_empty",
+      "span": {
+        "file": "src/p30/p30.mbt",
+        "start": [
+          32,
+          1
+        ],
+        "end": [
+          43,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p30",
+        "file": "src/p30/p30.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "store_next_reordered",
+        "start": [
+          100,
+          1
+        ]
+      },
+      "display": "store_next_reordered",
+      "reference": "p30:src/p30/p30.mbt:100:1 store_next_reordered",
+      "span": {
+        "file": "src/p30/p30.mbt",
+        "start": [
+          100,
+          1
+        ],
+        "end": [
+          107,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p30",
+        "file": "src/p30/p30.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "store_skipping_empty",
+        "start": [
+          47,
+          1
+        ]
+      },
+      "display": "store_skipping_empty",
+      "reference": "p30:src/p30/p30.mbt:47:1 store_skipping_empty",
+      "span": {
+        "file": "src/p30/p30.mbt",
+        "start": [
+          47,
+          1
+        ],
+        "end": [
+          58,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p30",
+        "file": "src/p30/p30.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "store_until_empty_extracted",
+        "start": [
+          74,
+          1
+        ]
+      },
+      "display": "store_until_empty_extracted",
+      "reference": "p30:src/p30/p30.mbt:74:1 store_until_empty_extracted",
+      "span": {
+        "file": "src/p30/p30.mbt",
+        "start": [
+          74,
+          1
+        ],
+        "end": [
+          83,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p30",
+        "file": "src/p30/p30.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "store_until_empty_lost_exit",
+        "start": [
+          125,
+          1
+        ]
+      },
+      "display": "store_until_empty_lost_exit",
+      "reference": "p30:src/p30/p30.mbt:125:1 store_until_empty_lost_exit",
+      "span": {
+        "file": "src/p30/p30.mbt",
+        "start": [
+          125,
+          1
+        ],
+        "end": [
+          133,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p30",
+        "file": "src/p30/p30.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "store_until_empty_reordered",
+        "start": [
+          110,
+          1
+        ]
+      },
+      "display": "store_until_empty_reordered",
+      "reference": "p30:src/p30/p30.mbt:110:1 store_until_empty_reordered",
+      "span": {
+        "file": "src/p30/p30.mbt",
+        "start": [
+          110,
+          1
+        ],
+        "end": [
+          119,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p30",
+        "file": "src/p30/p30.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "store_skipping_empty_extracted",
+        "start": [
+          87,
+          1
+        ]
+      },
+      "display": "store_skipping_empty_extracted",
+      "reference": "p30:src/p30/p30.mbt:87:1 store_skipping_empty_extracted",
+      "span": {
+        "file": "src/p30/p30.mbt",
+        "start": [
+          87,
+          1
+        ],
+        "end": [
+          95,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p30",
+        "file": "src/p30/p30.mbt",
+        "kind": "method",
+        "owner": "Sink",
+        "name": "new",
+        "start": [
+          14,
+          1
+        ]
+      },
+      "display": "Sink::new",
+      "reference": "p30:src/p30/p30.mbt:14:1 Sink::new",
+      "span": {
+        "file": "src/p30/p30.mbt",
+        "start": [
+          14,
+          1
+        ],
+        "end": [
+          16,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p40",
+        "file": "src/p40/p40.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "byte",
+        "start": [
+          60,
+          1
+        ]
+      },
+      "display": "byte",
+      "reference": "p40:src/p40/p40.mbt:60:1 byte",
+      "span": {
+        "file": "src/p40/p40.mbt",
+        "start": [
+          60,
+          1
+        ],
+        "end": [
+          62,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p40",
+        "file": "src/p40/p40.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "clamp",
+        "start": [
+          44,
+          1
+        ]
+      },
+      "display": "clamp",
+      "reference": "p40:src/p40/p40.mbt:44:1 clamp",
+      "span": {
+        "file": "src/p40/p40.mbt",
+        "start": [
+          44,
+          1
+        ],
+        "end": [
+          52,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p40",
+        "file": "src/p40/p40.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "percent",
+        "start": [
+          55,
+          1
+        ]
+      },
+      "display": "percent",
+      "reference": "p40:src/p40/p40.mbt:55:1 percent",
+      "span": {
+        "file": "src/p40/p40.mbt",
+        "start": [
+          55,
+          1
+        ],
+        "end": [
+          57,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p40",
+        "file": "src/p40/p40.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "byte_before",
+        "start": [
+          19,
+          1
+        ]
+      },
+      "display": "byte_before",
+      "reference": "p40:src/p40/p40.mbt:19:1 byte_before",
+      "span": {
+        "file": "src/p40/p40.mbt",
+        "start": [
+          19,
+          1
+        ],
+        "end": [
+          27,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p40",
+        "file": "src/p40/p40.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "wrap_degrees",
+        "start": [
+          31,
+          1
+        ]
+      },
+      "display": "wrap_degrees",
+      "reference": "p40:src/p40/p40.mbt:31:1 wrap_degrees",
+      "span": {
+        "file": "src/p40/p40.mbt",
+        "start": [
+          31,
+          1
+        ],
+        "end": [
+          38,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p40",
+        "file": "src/p40/p40.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "percent_before",
+        "start": [
+          7,
+          1
+        ]
+      },
+      "display": "percent_before",
+      "reference": "p40:src/p40/p40.mbt:7:1 percent_before",
+      "span": {
+        "file": "src/p40/p40.mbt",
+        "start": [
+          7,
+          1
+        ],
+        "end": [
+          15,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p40",
+        "file": "src/p40/p40.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "clamp_exclusive",
+        "start": [
+          66,
+          1
+        ]
+      },
+      "display": "clamp_exclusive",
+      "reference": "p40:src/p40/p40.mbt:66:1 clamp_exclusive",
+      "span": {
+        "file": "src/p40/p40.mbt",
+        "start": [
+          66,
+          1
+        ],
+        "end": [
+          74,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p50",
+        "file": "src/p50/p50.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "nested",
+        "start": [
+          19,
+          1
+        ]
+      },
+      "display": "nested",
+      "reference": "p50:src/p50/p50.mbt:19:1 nested",
+      "span": {
+        "file": "src/p50/p50.mbt",
+        "start": [
+          19,
+          1
+        ],
+        "end": [
+          30,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p50",
+        "file": "src/p50/p50.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "test_a",
+        "start": [
+          6,
+          1
+        ]
+      },
+      "display": "test_a",
+      "reference": "p50:src/p50/p50.mbt:6:1 test_a",
+      "span": {
+        "file": "src/p50/p50.mbt",
+        "start": [
+          6,
+          1
+        ],
+        "end": [
+          9,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p50",
+        "file": "src/p50/p50.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "test_b",
+        "start": [
+          12,
+          1
+        ]
+      },
+      "display": "test_b",
+      "reference": "p50:src/p50/p50.mbt:12:1 test_b",
+      "span": {
+        "file": "src/p50/p50.mbt",
+        "start": [
+          12,
+          1
+        ],
+        "end": [
+          15,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p50",
+        "file": "src/p50/p50.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "flattened",
+        "start": [
+          35,
+          1
+        ]
+      },
+      "display": "flattened",
+      "reference": "p50:src/p50/p50.mbt:35:1 flattened",
+      "span": {
+        "file": "src/p50/p50.mbt",
+        "start": [
+          35,
+          1
+        ],
+        "end": [
+          44,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p50",
+        "file": "src/p50/p50.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "conjunction",
+        "start": [
+          64,
+          1
+        ]
+      },
+      "display": "conjunction",
+      "reference": "p50:src/p50/p50.mbt:64:1 conjunction",
+      "span": {
+        "file": "src/p50/p50.mbt",
+        "start": [
+          64,
+          1
+        ],
+        "end": [
+          73,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p50",
+        "file": "src/p50/p50.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "early_return",
+        "start": [
+          48,
+          1
+        ]
+      },
+      "display": "early_return",
+      "reference": "p50:src/p50/p50.mbt:48:1 early_return",
+      "span": {
+        "file": "src/p50/p50.mbt",
+        "start": [
+          48,
+          1
+        ],
+        "end": [
+          59,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p60",
+        "file": "src/p60/p60.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "fused_next",
+        "start": [
+          25,
+          1
+        ]
+      },
+      "display": "fused_next",
+      "reference": "p60:src/p60/p60.mbt:25:1 fused_next",
+      "span": {
+        "file": "src/p60/p60.mbt",
+        "start": [
+          25,
+          1
+        ],
+        "end": [
+          36,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p60",
+        "file": "src/p60/p60.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "fused_same",
+        "start": [
+          58,
+          1
+        ]
+      },
+      "display": "fused_same",
+      "reference": "p60:src/p60/p60.mbt:58:1 fused_same",
+      "span": {
+        "file": "src/p60/p60.mbt",
+        "start": [
+          58,
+          1
+        ],
+        "end": [
+          69,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p60",
+        "file": "src/p60/p60.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "two_pass_next",
+        "start": [
+          7,
+          1
+        ]
+      },
+      "display": "two_pass_next",
+      "reference": "p60:src/p60/p60.mbt:7:1 two_pass_next",
+      "span": {
+        "file": "src/p60/p60.mbt",
+        "start": [
+          7,
+          1
+        ],
+        "end": [
+          20,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p60",
+        "file": "src/p60/p60.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "two_pass_same",
+        "start": [
+          41,
+          1
+        ]
+      },
+      "display": "two_pass_same",
+      "reference": "p60:src/p60/p60.mbt:41:1 two_pass_same",
+      "span": {
+        "file": "src/p60/p60.mbt",
+        "start": [
+          41,
+          1
+        ],
+        "end": [
+          54,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p70",
+        "file": "src/p70/p70.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "last_index",
+        "start": [
+          20,
+          1
+        ]
+      },
+      "display": "last_index",
+      "reference": "p70:src/p70/p70.mbt:20:1 last_index",
+      "span": {
+        "file": "src/p70/p70.mbt",
+        "start": [
+          20,
+          1
+        ],
+        "end": [
+          29,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "p70",
+        "file": "src/p70/p70.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "last_index_before_fix",
+        "start": [
+          7,
+          1
+        ]
+      },
+      "display": "last_index_before_fix",
+      "reference": "p70:src/p70/p70.mbt:7:1 last_index_before_fix",
+      "span": {
+        "file": "src/p70/p70.mbt",
+        "start": [
+          7,
+          1
+        ],
+        "end": [
+          16,
+          2
+        ]
+      },
+      "has_body": true
+    }
+  ],
+  "diagnostics": [],
+  "accounting": {
+    "discovered": 14,
+    "selected": 7,
+    "excluded": 7,
+    "requested": 7,
+    "complete": 7,
+    "partial": 0,
+    "failed": 0,
+    "not_run": 0
+  },
+  "accounting_violations": [],
+  "producer": {
+    "name": "rille",
+    "version": "0.0.4",
+    "commit": null,
+    "commit_unknown": "not embedded: built from a source checkout",
+    "module_commit": null,
+    "module_commit_unknown": "no git checkout at or above <scratch>/sop/mod"
+  }
+}

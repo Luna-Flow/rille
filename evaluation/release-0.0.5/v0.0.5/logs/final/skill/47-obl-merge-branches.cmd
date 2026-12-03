@@ -1,0 +1,1 @@
+$ moonrun --policy <scratch>/sop/policy/query.json <repo>/_build/wasm/release/build/cmd/rille/rille.wasm obligations --db <scratch>/sop/db --id cand-468cf4b0ba6ceed28f21d9a02900ee09d83a9cd49d084c33be0b39d57c52d5db --kind merge_branches --max-output-bytes 48000

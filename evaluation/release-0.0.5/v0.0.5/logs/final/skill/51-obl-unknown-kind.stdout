@@ -1,0 +1,1 @@
+rille: obligations: unknown --kind abstraction_design; expected remove_repeated_condition, hoist_condition, merge_branches, extract_function, fuse_loops, cache_value, remove_unreachable_branch

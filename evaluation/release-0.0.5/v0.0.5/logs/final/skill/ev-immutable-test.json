@@ -1,0 +1,7 @@
+{"claim_id":"claim-immutable-merge","evidence_id":"ev-immutable-exhaustive",
+ "method":"differential_test","relation":"supports",
+ "statement":"on all four valuations twice_immutable and merged return the hand-written result and trace",
+ "artifact_refs":[{"path":"artifacts/p10-test-native.txt","sha256":"29736c09aabe626657aabd7c61b828f86a957e1ca35ff1974f9d07745a7b7217"}],
+ "analyzer_evidence_ids":[],"source_refs":[],
+ "limitations":["native target in this record; the same test passed on wasm-gc, js and wasm in the fixture logs"],
+ "counterexample":null}

@@ -4,7 +4,10 @@ What the working tree promises, measured on the checked-in workloads so the
 release has numbers instead of adjectives. The v0.0.4 baseline next door
 (`../baseline/`) is the other half of the comparison. These numbers were
 refreshed on the final tree; the raw logs of that run are in
-[`logs/gate/`](logs/gate/SUMMARY).
+[`logs/gate/`](logs/gate/SUMMARY). The last gate, run after the final
+review fixes, repeats that run and the procedure run and adds the identity
+and documentation controls: [`logs/final/`](logs/final/README.md). Its
+harness output is identical to `measurements.json`.
 
 Reproduce the measurements with:
 

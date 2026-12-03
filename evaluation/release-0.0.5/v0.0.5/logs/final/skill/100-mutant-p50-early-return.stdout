@@ -1,0 +1,4 @@
+[example/procedures] test p50/p50_test.mbt:23 ("the flattening keeps every path, short circuit and the tail") failed: src/p50/p50_test.mbt:27:5-27:51@example/procedures FAILED: `["a", "Z"] != ["a", "Z", "tail"]`
+diff:
+["a", "Z", +"tail"]
+Total tests: 21, passed: 20, failed: 1.

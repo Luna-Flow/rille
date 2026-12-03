@@ -1,0 +1,28 @@
+PASS no mode is refused
+PASS no class is refused
+PASS an unknown class is refused
+PASS a relative executable is refused
+PASS native help
+PASS wasm help
+PASS a relative wasm path is refused
+PASS a missing policy file is refused
+PASS readonly inventory of a spaced, non-ASCII module path
+PASS artifact scan into a spaced, non-ASCII dataset path
+PASS query validate
+PASS query cannot scan (no module read, no write)
+PASS the denied scan wrote nothing
+PASS readonly cannot initialize a ledger
+PASS the denied ledger init wrote nothing
+PASS query findings
+PASS a candidate id was read
+PASS ledger init
+PASS ledger annotate with metacharacters
+PASS the note was not executed
+PASS the note is stored literally
+PASS ledger validate
+PASS ledger cannot read the module
+PASS ledger-module validates source bounds
+PASS validation left the ledger unchanged
+PASS queries and the ledger left the dataset unchanged
+PASS native query validate on the spaced path
+all checks passed

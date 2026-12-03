@@ -4,7 +4,9 @@ This branch carries the unreleased v0.0.5 work on top of the published 0.0.4.
 `moon.mod` still says `0.0.4`; nothing here is published, tagged or merged.
 Every statement below is checked on the checked-in fixtures; the raw logs of
 the final run are in
-[`evaluation/release-0.0.5/v0.0.5/logs/gate/`](../../../evaluation/release-0.0.5/v0.0.5/logs/gate/SUMMARY)
+[`evaluation/release-0.0.5/v0.0.5/logs/final/`](../../../evaluation/release-0.0.5/v0.0.5/logs/final/README.md)
+(the closure of the last review findings is in
+[`final-closure-report.md`](final-closure-report.md))
 and the measurements in
 [`evaluation/release-0.0.5/v0.0.5/`](../../../evaluation/release-0.0.5/v0.0.5/README.md).
 
@@ -14,9 +16,9 @@ and the measurements in
 | --- | --- |
 | `moon fmt` | no source file changed |
 | `moon check --target all` | exit 0 |
-| `moon test --target native`, `wasm-gc`, `js`, `wasm` | 458/458 on each, no target substituted |
+| `moon test --target native`, `wasm-gc`, `js`, `wasm` | 473/473 on each, no target substituted |
 | `moon info` | exit 0, no `.mbti` change |
-| release build (`native`) | exit 0 |
+| release builds (`native`, `wasm`) | exit 0 |
 | `transformation_correctness` over every plan of four fixtures (all seven kinds) | `unknown` in all 50 plans, none certifies a transformation, none reaches `obligations_met`; 48 kind/rule pairs refused |
 | a dataset written by the released 0.0.4 binary | validates (`ok: true`); `findings`, `coverage` and the compact shortlist with evidence read it |
 | legacy `graph` (json, text) and `audit` | byte-identical to 0.0.4 on the compared entries |
@@ -25,14 +27,21 @@ and the measurements in
 
 The pinned `moonbitlang/core@889712cf` workload (tree `7ac46564…`, package
 `builtin`, target `native`) was run later, from a local checkout of that
-commit exported with `git archive`: 1,320 selected entries, 1,234 complete,
-86 failed, `complete_claim: partial`, `validate` ok
-(`evaluation/release-0.0.5/v0.0.5/logs/skill/`, steps 110–114).
+commit exported with `git archive`. Before exact declaration identity: 1,320
+selected entries, 1,234 complete, 86 failed, `complete_claim: partial`
+(`evaluation/release-0.0.5/v0.0.5/logs/skill/`, steps 110–114). Now: 1,274
+selected, all complete, `complete_claim: complete_known_scope`, `validate`
+ok; the 46 entries fewer are declarations whose `#cfg` excludes `native`,
+each recorded as a `target_excluded_declaration` diagnostic
+(`evaluation/release-0.0.5/v0.0.5/logs/core-recovery/`, and `logs/final/`
+steps 110–114).
 
 Not run: the external agent benchmark, `moonx` on the registry package
 (v0.0.5 is not published; the same policy files were exercised through
-`moonrun --policy` on the local build), and the manual site build (an external
-tool).
+`moonrun --policy` on the local build, and the smoke test for the published
+package is prepared), and the full manual site build (it fails on this
+workspace for a reason recorded in the closure report; the manual's catalog
+check passes).
 
 ## What changed since 0.0.4
 
@@ -226,7 +235,8 @@ oversized offset to a valid position.
 ```bash
 moon fmt
 moon check --target all
-moon test --target wasm-gc   # and native, js, wasm: 458/458 each
+moon test --target wasm-gc   # and native, js, wasm: 473/473 each
+moon run scripts/doccheck/check.mbtx                            # documentation facts
 moon run evaluation/release-0.0.5/v0.0.5/run_validation.mbtx   # measurements.json
 moon run evaluation/release-0.0.5/baseline/run_baseline.mbtx   # 0.0.4 baseline
 ```

@@ -1,0 +1,13 @@
+[Luna-Flow/rille] test scan/exact_root_wbtest.mbt:232 ("target-specific declarations: only the one built for the target") failed
+expect test failed at <scratch>/final-mutant-target-gate-ignored/src/scan/exact_root_wbtest.mbt:255:3-258:4
+Diff: (- expected, + actual)
+----
+-fn h src/p/a.mbt:5 complete root 5 same-span
+\ No newline at end of file
++fn h src/p/a.mbt:1 complete root 1 same-span
++fn h src/p/a.mbt:5 complete root 5 same-span
++fn h src/p/a.mbt:10 complete root 10 same-span
+\ No newline at end of file
+----
+
+Total tests: 473, passed: 472, failed: 1.
