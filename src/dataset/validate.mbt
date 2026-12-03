@@ -719,6 +719,7 @@ pub fn validate_full(
       }
     }
   }
+  let entry_declarations : Array[@inventory.DeclarationId] = []
   for entry in view.entries() {
     let map = as_object(entry, "an entry record", errors)
     let entry_object = as_object(
@@ -774,9 +775,111 @@ pub fn validate_full(
       }
     }
     entry_records[id] = { declaration, depth, graph_path, }
+    entry_declarations.push(declaration)
+    // Per-stage coverage is optional (older datasets have none); when present
+    // it names each known stage once with a known status and string reasons.
+    match map.get("stages") {
+      None => ()
+      Some(Json::Object(stages)) =>
+        for name, stage in stages {
+          if !["structural", "resolution", "semantic"].contains(name) {
+            errors.push(
+              "entry `" + id + "` has an unknown stage `" + name + "`",
+            )
+          }
+          let fields = as_object(stage, "an entry stage", errors)
+          match fields.get("status") {
+            Some(Json::String(text)) =>
+              if !["complete", "partial", "failed", "not_run", "not_requested"].contains(
+                  text,
+                ) {
+                errors.push(
+                  "entry `" +
+                  id +
+                  "` stage `" +
+                  name +
+                  "` has an unknown status",
+                )
+              }
+            _ =>
+              errors.push(
+                "entry `" + id + "` stage `" + name + "` has no status",
+              )
+          }
+          match fields.get("reasons") {
+            Some(Json::Array(reasons)) =>
+              if !reasons.iter().all(r => r is Json::String(_)) {
+                errors.push(
+                  "entry `" +
+                  id +
+                  "` stage `" +
+                  name +
+                  "` has a non-string reason",
+                )
+              }
+            _ =>
+              errors.push(
+                "entry `" + id + "` stage `" + name + "` has no reasons",
+              )
+          }
+        }
+      Some(_) => errors.push("entry `" + id + "` has malformed stages")
+    }
+  }
+  // The selection is recorded independently of the entries: every selected
+  // declaration has exactly one entry record, and no record is unselected.
+  let selected_count : Map[@inventory.DeclarationId, Int32] = Map([])
+  for declaration in stored.configuration.scope_declarations() {
+    selected_count[declaration] = selected_count.get(declaration).unwrap_or(0) +
+      1
+  }
+  let record_count : Map[@inventory.DeclarationId, Int32] = Map([])
+  for declaration in entry_declarations {
+    record_count[declaration] = record_count.get(declaration).unwrap_or(0) + 1
+  }
+  for declaration, count in selected_count {
+    if count > 1 {
+      errors.push("the selection names `" + declaration.canonical() + "` twice")
+    }
+    match record_count.get(declaration) {
+      Some(1) => ()
+      Some(_) =>
+        errors.push(
+          "the selected declaration `" +
+          declaration.canonical() +
+          "` has more than one entry record",
+        )
+      None =>
+        errors.push(
+          "the selected declaration `" +
+          declaration.canonical() +
+          "` has no entry record",
+        )
+    }
+  }
+  for declaration, _ in record_count {
+    if !selected_count.contains(declaration) {
+      errors.push(
+        "the entry record for `" +
+        declaration.canonical() +
+        "` is not in the selection",
+      )
+    }
   }
   let evidence_counts : Map[String, Int32] = Map([])
   let graph_records : Map[String, ValidatedGraph] = Map([])
+  let candidate_json : Map[String, Json] = Map([])
+  for candidate in view.candidates() {
+    match field(candidate, "id") {
+      Some(Json::String(id)) => candidate_json[id] = candidate
+      _ => ()
+    }
+  }
+  let subject_snapshot = match field(at(view.manifest(), "snapshot"), "id") {
+    Some(Json::String(text)) => text
+    _ => ""
+  }
+  let subject_target = manifest_target(view.manifest())
   for item in stored.refs {
     if item.kind == "evidence" {
       let text = files.get(item.path).unwrap_or("")
@@ -819,6 +922,23 @@ pub fn validate_full(
         }
         evidence_counts[judgment] = evidence_counts.get(judgment).unwrap_or(0) +
           1
+        // A typed subject, when present, must decode completely and name
+        // only this candidate's exact sites in this snapshot and target.
+        match candidate_json.get(candidate) {
+          Some(owner_json) =>
+            match
+              decode_evidence_subject(
+                record,
+                owner_json,
+                source_snapshot=subject_snapshot,
+                target=subject_target,
+                what=item.path,
+              ) {
+              Ok(_) => ()
+              Err(message) => errors.push(message)
+            }
+          None => ()
+        }
       }
     }
     if item.kind == "graph" {

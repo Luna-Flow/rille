@@ -428,8 +428,12 @@ pub fn DatasetView::profile(self : DatasetView) -> String {
 /// different model versions is not interchangeable, so a consumer that reads
 /// semantic judgments has to know which model produced them.
 pub fn DatasetView::semantic_model_version(self : DatasetView) -> String {
+  // The manifest writes it as `analysis_configuration.semantic_model.version`.
   match
-    field(at(self.manifest, "analysis_configuration"), "semantic_model_version") {
+    field(
+      at(at(self.manifest, "analysis_configuration"), "semantic_model"),
+      "version",
+    ) {
     Some(Json::String(text)) => text
     _ => ""
   }

@@ -143,6 +143,7 @@ fn entry_record(
   entry : @scan.ScannedEntry,
   source_id : String,
   config_id : String,
+  stages : Array[@inventory.CoverageRecord],
 ) -> EntryRecord {
   let id = entry_ref(entry.id())
   let graph_ref = match entry.graph() {
@@ -156,6 +157,7 @@ fn entry_record(
     reasons: entry.reasons().collect(),
     graph: entry.graph(),
     graph_ref,
+    stages,
   }
 }
 
@@ -310,8 +312,18 @@ pub fn Dataset::build(scan : @scan.ScanResult) -> Dataset {
   let config_id = configuration.id()
   let key = analysis_key(source_id, config_id)
   let entries : Array[EntryRecord] = []
+  let stages_of : Map[String, Array[@inventory.CoverageRecord]] = Map([])
+  for record in scan.coverage() {
+    if record.scope_kind == "entry" {
+      match stages_of.get(record.scope_id) {
+        Some(list) => list.push(record)
+        None => stages_of[record.scope_id] = [record]
+      }
+    }
+  }
   for entry in scan.entries() {
-    entries.push(entry_record(entry, source_id, config_id))
+    let stages = stages_of.get(entry.id().text()).unwrap_or([])
+    entries.push(entry_record(entry, source_id, config_id, stages))
   }
   let candidates : Array[Candidate] = []
   let by_id : Map[CandidateId, Int32] = Map([])

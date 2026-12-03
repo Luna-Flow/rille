@@ -19,13 +19,21 @@ pub fn check_inspect_response_budget(@json.Json, Int32?, String?) -> @json.Json 
 
 pub fn configuration_of_json(@json.Json, Array[String]) -> AnalysisConfiguration
 
+pub let coverage_entry_statuses : Array[String]
+
 pub fn dataset_revision(String, Array[ArtifactRef]) -> String
 
+pub fn decode_evidence_subject(@json.Json, @json.Json, source_snapshot~ : String, target~ : String, what~ : String) -> Result[EvidenceSubject?, String]
+
 pub fn entry_identity_encoding(EntryRef) -> String
+
+pub let evidence_subject_schema : String
 
 pub fn is_normalized_path(String) -> Bool
 
 pub fn jsonl_record_count(String) -> Int32
+
+pub fn model_program_inputs(String) -> (String, String, String, String)?
 
 pub fn parse_json(String) -> @json.Json raise DatasetError
 
@@ -36,6 +44,8 @@ pub fn report(Array[String]) -> @json.Json
 pub fn sorted_refs(Array[ArtifactRef]) -> Array[ArtifactRef]
 
 pub fn stored_manifest(@json.Json, Array[String]) -> StoredManifest?
+
+pub fn subject_site_key(SiteRef) -> String
 
 pub fn utf8_length(String) -> Int32
 
@@ -152,14 +162,24 @@ pub struct CandidateEvidence {
   verification_method : String
   detail : String
   model_id : String?
+  subject : EvidenceSubject?
+  model_kind : String?
+  model_assumptions : Array[String]
+  assumptions : Array[String]
+  counterexample : Array[(String, Bool)]
 }
+pub fn CandidateEvidence::assumptions(Self) -> Array[String]
+pub fn CandidateEvidence::counterexample(Self) -> Array[(String, Bool)]
 pub fn CandidateEvidence::detail(Self) -> String
 pub fn CandidateEvidence::id(Self) -> String
 pub fn CandidateEvidence::judgment(Self) -> String
+pub fn CandidateEvidence::model_assumptions(Self) -> Array[String]
 pub fn CandidateEvidence::model_id(Self) -> String?
+pub fn CandidateEvidence::model_kind(Self) -> String?
 pub fn CandidateEvidence::necessary(Self) -> Bool
-pub fn CandidateEvidence::new(id~ : String, proposition~ : String, judgment~ : String, necessary~ : Bool, verification_method~ : String, detail~ : String, model_id~ : String?) -> Self
+pub fn CandidateEvidence::new(id~ : String, proposition~ : String, judgment~ : String, necessary~ : Bool, verification_method~ : String, detail~ : String, model_id~ : String?, subject? : EvidenceSubject?, model_kind? : String?, model_assumptions? : Array[String], assumptions? : Array[String], counterexample? : Array[(String, Bool)]) -> Self
 pub fn CandidateEvidence::proposition(Self) -> String
+pub fn CandidateEvidence::subject(Self) -> EvidenceSubject?
 pub fn CandidateEvidence::verification_method(Self) -> String
 
 #derive(Eq, Hash, @debug.Debug)
@@ -234,9 +254,12 @@ pub struct DatasetView {
 pub fn DatasetView::candidate(Self, id~ : String) -> @json.Json raise DatasetError
 pub fn DatasetView::candidate_evidence(Self, id~ : String, io~ : QueryIo) -> Array[CandidateEvidence] raise DatasetError
 pub fn DatasetView::candidates(Self) -> Array[@json.Json]
+pub fn DatasetView::coverage_page(Self, status~ : String?, limit~ : Int32, cursor~ : String?, max_output_bytes~ : Int32?) -> @json.Json raise DatasetError
+pub fn DatasetView::coverage_summary(Self) -> @json.Json raise DatasetError
 pub fn DatasetView::dataset_id(Self) -> String raise DatasetError
 pub fn DatasetView::diagnostics(Self) -> Array[@json.Json]
 pub fn DatasetView::entries(Self) -> Array[@json.Json]
+pub fn DatasetView::evidence_set(Self, id~ : String, io~ : QueryIo) -> EvidenceSet raise DatasetError
 pub fn DatasetView::finding_groups(Self, filter~ : FindingFilter, max_output_bytes~ : Int32?) -> @json.Json raise DatasetError
 pub fn DatasetView::findings(Self, filter~ : FindingFilter, limit~ : Int32, cursor~ : String?, max_output_bytes~ : Int32?) -> @json.Json raise DatasetError
 pub fn DatasetView::findings_compact(Self, filter~ : FindingFilter, limit~ : Int32, cursor~ : String?, max_output_bytes~ : Int32?, with_evidence~ : Bool, io~ : QueryIo) -> @json.Json raise DatasetError
@@ -267,12 +290,14 @@ pub struct EntryRecord {
   reasons : Array[String]
   graph : @graph.Graph?
   graph_ref : String?
+  stages : Array[@inventory.CoverageRecord]
 }
 pub fn EntryRecord::file(Self) -> String
 pub fn EntryRecord::graph(Self) -> @graph.Graph?
 pub fn EntryRecord::graph_ref(Self) -> String?
 pub fn EntryRecord::id(Self) -> EntryRef
 pub fn EntryRecord::reasons(Self) -> Iter[String]
+pub fn EntryRecord::stages(Self) -> Array[@inventory.CoverageRecord]
 pub fn EntryRecord::status(Self) -> @inventory.CoverageStatus
 pub fn EntryRecord::to_json(Self) -> @json.Json
 
@@ -309,6 +334,7 @@ pub struct EvidenceRecord {
   verification_method : String
   necessary : Bool
   details : String
+  subject : EvidenceSubject?
 }
 pub fn EvidenceRecord::assumptions(Self) -> Iter[String]
 pub fn EvidenceRecord::candidate(Self) -> CandidateId
@@ -318,10 +344,38 @@ pub fn EvidenceRecord::id(Self) -> EvidenceId
 pub fn EvidenceRecord::judgment(Self) -> Judgment
 pub fn EvidenceRecord::model(Self) -> ModelRef?
 pub fn EvidenceRecord::necessary(Self) -> Bool
-pub fn EvidenceRecord::new(id~ : EvidenceId, candidate~ : CandidateId, dataset? : String, proposition~ : String, judgment~ : Judgment, model~ : ModelRef?, assumptions~ : Array[String], verification_method~ : String, necessary~ : Bool, details~ : String) -> Self
+pub fn EvidenceRecord::new(id~ : EvidenceId, candidate~ : CandidateId, dataset? : String, proposition~ : String, judgment~ : Judgment, model~ : ModelRef?, assumptions~ : Array[String], verification_method~ : String, necessary~ : Bool, details~ : String, subject? : EvidenceSubject?) -> Self
 pub fn EvidenceRecord::proposition(Self) -> String
+pub fn EvidenceRecord::subject(Self) -> EvidenceSubject?
 pub fn EvidenceRecord::to_json(Self) -> @json.Json
 pub fn EvidenceRecord::verification_method(Self) -> String
+
+pub struct EvidenceSet {
+  // private fields
+}
+pub fn EvidenceSet::candidate(Self) -> String
+pub fn EvidenceSet::dataset(Self) -> String
+pub fn EvidenceSet::records(Self) -> Array[CandidateEvidence]
+pub fn EvidenceSet::semantic_version(Self) -> String
+pub fn EvidenceSet::sites(Self) -> Array[String]
+pub fn EvidenceSet::source_snapshot(Self) -> String
+pub fn EvidenceSet::target(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct EvidenceSubject {
+  scope : SubjectScope
+  sites : Array[SiteRef]
+  source_snapshot : String
+  target : String
+  path : PathSubject?
+}
+pub fn EvidenceSubject::new(scope~ : SubjectScope, sites~ : Array[SiteRef], source_snapshot~ : String, target~ : String, path? : PathSubject?) -> Self
+pub fn EvidenceSubject::path(Self) -> PathSubject?
+pub fn EvidenceSubject::scope(Self) -> SubjectScope
+pub fn EvidenceSubject::sites(Self) -> Array[SiteRef]
+pub fn EvidenceSubject::source_snapshot(Self) -> String
+pub fn EvidenceSubject::target(Self) -> String
+pub fn EvidenceSubject::to_json(Self) -> @json.Json
 
 pub struct FindingFilter {
   rule : String?
@@ -365,6 +419,15 @@ pub fn OccurrenceRef::new(entry~ : EntryRef, node~ : String, site~ : SiteRef, sp
 pub fn OccurrenceRef::node(Self) -> String
 pub fn OccurrenceRef::site(Self) -> SiteRef
 pub fn OccurrenceRef::span(Self) -> @source.Span
+
+#derive(Eq, @debug.Debug)
+pub struct PathSubject {
+  formula : String?
+  provenance : Array[String]
+}
+pub fn PathSubject::formula(Self) -> String?
+pub fn PathSubject::new(formula~ : String?, provenance~ : Array[String]) -> Self
+pub fn PathSubject::provenance(Self) -> Array[String]
 
 pub struct QueryIo {
   loader : (String) -> String raise DatasetError
@@ -443,6 +506,15 @@ pub struct StoredManifest {
   record_counts : Map[String, Int32]
   completion_status : String
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SubjectScope {
+  AllSites
+  SitePair
+  ExactSite
+}
+pub fn SubjectScope::parse(String) -> Self?
+pub fn SubjectScope::text(Self) -> String
 
 // Type aliases
 

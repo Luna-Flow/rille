@@ -455,6 +455,160 @@ pub fn ModelRef::domain(self : ModelRef) -> Iter[String] {
 }
 
 ///|
+/// What an evidence record is about. A candidate-wide observation, a global
+/// universal over every exact site, a single pair (the witness of a refuted
+/// universal), or one exact condition site with its own path. The scope is part
+/// of the record's identity: two records with the same proposition, verdict
+/// and message about different sites are different records.
+#derive(Eq, Debug)
+pub(all) enum SubjectScope {
+  /// Every distinct exact site of the candidate.
+  AllSites
+  /// Exactly two exact sites, both members of the candidate.
+  SitePair
+  /// Exactly one exact site of the candidate.
+  ExactSite
+}
+
+///|
+pub fn SubjectScope::text(self : SubjectScope) -> String {
+  match self {
+    AllSites => "all_sites"
+    SitePair => "site_pair"
+    ExactSite => "exact_site"
+  }
+}
+
+///|
+/// Strict decode; any other text is `None`, never a fuzzy match.
+pub fn SubjectScope::parse(text : String) -> SubjectScope? {
+  match text {
+    "all_sites" => Some(AllSites)
+    "site_pair" => Some(SitePair)
+    "exact_site" => Some(ExactSite)
+    _ => None
+  }
+}
+
+///|
+/// The path premise of one exact condition site, as the analyzer established
+/// it at the site's evaluation point. `formula` is `None` when the path is
+/// unavailable — never `True`. `provenance` lists the exact decisions the
+/// premise was built from: `root`, `c<index>@<line>:<col>:<+|->` for a branch
+/// decision, and `join(` / `)` brackets around joined alternatives.
+#derive(Eq, Debug)
+pub struct PathSubject {
+  formula : String?
+  provenance : Array[String]
+}
+
+///|
+pub fn PathSubject::new(
+  formula~ : String?,
+  provenance~ : Array[String],
+) -> PathSubject {
+  { formula, provenance: provenance.copy(), }
+}
+
+///|
+pub fn PathSubject::formula(self : PathSubject) -> String? {
+  self.formula
+}
+
+///|
+pub fn PathSubject::provenance(self : PathSubject) -> Array[String] {
+  self.provenance.copy()
+}
+
+///|
+/// The schema of the typed subject record attached to new evidence.
+pub let evidence_subject_schema : String = "rille.evidence_subject/1"
+
+///|
+/// The exact subject of an evidence record. Sites are the candidate's own
+/// structural site references with their exact declarations; the source
+/// snapshot and target bind the subject to one analysis.
+#derive(Eq, Debug)
+pub struct EvidenceSubject {
+  scope : SubjectScope
+  sites : Array[SiteRef]
+  source_snapshot : String
+  target : String
+  path : PathSubject?
+}
+
+///|
+pub fn EvidenceSubject::new(
+  scope~ : SubjectScope,
+  sites~ : Array[SiteRef],
+  source_snapshot~ : String,
+  target~ : String,
+  path~ : PathSubject? = None,
+) -> EvidenceSubject {
+  { scope, sites: sites.copy(), source_snapshot, target, path, }
+}
+
+///|
+pub fn EvidenceSubject::scope(self : EvidenceSubject) -> SubjectScope {
+  self.scope
+}
+
+///|
+pub fn EvidenceSubject::sites(self : EvidenceSubject) -> Array[SiteRef] {
+  self.sites.copy()
+}
+
+///|
+pub fn EvidenceSubject::source_snapshot(self : EvidenceSubject) -> String {
+  self.source_snapshot
+}
+
+///|
+pub fn EvidenceSubject::target(self : EvidenceSubject) -> String {
+  self.target
+}
+
+///|
+pub fn EvidenceSubject::path(self : EvidenceSubject) -> PathSubject? {
+  self.path
+}
+
+///|
+fn subject_atom(text : String) -> String {
+  @utf8.encode(text).length().to_string() + ":" + text
+}
+
+///|
+/// The exact identity of one subject site, framed: every field of the site
+/// and of its declaration is a length-prefixed atom, so no delimiter inside a
+/// path or a name can make two different sites encode the same.
+pub fn subject_site_key(site : SiteRef) -> String {
+  let out = StringBuilder()
+  for field in [site.function_package, site.function_name, site.path] {
+    out.write_string(subject_atom(field))
+  }
+  match site.declaration {
+    Some(d) => {
+      out.write_string(subject_atom("declaration"))
+      for
+        field in [
+          d.package_path(),
+          d.file(),
+          d.kind().name(),
+          d.owner(),
+          d.name(),
+          d.start_line().to_string(),
+          d.start_col().to_string(),
+        ] {
+        out.write_string(subject_atom(field))
+      }
+    }
+    None => out.write_string(subject_atom("no_declaration"))
+  }
+  out.to_string()
+}
+
+///|
 /// One evidence record: a proposition, its judgment, the model and
 /// assumptions, and the verification method. `necessary` says whether the
 /// proposition is a necessary obligation of a rewrite.
@@ -471,6 +625,10 @@ pub struct EvidenceRecord {
   verification_method : String
   necessary : Bool
   details : String
+  /// The exact typed subject. `None` only for records read from an older
+  /// dataset or produced without one; such a record is an observation, never
+  /// a scoped proof.
+  subject : EvidenceSubject?
 }
 
 ///|
@@ -485,6 +643,7 @@ pub fn EvidenceRecord::new(
   verification_method~ : String,
   necessary~ : Bool,
   details~ : String,
+  subject~ : EvidenceSubject? = None,
 ) -> EvidenceRecord {
   {
     id,
@@ -497,7 +656,13 @@ pub fn EvidenceRecord::new(
     verification_method,
     necessary,
     details,
+    subject,
   }
+}
+
+///|
+pub fn EvidenceRecord::subject(self : EvidenceRecord) -> EvidenceSubject? {
+  self.subject
 }
 
 ///|
@@ -655,6 +820,16 @@ pub struct EntryRecord {
   graph : @graph.Graph?
   /// The artifact id of the stored graph, when this entry has one.
   graph_ref : String?
+  /// The structural, resolution and semantic coverage of this entry, in that
+  /// order. Empty for a record read from a dataset that did not store them.
+  stages : Array[@inventory.CoverageRecord]
+}
+
+///|
+pub fn EntryRecord::stages(
+  self : EntryRecord,
+) -> Array[@inventory.CoverageRecord] {
+  self.stages.copy()
 }
 
 ///|
