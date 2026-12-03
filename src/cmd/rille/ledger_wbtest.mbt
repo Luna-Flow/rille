@@ -110,9 +110,13 @@ fn ledger_evidence_json() -> String {
     #|  "claim_id": "claim-001",
     #|  "evidence_id": "ev-source-1",
     #|  "method": "source_read",
+    #|  "relation": "supports",
     #|  "statement": "the first test assigns current",
     #|  "artifact_refs": [],
     #|  "analyzer_evidence_ids": [],
+    #|  "source_refs": [
+    #|    {"file": "src/semantics/semantics.mbt", "start": [13, 3], "end": [15, 4]}
+    #|  ],
     #|  "limitations": [],
     #|  "counterexample": null
     #|}
@@ -120,13 +124,45 @@ fn ledger_evidence_json() -> String {
 }
 
 ///|
-fn ledger_decision_json(judgment : String, reason : String) -> String {
+/// A contradicting record with a concrete source reference and no runtime
+/// witness.
+fn ledger_source_contradiction(evidence_id : String) -> String {
+  let text =
+    $|{
+    $|  "claim_id": "claim-001",
+    $|  "evidence_id": "\{evidence_id}",
+    $|  "method": "source_read",
+    $|  "relation": "contradicts",
+    $|  "statement": "the first test assigns current, so the values differ",
+    $|  "artifact_refs": [],
+    $|  "analyzer_evidence_ids": [],
+    $|  "source_refs": [
+    $|    {"file": "src/semantics/semantics.mbt", "start": [13, 3], "end": [15, 4]}
+    $|  ],
+    $|  "limitations": [],
+    $|  "counterexample": null
+    $|}
+  text
+}
+
+///|
+fn ledger_decision_with(
+  judgment : String,
+  reason : String,
+  evidence_id : String,
+) -> String {
   "{\"claim_id\": \"claim-001\", \"judgment\": \"" +
   judgment +
-  "\", \"disposition\": \"no_change\", \"evidence_ids\": [\"ev-source-1\"], " +
-  "\"reason\": \"" +
+  "\", \"disposition\": \"no_change\", \"evidence_ids\": [\"" +
+  evidence_id +
+  "\"], \"reason\": \"" +
   reason +
   "\", \"reviewer\": \"maintainer\"}"
+}
+
+///|
+fn ledger_decision_json(judgment : String, reason : String) -> String {
+  ledger_decision_with(judgment, reason, "ev-source-1")
 }
 
 ///|
@@ -343,9 +379,20 @@ test "ledger: a copied ledger names the wrong dataset" {
 // oracle: A
 test "ledger: the latest decision is effective and history is kept" {
   let (db, ledger) = ledger_investigated("redecision")
+  // A refutation needs a concrete contradicting record, not a method label.
+  let contradiction = ledger_write(
+    "redecision-contradiction.json",
+    ledger_source_contradiction("ev-contra-1"),
+  )
+  let (recorded, _) = ledger_status([
+    "ledger", "record", "--db", db, "--ledger", ledger, "--input", contradiction,
+  ])
+  assert_eq(recorded, 0)
   let second = ledger_write(
     "redecision-2.json",
-    ledger_decision_json("refuted", "the first test assigns current"),
+    ledger_decision_with(
+      "refuted", "the first test assigns current", "ev-contra-1",
+    ),
   )
   let (status, _) = ledger_status([
     "ledger", "decide", "--db", db, "--ledger", ledger, "--input", second,
@@ -355,12 +402,13 @@ test "ledger: the latest decision is effective and history is kept" {
     "ledger", "query", "--db", db, "--ledger", ledger,
   ])
   assert_true(output.contains("\"judgment\":\"refuted\""))
+  assert_true(output.contains("\"provenance\":\"agent_submitted\""))
   // Both decisions remain in the chain; the latest is the effective one.
   let (validated, report) = ledger_status([
     "ledger", "validate", "--db", db, "--ledger", ledger,
   ])
   assert_eq(validated, 0)
-  assert_true(report.contains("\"events\":5"))
+  assert_true(report.contains("\"events\":6"))
 }
 
 ///|
@@ -401,11 +449,13 @@ fn ledger_escape_evidence() -> String {
     #|  "claim_id": "claim-001",
     #|  "evidence_id": "ev-artifact",
     #|  "method": "source_read",
+    #|  "relation": "supports",
     #|  "statement": "an artifact outside the ledger",
     #|  "artifact_refs": [
     #|    {"path": "../outside.txt", "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}
     #|  ],
     #|  "analyzer_evidence_ids": [],
+    #|  "source_refs": [],
     #|  "limitations": [],
     #|  "counterexample": null
     #|}
@@ -547,9 +597,11 @@ fn ledger_analyzer_evidence_json(
     $|  "claim_id": "\{claim_id}",
     $|  "evidence_id": "\{evidence_id}",
     $|  "method": "analyzer_fact",
+    $|  "relation": "inconclusive",
     $|  "statement": "the analyzer reports a proposition",
     $|  "artifact_refs": [],
     $|  "analyzer_evidence_ids": [\{analyzer_ids}],
+    $|  "source_refs": [],
     $|  "limitations": [],
     $|  "counterexample": null
     $|}
@@ -759,9 +811,11 @@ fn ledger_artifact_evidence(
     $|  "claim_id": "\{claim_id}",
     $|  "evidence_id": "\{evidence_id}",
     $|  "method": "source_read",
+    $|  "relation": "supports",
     $|  "statement": "the artifact records the observation",
     $|  "artifact_refs": [{"path": "\{path}", "sha256": "\{sha256}"}],
     $|  "analyzer_evidence_ids": [],
+    $|  "source_refs": [],
     $|  "limitations": [],
     $|  "counterexample": null
     $|}
@@ -969,12 +1023,14 @@ test "ledger: a duplicate artifact reference is refused" {
     $|  "claim_id": "claim-duplicate",
     $|  "evidence_id": "ev-duplicate",
     $|  "method": "source_read",
+    $|  "relation": "supports",
     $|  "statement": "two references to one artifact",
     $|  "artifact_refs": [
     $|    {"path": "artifacts/x.txt", "sha256": "\{digest}"},
     $|    {"path": "artifacts/x.txt", "sha256": "\{digest}"}
     $|  ],
     $|  "analyzer_evidence_ids": [],
+    $|  "source_refs": [],
     $|  "limitations": [],
     $|  "counterexample": null
     $|}
@@ -1020,4 +1076,310 @@ test "ledger: an uppercase digest is refused" {
   ])
   assert_true(status != 0)
   assert_true(message.contains("lowercase 64-digit SHA-256"))
+}
+
+///|
+/// A raw evidence JSON object for the negative relation tests: the caller
+/// supplies the fields, so a missing key can be expressed.
+fn ledger_raw_evidence(fields : Array[(String, String)]) -> String {
+  let parts : Array[String] = []
+  for pair in fields {
+    parts.push("\"" + pair.0 + "\": " + pair.1)
+  }
+  "{" + parts.join(", ") + "}"
+}
+
+///|
+/// The standard fields of a well-formed record, as name/value pairs.
+fn ledger_evidence_fields(
+  evidence_id : String,
+  relation : String,
+) -> Array[(String, String)] {
+  [
+    ("claim_id", "\"claim-001\""),
+    ("evidence_id", "\"" + evidence_id + "\""),
+    ("method", "\"source_read\""),
+    ("relation", "\"" + relation + "\""),
+    ("statement", "\"a statement\""),
+    ("artifact_refs", "[]"),
+    ("analyzer_evidence_ids", "[]"),
+    (
+      "source_refs", "[{\"file\": \"src/semantics/semantics.mbt\", \"start\": [13, 3], \"end\": [15, 4]}]",
+    ),
+    ("limitations", "[]"),
+    ("counterexample", "null"),
+  ]
+}
+
+///|
+fn ledger_fields_with(
+  fields : Array[(String, String)],
+  key : String,
+  value : String,
+) -> Array[(String, String)] {
+  let out : Array[(String, String)] = []
+  for pair in fields {
+    out.push(if pair.0 == key { (key, value) } else { pair })
+  }
+  out
+}
+
+///|
+fn ledger_fields_without(
+  fields : Array[(String, String)],
+  key : String,
+) -> Array[(String, String)] {
+  fields.filter(pair => pair.0 != key)
+}
+
+///|
+// oracle: A
+test "ledger: the evidence relation and its required arrays are enforced" {
+  let (db, ledger) = ledger_setup("r1d-shape")
+  let candidate = ledger_first_candidate(db)
+  let claim = ledger_write(
+    "r1d-shape-claim.json",
+    ledger_claim_at(
+      "claim-001", candidate, "src/semantics/semantics.mbt", 13, 3, 15, 4,
+    ),
+  )
+  ignore(
+    ledger_status([
+      "ledger", "claim", "--db", db, "--ledger", ledger, "--input", claim,
+    ]),
+  )
+  let before = ledger_digest_of_tree(ledger)
+  let attempt = (name : String, fields : Array[(String, String)]) => {
+    let path = ledger_write(
+      "r1d-" + name + ".json",
+      ledger_raw_evidence(fields),
+    )
+    let (status, message) = ledger_status([
+      "ledger", "record", "--db", db, "--ledger", ledger, "--input", path,
+    ])
+    (status, message)
+  }
+  let base = ledger_evidence_fields("ev-1", "supports")
+  // A missing counterexample key is not "no counterexample".
+  let (no_counter, no_counter_message) = attempt(
+    "no-counterexample",
+    ledger_fields_without(base, "counterexample"),
+  )
+  assert_true(no_counter != 0)
+  assert_true(no_counter_message.contains("counterexample key"))
+  // An empty object is not a witness.
+  let (empty_object, empty_message) = attempt(
+    "empty-counterexample",
+    ledger_fields_with(base, "counterexample", "{}"),
+  )
+  assert_true(empty_object != 0)
+  assert_true(empty_message.contains("no input field"))
+  // A support cannot carry a counterexample.
+  let witness = "{\"input\": 1, \"expected\": 0, \"observed\": 1, \"target\": \"native\", \"assumptions\": []}"
+  let (support_with_witness, support_message) = attempt(
+    "support-witness",
+    ledger_fields_with(base, "counterexample", witness),
+  )
+  assert_true(support_with_witness != 0)
+  assert_true(support_message.contains("cannot carry a counterexample"))
+  // Contradiction without a witness and without a source reference.
+  let bare = ledger_fields_with(
+    ledger_fields_with(base, "relation", "\"contradicts\""),
+    "source_refs",
+    "[]",
+  )
+  let (bare_contradiction, bare_message) = attempt("bare-contradiction", bare)
+  assert_true(bare_contradiction != 0)
+  assert_true(bare_message.contains("needs a structured counterexample"))
+  // A witness whose expected and observed agree is not a mismatch.
+  let same = ledger_fields_with(
+    base, "counterexample", "{\"input\": 1, \"expected\": 1, \"observed\": 1, \"target\": \"native\", \"assumptions\": []}",
+  )
+  let (same_status, same_message) = attempt("same-witness", same)
+  assert_true(same_status != 0)
+  assert_true(same_message.contains("expected and observed"))
+  // An unknown relation is refused.
+  let (unknown_relation, relation_message) = attempt(
+    "unknown-relation",
+    ledger_fields_with(base, "relation", "\"implies\""),
+  )
+  assert_true(unknown_relation != 0)
+  assert_true(relation_message.contains("unknown evidence relation"))
+  // A required array that is absent is refused.
+  let (no_source, source_message) = attempt(
+    "no-source-refs",
+    ledger_fields_without(base, "source_refs"),
+  )
+  ignore(no_source)
+  // source_refs is optional in decoding but a record with no reference at all
+  // is refused; with an artifact-free source_read it has no support.
+  assert_true(source_message.contains("no source reference"))
+  assert_eq(ledger_digest_of_tree(ledger), before)
+}
+
+///|
+// oracle: A
+test "ledger: a witness with a null expected value is a valid mismatch" {
+  let (db, ledger) = ledger_setup("r1d-witness")
+  let candidate = ledger_first_candidate(db)
+  let claim = ledger_write(
+    "r1d-witness-claim.json",
+    ledger_claim_at(
+      "claim-001", candidate, "src/semantics/semantics.mbt", 13, 3, 15, 4,
+    ),
+  )
+  ignore(
+    ledger_status([
+      "ledger", "claim", "--db", db, "--ledger", ledger, "--input", claim,
+    ]),
+  )
+  let fields = ledger_fields_with(
+    ledger_fields_with(
+      ledger_evidence_fields("ev-witness", "contradicts"),
+      "source_refs",
+      "[]",
+    ),
+    "counterexample",
+    "{\"input\": {\"a\": 1}, \"expected\": null, \"observed\": 0, \"target\": \"native\", \"assumptions\": [\"total input\"]}",
+  )
+  let path = ledger_write("r1d-witness.json", ledger_raw_evidence(fields))
+  let (status, message) = ledger_status([
+    "ledger", "record", "--db", db, "--ledger", ledger, "--input", path,
+  ])
+  assert_eq(status, 0)
+  ignore(message)
+  let decision = ledger_write(
+    "r1d-witness-decision.json",
+    ledger_decision_with(
+      "refuted", "the witness contradicts the claim", "ev-witness",
+    ),
+  )
+  let (decided, decision_message) = ledger_status([
+    "ledger", "decide", "--db", db, "--ledger", ledger, "--input", decision,
+  ])
+  assert_eq(decided, 0)
+  ignore(decision_message)
+  let (validated, _) = ledger_status([
+    "ledger", "validate", "--db", db, "--ledger", ledger,
+  ])
+  assert_eq(validated, 0)
+}
+
+///|
+// oracle: A
+test "ledger: a decision needs the matching relation, not a method label" {
+  let (db, ledger) = ledger_setup("r1d-decisions")
+  let candidate = ledger_first_candidate(db)
+  let claim = ledger_write(
+    "r1d-decisions-claim.json",
+    ledger_claim_at(
+      "claim-001", candidate, "src/semantics/semantics.mbt", 13, 3, 15, 4,
+    ),
+  )
+  ignore(
+    ledger_status([
+      "ledger", "claim", "--db", db, "--ledger", ledger, "--input", claim,
+    ]),
+  )
+  // An inconclusive record cannot support a proven decision.
+  let inconclusive = ledger_write(
+    "r1d-inconclusive.json",
+    ledger_raw_evidence(
+      ledger_fields_with(
+        ledger_evidence_fields("ev-inconclusive", "inconclusive"),
+        "method",
+        "\"proof\"",
+      ),
+    ),
+  )
+  ignore(
+    ledger_status([
+      "ledger", "record", "--db", db, "--ledger", ledger, "--input", inconclusive,
+    ]),
+  )
+  let proven = ledger_write(
+    "r1d-proven-inconclusive.json",
+    ledger_decision_with("proven", "looks right", "ev-inconclusive"),
+  )
+  let (proven_status, proven_message) = ledger_status([
+    "ledger", "decide", "--db", db, "--ledger", ledger, "--input", proven,
+  ])
+  assert_true(proven_status != 0)
+  assert_true(proven_message.contains("supporting record"))
+  // A supporting record cannot refute a claim.
+  let support = ledger_write("r1d-support.json", ledger_evidence_json())
+  let (supported, _) = ledger_status([
+    "ledger", "record", "--db", db, "--ledger", ledger, "--input", support,
+  ])
+  assert_eq(supported, 0)
+  let refuted = ledger_write(
+    "r1d-refuted-support.json",
+    ledger_decision_with("refuted", "I disagree", "ev-source-1"),
+  )
+  let (refuted_status, refuted_message) = ledger_status([
+    "ledger", "decide", "--db", db, "--ledger", ledger, "--input", refuted,
+  ])
+  assert_true(refuted_status != 0)
+  assert_true(refuted_message.contains("contradicting record"))
+  // An unknown decision may cite an inconclusive record.
+  let unknown = ledger_write(
+    "r1d-unknown.json",
+    ledger_decision_with(
+      "unknown", "the evidence is inconclusive", "ev-inconclusive",
+    ),
+  )
+  let (unknown_status, unknown_message) = ledger_status([
+    "ledger", "decide", "--db", db, "--ledger", ledger, "--input", unknown,
+  ])
+  assert_eq(unknown_status, 0)
+  ignore(unknown_message)
+}
+
+///|
+// oracle: A
+test "ledger: a compile check without its result artifact is refused" {
+  let (db, ledger) = ledger_setup("r1d-compile")
+  let candidate = ledger_first_candidate(db)
+  let claim = ledger_write(
+    "r1d-compile-claim.json",
+    ledger_claim_at(
+      "claim-001", candidate, "src/semantics/semantics.mbt", 13, 3, 15, 4,
+    ),
+  )
+  ignore(
+    ledger_status([
+      "ledger", "claim", "--db", db, "--ledger", ledger, "--input", claim,
+    ]),
+  )
+  let fields = ledger_fields_with(
+    ledger_fields_with(
+      ledger_evidence_fields("ev-compile", "supports"),
+      "method",
+      "\"compile_check\"",
+    ),
+    "source_refs",
+    "[]",
+  )
+  let path = ledger_write("r1d-compile.json", ledger_raw_evidence(fields))
+  let before = ledger_digest_of_tree(ledger)
+  let (status, message) = ledger_status([
+    "ledger", "record", "--db", db, "--ledger", ledger, "--input", path,
+  ])
+  assert_true(status != 0)
+  assert_true(message.contains("needs an artifact"))
+  assert_eq(ledger_digest_of_tree(ledger), before)
+}
+
+///|
+// oracle: A
+test "ledger: an event id is stable under reordered object keys" {
+  let first : Json = { "a": 1, "b": [true, { "c": "x", "d": 2 }] }
+  let second : Json = { "b": [true, { "d": 2, "c": "x" }], "a": 1 }
+  let one = @ledger.event_id_of(1, None, "dataset-x", "claim", first)
+  let two = @ledger.event_id_of(1, None, "dataset-x", "claim", second)
+  assert_eq(one, two)
+  // Arrays keep their order: a reordered array is a different event.
+  let third : Json = { "a": 1, "b": [{ "c": "x", "d": 2 }, true] }
+  let three = @ledger.event_id_of(1, None, "dataset-x", "claim", third)
+  assert_true(one != three)
 }

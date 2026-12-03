@@ -19,24 +19,37 @@ annotate  ->  claim  ->  record (evidence)  ->  decide
   same dataset.
 - `record`: evidence with an explicit method
   (`source_read | contract | compile_check | differential_test | benchmark |
-  analyzer_fact | proof`), a statement, optional artifacts and limitations, and
-  an optional counterexample. Only `analyzer_fact` may cite analyzer evidence
-  ids, and it must cite them.
+  analyzer_fact | proof`) and an explicit relation
+  (`supports | contradicts | inconclusive`). It needs a statement, at least one
+  real reference (`source_refs`, an artifact, a verified analyzer record, or a
+  structured witness), and a limitation list. `counterexample` is a required
+  key: `null`, or a `{input, expected, observed, target, assumptions}` object
+  whose expected and observed values differ. A support may not carry a
+  witness; a contradiction needs one, or a source reference. `compile_check`,
+  `differential_test` and `benchmark` need an artifact holding the result. Only
+  `analyzer_fact` may cite analyzer evidence ids, and it must cite them without
+  upgrading their judgment.
 - `decide`: `judgment` (`unknown | proven | refuted`) plus `disposition`
   (`unresolved | actionable | no_change | needs_benchmark | needs_contract`), the
-  supporting evidence ids, a reason and an explicit reviewer. A `refuted`
-  decision must rest on a counterexample or a contradicting source/contract,
-  not on the absence of evidence.
+  supporting evidence ids, a reason and an explicit reviewer. `proven` needs at
+  least one `supports` record; `refuted` needs at least one concrete
+  `contradicts` record (a structured witness or a source contradiction), not a
+  method label or the absence of evidence; `unknown` may cite inconclusive
+  records, or none when the reason states what is missing.
 
 ## What the judgments mean
 
 | Field | Question | Who can answer |
 | --- | --- | --- |
 | analyzer `proven` | proven under the recorded model and assumptions | the analyzer, for its own proposition only |
+| evidence `relation` | does this record support, contradict or leave the claim undecided | the submitter |
 | claim `proven` | reviewed as supported under the claim's assumptions | the reviewer |
-| claim `refuted` | contradicted by concrete evidence | the reviewer |
+| claim `refuted` | contradicted by a concrete witness or source contradiction | the reviewer |
 | `disposition` | what to do next | the reviewer |
 | transformation correctness | is this specific rewrite correct | a named patch verifier, never a claim |
+
+A query shows a decision as `reviewed_claim_judgment` with
+`provenance: agent_submitted`: it is a review record, never a machine proof.
 
 ## Replay rules you can rely on
 

@@ -145,6 +145,13 @@ pub fn validate_ledger(
     match state.evidence.get(evidence_id) {
       None => ()
       Some(evidence) => {
+        for location in evidence.source_refs {
+          match location_problem(location, inputs) {
+            Some(problem) =>
+              problems.push("the evidence \{evidence_id}: \{problem}")
+            None => ()
+          }
+        }
         for artifact in evidence.artifacts {
           match inputs.artifacts.get(artifact.path) {
             None =>
@@ -212,25 +219,41 @@ pub fn validate_ledger(
             }
           }
           if decision.judgment is Refuted {
-            let mut concrete = false
+            let mut concrete = 0
             for evidence_id in decision.evidence_ids {
               match state.evidence.get(evidence_id) {
-                Some(evidence) => {
-                  if evidence.counterexample is Some(_) {
-                    concrete = true
-                  }
-                  match evidence.evidence_method {
-                    SourceRead | Contract | DifferentialTest | Proof =>
-                      concrete = true
+                Some(evidence) =>
+                  match evidence.relation {
+                    Contradicts =>
+                      if evidence.counterexample is Some(_) ||
+                        evidence.source_refs.length() > 0 {
+                        concrete += 1
+                      }
                     _ => ()
                   }
-                }
                 None => ()
               }
             }
-            if !concrete {
+            if concrete == 0 {
               problems.push(
-                "the refuted claim \{claim_id} has no contradiction or counterexample in its evidence",
+                "the refuted claim \{claim_id} has no concrete contradicting record",
+              )
+            }
+          }
+          if decision.judgment is Proven {
+            let mut supports = 0
+            for evidence_id in decision.evidence_ids {
+              match state.evidence.get(evidence_id) {
+                Some(evidence) =>
+                  if evidence.relation is Supports {
+                    supports += 1
+                  }
+                None => ()
+              }
+            }
+            if supports == 0 {
+              problems.push(
+                "the proven claim \{claim_id} has no supporting record",
               )
             }
           }

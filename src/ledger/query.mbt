@@ -47,9 +47,16 @@ fn query_digest(query : LedgerQuery) -> String {
 }
 
 ///|
+/// A decision as a query shows it. The judgment is an agent-submitted review
+/// record, so it carries that provenance explicitly; it is never a machine
+/// proof of the claim.
 fn decision_json_value(decision : LedgerDecision) -> Json {
   {
     "judgment": decision.judgment.text(),
+    "reviewed_claim_judgment": {
+      "judgment": decision.judgment.text(),
+      "provenance": "agent_submitted",
+    },
     "disposition": decision.disposition.text(),
     "reason": decision.reason,
     "reviewer": decision.reviewer,

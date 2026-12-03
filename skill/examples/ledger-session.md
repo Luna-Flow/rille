@@ -64,6 +64,17 @@ rille ledger decide --db scratch/db --ledger scratch/ledger --input decision.jso
  "would_change_my_mind":"a proof that both tests always see the same value"}
 ```
 
+`evidence.json` (abbreviated):
+
+```json
+{"claim_id":"claim-001","evidence_id":"ev-source-1",
+ "method":"source_read","relation":"contradicts",
+ "statement":"the first test assigns `current` before the second test reads it",
+ "artifact_refs":[],"analyzer_evidence_ids":[],
+ "source_refs":[{"file":"src/semantics/semantics.mbt","start":[13,3],"end":[15,4]}],
+ "limitations":[],"counterexample":null}
+```
+
 `decision.json`:
 
 ```json
@@ -72,6 +83,11 @@ rille ledger decide --db scratch/db --ledger scratch/ledger --input decision.jso
  "reason":"the first test assigns `current`",
  "reviewer":"maintainer"}
 ```
+
+A `contradicts` record needs a structured witness or a source contradiction:
+`counterexample: null` is accepted here only because `source_refs` names the
+assignment. A `supports` record may not carry a witness, and a decision's
+judgment must match the relation of the records it cites.
 
 ```bash
 rille ledger query --db scratch/db --ledger scratch/ledger --limit 2

@@ -135,6 +135,73 @@ fn check_evidence(
       message="analyzer_fact evidence must cite the analyzer records it uses",
     )
   }
+  // A method that reports a result must carry it: a file name alone is not a
+  // compilation, a differential test or a measurement.
+  match evidence.evidence_method {
+    CompileCheck | DifferentialTest | Benchmark =>
+      if evidence.artifacts.length() == 0 {
+        raise InvalidLedger(
+          message="\{evidence.evidence_method.text()} evidence needs an artifact with its result",
+        )
+      }
+    _ => ()
+  }
+  // The relation must match the record's content before any reference rule: a
+  // contradiction needs a witness or a source contradiction, and a support is
+  // not a refutation.
+  match evidence.relation {
+    Supports =>
+      if evidence.counterexample is Some(_) {
+        raise InvalidLedger(
+          message="supporting evidence cannot carry a counterexample",
+        )
+      }
+    Contradicts =>
+      match evidence.counterexample {
+        Some(_) => ()
+        None =>
+          if evidence.source_refs.length() == 0 {
+            raise InvalidLedger(
+              message="contradicting evidence needs a structured counterexample or a source reference",
+            )
+          }
+      }
+    Inconclusive => ()
+  }
+  // Every record needs at least one real supporting reference: a source span, a
+  // verified analyzer record, an artifact, or a structured witness. A method
+  // label alone is not evidence.
+  if evidence.artifacts.length() == 0 &&
+    evidence.source_refs.length() == 0 &&
+    evidence.analyzer_evidence_ids.length() == 0 &&
+    evidence.counterexample is None {
+    raise InvalidLedger(
+      message="the evidence \{evidence.evidence_id} has no source reference, analyzer record, artifact or witness",
+    )
+  }
+  let source_spans : Map[String, Unit] = Map([])
+  for location in evidence.source_refs {
+    if location.file.trim() == "" {
+      raise InvalidLedger(
+        message="the evidence \{evidence.evidence_id} cites an empty source path",
+      )
+    }
+    let key = location.file +
+      ":" +
+      location.start_line.to_string() +
+      ":" +
+      location.start_col.to_string() +
+      ":" +
+      location.end_line.to_string() +
+      ":" +
+      location.end_col.to_string()
+    if source_spans.contains(key) {
+      raise InvalidLedger(
+        message="the evidence \{evidence.evidence_id} cites \{key} twice",
+      )
+    }
+    source_spans[key] = ()
+  }
 }
 
 ///|
@@ -160,22 +227,51 @@ fn check_decision(
   }
   require_non_blank(decision.reason, "the reason of a decision")
   require_non_blank(decision.reviewer, "the reviewer of a decision")
-  if decision.evidence_ids.length() == 0 {
-    raise InvalidLedger(message="a decision needs supporting evidence ids")
+  if decision.evidence_ids.length() == 0 && !(decision.judgment is Unknown) {
+    raise InvalidLedger(
+      message="a proven or refuted decision needs supporting evidence ids",
+    )
   }
+  let mut supports = 0
+  let mut concrete_contradictions = 0
   for id in decision.evidence_ids {
     match state.evidence.get(id) {
-      Some(record) =>
+      Some(record) => {
         if record.claim_id != decision.claim_id {
           raise UnknownReference(
             message="the evidence \{id} belongs to \{record.claim_id}, not \{decision.claim_id}",
           )
         }
+        match record.relation {
+          Supports => supports += 1
+          Contradicts =>
+            if record.counterexample is Some(_) ||
+              record.source_refs.length() > 0 {
+              concrete_contradictions += 1
+            }
+          Inconclusive => ()
+        }
+      }
       None =>
         raise UnknownReference(
           message="the decision names unknown evidence \{id}",
         )
     }
+  }
+  match decision.judgment {
+    Proven =>
+      if supports == 0 {
+        raise InvalidLedger(
+          message="a proven decision needs at least one supporting record",
+        )
+      }
+    Refuted =>
+      if concrete_contradictions == 0 {
+        raise InvalidLedger(
+          message="a refuted decision needs a concrete contradicting record",
+        )
+      }
+    Unknown => ()
   }
 }
 

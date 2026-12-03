@@ -278,16 +278,58 @@ pub struct SubmittedArtifact {
 }
 
 ///|
+/// What a piece of submitted evidence does to its claim: support it,
+/// contradict it, or leave it undecided. A method label is not a relation.
+#derive(Eq, Debug)
+pub(all) enum EvidenceRelation {
+  Supports
+  Contradicts
+  Inconclusive
+}
+
+///|
+pub fn EvidenceRelation::text(self : EvidenceRelation) -> String {
+  match self {
+    Supports => "supports"
+    Contradicts => "contradicts"
+    Inconclusive => "inconclusive"
+  }
+}
+
+///|
+pub fn EvidenceRelation::parse(text : String) -> EvidenceRelation? {
+  match text {
+    "supports" => Some(Supports)
+    "contradicts" => Some(Contradicts)
+    "inconclusive" => Some(Inconclusive)
+    _ => None
+  }
+}
+
+///|
+/// A structured witness: the input, what was expected, what was observed, the
+/// target it ran on and the assumptions it rests on.
+pub struct Counterexample {
+  input : Json
+  expected : Json
+  observed : Json
+  target : String
+  assumptions : Array[String]
+}
+
+///|
 /// A submitted piece of evidence for a claim.
 pub struct LedgerEvidence {
   claim_id : String
   evidence_id : String
   evidence_method : EvidenceMethod
+  relation : EvidenceRelation
   statement : String
   artifacts : Array[SubmittedArtifact]
   analyzer_evidence_ids : Array[String]
+  source_refs : Array[LedgerLocation]
   limitations : Array[String]
-  counterexample : Json?
+  counterexample : Counterexample?
 }
 
 ///|

@@ -271,11 +271,72 @@ pub fn artifact_of_json(json : Json) -> SubmittedArtifact raise LedgerError {
 }
 
 ///|
-/// A JSON value, or JSON null when there is none.
-fn or_null(value : Json?) -> Json {
-  match value {
-    Some(json) => json
-    None => Json::null()
+/// Whether a JSON value contains a non-finite number. Such a value cannot be
+/// canonicalized deterministically and is refused.
+fn check_finite(json : Json) -> Unit raise LedgerError {
+  match json {
+    Json::Number(value, ..) =>
+      if !value.is_finite() {
+        raise InvalidLedger(message="a non-finite number is not allowed")
+      }
+    Json::Array(items) =>
+      for item in items {
+        check_finite(item)
+      }
+    Json::Object(map) =>
+      for pair in map {
+        check_finite(pair.1)
+      }
+    _ => ()
+  }
+}
+
+///|
+pub fn counterexample_json(witness : Counterexample) -> Json {
+  {
+    "input": witness.input,
+    "expected": witness.expected,
+    "observed": witness.observed,
+    "target": witness.target,
+    "assumptions": witness.assumptions.map(Json::string),
+  }
+}
+
+///|
+/// A counterexample must be a structured object with all five fields; a null,
+/// empty or malformed object is refused, and so is a witness whose expected and
+/// observed values are identical (that is not a mismatch).
+pub fn counterexample_of_json(json : Json) -> Counterexample raise LedgerError {
+  let map = match json {
+    Json::Object(map) => map
+    _ => raise InvalidLedger(message="a counterexample must be an object")
+  }
+  for key in ["input", "expected", "observed", "target", "assumptions"] {
+    if !map.contains(key) {
+      raise InvalidLedger(message="a counterexample has no \{key} field")
+    }
+  }
+  let input = map.get("input").unwrap_or(Json::null())
+  let expected = map.get("expected").unwrap_or(Json::null())
+  let observed = map.get("observed").unwrap_or(Json::null())
+  check_finite(input)
+  check_finite(expected)
+  check_finite(observed)
+  if canonical_json(expected) == canonical_json(observed) {
+    raise InvalidLedger(
+      message="a counterexample needs expected and observed values that differ",
+    )
+  }
+  let target = require_string(json, "target")
+  if target.trim().is_empty() {
+    raise InvalidLedger(message="a counterexample names no target")
+  }
+  {
+    input,
+    expected,
+    observed,
+    target,
+    assumptions: string_array(json, "assumptions"),
   }
 }
 
@@ -285,11 +346,16 @@ pub fn evidence_json(evidence : LedgerEvidence) -> Json {
     "claim_id": evidence.claim_id,
     "evidence_id": evidence.evidence_id,
     "method": evidence.evidence_method.text(),
+    "relation": evidence.relation.text(),
     "statement": evidence.statement,
     "artifact_refs": evidence.artifacts.map(artifact_json),
     "analyzer_evidence_ids": evidence.analyzer_evidence_ids.map(Json::string),
+    "source_refs": evidence.source_refs.map(location_json),
     "limitations": evidence.limitations.map(Json::string),
-    "counterexample": or_null(evidence.counterexample),
+    "counterexample": match evidence.counterexample {
+      Some(witness) => counterexample_json(witness)
+      None => Json::null()
+    },
   }
 }
 
@@ -301,19 +367,39 @@ pub fn evidence_of_json(json : Json) -> LedgerEvidence raise LedgerError {
     None =>
       raise InvalidLedger(message="unknown evidence method \{method_text}")
   }
+  let relation_text = require_string(json, "relation")
+  let relation = match EvidenceRelation::parse(relation_text) {
+    Some(value) => value
+    None =>
+      raise InvalidLedger(message="unknown evidence relation \{relation_text}")
+  }
   let artifacts : Array[SubmittedArtifact] = []
   for item in json_array(json, "artifact_refs") {
     artifacts.push(artifact_of_json(item))
+  }
+  let source_refs : Array[LedgerLocation] = []
+  for item in json_array(json, "source_refs") {
+    source_refs.push(location_of_json(item))
+  }
+  let counterexample = match field_of(json, "counterexample") {
+    Some(Json::Null) => None
+    Some(value) => Some(counterexample_of_json(value))
+    None =>
+      raise InvalidLedger(
+        message="the evidence record has no counterexample key",
+      )
   }
   {
     claim_id: require_string(json, "claim_id"),
     evidence_id: require_string(json, "evidence_id"),
     evidence_method,
+    relation,
     statement: require_string(json, "statement"),
     artifacts,
     analyzer_evidence_ids: string_array(json, "analyzer_evidence_ids"),
+    source_refs,
     limitations: string_array(json, "limitations"),
-    counterexample: field_of(json, "counterexample"),
+    counterexample,
   }
 }
 
