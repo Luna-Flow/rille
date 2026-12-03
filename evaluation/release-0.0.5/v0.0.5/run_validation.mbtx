@@ -1,0 +1,273 @@
+---
+// Reproduces the v0.0.5 evidence-guided discovery measurements on the
+// checked-in workloads: every bounded query surface, and the obligation plans
+// of the real candidates.
+//
+// Reads only the repository's fixtures and writes only into a scratch
+// directory, so it runs against any checkout. From the repository root:
+//
+//   mbtx evaluation/release-0.0.5/v0.0.5/run_validation.mbtx
+//
+// The printed JSON is `measurements.json` next to this file. Every number is
+// the byte length or the parsed field of one CLI response; nothing here
+// recomputes an analysis by hand.
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+}
+---
+
+///|
+async fn rille(args : Array[String]) -> (Int32, String, String) {
+  let proc = @process.run(
+    "moon",
+    ["run", "src/cmd/rille", "--", ..args],
+    stdin=Empty,
+    stdout=Collect,
+    stderr=Collect,
+  )
+  (proc.exit_code, proc.stdout_text(), proc.stderr_text())
+}
+
+///|
+/// The byte length of a response, counted as UTF-8 the way a byte budget is.
+fn bytes(text : String) -> Int32 {
+  @utf8.encode(text).length()
+}
+
+///|
+/// Every `cand-...` id in a page, in order.
+fn candidate_ids(page : String) -> Array[String] {
+  let ids : Array[String] = []
+  let mut offset = 0
+  while true {
+    let rest = page.clamped_view(start=offset).to_owned()
+    match rest.find("\"id\":\"cand-") {
+      Some(index) => {
+        let from = offset + index + 6
+        let tail = page.clamped_view(start=from).to_owned()
+        match tail.find("\"") {
+          Some(end) => {
+            ids.push(tail[:end].to_owned())
+            offset = from + end + 1
+          }
+          None => break
+        }
+      }
+      None => break
+    }
+  }
+  ids
+}
+
+///|
+/// Every `structural/...` rule name in a page, in order.
+fn rule_names(page : String) -> Array[String] {
+  let rules : Array[String] = []
+  let mut offset = 0
+  while true {
+    let rest = page.clamped_view(start=offset).to_owned()
+    match rest.find("\"rule\":\"structural/") {
+      Some(index) => {
+        let from = offset + index + 8
+        let tail = page.clamped_view(start=from).to_owned()
+        match tail.find("\"") {
+          Some(end) => {
+            rules.push(tail[:end].to_owned())
+            offset = from + end + 1
+          }
+          None => break
+        }
+      }
+      None => break
+    }
+  }
+  rules
+}
+
+///|
+/// The value of `"key":<number>` in a document, or -1 when it is absent.
+fn number_field(text : String, key : String) -> Int32 {
+  let needle = "\"" + key + "\":"
+  match text.find(needle) {
+    Some(index) => {
+      let tail = text.clamped_view(start=index + needle.length()).to_owned()
+      let mut digits = ""
+      for c in tail {
+        if c >= '0' && c <= '9' {
+          digits = digits + c.to_string()
+        } else {
+          break
+        }
+      }
+      if digits == "" { -1 } else { int_of(digits) }
+    }
+    None => -1
+  }
+}
+
+///|
+fn int_of(digits : String) -> Int32 {
+  let mut value = 0
+  for c in digits {
+    value = value * 10 + (c.to_int() - '0'.to_int())
+  }
+  value
+}
+
+///|
+/// The value of `"key":"value"` in a document, or "".
+fn string_field(text : String, key : String) -> String {
+  let needle = "\"" + key + "\":\""
+  match text.find(needle) {
+    Some(index) => {
+      let tail = text.clamped_view(start=index + needle.length()).to_owned()
+      match tail.find("\"") {
+        Some(end) => tail[:end].to_owned()
+        None => ""
+      }
+    }
+    None => ""
+  }
+}
+
+///|
+/// The size and exit status of one CLI surface.
+fn surface(name : String, status : Int32, text : String) -> (String, Json) {
+  let m : Map[String, Json] = Map([])
+  m["bytes"] = Json::number(bytes(text).to_double())
+  m["exit"] = Json::number(status.to_double())
+  (name, Json::object(m))
+}
+
+///|
+/// The aggregate status of a plan, read after its `counts`: the rows
+/// themselves also carry a `status`, so the first one in the document is not
+/// the plan's.
+fn plan_status(text : String) -> String {
+  match text.find("\"counts\":") {
+    Some(index) => string_field(text.clamped_view(start=index).to_owned(), "status")
+    None => ""
+  }
+}
+
+///|
+/// One obligation plan reduced to what the release promises about it.
+fn plan_json(
+  id : String,
+  rule : String,
+  text : String,
+) -> Json {
+  let m : Map[String, Json] = Map([])
+  let counts : Map[String, Json] = Map([])
+  for key in ["total", "proven", "refuted", "unknown", "missing"] {
+    counts[key] = Json::number(number_field(text, key).to_double())
+  }
+  m["candidate"] = Json::string(id)
+  m["rule"] = Json::string(rule)
+  m["status"] = Json::string(plan_status(text))
+  // The one field that must never be true in a plan.
+  m["certifies_transformation"] = Json::boolean(
+    text.contains("\"certifies_transformation\":true"),
+  )
+  m["counts"] = Json::object(counts)
+  m["bytes"] = Json::number(bytes(text).to_double())
+  Json::object(m)
+}
+
+///|
+fn main {
+  let root = @fs.tmpdir(prefix="rille-v0-0-5-")
+  let repo = "\{root}/repo"
+  let motivating = "\{root}/motivating"
+  let surfaces : Map[String, Json] = Map([])
+  let (scan_status, scan_text, _) = rille([
+    "scan", "--module", "testdata/acceptance/repo", "--package", "semantics",
+    "--profile", "evidence", "--out", repo, "--format", "summary",
+  ])
+  let (name, value) = surface("scan-summary", scan_status, scan_text)
+  surfaces[name] = value
+  let (inventory_status, inventory_text, _) = rille([
+    "inventory", "--module", "testdata/acceptance/repo", "--format", "summary",
+    "--package", "semantics",
+  ])
+  let (name, value) = surface("inventory-summary", inventory_status, inventory_text)
+  surfaces[name] = value
+  let (findings_status, findings_text, _) = rille([
+    "findings", "--db", repo, "--format", "compact", "--limit", "20",
+  ])
+  let (name, value) = surface("findings-compact", findings_status, findings_text)
+  surfaces[name] = value
+  let (groups_status, groups_text, _) = rille([
+    "findings", "--db", repo, "--group-by", "rule",
+  ])
+  let (name, value) = surface("finding-groups", groups_status, groups_text)
+  surfaces[name] = value
+  let (evidence_status, evidence_text, _) = rille([
+    "findings", "--db", repo, "--format", "compact", "--with-evidence",
+    "--limit", "20",
+  ])
+  let (name, value) = surface(
+    "findings-with-evidence", evidence_status, evidence_text,
+  )
+  surfaces[name] = value
+  let ids = candidate_ids(findings_text)
+  let plans : Array[Json] = []
+  if ids.length() == 0 {
+    fail("the acceptance fixture produced no candidate")
+  }
+  let (inspect_status, inspect_text, _) = rille([
+    "inspect", "--db", repo, "--id", ids[0], "--view", "evidence",
+  ])
+  let (name, value) = surface("inspect-evidence", inspect_status, inspect_text)
+  surfaces[name] = value
+  let (motivating_status, motivating_text, _) = rille([
+    "scan", "--module", "docs/examples/motivating", "--profile", "evidence",
+    "--out", motivating, "--format", "summary",
+  ])
+  let (name, value) = surface(
+    "motivating-scan-summary", motivating_status, motivating_text,
+  )
+  surfaces[name] = value
+  let (_, motivating_findings, _) = rille([
+    "findings", "--db", motivating, "--format", "compact", "--limit", "20",
+  ])
+  let motivating_ids = candidate_ids(motivating_findings)
+  let motivating_rules = rule_names(motivating_findings)
+  if motivating_ids.length() != motivating_rules.length() {
+    fail("the motivating page does not pair every candidate with one rule")
+  }
+  for index in 0..<motivating_ids.length() {
+    let rule = motivating_rules[index]
+    let kind = if rule == "structural/similar_branch_shape" {
+      "merge_similar_branches"
+    } else {
+      "merge_repeated_condition"
+    }
+    let (status, text, err) = rille([
+      "obligations", "--db", motivating, "--id", motivating_ids[index], "--kind",
+      kind,
+    ])
+    if status != 0 {
+      fail("obligations exited \{status}: \{err}\{text}")
+    }
+    plans.push(plan_json(motivating_ids[index], rule, text))
+  }
+  let summary : Map[String, Json] = Map([])
+  summary["schema"] = Json::string("rille.validation/1")
+  summary["workload"] = Json::string(
+    "testdata/acceptance/repo (package semantics) and docs/examples/motivating",
+  )
+  summary["surfaces"] = Json::object(surfaces)
+  summary["plans"] = Json::array(plans)
+  summary["candidates"] = Json::number(ids.length().to_double())
+  summary["entries_total"] = Json::number(
+    number_field(scan_text, "entries_total").to_double(),
+  )
+  summary["entries_complete"] = Json::number(
+    number_field(scan_text, "entries_complete").to_double(),
+  )
+  println(Json::object(summary).stringify(indent=2))
+}

@@ -1,0 +1,67 @@
+{
+  "schema": "rille.validation/1",
+  "workload": "testdata/acceptance/repo (package semantics) and docs/examples/motivating",
+  "surfaces": {
+    "scan-summary": {
+      "bytes": 1449,
+      "exit": 0
+    },
+    "inventory-summary": {
+      "bytes": 576,
+      "exit": 0
+    },
+    "findings-compact": {
+      "bytes": 2949,
+      "exit": 0
+    },
+    "finding-groups": {
+      "bytes": 415,
+      "exit": 0
+    },
+    "findings-with-evidence": {
+      "bytes": 10182,
+      "exit": 0
+    },
+    "inspect-evidence": {
+      "bytes": 15653,
+      "exit": 0
+    },
+    "motivating-scan-summary": {
+      "bytes": 1361,
+      "exit": 0
+    }
+  },
+  "plans": [
+    {
+      "candidate": "cand-922f1dd13a54885e1b5181b73f88fac03ae814c885413801e1d3fc51915024fb",
+      "rule": "structural/repeated_condition_text",
+      "status": "incomplete",
+      "certifies_transformation": false,
+      "counts": {
+        "total": 6,
+        "proven": 5,
+        "refuted": 0,
+        "unknown": 1,
+        "missing": 0
+      },
+      "bytes": 4442
+    },
+    {
+      "candidate": "cand-9a45ec493f058e275af32aaa1e2e4b6983d80c9fb43a85e2181f1553322e216d",
+      "rule": "structural/repeated_condition_text",
+      "status": "blocked",
+      "certifies_transformation": false,
+      "counts": {
+        "total": 6,
+        "proven": 2,
+        "refuted": 1,
+        "unknown": 3,
+        "missing": 0
+      },
+      "bytes": 4456
+    }
+  ],
+  "candidates": 3,
+  "entries_total": 8,
+  "entries_complete": 8
+}

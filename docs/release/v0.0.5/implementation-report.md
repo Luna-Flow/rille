@@ -1,9 +1,10 @@
 # Rille v0.0.5 — implementation report
 
-Status at this commit: the query, ledger, coverage, obligation and bounded
-Boolean half of the contract is implemented, tested and committed; the S7
-integration run is not. No release is ready: `moon.mod` still says `0.0.4`,
-nothing was published, tagged or merged.
+Status at this commit: every gate of the contract is implemented, tested and
+committed, and the evidence-guided discovery flow is validated end to end on
+the checked-in workloads. No release is ready: `moon.mod` still says `0.0.4`,
+nothing was published, tagged or merged, and the version bump is left to the
+release owner.
 
 ## Gates
 
@@ -17,7 +18,7 @@ nothing was published, tagged or merged.
 | S4 coverage and recovery | PASS | per-entry failure trace and `--declaration-id`; `coverage` in `rille.scan-summary/1`: the fixture accounts 15 selected, 14 complete, 1 partial, `invariant_ok` true, 334/334 tests at that commit |
 | S5 typed obligations | PASS | `src/obligation` with a static table per `RewriteKind`, `rille obligations`, `rille.obligations/1`; `missing` is not `unknown`, nothing certifies a transformation; 349/349 tests on four targets |
 | S6 bounded Boolean | PASS | local Bool alias substitution (bound 4) and path facts; `predicate_equivalence` decided on the sites' paths; `semantic-local/2`; 353/353 tests on wasm-gc at that commit |
-| S7 integration | PARTIAL | fmt, `check --target all` and 353/353 tests on wasm-gc, native, js and wasm; the measurements below; no version bump, no release notes claim, no publishing |
+| S7 integration | PASS | `evaluation/release-0.0.5/v0.0.5/` (`run_validation.mbtx`, `measurements.json`, `README.md`); fmt and `check --target all` clean, 353/353 tests on wasm-gc, native, js and wasm; version deliberately not bumped, nothing published, tagged or merged |
 
 No gate was claimed PASS without a command that ran. `moonbitlang/core@889712cf`
 and the RACB-003 runs are `NOT_RUN` for the reasons in
