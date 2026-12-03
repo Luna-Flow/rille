@@ -368,7 +368,10 @@ test "the rule order is part of the configuration id" {
 // oracle: A
 test "the semantic model version and its limits are part of the configuration id" {
   let base = sid_config().id()
-  assert_true(base != sid_config(semantic_version="semantic-local/2").id())
+  // Any different version changes the id; the default is the model's own
+  // constant, so this must not pin a literal that the model may bump.
+  let other_version = @semantic.model_version + "-other"
+  assert_true(base != sid_config(semantic_version=other_version).id())
   assert_true(base != sid_config(max_variables=8).id())
   assert_true(base != sid_config(budget=10).id())
   // The defaults are the model's own constants, not a copied literal.

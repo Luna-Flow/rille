@@ -1,9 +1,9 @@
 # Rille v0.0.5 — implementation report
 
-Status at this commit: the query, ledger, coverage and obligation half of the
-contract is implemented, tested and committed; the Boolean expansion stage (S6)
-and the S7 integration run are not. No release is ready: `moon.mod` still says
-`0.0.4`, nothing was published, tagged or merged.
+Status at this commit: the query, ledger, coverage, obligation and bounded
+Boolean half of the contract is implemented, tested and committed; the S7
+integration run is not. No release is ready: `moon.mod` still says `0.0.4`,
+nothing was published, tagged or merged.
 
 ## Gates
 
@@ -16,8 +16,8 @@ and the S7 integration run are not. No release is ready: `moon.mod` still says
 | S3 skill protocol | PASS | commit `9bdff7b`: SKILL.md protocol section, `references/{triage,verification,claims,transformations,coverage}.md`, `examples/ledger-session.md`, v0.0.5 command table marked unpublished |
 | S4 coverage and recovery | PASS | per-entry failure trace and `--declaration-id`; `coverage` in `rille.scan-summary/1`: the fixture accounts 15 selected, 14 complete, 1 partial, `invariant_ok` true, 334/334 tests at that commit |
 | S5 typed obligations | PASS | `src/obligation` with a static table per `RewriteKind`, `rille obligations`, `rille.obligations/1`; `missing` is not `unknown`, nothing certifies a transformation; 349/349 tests on four targets |
-| S6 bounded Boolean | NOT_STARTED | `src/semantic` and `src/evidence` are unchanged; no local Bool substitution, no path facts, no new semantic model version |
-| S7 integration | PARTIAL | fmt, `check --target all` and 349/349 tests on wasm-gc, native, js and wasm; the measurements below; no version bump, no release notes claim, no publishing |
+| S6 bounded Boolean | PASS | local Bool alias substitution (bound 4) and path facts; `predicate_equivalence` decided on the sites' paths; `semantic-local/2`; 353/353 tests on wasm-gc at that commit |
+| S7 integration | PARTIAL | fmt, `check --target all` and 353/353 tests on wasm-gc, native, js and wasm; the measurements below; no version bump, no release notes claim, no publishing |
 
 No gate was claimed PASS without a command that ran. `moonbitlang/core@889712cf`
 and the RACB-003 runs are `NOT_RUN` for the reasons in
@@ -70,11 +70,16 @@ records.
   text. That limitation is documented in `ValidatorInputs`.
 - **No `moon info`** in this harness; the interface baseline is the committed
   `pkg.generated.mbti` set plus the empty `git diff` after `moon check`.
-- **S6 absent**: no Boolean substitution and no path facts in `src/semantic`;
-  `value_stability` and `same_runtime_value` stay `unknown` where a value is
-  assigned, loop-joined or invalidated by an unknown call. Obligations are
-  planned but never certified, so nothing in this milestone makes a rewrite
-  look safe.
+- **The Boolean model is still local and finite.** Substitution and path facts
+  widen what it can decide, but `value_stability` and `same_runtime_value` stay
+  `unknown` where a value is assigned, loop-joined or invalidated by an unknown
+  call, the domain is capped at 12 parameters, and an alias chain longer than
+  four is refused. Obligations are planned but never certified, so nothing in
+  this milestone makes a rewrite look safe.
+- **A path premise confirms, it does not rescue.** The repeated-condition rule
+  groups by text, so two occurrences that were already textually equal are the
+  only pairs a path can confirm; a path premise never turns a refuted pair into
+  a proven one.
 - **A plan covers only what rille computes.** The obligation table of a rewrite
   kind lists the propositions the analyzer can state, not every property the
   rewrite depends on: ownership, evaluation order and effect propagation are
@@ -90,7 +95,7 @@ records.
 ```bash
 moon fmt
 moon check --target all
-moon test --target wasm-gc   # and native, js, wasm: 349/349 each
+moon test --target wasm-gc   # and native, js, wasm: 353/353 each
 mbtx evaluation/release-0.0.5/baseline/run_baseline.mbtx   # v0.0.4 baseline
 ```
 

@@ -164,3 +164,102 @@ test "state copy and join keep every reaching definition" {
   assert_eq(state_copy(left).values.get(id), Some([7]))
   assert_eq(state_join(left, right).values.get(id), Some([7, 8]))
 }
+
+///|
+// oracle: A
+test "a local Bool alias is analyzed through its definition" {
+  let source =
+    #|fn f(alpha : Bool, beta : Bool) -> Int {
+    #|  let is_enabled = alpha && beta
+    #|  if is_enabled {
+    #|    return 1
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(source, "f") catch { e => fail("\{e}") }
+  let condition = model.conditions()[0]
+  // The alias is substituted, so the condition is a formula over the parameters
+  // rather than an unsupported name.
+  assert_true(condition.atoms() == ["alpha#0", "beta#1"])
+  assert_eq(condition.unsupported().length(), 0)
+  // The fact keeps the alias and the bindings it was defined from: a stable
+  // alias must not hide a parameter whose value moves.
+  assert_eq(condition.bindings().length(), 3)
+  // A condition that every path reaches has no path facts.
+  assert_eq(condition.path().length(), 0)
+}
+
+///|
+// oracle: B
+test "an alias chain longer than the bound is refused, not followed" {
+  let short =
+    #|fn f(alpha : Bool, beta : Bool) -> Int {
+    #|  let c1 = alpha && beta
+    #|  let c2 = c1
+    #|  let c3 = c2
+    #|  let c4 = c3
+    #|  if c4 {
+    #|    return 1
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(short, "f") catch { e => fail("\{e}") }
+  assert_eq(model.conditions()[0].unsupported().length(), 0)
+  let long =
+    #|fn g(alpha : Bool, beta : Bool) -> Int {
+    #|  let c1 = alpha && beta
+    #|  let c2 = c1
+    #|  let c3 = c2
+    #|  let c4 = c3
+    #|  let c5 = c4
+    #|  if c5 {
+    #|    return 1
+    #|  }
+    #|  0
+    #|}
+  let deep = model_of(long, "g") catch { e => fail("\{e}") }
+  let condition = deep.conditions()[0]
+  assert_eq(condition.atoms().length(), 0)
+  assert_true(condition.unsupported().join("; ").contains("nests deeper than"))
+}
+
+///|
+// oracle: A
+test "a condition records the branch decisions that reach it" {
+  let source =
+    #|fn f(alpha : Bool, beta : Bool) -> Int {
+    #|  if alpha {
+    #|    return 1
+    #|  } else {
+    #|    if beta {
+    #|      return 2
+    #|    }
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(source, "f") catch { e => fail("\{e}") }
+  let conditions = model.conditions()
+  assert_eq(conditions.length(), 2)
+  // The first condition is reached by every path.
+  assert_eq(conditions[0].path().length(), 0)
+  // The second sits in the else branch of the first.
+  let path = conditions[1].path()
+  assert_eq(path.length(), 1)
+  assert_eq(path[0].condition(), 0)
+  assert_false(path[0].positive())
+  // A then-branch records the same decision with the other polarity.
+  let then_source =
+    #|fn g(alpha : Bool, beta : Bool) -> Int {
+    #|  if alpha {
+    #|    if beta {
+    #|      return 1
+    #|    }
+    #|  }
+    #|  0
+    #|}
+  let then_model = model_of(then_source, "g") catch { e => fail("\{e}") }
+  let then_path = then_model.conditions()[1].path()
+  assert_eq(then_path.length(), 1)
+  assert_eq(then_path[0].condition(), 0)
+  assert_true(then_path[0].positive())
+}

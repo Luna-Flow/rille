@@ -17,6 +17,8 @@ pub let model_max_variables : Int32
 
 pub let model_version : String
 
+pub let substitution_depth : Int32
+
 // Errors
 
 // Types and methods
@@ -54,11 +56,13 @@ pub struct ConditionFact {
   atoms : Array[String]
   bindings : Array[ValueFact]
   unsupported : Array[String]
+  path : Array[PathFact]
 }
 pub fn ConditionFact::atoms(Self) -> Array[String]
 pub fn ConditionFact::bindings(Self) -> Array[ValueFact]
 pub fn ConditionFact::formula(Self) -> @reason.Formula?
 pub fn ConditionFact::index(Self) -> Int32
+pub fn ConditionFact::path(Self) -> Array[PathFact]
 pub fn ConditionFact::region(Self) -> Int32
 pub fn ConditionFact::span(Self) -> @source.Span
 pub fn ConditionFact::text(Self) -> String
@@ -103,6 +107,14 @@ pub fn FunctionKey::from_declaration(@inventory.DeclarationId) -> Self
 pub fn FunctionKey::name(Self) -> String
 pub fn FunctionKey::package_path(Self) -> String
 pub fn FunctionKey::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct PathFact {
+  condition : Int32
+  positive : Bool
+}
+pub fn PathFact::condition(Self) -> Int32
+pub fn PathFact::positive(Self) -> Bool
 
 #derive(@debug.Debug)
 type RawFunction

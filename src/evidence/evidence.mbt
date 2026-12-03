@@ -213,6 +213,79 @@ fn model_ref(model : @semantic.SemanticModel) -> @dataset.ModelRef? {
 }
 
 ///|
+/// The formula a condition may assume when it is evaluated: the conjunction of
+/// the branch decisions that reach it, positive or negative.
+///
+/// It falls back to `True` when the path is empty or when any decision on it has
+/// no formula in the supported subset. `True` is the whole model, so a fallback
+/// keeps the claim at least as strong as an unqualified one, never stronger.
+fn path_premise(context : Context) -> @reason.Formula {
+  match (context.model, context.fact) {
+    (Some(model), Some(fact)) => {
+      let steps = fact.path()
+      if steps.length() == 0 {
+        return @reason.Formula::True
+      }
+      let conditions = model.conditions()
+      let mut premise = @reason.Formula::True
+      for step in steps {
+        let index = step.condition()
+        if index < 0 || index >= conditions.length() {
+          return @reason.Formula::True
+        }
+        let condition = conditions[index]
+        if condition.index() != index {
+          return @reason.Formula::True
+        }
+        match condition.formula() {
+          Some(formula) => {
+            let part = if step.positive() {
+              formula
+            } else {
+              @reason.Formula::Not(formula)
+            }
+            premise = @reason.Formula::And(premise, part)
+          }
+          None => return @reason.Formula::True
+        }
+      }
+      premise
+    }
+    _ => @reason.Formula::True
+  }
+}
+
+///|
+/// Whether `left` and `right` accept the same assignments that satisfy
+/// `premise`: every satisfying assignment that makes one side true makes the
+/// other true as well. A premise of `True` is plain equivalence, which is what
+/// an empty path gives.
+fn agrees_on(
+  model : @reason.Model,
+  premise : @reason.Formula,
+  left : @reason.Formula,
+  right : @reason.Formula,
+) -> @reason.Decision {
+  let forward = @reason.implies(
+    model,
+    @reason.Formula::And(premise, left),
+    right,
+  )
+  let backward = @reason.implies(
+    model,
+    @reason.Formula::And(premise, @reason.Formula::Not(left)),
+    @reason.Formula::Not(right),
+  )
+  match (forward, backward) {
+    (Proven(..), Proven(proof~, witness~)) => Proven(proof~, witness~)
+    (Refuted(counterexample~), _) => Refuted(counterexample~)
+    (_, Refuted(counterexample~)) => Refuted(counterexample~)
+    (Unknown(reason~), _) => Unknown(reason~)
+    (_, Unknown(reason~)) => Unknown(reason~)
+  }
+}
+
+///|
 fn judgement_proven(details : String) -> @dataset.Judgment {
   Proven(verification=details)
 }
@@ -521,6 +594,7 @@ fn repeated_condition_evidence(
     verification="all condition pairs are equivalent in the finite Boolean model",
   )
   let mut predicate_checked = 0
+  let mut used_path = false
   for i in 1..<facts.length() {
     match (facts[0].formula(), facts[i].formula()) {
       (Some(left), Some(right)) => {
@@ -539,7 +613,17 @@ fn repeated_condition_evidence(
               )
               break
             }
-            match from_reason(@reason.equivalent(first, left, right)) {
+            // The two sites are compared on the paths that reach them: a
+            // condition may assume the branch decisions above it, and nothing
+            // else. An empty path leaves the premise at `True`, which is plain
+            // equivalence.
+            let left_premise = path_premise(contexts[0])
+            let right_premise = path_premise(contexts[i])
+            if left_premise != True || right_premise != True {
+              used_path = true
+            }
+            let premise = @reason.Formula::And(left_premise, right_premise)
+            match from_reason(agrees_on(first, premise, left, right)) {
               Proven(_) => predicate_checked += 1
               Refuted(counterexample~, reason~) => {
                 predicate = Refuted(
@@ -572,10 +656,13 @@ fn repeated_condition_evidence(
     }
   }
   if predicate is Proven(_) {
+    let basis = if used_path {
+      " condition sites agree under the recorded path facts of the finite Boolean model"
+    } else {
+      " condition sites are equivalent in the finite Boolean model"
+    }
     predicate = Proven(
-      verification="all " +
-        (predicate_checked + 1).to_string() +
-        " condition sites are equivalent in the finite Boolean model",
+      verification="all " + (predicate_checked + 1).to_string() + basis,
     )
   }
   let predicate_details = match predicate {

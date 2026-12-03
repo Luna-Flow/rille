@@ -4,7 +4,13 @@
 // analyzer's version string is identical.
 
 ///|
-pub let model_version : String = "semantic-local/1"
+pub let model_version : String = "semantic-local/2"
+
+///|
+/// How many local Bool aliases one condition may be resolved through. A longer
+/// chain is reported as unsupported instead of followed, so the formula stays a
+/// bounded rewrite of the condition.
+pub let substitution_depth : Int32 = 4
 
 ///|
 /// The largest finite Boolean domain the model supports.

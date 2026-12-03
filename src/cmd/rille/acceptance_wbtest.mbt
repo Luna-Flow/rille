@@ -809,3 +809,42 @@ test "a structural dataset reports no evidence rather than a zero" {
   assert_true(page.contains("\"status\":\"not_requested\""))
   assert_true(page.contains("\"proven\":null"))
 }
+
+///|
+// oracle: A
+test "boolean evidence: an alias is substituted and a path is named" {
+  let dir = "_build/compact-cli/boolean"
+  integrity_remove_tree(dir)
+  let (status, _) = acceptance_status([
+    "scan", "--module", "testdata/acceptance/boolean", "--profile", "evidence", "--out",
+    dir, "--format", "summary",
+  ])
+  assert_eq(status, 0)
+  let (_, page) = acceptance_status([
+    "findings", "--db", dir, "--format", "compact", "--limit", "5",
+  ])
+  assert_true(page.contains("\"total\":2"))
+  assert_true(page.contains("condition `is_enabled` repeats in aliased_pair"))
+  assert_true(
+    page.contains("condition `alpha_flag && beta_flag` repeats in path_pair"),
+  )
+  let mut all = ""
+  for id in compact_cli_ids(page) {
+    let (inspect_status, evidence) = acceptance_status([
+      "inspect", "--db", dir, "--id", id, "--view", "evidence",
+    ])
+    assert_eq(inspect_status, 0)
+    all = all + evidence
+  }
+  // The alias is substituted: the two sites of `is_enabled` are refuted with a
+  // counterexample over the parameters, instead of being reported as outside
+  // the subset the way a bare local name would be.
+  assert_true(all.contains("condition site 2 is not equivalent"))
+  assert_true(all.contains("\"counterexample\""))
+  assert_true(!all.contains("variable is_enabled is not a Bool parameter"))
+  // A condition under a decided branch states the path it was decided on.
+  assert_true(all.contains("under the recorded path facts"))
+  // The model version is part of the identity, so evidence from the older
+  // model is never interchangeable with this one.
+  assert_true(all.contains("semantic-local/2"))
+}

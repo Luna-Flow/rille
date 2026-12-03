@@ -279,6 +279,28 @@ fn with_effect(
 }
 
 ///|
+/// One fact about the path that reaches a condition: a condition that was
+/// already decided, and whether it held on this path. The path of a condition
+/// is the conjunction of its facts, which is what the condition may assume
+/// when it is evaluated.
+#derive(Eq, Debug)
+pub struct PathFact {
+  condition : Int32
+  positive : Bool
+}
+
+///|
+pub fn PathFact::condition(self : PathFact) -> Int32 {
+  self.condition
+}
+
+///|
+/// `true` when the condition held on this path, `false` when it did not.
+pub fn PathFact::positive(self : PathFact) -> Bool {
+  self.positive
+}
+
+///|
 /// A condition fact: its text, the bindings it mentions, their reaching
 /// definitions and stability, its region, and a Boolean formula when the
 /// subset supports one.
@@ -292,6 +314,9 @@ pub struct ConditionFact {
   atoms : Array[String]
   bindings : Array[ValueFact]
   unsupported : Array[String]
+  /// The enclosing branch decisions, outermost first. Empty for a condition
+  /// that every path reaches.
+  path : Array[PathFact]
 }
 
 ///|
@@ -332,6 +357,12 @@ pub fn ConditionFact::bindings(self : ConditionFact) -> Array[ValueFact] {
 ///|
 pub fn ConditionFact::unsupported(self : ConditionFact) -> Array[String] {
   self.unsupported.copy()
+}
+
+///|
+/// The branch decisions that reach this condition, outermost first.
+pub fn ConditionFact::path(self : ConditionFact) -> Array[PathFact] {
+  self.path.copy()
 }
 
 ///|
@@ -618,6 +649,12 @@ priv struct Analyzer {
   regions : Array[Region]
   region_effects : Array[RegionEffect]
   diagnostics : Array[SemanticDiagnostic]
+  /// The defining expression of an immutable local Bool binding. A condition
+  /// that mentions the binding is analyzed through its definition, because the
+  /// alias and the expression it names can only be compared through it.
+  substitutions : Map[@syntax.BindingId, @syntax.SemExpr]
+  /// The branch decisions currently enclosing the walk, outermost first.
+  path : Array[PathFact]
 }
 
 ///|
@@ -670,6 +707,23 @@ fn invalidate_mutable(
     if info.mutable {
       state.invalidated[binding] = reason
     }
+  }
+}
+
+///|
+/// Records the definition of a single immutable local, so a later condition
+/// that names the local is analyzed through the expression it was defined by.
+/// A mutable local is never recorded: it can change between the two uses, and a
+/// substituted formula would hide that. A multi-binder `let` is skipped because
+/// one value cannot stand for several binders.
+fn record_substitution(
+  analyzer : Analyzer,
+  binders : Array[@syntax.SemBinder],
+  value : @syntax.SemExpr,
+) -> Unit {
+  match binders {
+    [binder] => if !binder.mutable { analyzer.substitutions[binder.id] = value }
+    _ => ()
   }
 }
 
@@ -940,10 +994,14 @@ fn value_fact(
 
 ///|
 /// The Boolean formula of an expression, only for the supported subset:
-/// Bool literals, immutable Bool parameters, `!`, `&&` and `||`.
+/// Bool literals, immutable Bool parameters, `!`, `&&` and `||`, and an
+/// immutable local Bool alias whose definition is in the subset. The alias is
+/// substituted, so two conditions can be compared through the definitions they
+/// name instead of stopping at the alias name.
 fn formula_of(
   model : @reason.Model?,
   binding_vars : Map[@syntax.BindingId, @reason.VarId],
+  substitutions : Map[@syntax.BindingId, @syntax.SemExpr],
   expr : @syntax.SemExpr,
 ) -> (@reason.Formula?, Array[String]) {
   match model {
@@ -953,32 +1011,53 @@ fn formula_of(
       fn convert(
         e : @syntax.SemExpr,
         binding_vars : Map[@syntax.BindingId, @reason.VarId],
+        substitutions : Map[@syntax.BindingId, @syntax.SemExpr],
         unsupported : Array[String],
+        depth : Int32,
       ) -> @reason.Formula? {
         match e {
           BoolLit(value~, ..) => Some(@reason.Formula::from_bool(value))
           Var(binding=Some(id), name~, ..) =>
             match binding_vars.get(id) {
               Some(variable) => Some(@reason.Formula::atom(variable))
-              None => {
-                unsupported.push("variable \{name} is not a Bool parameter")
-                None
-              }
+              None =>
+                match substitutions.get(id) {
+                  Some(definition) =>
+                    if depth >= substitution_depth {
+                      unsupported.push(
+                        "the local Bool alias `\{name}` nests deeper than \{substitution_depth} definitions",
+                      )
+                      None
+                    } else {
+                      convert(
+                        definition,
+                        binding_vars,
+                        substitutions,
+                        unsupported,
+                        depth + 1,
+                      )
+                    }
+                  None => {
+                    unsupported.push("variable \{name} is not a Bool parameter")
+                    None
+                  }
+                }
             }
           Var(binding=None, name~, ..) => {
             unsupported.push("free name \{name} is not a Bool parameter")
             None
           }
           Not(value~, ..) =>
-            match convert(value, binding_vars, unsupported) {
+            match
+              convert(value, binding_vars, substitutions, unsupported, depth) {
               Some(inner) => Some(Not(inner))
               None => None
             }
           And(lhs~, rhs~, ..) =>
             match
               (
-                convert(lhs, binding_vars, unsupported),
-                convert(rhs, binding_vars, unsupported),
+                convert(lhs, binding_vars, substitutions, unsupported, depth),
+                convert(rhs, binding_vars, substitutions, unsupported, depth),
               ) {
               (Some(a), Some(b)) => Some(And(a, b))
               _ => None
@@ -986,8 +1065,8 @@ fn formula_of(
           Or(lhs~, rhs~, ..) =>
             match
               (
-                convert(lhs, binding_vars, unsupported),
-                convert(rhs, binding_vars, unsupported),
+                convert(lhs, binding_vars, substitutions, unsupported, depth),
+                convert(rhs, binding_vars, substitutions, unsupported, depth),
               ) {
               (Some(a), Some(b)) => Some(Or(a, b))
               _ => None
@@ -1010,7 +1089,7 @@ fn formula_of(
           }
         }
       }
-      let formula = convert(expr, binding_vars, unsupported)
+      let formula = convert(expr, binding_vars, substitutions, unsupported, 0)
       let atoms = match formula {
         Some(f) => f.atoms().map(v => v.name)
         None => []
@@ -1030,6 +1109,36 @@ fn merge_unsupported(
 }
 
 ///|
+/// The bindings a condition really depends on: the ones it names, plus the ones
+/// named by the definition of every local Bool alias it names. A substituted
+/// alias must not hide an unstable parameter behind a stable local.
+fn resolved_bindings(
+  expr : @syntax.SemExpr,
+  substitutions : Map[@syntax.BindingId, @syntax.SemExpr],
+) -> Array[@syntax.BindingId] {
+  let out = used_bindings(expr)
+  let mut next = 0
+  let mut depth = 0
+  while next < out.length() && depth <= substitution_depth {
+    let length_before = out.length()
+    for id in out[next:length_before] {
+      match substitutions.get(id) {
+        Some(definition) =>
+          for inner in used_bindings(definition) {
+            if !out.contains(inner) {
+              out.push(inner)
+            }
+          }
+        None => ()
+      }
+    }
+    next = length_before
+    depth += 1
+  }
+  out
+}
+
+///|
 /// Records a condition and analyzes its evaluation.
 fn analyze_condition(
   analyzer : Analyzer,
@@ -1042,9 +1151,14 @@ fn analyze_condition(
   model : @reason.Model?,
 ) -> Unit {
   let before = state_copy(state)
-  let used = used_bindings(expr)
+  let used = resolved_bindings(expr, analyzer.substitutions)
   let facts = used.map(id => value_fact(analyzer, before, id))
-  let (formula, unsupported) = formula_of(model, binding_vars, expr)
+  let (formula, unsupported) = formula_of(
+    model,
+    binding_vars,
+    analyzer.substitutions,
+    expr,
+  )
   let atoms = match formula {
     Some(f) => f.atoms().map(v => v.name)
     None => []
@@ -1058,6 +1172,7 @@ fn analyze_condition(
     atoms,
     bindings: facts,
     unsupported,
+    path: analyzer.path.copy(),
   })
   analyzer.next_condition += 1
 }
@@ -1078,6 +1193,7 @@ fn analyze_expr(
         analyzer, value, state, binding_vars, model,
       )
       bind_definitions(analyzer, after_value, bindings, Initial)
+      record_substitution(analyzer, bindings, value)
       analyze_expr(analyzer, body, after_value, binding_vars, model)
     }
     Assign(binding~, name~, value~, augmented~, span~) => {
@@ -1116,6 +1232,9 @@ fn analyze_expr(
       analyze_condition(
         analyzer, cond, cond_text, span, cond_region, state, binding_vars, model,
       )
+      // The decision is known after the condition was recorded, so the branches
+      // can assume it.
+      let decided = analyzer.next_condition - 1
       let after_cond = analyze_expr(
         analyzer,
         cond,
@@ -1123,6 +1242,7 @@ fn analyze_expr(
         binding_vars,
         model,
       )
+      analyzer.path.push({ condition: decided, positive: true, })
       let then_state = analyze_expr(
         analyzer,
         then_,
@@ -1130,14 +1250,25 @@ fn analyze_expr(
         binding_vars,
         model,
       )
+      ignore(analyzer.path.pop())
       record_effect(analyzer, "if_then", span, then_)
       match else_ {
         Some(x) => record_effect(analyzer, "if_else", span, x)
         None => ()
       }
       let else_state = match else_ {
-        Some(x) =>
-          analyze_expr(analyzer, x, state_copy(after_cond), binding_vars, model)
+        Some(x) => {
+          analyzer.path.push({ condition: decided, positive: false, })
+          let result = analyze_expr(
+            analyzer,
+            x,
+            state_copy(after_cond),
+            binding_vars,
+            model,
+          )
+          ignore(analyzer.path.pop())
+          result
+        }
         None => state_copy(after_cond)
       }
       state_join(then_state, else_state)
@@ -1154,16 +1285,29 @@ fn analyze_expr(
         binding_vars,
         model,
       )
+      let decided = analyzer.next_condition - 1
       let otherwise_state = match otherwise {
-        Some(x) =>
-          analyze_expr(analyzer, x, state_copy(after_cond), binding_vars, model)
+        Some(x) => {
+          analyzer.path.push({ condition: decided, positive: false, })
+          let result = analyze_expr(
+            analyzer,
+            x,
+            state_copy(after_cond),
+            binding_vars,
+            model,
+          )
+          ignore(analyzer.path.pop())
+          result
+        }
         None => state_copy(after_cond)
       }
       let rest_state = state_copy(after_cond)
       bind_definitions(analyzer, rest_state, binders, Initial)
+      analyzer.path.push({ condition: decided, positive: true, })
       let rest_state = analyze_expr(
         analyzer, rest, rest_state, binding_vars, model,
       )
+      ignore(analyzer.path.pop())
       state_join(otherwise_state, rest_state)
     }
     While(cond~, cond_text~, body~, else_~, span~) => {
@@ -1179,8 +1323,10 @@ fn analyze_expr(
         binding_vars,
         model,
       )
+      let decided = analyzer.next_condition - 1
       ignore(analyzer.region(LoopBody, span, Some(0)))
       record_effect(analyzer, "loop_body", span, body)
+      analyzer.path.push({ condition: decided, positive: true, })
       let body_state = analyze_expr(
         analyzer,
         body,
@@ -1188,12 +1334,16 @@ fn analyze_expr(
         binding_vars,
         model,
       )
+      ignore(analyzer.path.pop())
       let joined = state_join(after_cond, body_state)
       match else_ {
         Some(x) => {
           let exit_region = analyzer.region(NormalLoopExit, span, Some(0))
           ignore(exit_region)
-          analyze_expr(analyzer, x, joined, binding_vars, model)
+          analyzer.path.push({ condition: decided, positive: false, })
+          let result = analyze_expr(analyzer, x, joined, binding_vars, model)
+          ignore(analyzer.path.pop())
+          result
         }
         None => joined
       }
@@ -1215,6 +1365,10 @@ fn analyze_expr(
           )
         None => ()
       }
+      let decided : Int32? = match cond {
+        Some(_) => Some(analyzer.next_condition - 1)
+        None => None
+      }
       let after_cond = match cond {
         Some(c) =>
           analyze_expr(analyzer, c, state_copy(current), binding_vars, model)
@@ -1222,6 +1376,10 @@ fn analyze_expr(
       }
       ignore(analyzer.region(LoopBody, span, Some(0)))
       record_effect(analyzer, "loop_body", span, body)
+      match decided {
+        Some(index) => analyzer.path.push({ condition: index, positive: true, })
+        None => ()
+      }
       let body_state = analyze_expr(
         analyzer,
         body,
@@ -1229,6 +1387,10 @@ fn analyze_expr(
         binding_vars,
         model,
       )
+      match decided {
+        Some(_) => ignore(analyzer.path.pop())
+        None => ()
+      }
       ignore(analyzer.region(LoopUpdate, span, Some(0)))
       let mut updated = body_state
       for u in update {
@@ -1238,7 +1400,17 @@ fn analyze_expr(
       match else_ {
         Some(x) => {
           ignore(analyzer.region(NormalLoopExit, span, Some(0)))
-          analyze_expr(analyzer, x, joined, binding_vars, model)
+          match decided {
+            Some(index) =>
+              analyzer.path.push({ condition: index, positive: false, })
+            None => ()
+          }
+          let result = analyze_expr(analyzer, x, joined, binding_vars, model)
+          match decided {
+            Some(_) => ignore(analyzer.path.pop())
+            None => ()
+          }
+          result
         }
         None => joined
       }
@@ -1579,6 +1751,8 @@ fn analyze(
     regions: [],
     region_effects: [],
     diagnostics: [],
+    substitutions: Map([]),
+    path: [],
   }
   ignore(analyzer.region(FunctionEntry, function.span, None))
   let params : Array[Binding] = []

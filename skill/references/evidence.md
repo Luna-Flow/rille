@@ -25,7 +25,7 @@ Read one record at a time; never collapse several into a single vague claim.
 | `same_region_kind` | the two regions are the same kind of region |
 | `region_compatibility` | always `unknown`: kind equality does not establish execution frequency or control dependence |
 | `same_runtime_value` | never proven in this release; a different reaching definition is not a concrete runtime-value difference |
-| `predicate_equivalence` | the finite Boolean predicates are equivalent (exhaustively enumerated) |
+| `predicate_equivalence` | the finite Boolean predicates agree on the path that reaches the sites (exhaustively enumerated) |
 | `same_effect_kinds` | the two regions have the same effect kinds |
 | `behavior_equivalence` | always `unknown`: equal shapes and equal effect kinds do not imply equal behavior |
 
@@ -38,7 +38,17 @@ Read one record at a time; never collapse several into a single vague claim.
 - `unknown` states what was not established. The candidate stays a hypothesis.
 - `predicate_equivalence` is the only proposition that can be `proven` as a
   semantic equivalence, and only when both sides project into the same finite
-  immutable-Boolean domain and enumeration succeeded.
+  immutable-Boolean domain and enumeration succeeded. An immutable local Bool
+  alias is substituted by its definition, so an aliased condition is decided
+  rather than reported as an unsupported name — and it can be **refuted** with a
+  counterexample when two scopes bind the same alias text to different
+  parameters.
+- `predicate_equivalence` is decided on the paths that reach the two sites: each
+  condition may assume the branch decisions above it, and the verification text
+  says "under the recorded path facts" when a path was used. An empty or
+  unavailable path falls back to the whole model, so a path decision is never
+  weaker than an unqualified one, but it is also not a claim about inputs the
+  site can never see.
 - An empty or incomplete obligation set is never a proof.
 
 ## Obligations and transformations

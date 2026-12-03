@@ -20,6 +20,15 @@ subset is not approximated as an atom: the projection reports `unknown` with
 the unsupported reason. Consequently a concrete program equivalence is never
 claimed from opaque predicates.
 
+An immutable local `Bool` binding is not an atom: its definition is
+substituted, because a condition that names an alias and a condition that
+spells the expression out can only be compared through the definition. The
+substitution is bounded at four aliases in a chain; a longer chain is reported
+as unsupported instead of followed, and the bindings the definition names stay
+part of the condition's value facts, so a stable alias cannot hide a parameter
+whose value moves. A mutable local is never substituted: it can change between
+the two uses.
+
 ## Decisions
 
 - `satisfiable(model, f)`: `Proven(proof, witness)` when a witness is found;
@@ -31,6 +40,13 @@ claimed from opaque predicates.
 - `equivalent`: both implications.
 - `contradiction`: no satisfying assignment.
 - `tautology`: no assignment satisfies the negation.
+
+`predicate_equivalence` is decided as two implications under a premise rather
+than as a bare equivalence: every condition may assume the branch decisions
+that reach it, so the premise is the conjunction of both sites' paths. With no
+recorded path the premise is `true`, which is plain equivalence; a decision on
+the path is never weaker than the unqualified one, because an empty or
+unavailable path falls back to `true`.
 
 Every proof records the method, model, assumptions, domain size and number of
 assignments checked. A proposition is proven only under those explicitly
