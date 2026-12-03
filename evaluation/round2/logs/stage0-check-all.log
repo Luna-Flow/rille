@@ -1,0 +1,8 @@
+command: moon check --target all --deny-warn
+exit: 0
+
+== stdout ==
+
+== stderr ==
+Finished. moon: ran 58 tasks, now up to date
+

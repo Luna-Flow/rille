@@ -1,0 +1,8 @@
+{
+  "base_head": "25942d37bb1c08bf70abedeec1c9e6e789eebd35",
+  "branch": "release/v0.0.4",
+  "dirty_status": "?? Rille-v0.0.4-review2-implementation-prompt.md\n?? rille-v0.0.4-review1-workspace.zip\n?? rille-v0.0.4-review1-workspace.zip.sha256\n",
+  "recent_commits": "25942d3 docs: the review archive carries the git database\n9c53606 review round 1: exact identity, honest judgments, bounded output\n46dd634 docs: complete the v0.0.4 manual and CLI references\n",
+  "moon_version": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+  "moon_mod": "name = \"Luna-Flow/rille\"\n\nversion = \"0.0.4\"\n\nreadme = \"README.md\"\n\nrepository = \"https://github.com/Luna-Flow/rille\"\n\nlicense = \"Apache-2.0\"\n\nkeywords = [ \"luna-flow\", \"moonbit\", \"static-analysis\", \"decision-graph\" ]\n\ndescription = \"Decision graphs of MoonBit functions: every test, arm and call in order, from the source.\"\n\nsource = \"src\"\n\nimport {\n  \"moonbitlang/parser@0.4.9\",\n  \"moonbitlang/x@0.5.9\",\n  \"moonbitlang/lexer@0.4.5\",\n  \"moonbitlang/moon_config@0.4.6\",\n}\n"
+}
