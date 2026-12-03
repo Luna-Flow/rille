@@ -70,6 +70,23 @@ fn require_string(
 }
 
 ///|
+/// A required array field: present and typed, possibly empty. A missing or
+/// mistyped array is a dataset error, never silently empty.
+fn require_array(
+  json : Json,
+  key : String,
+  what : String,
+) -> Array[Json] raise DatasetError {
+  match field(json, key) {
+    Some(Json::Array(items)) => items
+    Some(Json::Null) =>
+      raise InvalidJson(message="\{what}: \{key} is null, not an array")
+    Some(_) => raise InvalidJson(message="\{what}: \{key} is not an array")
+    None => raise InvalidJson(message="\{what}: \{key} is missing")
+  }
+}
+
+///|
 fn require_int(json : Json, what : String) -> Int32 raise DatasetError {
   match json {
     Json::Number(value, ..) => {
@@ -127,6 +144,9 @@ fn span_of(json : Json, what : String) -> Span raise DatasetError {
   let file = require_string(json, "file", what)
   let (start_line, start_col) = coords(at(json, "start"), what + " start")
   let (end_line, end_col) = coords(at(json, "end"), what + " end")
+  if start_line > end_line || (start_line == end_line && start_col > end_col) {
+    raise InvalidJson(message="\{what} is reversed")
+  }
   { file, start_line, start_col, end_line, end_col, }
 }
 
@@ -219,7 +239,7 @@ fn compact_of(
   // The declared sites, by canonical site text. Two sites never share one.
   let declared : Map[String, Unit] = Map([])
   let packages : Array[String] = []
-  for site in array_field(candidate, "sites") {
+  for site in require_array(candidate, "sites", what) {
     let text = require_string(site, "site", what + " site")
     if declared.contains(text) {
       raise InvalidJson(message="\{what}: duplicate site \{text}")
@@ -234,7 +254,7 @@ fn compact_of(
       },
     )
   }
-  let occurrences = array_field(candidate, "occurrences")
+  let occurrences = require_array(candidate, "occurrences", what)
   let files : Array[String] = []
   let mut first : Occurrence? = None
   for occurrence in occurrences {
@@ -266,7 +286,7 @@ fn compact_of(
     }
   }
   let evidence_ids : Array[String] = []
-  for value in array_field(candidate, "evidence_ids") {
+  for value in require_array(candidate, "evidence_ids", what) {
     evidence_ids.push(require_string_of(value, what + " evidence id"))
   }
   let result : Compact = {
@@ -484,6 +504,12 @@ fn evidence_summary_of(
   // Every record must be this candidate's, and the declared ids must match
   // the stored ones exactly.
   let stored : Map[String, Unit] = Map([])
+  let expected_dataset = view.dataset_id() catch {
+    e =>
+      raise InvalidJson(
+        message="evidence of \{compact.id}: the dataset identity cannot be read: \{e}",
+      )
+  }
   let mut proven = 0
   let mut refuted = 0
   let mut unknown = 0
@@ -498,6 +524,12 @@ fn evidence_summary_of(
     if candidate != compact.id {
       raise InvalidJson(
         message="\{context}: a record belongs to candidate \{candidate}",
+      )
+    }
+    let dataset = require_string(record, "dataset", context)
+    if dataset != expected_dataset {
+      raise InvalidJson(
+        message="\{context}: a record belongs to dataset \{dataset}, the dataset is \{expected_dataset}",
       )
     }
     ignore(require_string(record, "proposition", context))
@@ -845,7 +877,40 @@ pub fn DatasetView::finding_groups(
 }
 
 ///|
+/// The UTF-8 byte length of a text: a byte budget is counted in bytes, never
+/// in UTF-16 code units or characters.
+pub fn utf8_length(text : String) -> Int32 {
+  @utf8.encode(text).length()
+}
+
+///|
+/// The final byte check of an inspect response: the budget covers the exact
+/// serialized UTF-8 of the document plus the newline the CLI prints. A
+/// successful response never exceeds it; one that cannot fit is an error, never
+/// a silently truncated document or an oversized success.
+pub fn check_inspect_response_budget(
+  document : Json,
+  max_output_bytes : Int32?,
+  blocked : String?,
+) -> Json raise DatasetError {
+  match max_output_bytes {
+    None => document
+    Some(budget) =>
+      if serialized_length(document) <= budget {
+        document
+      } else {
+        raise BudgetTooSmall(
+          message="the inspect response does not fit max_output_bytes=" +
+            budget.to_string(),
+          blocked~,
+        )
+      }
+  }
+}
+
+///|
 /// One inspect result, with the planned artifacts already loaded into `view`.
+/// It is deliberately unbudgeted: the caller checks one final response.
 fn inspect_loaded(
   view : DatasetView,
   id : String,
@@ -880,8 +945,32 @@ pub fn DatasetView::inspect_batch(
   if ids.length() == 0 {
     raise InvalidJson(message="give at least one --id")
   }
-  let seen : Map[String, Unit] = Map([])
+  if ids.length() > 32 {
+    raise InvalidJson(message="at most 32 --id values per request")
+  }
+  if max_nodes <= 0 {
+    raise InvalidJson(message="--max-nodes must be at least 1")
+  }
+  match max_output_bytes {
+    Some(budget) if budget <= 0 =>
+      raise BudgetTooSmall(
+        message="--max-output-bytes must be positive",
+        blocked=None,
+      )
+    _ => ()
+  }
+  // Resolve every id to its canonical record before duplicate detection, so two
+  // spellings of one candidate can never appear as two results.
+  let canonical : Array[String] = []
   for id in ids {
+    let candidate = match find_candidate(self.candidates, id) {
+      Some(candidate) => candidate
+      None => raise NotFound(id~)
+    }
+    canonical.push(candidate_id(candidate))
+  }
+  let seen : Map[String, Unit] = Map([])
+  for id in canonical {
     if seen.contains(id) {
       raise InvalidJson(message="duplicate --id \{id}")
     }
@@ -889,7 +978,7 @@ pub fn DatasetView::inspect_batch(
   }
   // Plan every id before reading anything: an unknown id fails the request.
   let plans : Array[Array[String]] = []
-  for id in ids {
+  for id in canonical {
     plans.push(self.inspect_plan(id~, view~))
   }
   let paths : Array[String] = []
@@ -921,12 +1010,17 @@ pub fn DatasetView::inspect_batch(
     evidence~,
     graphs~,
   )
-  if ids.length() == 1 {
-    return inspect_loaded(loaded, ids[0], view, max_nodes)
+  if canonical.length() == 1 {
+    let id = canonical[0]
+    return check_inspect_response_budget(
+      inspect_loaded(loaded, id, view, max_nodes),
+      max_output_bytes,
+      Some(id),
+    )
   }
   let results : Array[Json] = []
   let mut remaining = max_nodes
-  for id in ids {
+  for id in canonical {
     if view == "graph" && remaining <= 0 {
       raise BudgetTooSmall(
         message="the batch node budget is exhausted before \{id}",
@@ -948,18 +1042,5 @@ pub fn DatasetView::inspect_batch(
   envelope["view"] = Json::string(view)
   envelope["results"] = Json::array(results)
   envelope["returned"] = Json::number(results.length().to_double())
-  let document = Json::object(envelope)
-  match max_output_bytes {
-    None => document
-    Some(budget) =>
-      if serialized_length(document) <= budget {
-        document
-      } else {
-        raise BudgetTooSmall(
-          message="the batch response does not fit max_output_bytes=" +
-            budget.to_string(),
-          blocked=None,
-        )
-      }
-  }
+  check_inspect_response_budget(Json::object(envelope), max_output_bytes, None)
 }

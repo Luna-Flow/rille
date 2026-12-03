@@ -681,3 +681,283 @@ test "compact: a structural dataset reports evidence as not requested" {
   assert_true(field(summary, "proven") is Some(Json::Null))
   assert_eq(io.reads(), 0)
 }
+
+///|
+/// The exact emitted size of a document: compact JSON plus one newline, which
+/// is what the CLI prints.
+fn cw_emitted_bytes(document : Json) -> Int32 {
+  serialized_length(document)
+}
+
+///|
+/// A view whose candidates carry a non-ASCII summary, so a byte budget cannot
+/// be confused with a character count.
+fn cw_utf8_view() -> DatasetView {
+  let site = cw_site("p", "f", "body0")
+  let occurrences = [
+    cw_occurrence("entry-a", "n", site, "p/f.mbt", 1, 1, 2, 2, "f"),
+  ]
+  let candidate = cw_candidate("cand-1", "r", [site], occurrences, [])
+  let with_text = match candidate {
+    Json::Object(map) => {
+      map["summary"] = Json::string(
+        "重复条件：检查是否可安全合并",
+      )
+      Json::object(map)
+    }
+    _ => candidate
+  }
+  cw_view([with_text], Map([]), "evidence")
+}
+
+///|
+// oracle: A
+test "inspect budget: one id is held to the exact emitted byte budget" {
+  let view = cw_utf8_view()
+  let io = QueryIo::new(loader=cw_no_reads)
+  let document = view.inspect_batch(
+    ids=["cand-1"],
+    view="summary",
+    max_nodes=80,
+    max_output_bytes=None,
+    io~,
+  )
+  let exact = cw_emitted_bytes(document)
+  // B succeeds and is byte-identical, B+1 also succeeds unchanged.
+  let at_budget = view.inspect_batch(
+    ids=["cand-1"],
+    view="summary",
+    max_nodes=80,
+    max_output_bytes=Some(exact),
+    io~,
+  )
+  assert_eq(at_budget.stringify(), document.stringify())
+  let above = view.inspect_batch(
+    ids=["cand-1"],
+    view="summary",
+    max_nodes=80,
+    max_output_bytes=Some(exact + 1),
+    io~,
+  )
+  assert_eq(above.stringify(), document.stringify())
+  // B-1 cannot fit the same response.
+  assert_true(
+    cw_refused(() => {
+      ignore(
+        view.inspect_batch(
+          ids=["cand-1"],
+          view="summary",
+          max_nodes=80,
+          max_output_bytes=Some(exact - 1),
+          io~,
+        ),
+      )
+    }),
+  )
+}
+
+///|
+// oracle: A
+test "inspect budget: the batch envelope is held to the byte budget" {
+  let site = cw_site("p", "f", "body0")
+  let occurrences = [
+    cw_occurrence("entry-a", "n", site, "p/f.mbt", 1, 1, 2, 2, "f"),
+  ]
+  let view = cw_view(
+    [
+      cw_candidate("cand-1", "r", [site], occurrences, []),
+      cw_candidate("cand-2", "r", [site], occurrences, []),
+    ],
+    Map([]),
+    "evidence",
+  )
+  let io = QueryIo::new(loader=cw_no_reads)
+  let document = view.inspect_batch(
+    ids=["cand-1", "cand-2"],
+    view="summary",
+    max_nodes=80,
+    max_output_bytes=None,
+    io~,
+  )
+  assert_eq(cw_string(document, "schema"), "rille.inspect-batch/1")
+  let exact = cw_emitted_bytes(document)
+  ignore(
+    view.inspect_batch(
+      ids=["cand-1", "cand-2"],
+      view="summary",
+      max_nodes=80,
+      max_output_bytes=Some(exact),
+      io~,
+    ),
+  )
+  assert_true(
+    cw_refused(() => {
+      ignore(
+        view.inspect_batch(
+          ids=["cand-1", "cand-2"],
+          view="summary",
+          max_nodes=80,
+          max_output_bytes=Some(exact - 1),
+          io~,
+        ),
+      )
+    }),
+  )
+}
+
+///|
+// oracle: A
+test "inspect budget: invalid limits are refused before any read" {
+  let view = cw_utf8_view()
+  let io = QueryIo::new(loader=cw_no_reads)
+  assert_true(
+    cw_refused(() => {
+      ignore(
+        view.inspect_batch(
+          ids=["cand-1"],
+          view="summary",
+          max_nodes=80,
+          max_output_bytes=Some(0),
+          io~,
+        ),
+      )
+    }),
+  )
+  assert_true(
+    cw_refused(() => {
+      ignore(
+        view.inspect_batch(
+          ids=["cand-1"],
+          view="summary",
+          max_nodes=0,
+          max_output_bytes=None,
+          io~,
+        ),
+      )
+    }),
+  )
+  assert_true(
+    cw_refused(() => {
+      ignore(
+        view.inspect_batch(
+          ids=[],
+          view="summary",
+          max_nodes=80,
+          max_output_bytes=None,
+          io~,
+        ),
+      )
+    }),
+  )
+  assert_eq(io.reads(), 0)
+}
+
+///|
+// oracle: A
+test "inspect budget: more than 32 ids is refused" {
+  let view = cw_utf8_view()
+  let io = QueryIo::new(loader=cw_no_reads)
+  let ids : Array[String] = []
+  let mut i = 0
+  while i < 33 {
+    ids.push("cand-1")
+    i += 1
+  }
+  assert_true(
+    cw_refused(() => {
+      ignore(
+        view.inspect_batch(
+          ids~,
+          view="summary",
+          max_nodes=80,
+          max_output_bytes=None,
+          io~,
+        ),
+      )
+    }),
+  )
+}
+
+///|
+// oracle: A
+test "inspect budget: an unknown id fails before any artifact read" {
+  let view = cw_utf8_view()
+  let io = QueryIo::new(loader=cw_no_reads)
+  assert_true(
+    cw_refused(() => {
+      ignore(
+        view.inspect_batch(
+          ids=["cand-1", "cand-2"],
+          view="evidence",
+          max_nodes=80,
+          max_output_bytes=None,
+          io~,
+        ),
+      )
+    }),
+  )
+  assert_eq(io.reads(), 0)
+}
+
+///|
+// oracle: A
+test "compact: a reversed span is a dataset error" {
+  let site = cw_site("p", "f", "body0")
+  let occurrence = cw_occurrence(
+    "entry-a", "n", site, "p/f.mbt", 9, 3, 4, 2, "f",
+  )
+  let view = cw_view(
+    [cw_candidate("cand-1", "r", [site], [occurrence], [])],
+    Map([]),
+    "evidence",
+  )
+  let io = QueryIo::new(loader=cw_no_reads)
+  assert_true(
+    cw_refused(() => ignore(cw_compact_page(view, 10, None, false, io))),
+  )
+}
+
+///|
+// oracle: A
+test "compact: a missing occurrence array is a dataset error" {
+  let candidate = cw_candidate("cand-1", "r", [], [], [])
+  let broken = match candidate {
+    Json::Object(map) => {
+      ignore(map.remove("occurrences"))
+      Json::object(map)
+    }
+    _ => candidate
+  }
+  let view = cw_view([broken], Map([]), "evidence")
+  let io = QueryIo::new(loader=cw_no_reads)
+  assert_true(
+    cw_refused(() => ignore(cw_compact_page(view, 10, None, false, io))),
+  )
+}
+
+///|
+// oracle: A
+test "compact: an evidence record from another dataset is an error" {
+  let site = cw_site("p", "f", "body0")
+  let occurrences = [
+    cw_occurrence("entry-a", "n", site, "p/f.mbt", 1, 1, 2, 2, "f"),
+  ]
+  let candidate = cw_candidate("cand-1", "r", [site], occurrences, [
+    Json::string("ev-1"),
+  ])
+  let record = cw_evidence("ev-1", "cand-1", "p", "unknown", true)
+  let alien = match record {
+    Json::Object(map) => {
+      map["dataset"] = Json::string("dataset-other")
+      Json::object(map)
+    }
+    _ => record
+  }
+  let evidence : Map[String, String] = Map([])
+  evidence["evidence/1.jsonl"] = alien.stringify() + "\n"
+  let view = cw_view([candidate], evidence, "evidence")
+  let io = QueryIo::new(loader=cw_loader(evidence))
+  assert_true(
+    cw_refused(() => ignore(cw_compact_page(view, 10, None, true, io))),
+  )
+}

@@ -15,6 +15,8 @@ pub fn analysis_key(String, String) -> String
 
 pub fn artifact_ref_of_json(@json.Json, Array[String]) -> ArtifactRef
 
+pub fn check_inspect_response_budget(@json.Json, Int32?, String?) -> @json.Json raise DatasetError
+
 pub fn configuration_of_json(@json.Json, Array[String]) -> AnalysisConfiguration
 
 pub fn dataset_revision(String, Array[ArtifactRef]) -> String
@@ -34,6 +36,8 @@ pub fn report(Array[String]) -> @json.Json
 pub fn sorted_refs(Array[ArtifactRef]) -> Array[ArtifactRef]
 
 pub fn stored_manifest(@json.Json, Array[String]) -> StoredManifest?
+
+pub fn utf8_length(String) -> Int32
 
 pub fn validate_artifact(ArtifactRef, String) -> Array[String]
 

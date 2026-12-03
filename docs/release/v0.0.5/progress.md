@@ -6,15 +6,21 @@ unresolved issue and the next action. A target that could not run is
 
 | Stage | Commit | Status | Evidence | Next action |
 | --- | --- | --- | --- | --- |
-| D0 | `49f36f0` | PASS | `zh_CN` catalog: `manual/index.md`, `tutorial/workflow.md`, `tutorial/cmd/rille.md`, `design/evidence.md` translated (117 msgstr); only `msgstr` lines changed | review the Chinese pages on the docs site |
+| D0 | `49f36f0` | PARTIAL | `zh_CN` catalog: 117 msgstr for `manual/index.md`, `tutorial/workflow.md`, `tutorial/cmd/rille.md`, `design/evidence.md`; the motivating example module, the Chinese research summary and the real 0.0.4 CLI evidence are not delivered (R1-F reopens this) | R1-F |
 | S0 | `5f4aa3a` | PASS | `evaluation/release-0.0.5/baseline/`: release worktree `ec895ad`, `moon check --target all` exit 0, 255/255 tests on native, wasm-gc, js and wasm; scan 16,321 B, findings 2,024 B with 2 repeated package and 2 repeated file strings, 3/3 findings without a span, inspect evidence 15,653 B; `moonbitlang/core` workload NOT_RUN | S1 |
-| S1 | `5b6b623` | PASS | `scan --format summary` 1,151 B (was 15,908 B), `inventory --format summary` 576 B (was 16,962 B), `findings --format compact` 2,949 B with 3 exact first sites instead of 3 x 3,391 B inspects, `--group-by rule` 415 B, `--with-evidence` 10,182 B for 3 candidates instead of 46,959 B of inspects; 283/283 tests on wasm-gc, native, js, wasm | S2 |
-| S2 | `2be0c9c` | PASS | `src/ledger` (model, codec, replay, validate, query) and `rille ledger init/annotate/claim/record/decide/query/validate`; tests cover init refusals, tampering, a missing sequence, an interrupted write, unknown references, duplicate claim ids, a copied ledger, redecision history, stale cursors, path escape, source-only claims, byte budgets and an unchanged dataset; 294/294 tests | S3 |
-| S3 | `9bdff7b` | PASS | SKILL.md protocol section, `references/{triage,verification,claims,transformations,coverage}.md`, `examples/ledger-session.md`, v0.0.5 command table marked unpublished | S4 |
+| S1 | `5b6b623` | PASS | `scan --format summary` 1,151 B (was 15,908 B), `inventory --format summary` 576 B (was 16,962 B), `findings --format compact` 2,949 B with 3 exact first sites instead of 3 x 3,391 B inspects, `--group-by rule` 415 B, `--with-evidence` 10,182 B for 3 candidates instead of 46,959 B of inspects; 283/283 tests at that commit | R1-A (inspect budget regression) |
+| S2 | `2be0c9c` | PASS | `src/ledger` (model, codec, replay, validate, query) and `rille ledger init/annotate/claim/record/decide/query/validate`; the ledger tests listed with R1-B/R1-C/R1-D/R1-E | R1-B..E (P0 defects found in review) |
+| S3 | `9bdff7b` | PARTIAL | SKILL.md protocol section, `references/{triage,verification,claims,transformations,coverage}.md`, `examples/ledger-session.md`; the verification fixture is not self-contained and the protocol wording is corrected by R1-F | R1-F |
+| R1-A | this commit | PASS | `check_inspect_response_budget` shared by one id and the batch envelope; canonical id resolution before duplicate detection; 1..32 ids and positive node/byte limits; `span_of` rejects reversed spans, required arrays are typed and present, evidence records must carry the current dataset id. Reproduced before the fix: `inspect --max-output-bytes 40` returned 15,653 bytes. After: 15,653 B fails at 15,652, succeeds unchanged at 15,653 and 15,654. 308/308 tests on wasm-gc, native, js, wasm; `moon fmt`/`moon check --target all` clean | R1-B |
+| R1-B | — | NOT_STARTED | append path still replays without comparing ledger and dataset identity | R1-B |
+| R1-C | — | NOT_STARTED | path checks are textual and run only at init; artifact reads map errors to empty text | R1-C |
+| R1-D | — | NOT_STARTED | no `relation`; explicit null counterexample counts as concrete | R1-D |
+| R1-E | — | NOT_STARTED | candidate rows ignore `--kind`; source-only state filter is inverted; candidate-level `latest_decision` | R1-E |
+| R1-F | — | NOT_STARTED | SKILL wording, verification fixture, D0 completion | R1-F |
 | S4 | — | NOT_STARTED | no per-entry failure trace, no `--declaration-id` fallback, no before/after failed count; `scan --format summary` reports the existing diagnostic counts only | S4 |
 | S5 | — | NOT_STARTED | no `src/obligation`, no `rille obligations`; `transformation_correctness` stays `unknown` | S5 |
 | S6 | — | NOT_STARTED | `src/semantic` and `src/evidence` unchanged: no Bool substitution, no path facts | S6 |
-| S7 | this commit | PARTIAL | `moon fmt` 0, `moon check --target all` 0, 297/297 tests on wasm-gc, native, js and wasm; `docs/release/v0.0.5/implementation-report.md`; no version bump, no release notes claim, no publishing | S4-S6 before any release |
+| S7 | — | NOT_STARTED | blocked on R1-B..F and S4-S6; the earlier 297/297 run is superseded by the 308/308 R1-A run | S7 |
 
 ## Environment
 

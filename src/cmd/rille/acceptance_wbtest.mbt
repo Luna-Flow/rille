@@ -342,3 +342,176 @@ test "the legacy findings page is unchanged" {
   assert_true(!output.contains("\"evidence_summary\""))
   assert_true(output.contains("\"sort_key\""))
 }
+
+///|
+/// Every `cand-...` id in a JSON page, in the order they appear.
+fn compact_cli_ids(page : String) -> Array[String] {
+  let ids : Array[String] = []
+  let mut offset = 0
+  while true {
+    let rest = page.clamped_view(start=offset)
+    match rest.to_owned().find("\"id\":\"cand-") {
+      Some(index) => {
+        let from = offset + index + 6
+        let tail = page.clamped_view(start=from).to_owned()
+        match tail.find("\"") {
+          Some(end) => {
+            ids.push(tail[:end].to_owned())
+            offset = from + end + 1
+          }
+          None => break
+        }
+      }
+      None => break
+    }
+  }
+  ids
+}
+
+///|
+/// The exact number of bytes the CLI prints: the compact JSON plus its newline.
+fn compact_cli_bytes(text : String) -> Int32 {
+  @dataset.utf8_length(text)
+}
+
+///|
+// oracle: A
+test "inspect budgets: one id, every view, exact bytes" {
+  let dir = compact_fixture("inspect-budget")
+  let (_, page) = acceptance_status([
+    "findings", "--db", dir, "--format", "compact", "--limit", "1",
+  ])
+  let id = match page.find("\"id\":\"cand-") {
+    Some(index) => {
+      let rest = page.clamped_view(start=index + 6).to_owned()
+      match rest.find("\"") {
+        Some(end) => rest[:end].to_owned()
+        None => fail("no closing quote")
+      }
+    }
+    None => fail("no candidate id")
+  }
+  for view in ["summary", "evidence", "graph"] {
+    let (unbounded_status, unbounded) = acceptance_status([
+      "inspect", "--db", dir, "--id", id, "--view", view,
+    ])
+    assert_eq(unbounded_status, 0)
+    let exact = compact_cli_bytes(unbounded)
+    let (at_budget_status, at_budget) = acceptance_status([
+      "inspect",
+      "--db",
+      dir,
+      "--id",
+      id,
+      "--view",
+      view,
+      "--max-output-bytes",
+      exact.to_string(),
+    ])
+    assert_eq(at_budget_status, 0)
+    assert_eq(at_budget, unbounded)
+    let (above_status, above) = acceptance_status([
+      "inspect",
+      "--db",
+      dir,
+      "--id",
+      id,
+      "--view",
+      view,
+      "--max-output-bytes",
+      (exact + 1).to_string(),
+    ])
+    assert_eq(above_status, 0)
+    assert_eq(above, unbounded)
+    if exact > 1 {
+      let (under_status, message) = acceptance_status([
+        "inspect",
+        "--db",
+        dir,
+        "--id",
+        id,
+        "--view",
+        view,
+        "--max-output-bytes",
+        (exact - 1).to_string(),
+      ])
+      assert_true(under_status != 0)
+      assert_true(message.contains("max_output_bytes"))
+    }
+  }
+}
+
+///|
+// oracle: A
+test "inspect budgets: two ids are held to one envelope budget" {
+  let dir = compact_fixture("inspect-batch-budget")
+  let (_, page) = acceptance_status([
+    "findings", "--db", dir, "--format", "compact", "--limit", "2",
+  ])
+  let ids = compact_cli_ids(page)
+  if ids.length() < 2 {
+    fail("the fixture must have at least two candidates")
+  }
+  let first = ids[0]
+  let second = ids[1]
+  let (status, envelope) = acceptance_status([
+    "inspect", "--db", dir, "--id", first, "--id", second, "--view", "summary",
+  ])
+  assert_eq(status, 0)
+  assert_true(envelope.contains("\"schema\":\"rille.inspect-batch/1\""))
+  let exact = compact_cli_bytes(envelope)
+  let (fits, same) = acceptance_status([
+    "inspect",
+    "--db",
+    dir,
+    "--id",
+    first,
+    "--id",
+    second,
+    "--view",
+    "summary",
+    "--max-output-bytes",
+    exact.to_string(),
+  ])
+  assert_eq(fits, 0)
+  assert_eq(same, envelope)
+  let (refused, message) = acceptance_status([
+    "inspect",
+    "--db",
+    dir,
+    "--id",
+    first,
+    "--id",
+    second,
+    "--view",
+    "summary",
+    "--max-output-bytes",
+    (exact - 1).to_string(),
+  ])
+  assert_true(refused != 0)
+  assert_true(message.contains("max_output_bytes"))
+}
+
+///|
+// oracle: A
+test "inspect budgets: an invalid budget is refused" {
+  let dir = compact_fixture("inspect-budget-invalid")
+  let (_, page) = acceptance_status([
+    "findings", "--db", dir, "--format", "compact", "--limit", "1",
+  ])
+  let id = match page.find("\"id\":\"cand-") {
+    Some(index) => {
+      let rest = page.clamped_view(start=index + 6).to_owned()
+      match rest.find("\"") {
+        Some(end) => rest[:end].to_owned()
+        None => fail("no closing quote")
+      }
+    }
+    None => fail("no candidate id")
+  }
+  let (status, message) = acceptance_status([
+    "inspect", "--db", dir, "--id", id, "--max-output-bytes", "0",
+  ])
+  assert_true(status != 0)
+  assert_true(message.contains("max-output-bytes"))
+}
