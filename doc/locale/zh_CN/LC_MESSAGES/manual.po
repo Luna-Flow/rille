@@ -1024,147 +1024,147 @@ msgstr ""
 
 #: manual/design/evidence.md:1
 msgid "Evidence integration: design"
-msgstr ""
+msgstr "证据集成：设计"
 
 #: manual/design/evidence.md:3
 msgid "Separation"
-msgstr ""
+msgstr "分离"
 
 #: manual/design/evidence.md:5
 msgid "A structural finding is immutable. Evidence is a separate record with its own identity, proposition, judgment, model, assumptions, method and whether it is a necessary obligation of a rewrite. The candidate's `correctness` is aggregated from its necessary obligations only:"
-msgstr ""
+msgstr "结构候选不可变。证据是独立的记录，有自己的标识、命题、判定、模型、假设、方法，以及它是否是一次改写的必然义务。候选的 `correctness` 只由其必然义务汇总得出："
 
 #: manual/design/evidence.md:10
 msgid "any refuted necessary obligation -> `refuted` (the rewrite is blocked);"
-msgstr ""
+msgstr "任一必然义务被反驳 -> `refuted`（改写被阻断）；"
 
 #: manual/design/evidence.md:11
 msgid "otherwise any unknown necessary obligation -> `unknown` (the rewrite is not proven);"
-msgstr ""
+msgstr "否则若任一必然义务未知 -> `unknown`（改写未被证明）；"
 
 #: manual/design/evidence.md:13
 msgid "all necessary obligations proven -> `proven`;"
-msgstr ""
+msgstr "全部必然义务被证明 -> `proven`；"
 
 #: manual/design/evidence.md:14
 msgid "no necessary obligation -> `unknown`, never a proof."
-msgstr ""
+msgstr "没有必然义务 -> `unknown`，永远不是证明。"
 
 #: manual/design/evidence.md:16
 msgid "`benefit` is separate from correctness. No numeric confidence is assigned."
-msgstr ""
+msgstr "`benefit` 与正确性相互独立。不赋予任何数值化的置信度。"
 
 #: manual/design/evidence.md:18
 msgid "Repeated condition text"
-msgstr ""
+msgstr "重复的条件文本"
 
 #: manual/design/evidence.md:20
 msgid "For `structural/repeated_condition_text`, the evidence reports:"
-msgstr ""
+msgstr "对 `structural/repeated_condition_text`，证据报告："
 
 #: manual/design/evidence.md:22
 msgid "Proposition"
-msgstr ""
+msgstr "命题"
 
 #: manual/design/evidence.md:24
 msgid "normalized condition text is equal"
-msgstr ""
+msgstr "规范化后的条件文本相等"
 
 #: manual/design/evidence.md:25
 msgid "the referenced `BindingId` sets are equal"
-msgstr ""
+msgstr "引用的 `BindingId` 集合相等"
 
 #: manual/design/evidence.md:26
 msgid "the reaching-definition ids are equal"
-msgstr ""
+msgstr "到达定义的 id 相等"
 
 #: manual/design/evidence.md:27
 msgid "every referenced binding has one stable definition"
-msgstr ""
+msgstr "每个被引用的绑定都有唯一的稳定定义"
 
 #: manual/design/evidence.md:28
 msgid "the conditions are in the same region kind"
-msgstr ""
+msgstr "两个条件处于同一区域种类"
 
 #: manual/design/evidence.md:29
 msgid "binding + reaching definition + stability"
-msgstr ""
+msgstr "绑定 + 到达定义 + 稳定性"
 
 #: manual/design/evidence.md:30
 msgid "finite Boolean equivalence under one model"
-msgstr ""
+msgstr "在同一模型下的有限布尔等价"
 
 #: manual/design/evidence.md:31
 msgid "what could not be modeled, with its reason"
-msgstr ""
+msgstr "无法建模的部分及其原因"
 
 #: manual/design/evidence.md:33
 msgid "`same_runtime_value` and `predicate_equivalence` are necessary obligations. Each proposition states exactly what it established:"
-msgstr ""
+msgstr "`same_runtime_value` 和 `predicate_equivalence` 是必然义务。每条命题只陈述它确已确立的内容："
 
 #: manual/design/evidence.md:36
 msgid "`same_reaching_definition` may be **refuted** when a binding reaches a different definition at the second occurrence;"
-msgstr ""
+msgstr "当某个绑定在第二次出现处到达不同的定义时，`same_reaching_definition` 可能被**反驳**；"
 
 #: manual/design/evidence.md:38
 msgid "`value_stability` and `same_runtime_value` are only ever **proven** or **unknown**. A different reaching definition is not a concrete runtime value difference, so an unstable value yields `unknown` with the reason \"no concrete runtime value difference was established\". It still blocks the rewrite, because a necessary obligation is not proven, but the record never claims to have observed a difference."
-msgstr ""
+msgstr "`value_stability` 与 `same_runtime_value` 只会是 **proven** 或 **unknown**。不同的到达定义并不等于具体的运行时取值差异，因此取值不稳定时给出 `unknown`，原因为“no concrete runtime value difference was established”。它仍然阻断裂写，因为有一项必然义务未被证明，但记录从不断言观察到了差异。"
 
 #: manual/design/evidence.md:45
 msgid "This is the intended result for the RACB-002 \"changed state\" anti-rewrite example: the candidate is `unknown`, not `proven`, and no step claims a value it did not compute. `src/evidence/evidence_wbtest.mbt` and the negative fixture `testdata/acceptance/negative` pin the behavior: two sites with equal rule, summary and count but different sites are separate candidates; two identical condition texts on one line with an assignment between them are not equal values; a shadowed binding is not the same binding; and a candidate whose obligations all hold still has no transformation correctness until a transformation is attached."
-msgstr ""
+msgstr "这正是 RACB-002“状态改变”反改写示例的预期结果：候选为 `unknown` 而非 `proven`，没有任何一步声称它并未计算出的取值。`src/evidence/evidence_wbtest.mbt` 与负向夹具 `testdata/acceptance/negative` 固定了这一行为：规则、摘要与计数相同但位点不同的两个位点是两个独立候选；同一行内被赋值隔开的两段相同条件文本不是相等的取值；被遮蔽的绑定不是同一个绑定；即使候选的全部义务都成立，在没有附加具体改写之前，它仍然没有改写正确性。"
 
 #: manual/design/evidence.md:55
 msgid "Similar branch and loop shape"
-msgstr ""
+msgstr "相似的分支与循环形状"
 
 #: manual/design/evidence.md:57
 msgid "Shape findings get:"
-msgstr ""
+msgstr "形状类候选得到："
 
 #: manual/design/evidence.md:59
 msgid "`region_compatibility` — the same execution-region kind;"
-msgstr ""
+msgstr "`region_compatibility`——相同的执行区域种类；"
 
 #: manual/design/evidence.md:60
 msgid "`same_effect_categories` — equal possible-effect category sets;"
-msgstr ""
+msgstr "`same_effect_categories`——可能效应类别集合相等；"
 
 #: manual/design/evidence.md:61
 msgid "`behavior_equivalence` — always `unknown`, because equal shapes and equal effect categories do not imply equal behavior."
-msgstr ""
+msgstr "`behavior_equivalence`——始终为 `unknown`，因为形状相同、效应类别相同并不蕴含行为相同。"
 
 #: manual/design/evidence.md:64
 msgid "These findings are metrics, not rewrite proposals; they carry no necessary correctness obligation."
-msgstr ""
+msgstr "这些候选是度量，不是改写提议；它们不携带任何必然的正确性义务。"
 
 #: manual/design/evidence.md:67
 msgid "Obligations and transformation correctness"
-msgstr ""
+msgstr "义务与改写正确性"
 
 #: manual/design/evidence.md:69
 msgid "A candidate carries two separate judgments:"
-msgstr ""
+msgstr "一个候选携带两个彼此独立的判定："
 
 #: manual/design/evidence.md:71
 msgid "`obligation_status` (also `correctness`) — whether the evidence supports the claim that the repeated occurrence is the same problem;"
-msgstr ""
+msgstr "`obligation_status`（也就是 `correctness`）——证据是否支持“重复出现是同一个问题”这一结论；"
 
 #: manual/design/evidence.md:73
 msgid "`transformation_correctness` — whether a specific rewrite is correct. It stays `unknown` (\"no transformation was specified\") unless a transformation is attached with `Dataset::set_transformation`, and a transformation alone is never enough: its correctness still requires every necessary obligation to be proven."
-msgstr ""
+msgstr "`transformation_correctness`——某个具体改写是否正确。除非通过 `Dataset::set_transformation` 附加了一个改写，否则它保持 `unknown`（“no transformation was specified”）；而仅有改写永远不够：它的正确性仍要求每一项必然义务都被证明。"
 
 #: manual/design/evidence.md:79
 msgid "A dataset therefore never equates \"the obligations hold\" with \"the rewrite is correct\", and `validate` on load rejects a candidate that claims transformation correctness without naming a transformation."
-msgstr ""
+msgstr "因此数据集从不把“义务成立”等同于“改写正确”，而加载时的 `validate` 会拒绝声称改写正确却没有写明改写的候选。"
 
 #: manual/design/evidence.md:83
 msgid "Profiles"
-msgstr ""
+msgstr "配置档"
 
 #: manual/design/evidence.md:85
 msgid "`--profile structural` runs the same five rules over the same inventory and accounting as v0.0.3 and computes no semantic facts. `--profile evidence` additionally parses only the functions named by candidates and computes their local models. Both profiles use the same repository inventory and structural candidate accounting."
-msgstr ""
+msgstr "`--profile structural` 在与 v0.0.3 相同的清单和计数上运行同样的五条规则，不计算任何语义事实。`--profile evidence` 额外只解析候选所指名的那些函数，并计算它们的局部模型。两个配置档使用相同的仓库清单和结构候选计数。"
 
 #: manual/design/flow.md:1
 msgid "flow design"
@@ -2199,7 +2199,7 @@ msgstr "本工具只读取语法。它从不猜测：无法根据所写内容解
 
 #: manual/index.md:19
 msgid "v0.0.4 adds a target-aware repository inventory, scoped scans, a persistent `rille.analysis/2` dataset with bounded queries, a parser-free semantic projection, conservative reaching definitions and effects, finite Boolean decisions, and evidence attached to the existing five structural rules. A structural candidate is still a hypothesis; semantic claims are separate and carry their model, assumptions and verification method."
-msgstr ""
+msgstr "v0.0.4 加入了按目标构建的仓库清单、限定范围的扫描、可用有界查询访问的持久化 `rille.analysis/2` 数据集、无需语法树的语义投影、保守的到达定义与效应、有限的布尔判定，以及附加在原有五条结构规则上的证据。结构候选仍然只是一个假设；语义结论是独立的记录，各自携带其模型、假设和验证方法。"
 
 #: manual/index.md:26
 msgid "Install"
@@ -2283,51 +2283,51 @@ msgstr "文本树、判定列表、Mermaid 和 DOT，只由图生成"
 
 #: manual/index.md:57
 msgid "Inventory"
-msgstr ""
+msgstr "清单"
 
 #: manual/index.md:57
 msgid "target-aware repository, files, declarations, selection, accounting"
-msgstr ""
+msgstr "按目标构建的仓库、文件、声明、选择与计数"
 
 #: manual/index.md:58
 msgid "Scan"
-msgstr ""
+msgstr "扫描"
 
 #: manual/index.md:58
 msgid "repository/package/file/function scans, coverage, deduplicated findings"
-msgstr ""
+msgstr "仓库/包/文件/函数级扫描、覆盖率、去重后的候选"
 
 #: manual/index.md:59
 msgid "Dataset"
-msgstr ""
+msgstr "数据集"
 
 #: manual/index.md:59
 msgid "`rille.analysis/2`, candidate identity, bounded queries"
-msgstr ""
+msgstr "`rille.analysis/2`、候选标识、有界查询"
 
 #: manual/index.md:60
 msgid "Semantic"
-msgstr ""
+msgstr "语义"
 
 #: manual/index.md:60
 msgid "bindings, reaching definitions, regions, effects"
-msgstr ""
+msgstr "绑定、到达定义、区域、效应"
 
 #: manual/index.md:61
 msgid "Reasoning"
-msgstr ""
+msgstr "推理"
 
 #: manual/index.md:61
 msgid "finite Boolean decisions by exhaustive enumeration"
-msgstr ""
+msgstr "通过穷举枚举得到的有限布尔判定"
 
 #: manual/index.md:62
 msgid "Evidence"
-msgstr ""
+msgstr "证据"
 
 #: manual/index.md:62
 msgid "propositions and rewrite obligations for structural findings"
-msgstr ""
+msgstr "结构候选的原子命题与重写义务"
 
 #: manual/index.md:63
 msgid "Edge"
@@ -2473,113 +2473,113 @@ msgstr "[设计](design/render.md)"
 
 #: manual/index.md:84
 msgid "`query`: derived views of a graph"
-msgstr ""
+msgstr "`query`：图的派生视图"
 
 #: manual/index.md:84
 msgid "[API](api/query.md)"
-msgstr ""
+msgstr "[API](api/query.md)"
 
 #: manual/index.md:84
 msgid "[design](design/query.md)"
-msgstr ""
+msgstr "[设计](design/query.md)"
 
 #: manual/index.md:85
 msgid "`audit`: rules, findings and the `rille.audit/1` document"
-msgstr ""
+msgstr "`audit`：规则、候选与 `rille.audit/1` 文档"
 
 #: manual/index.md:85
 msgid "[API](api/audit.md)"
-msgstr ""
+msgstr "[API](api/audit.md)"
 
 #: manual/index.md:85
 msgid "[design](design/audit.md)"
-msgstr ""
+msgstr "[设计](design/audit.md)"
 
 #: manual/index.md:86
 msgid "`flow`: effect summaries (provisional)"
-msgstr ""
+msgstr "`flow`：效应摘要（暂定）"
 
 #: manual/index.md:86
 msgid "[API](api/flow.md)"
-msgstr ""
+msgstr "[API](api/flow.md)"
 
 #: manual/index.md:86
 msgid "[design](design/flow.md)"
-msgstr ""
+msgstr "[设计](design/flow.md)"
 
 #: manual/index.md:87
 msgid "`inventory`: the repository for one target"
-msgstr ""
+msgstr "`inventory`：单个目标下的仓库"
 
 #: manual/index.md:87
 msgid "[API](api/inventory.md)"
-msgstr ""
+msgstr "[API](api/inventory.md)"
 
 #: manual/index.md:87
 msgid "[design](design/inventory.md)"
-msgstr ""
+msgstr "[设计](design/inventory.md)"
 
 #: manual/index.md:88
 msgid "`scan`: scoped scans and coverage"
-msgstr ""
+msgstr "`scan`：限定范围的扫描与覆盖率"
 
 #: manual/index.md:88
 #: manual/index.md:89
 #: manual/index.md:92
 msgid "[workflow](tutorial/workflow.md)"
-msgstr ""
+msgstr "[工作流](tutorial/workflow.md)"
 
 #: manual/index.md:88
 msgid "[API](api/scan.md)"
-msgstr ""
+msgstr "[API](api/scan.md)"
 
 #: manual/index.md:89
 msgid "`dataset`: the persistent analysis"
-msgstr ""
+msgstr "`dataset`：持久化的分析结果"
 
 #: manual/index.md:89
 msgid "[API](api/dataset.md)"
-msgstr ""
+msgstr "[API](api/dataset.md)"
 
 #: manual/index.md:89
 msgid "[design](design/dataset.md)"
-msgstr ""
+msgstr "[设计](design/dataset.md)"
 
 #: manual/index.md:90
 msgid "`semantic`: local facts"
-msgstr ""
+msgstr "`semantic`：局部事实"
 
 #: manual/index.md:90
 msgid "[API](api/semantic.md)"
-msgstr ""
+msgstr "[API](api/semantic.md)"
 
 #: manual/index.md:90
 msgid "[design](design/semantic.md)"
-msgstr ""
+msgstr "[设计](design/semantic.md)"
 
 #: manual/index.md:91
 msgid "`reason`: finite Boolean decisions"
-msgstr ""
+msgstr "`reason`：有限的布尔判定"
 
 #: manual/index.md:91
 msgid "[API](api/reason.md)"
-msgstr ""
+msgstr "[API](api/reason.md)"
 
 #: manual/index.md:91
 msgid "[design](design/reason.md)"
-msgstr ""
+msgstr "[设计](design/reason.md)"
 
 #: manual/index.md:92
 msgid "`evidence`: claims and obligations"
-msgstr ""
+msgstr "`evidence`：结论与义务"
 
 #: manual/index.md:92
 msgid "[API](api/evidence.md)"
-msgstr ""
+msgstr "[API](api/evidence.md)"
 
 #: manual/index.md:92
 msgid "[design](design/evidence.md)"
-msgstr ""
+msgstr "[设计](design/evidence.md)"
 
 #: manual/index.md:93
 msgid "`cmd/rille`: the command line"
@@ -2607,7 +2607,7 @@ msgstr "导出的条目"
 
 #: manual/index.md:124
 msgid "`flow`: `EffectKind`, `Effect` (provisional)"
-msgstr ""
+msgstr "`flow`：`EffectKind`、`Effect`（暂定）"
 
 #: manual/index.md:126
 msgid "Where to read next"
@@ -2670,19 +2670,19 @@ msgstr "查看选项"
 
 #: manual/tutorial/cmd/rille.md:6
 msgid "list the module for a target"
-msgstr ""
+msgstr "为某个目标列出模块"
 
 #: manual/tutorial/cmd/rille.md:7
 msgid "scan a repository, package, file or function"
-msgstr ""
+msgstr "扫描仓库、包、文件或函数"
 
 #: manual/tutorial/cmd/rille.md:8
 msgid "query stored candidates"
-msgstr ""
+msgstr "查询已存储的候选"
 
 #: manual/tutorial/cmd/rille.md:9
 msgid "read one candidate's evidence"
-msgstr ""
+msgstr "读取单个候选的证据"
 
 #: manual/tutorial/cmd/rille.md:10
 msgid "draw a decision graph"
@@ -2717,11 +2717,11 @@ msgstr "绘制决策图"
 
 #: manual/tutorial/cmd/rille.md:29
 msgid "Inventory, scan and inspect"
-msgstr ""
+msgstr "清单、扫描与查看"
 
 #: manual/tutorial/cmd/rille.md:39
 msgid "A scan writes only with an explicit `--out`; a WASM policy must allow writing that directory. Without `--out`, the scan is stdout-only."
-msgstr ""
+msgstr "扫描只在显式给出 `--out` 时写文件；WASM 策略必须允许写该目录。没有 `--out` 时，扫描只输出到 stdout。"
 
 #: manual/tutorial/cmd/rille.md:42
 msgid "Run sandboxed on wasm"
@@ -3089,139 +3089,139 @@ msgstr "[设计](../design/walk.md)列出了什么会成为节点以及节点的
 
 #: manual/tutorial/workflow.md:1
 msgid "The agent workflow"
-msgstr ""
+msgstr "智能体工作流"
 
 #: manual/tutorial/workflow.md:3
 msgid "This tutorial follows one review from inventory to a verified rewrite."
-msgstr ""
+msgstr "本教程沿着一次评审，从清单一直走到经过验证的改写。"
 
 #: manual/tutorial/workflow.md:5
 msgid "1. Inventory"
-msgstr ""
+msgstr "1. 清单"
 
 #: manual/tutorial/workflow.md:11
 msgid "Read `accounting` and `accounting_violations`. `discovered` must equal `selected + excluded`; `requested` must equal `complete + partial + failed + not_run`. A failed package is not omitted: it has a `package_config_missing` exclusion and a diagnostic. Test files and target-excluded files are explicit exclusions."
-msgstr ""
+msgstr "读取 `accounting` 和 `accounting_violations`。`discovered` 必须等于 `selected + excluded`；`requested` 必须等于 `complete + partial + failed + not_run`。失败的包不会被略去：它带有一条 `package_config_missing` 排除记录和一条诊断。测试文件与按目标排除的文件都是显式的排除项。"
 
 #: manual/tutorial/workflow.md:17
 msgid "2. Scoped scan"
-msgstr ""
+msgstr "2. 限定范围的扫描"
 
 #: manual/tutorial/workflow.md:24
 msgid "Package and file selectors choose the reported scope; entry selectors refine it. A file scan still resolves from other files of the package and from other packages. Use `--findings selected` when you only care about the selected source; `--findings reachable` includes findings from expanded callees."
-msgstr ""
+msgstr "包选择器和文件选择器决定报告的范围；入口选择器在其上进一步筛选。扫描某个文件时，解析仍然使用同一包的其他文件以及其他包。只关心所选源码时用 `--findings selected`；`--findings reachable` 还会包含被展开的被调用函数中的候选。"
 
 #: manual/tutorial/workflow.md:29
 msgid "3. Bounded query"
-msgstr ""
+msgstr "3. 有界查询"
 
 #: manual/tutorial/workflow.md:36
 msgid "The response reports total/returned/offset/truncated and a `next_cursor`. Continue with `--cursor`; do not remove the limit to \"see everything\"."
-msgstr ""
+msgstr "响应给出 total/returned/offset/truncated 和一个 `next_cursor`。用 `--cursor` 继续；不要为了“看全部”而取消上限。"
 
 #: manual/tutorial/workflow.md:39
 msgid "4. Inspect evidence"
-msgstr ""
+msgstr "4. 查看证据"
 
 #: manual/tutorial/workflow.md:45
 msgid "Read each proposition. `proven` means proven under the recorded model and assumptions; `refuted` blocks the corresponding rewrite; `unknown` says what was not established. A candidate with no necessary obligations is never a proof."
-msgstr ""
+msgstr "逐条阅读命题。`proven` 表示在所记录的模型和假设下已被证明；`refuted` 阻断相应的改写；`unknown` 说明还有什么没有被确立。没有必然义务的候选永远不是证明。"
 
 #: manual/tutorial/workflow.md:50
 msgid "A changed mutable value between two occurrences refutes `same_reaching_definition` and leaves `value_stability` and `same_runtime_value` `unknown`: a different definition is not a concrete runtime value difference. The rewrite stays blocked because a necessary obligation is not proven, and no record claims a difference the tool did not compute."
-msgstr ""
+msgstr "两次出现之间有可变值发生改变，会反驳 `same_reaching_definition`，并让 `value_stability` 与 `same_runtime_value` 保持 `unknown`：不同的定义并不等于具体的运行时取值差异。由于有一项必然义务未被证明，改写仍被阻断，而没有任何记录声称工具计算出它并未计算出的差异。"
 
 #: manual/tutorial/workflow.md:56
 msgid "5. Inspect the local graph and source"
-msgstr ""
+msgstr "5. 查看局部图与源码"
 
 #: manual/tutorial/workflow.md:62
 msgid "Then open the reported `file:line`. The graph is a map of the decisions the flow meets; the source is the program."
-msgstr ""
+msgstr "然后打开报出的 `file:line`。图是控制流所经判定的一张地图；源码才是程序本身。"
 
 #: manual/tutorial/workflow.md:65
 msgid "6. Formulate atomic claims"
-msgstr ""
+msgstr "6. 写出原子结论"
 
 #: manual/tutorial/workflow.md:67
 msgid "Write each claim separately:"
-msgstr ""
+msgstr "把每条结论分开写："
 
 #: manual/tutorial/workflow.md:69
 msgid "the normalized condition text is identical;"
-msgstr ""
+msgstr "规范化后的条件文本相同；"
 
 #: manual/tutorial/workflow.md:70
 msgid "the referenced lexical bindings are the same;"
-msgstr ""
+msgstr "引用的词法绑定相同；"
 
 #: manual/tutorial/workflow.md:71
 msgid "the reaching definitions are the same;"
-msgstr ""
+msgstr "到达定义相同；"
 
 #: manual/tutorial/workflow.md:72
 msgid "the values are stable;"
-msgstr ""
+msgstr "取值稳定；"
 
 #: manual/tutorial/workflow.md:73
 msgid "the execution-region kinds are compatible;"
-msgstr ""
+msgstr "执行区域的种类相容；"
 
 #: manual/tutorial/workflow.md:74
 msgid "the predicates are equivalent in the finite Boolean model."
-msgstr ""
+msgstr "在有限布尔模型中谓词等价。"
 
 #: manual/tutorial/workflow.md:76
 msgid "Do not merge them into \"this condition is repeated, so hoisting is safe\"."
-msgstr ""
+msgstr "不要把它们合并成“这个条件重复了，所以外提是安全的”。"
 
 #: manual/tutorial/workflow.md:78
 msgid "7. Validate independently"
-msgstr ""
+msgstr "7. 独立验证"
 
 #: manual/tutorial/workflow.md:80
 msgid "For a finite Boolean claim, check the model and assumptions and, where it matters, test the function. For a changed value, test both entry paths. rille does not replace this check."
-msgstr ""
+msgstr "对有限布尔结论，检查模型和假设，必要时对函数做测试。对发生改变的取值，测试两条进入路径。rille 不替代这一检查。"
 
 #: manual/tutorial/workflow.md:84
 msgid "8. Rewrite and rescan"
-msgstr ""
+msgstr "8. 改写并重新扫描"
 
 #: manual/tutorial/workflow.md:86
 msgid "Rewrite only after every necessary obligation is proven. Rescan the affected file or package and compare candidate ids and evidence. A successful build is not a proof of behavioral equivalence."
-msgstr ""
+msgstr "只有在每一项必然义务都被证明之后才改写。重新扫描受影响的文件或包，并比较候选 id 与证据。构建通过不是行为等价的证明。"
 
 #: manual/tutorial/workflow.md:90
 msgid "Anti-patterns"
-msgstr ""
+msgstr "反模式"
 
 #: manual/tutorial/workflow.md:92
 msgid "Reimplementing inventory or scheduling in a helper script."
-msgstr ""
+msgstr "在辅助脚本里重新实现清单或调度。"
 
 #: manual/tutorial/workflow.md:93
 msgid "Reading every complete graph by default."
-msgstr ""
+msgstr "默认读取每一张完整的图。"
 
 #: manual/tutorial/workflow.md:94
 msgid "Investigating duplicate occurrences repeatedly."
-msgstr ""
+msgstr "重复调查同一批重复出现。"
 
 #: manual/tutorial/workflow.md:95
 msgid "Treating a structural candidate as a verified defect."
-msgstr ""
+msgstr "把结构候选当成已验证的缺陷。"
 
 #: manual/tutorial/workflow.md:96
 msgid "Inventing statistics: `statistics.json` and `accounting` are derived."
-msgstr ""
+msgstr "编造统计数字：`statistics.json` 和 `accounting` 都是推导出来的。"
 
 #: manual/tutorial/workflow.md:97
 msgid "Unbounded output; use the bounds."
-msgstr ""
+msgstr "无界输出；请使用上限。"
 
 #: manual/tutorial/workflow.md:98
 msgid "Claiming a rewrite succeeded without independent evidence."
-msgstr ""
+msgstr "没有独立证据就声称改写成功。"
 
 #: manual/verification.md:1
 msgid "Verification against hand-drawn graphs"
