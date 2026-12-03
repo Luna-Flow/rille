@@ -8,6 +8,10 @@ import {
   "Luna-Flow/rille/render",
   "Luna-Flow/rille/audit",
   "Luna-Flow/rille/audit/structural",
+  "Luna-Flow/rille/inventory",
+  "Luna-Flow/rille/scan",
+  "Luna-Flow/rille/dataset",
+  "Luna-Flow/rille/evidence",
   "moonbitlang/core/env",
   "moonbitlang/x/fs",
 }

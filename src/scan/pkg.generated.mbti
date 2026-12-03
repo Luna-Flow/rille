@@ -1,0 +1,117 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/scan"
+
+import {
+  "Luna-Flow/rille/audit",
+  "Luna-Flow/rille/graph",
+  "Luna-Flow/rille/inventory",
+  "Luna-Flow/rille/source",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn scan(@inventory.Repository, @inventory.Selection, profile~ : Profile, findings~ : FindingScope, depth~ : Int32, producer~ : @graph.Producer) -> ScanResult raise
+
+pub fn structural_rule_set() -> @audit.RuleSet raise
+
+// Errors
+
+// Types and methods
+#derive(Eq, Hash, @debug.Debug)
+pub struct EntryId {
+  package_path : String
+  name : String
+  depth : Int32
+}
+pub fn EntryId::depth(Self) -> Int32
+pub fn EntryId::name(Self) -> String
+pub fn EntryId::new(package_path~ : String, name~ : String, depth~ : Int32) -> Self
+pub fn EntryId::package_path(Self) -> String
+pub fn EntryId::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FindingScope {
+  Selected
+  Reachable
+}
+pub fn FindingScope::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Profile {
+  Structural
+  Evidence
+}
+pub fn Profile::text(Self) -> String
+
+#derive(@debug.Debug)
+pub struct ScanFinding {
+  rule_id : String
+  rule_version : String
+  summary : String
+  evidence : String
+  sites : Array[@graph.SiteId]
+  occurrences : Array[ScanOccurrence]
+}
+pub fn ScanFinding::evidence(Self) -> String
+pub fn ScanFinding::occurrences(Self) -> Iter[ScanOccurrence]
+pub fn ScanFinding::rule_id(Self) -> String
+pub fn ScanFinding::rule_version(Self) -> String
+pub fn ScanFinding::sites(Self) -> Iter[@graph.SiteId]
+pub fn ScanFinding::summary(Self) -> String
+
+#derive(@debug.Debug)
+pub struct ScanOccurrence {
+  entry : EntryId
+  node : @graph.NodeId
+  site : @graph.SiteId
+  span : @source.Span
+}
+pub fn ScanOccurrence::entry(Self) -> EntryId
+pub fn ScanOccurrence::node(Self) -> @graph.NodeId
+pub fn ScanOccurrence::site(Self) -> @graph.SiteId
+pub fn ScanOccurrence::span(Self) -> @source.Span
+
+pub struct ScanResult {
+  inventory : @inventory.Inventory
+  producer : @graph.Producer
+  scope : @inventory.SelectedScope
+  profile : Profile
+  finding_scope : FindingScope
+  depth : Int32
+  entries : Array[ScannedEntry]
+  findings : Array[ScanFinding]
+  raw_findings : Int32
+  coverage : Array[@inventory.CoverageRecord]
+}
+pub fn ScanResult::accounting(Self) -> @inventory.Accounting
+pub fn ScanResult::coverage(Self) -> Iter[@inventory.CoverageRecord]
+pub fn ScanResult::depth(Self) -> Int32
+pub fn ScanResult::entries(Self) -> Iter[ScannedEntry]
+pub fn ScanResult::finding_scope(Self) -> FindingScope
+pub fn ScanResult::findings(Self) -> Iter[ScanFinding]
+pub fn ScanResult::inventory(Self) -> @inventory.Inventory
+pub fn ScanResult::producer(Self) -> @graph.Producer
+pub fn ScanResult::profile(Self) -> Profile
+pub fn ScanResult::raw_findings(Self) -> Int32
+pub fn ScanResult::scope(Self) -> @inventory.SelectedScope
+pub fn ScanResult::to_json(Self) -> @json.Json
+
+pub struct ScannedEntry {
+  id : EntryId
+  declaration : @inventory.Declaration
+  status : @inventory.CoverageStatus
+  reasons : Array[String]
+  graph : @graph.Graph?
+  findings : Array[ScanFinding]
+}
+pub fn ScannedEntry::declaration(Self) -> @inventory.Declaration
+pub fn ScannedEntry::findings(Self) -> Iter[ScanFinding]
+pub fn ScannedEntry::graph(Self) -> @graph.Graph?
+pub fn ScannedEntry::id(Self) -> EntryId
+pub fn ScannedEntry::reasons(Self) -> Iter[String]
+pub fn ScannedEntry::status(Self) -> @inventory.CoverageStatus
+
+// Type aliases
+
+// Traits

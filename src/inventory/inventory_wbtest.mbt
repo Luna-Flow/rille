@@ -1,0 +1,107 @@
+// The inventory: every file has a disposition, every error is retained, and
+// the accounting invariants are derived from typed records.
+
+///|
+fn inv_file(path : String, text : String?) -> RepositoryFile {
+  RepositoryFile::new(
+    path~,
+    text~,
+    read_error=if text is None { Some("denied") } else { None },
+    target_condition=None,
+    unknown_target=false,
+  )
+}
+
+///|
+fn inventory_repository() -> Repository {
+  let packages = [
+    RepositoryPackage::new(
+      path="a",
+      imports=Map([]),
+      config_error=None,
+      files=[
+        inv_file("src/a/code.mbt", Some("pub fn f() -> Int { 1 }\n")),
+        inv_file("src/a/code_test.mbt", Some("test { }\n")),
+        inv_file("src/a/missing.mbt", None),
+      ],
+      unknown_targets=[],
+    ),
+    RepositoryPackage::new(
+      path="b",
+      imports=Map([]),
+      config_error=Some("no moon.pkg"),
+      files=[inv_file("src/b/orphan.mbt", Some("pub fn g() -> Int { 2 }\n"))],
+      unknown_targets=[],
+    ),
+  ]
+  Repository::new(module_name="m", source_dir="src", target="native", packages~)
+}
+
+///|
+// oracle: A
+test "dispositions and accounting invariants hold" {
+  let inventory = Inventory::build(inventory_repository())
+  let accounting = inventory.accounting()
+  assert_eq(accounting.violations(), [])
+  assert_eq(accounting.discovered, 4)
+  assert_eq(accounting.selected, 2)
+  assert_eq(accounting.excluded, 2)
+  assert_eq(accounting.failed, 1)
+  assert_eq(accounting.partial, 1)
+  assert_true(inventory.diagnostic_list().iter().any(d => d.kind is Unreadable))
+}
+
+///|
+// oracle: A
+test "a missing package is failed, not omitted" {
+  let inventory = Inventory::build(inventory_repository())
+  let pkg = inventory.find_package_record("b").unwrap()
+  assert_eq(pkg.status, Failed)
+  let orphan = pkg.files[0]
+  assert_true(!orphan.selected)
+  assert_true(orphan.exclusion is Some(PackageConfigMissing))
+}
+
+///|
+// oracle: A
+test "test files are excluded with a typed reason" {
+  let inventory = Inventory::build(inventory_repository())
+  let test_files = inventory
+    .file_list()
+    .filter(f => f.path.has_suffix("_test.mbt"))
+  assert_eq(test_files.length(), 1)
+  assert_true(test_files[0].exclusion is Some(TestFile))
+}
+
+///|
+// oracle: A
+test "declaration identity is independent of display names" {
+  let packages = [
+    RepositoryPackage::new(
+      path="a",
+      imports=Map([]),
+      config_error=None,
+      files=[inv_file("src/a/a.mbt", Some("pub fn f() -> Int { 1 }\n"))],
+      unknown_targets=[],
+    ),
+    RepositoryPackage::new(
+      path="b",
+      imports=Map([]),
+      config_error=None,
+      files=[inv_file("src/b/b.mbt", Some("pub fn f() -> Int { 2 }\n"))],
+      unknown_targets=[],
+    ),
+  ]
+  let repository = Repository::new(
+    module_name="m",
+    source_dir="src",
+    target="native",
+    packages~,
+  )
+  let inventory = Inventory::build(repository)
+  let fs = inventory
+    .declaration_list()
+    .filter(d => d.id().display_name() == "f")
+  assert_eq(fs.length(), 2)
+  assert_true(fs[0].id() != fs[1].id())
+}

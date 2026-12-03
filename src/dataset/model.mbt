@@ -1,0 +1,621 @@
+// The persistent analysis dataset (`rille.analysis/1`): a source snapshot,
+// declarations, entries, deduplicated candidates, evidence and statistics.
+//
+// Identity is structured. A candidate id includes its source snapshot and a
+// digest of the rule, the exact sites and the proposition; a cross-revision
+// correspondence is never implied by an equal display text. Judgments have
+// exactly three states; there is no numerical confidence score.
+
+///|
+/// The source snapshot a record belongs to. The digest covers the module,
+/// target and every selected file's content digest, so an edit changes it.
+#derive(Eq, Debug)
+pub struct SourceSnapshot {
+  module_name : String
+  target : String
+  module_commit : @graph.Commit
+  digest : String
+}
+
+///|
+pub fn SourceSnapshot::new(
+  module_name~ : String,
+  target~ : String,
+  module_commit~ : @graph.Commit,
+  digest~ : String,
+) -> SourceSnapshot {
+  { module_name, target, module_commit, digest, }
+}
+
+///|
+pub fn SourceSnapshot::id(self : SourceSnapshot) -> String {
+  "snapshot-\{self.digest}"
+}
+
+///|
+pub fn SourceSnapshot::module_name(self : SourceSnapshot) -> String {
+  self.module_name
+}
+
+///|
+pub fn SourceSnapshot::target(self : SourceSnapshot) -> String {
+  self.target
+}
+
+///|
+pub fn SourceSnapshot::digest(self : SourceSnapshot) -> String {
+  self.digest
+}
+
+///|
+pub fn SourceSnapshot::module_commit(self : SourceSnapshot) -> @graph.Commit {
+  self.module_commit
+}
+
+///|
+/// A requested entry, structurally: package identity, display name and call
+/// depth.
+#derive(Eq, Hash, Debug)
+pub struct EntryRef {
+  package_path : String
+  name : String
+  depth : Int32
+}
+
+///|
+pub fn EntryRef::new(
+  package_path~ : String,
+  name~ : String,
+  depth~ : Int32,
+) -> EntryRef {
+  { package_path, name, depth, }
+}
+
+///|
+pub fn EntryRef::text(self : EntryRef) -> String {
+  let pkg = if self.package_path == "" { "<root>" } else { self.package_path }
+  "\{pkg}::\{self.name}"
+}
+
+///|
+/// A source site, structurally: the defining package, the function name and
+/// the edge path inside the function. This is identity, not display text.
+#derive(Eq, Hash, Debug)
+pub struct SiteRef {
+  function_package : String
+  function_name : String
+  path : String
+}
+
+///|
+pub fn SiteRef::new(
+  function_package~ : String,
+  function_name~ : String,
+  path~ : String,
+) -> SiteRef {
+  { function_package, function_name, path, }
+}
+
+///|
+pub fn SiteRef::text(self : SiteRef) -> String {
+  let pkg = if self.function_package == "" {
+    "<root>"
+  } else {
+    self.function_package
+  }
+  if self.path == "" {
+    "\{pkg}::\{self.function_name}"
+  } else {
+    "\{pkg}::\{self.function_name}#\{self.path}"
+  }
+}
+
+///|
+/// One graph-local occurrence of a candidate. The node id is graph-local;
+/// the entry and site make the occurrence meaningful across entries.
+#derive(Eq, Debug)
+pub struct OccurrenceRef {
+  entry : EntryRef
+  node : String
+  site : SiteRef
+  span : @source.Span
+}
+
+///|
+pub fn OccurrenceRef::new(
+  entry~ : EntryRef,
+  node~ : String,
+  site~ : SiteRef,
+  span~ : @source.Span,
+) -> OccurrenceRef {
+  { entry, node, site, span, }
+}
+
+///|
+pub fn OccurrenceRef::entry(self : OccurrenceRef) -> EntryRef {
+  self.entry
+}
+
+///|
+pub fn OccurrenceRef::node(self : OccurrenceRef) -> String {
+  self.node
+}
+
+///|
+pub fn OccurrenceRef::site(self : OccurrenceRef) -> SiteRef {
+  self.site
+}
+
+///|
+pub fn OccurrenceRef::span(self : OccurrenceRef) -> @source.Span {
+  self.span
+}
+
+///|
+/// A rule and its version: the configuration that produced a candidate.
+#derive(Eq, Hash, Debug)
+pub struct RuleConfig {
+  id : String
+  version : String
+}
+
+///|
+pub fn RuleConfig::new(id~ : String, version~ : String) -> RuleConfig {
+  { id, version, }
+}
+
+///|
+pub fn RuleConfig::id(self : RuleConfig) -> String {
+  self.id
+}
+
+///|
+pub fn RuleConfig::version(self : RuleConfig) -> String {
+  self.version
+}
+
+///|
+/// A candidate's identity: the source snapshot and a digest of the exact
+/// rule/site/proposition. Two candidates with the same display text but
+/// different sites or snapshots have different identities.
+#derive(Eq, Hash, Debug)
+pub struct CandidateId {
+  snapshot : String
+  digest : String
+}
+
+///|
+pub fn CandidateId::new(snapshot~ : String, digest~ : String) -> CandidateId {
+  { snapshot, digest, }
+}
+
+///|
+pub fn CandidateId::text(self : CandidateId) -> String {
+  "cand-\{self.digest}"
+}
+
+///|
+pub fn CandidateId::snapshot(self : CandidateId) -> String {
+  self.snapshot
+}
+
+///|
+pub fn CandidateId::digest(self : CandidateId) -> String {
+  self.digest
+}
+
+///|
+/// The identity of an evidence record within a candidate.
+#derive(Eq, Hash, Debug)
+pub struct EvidenceId {
+  candidate : String
+  digest : String
+}
+
+///|
+pub fn EvidenceId::new(candidate~ : String, digest~ : String) -> EvidenceId {
+  { candidate, digest, }
+}
+
+///|
+pub fn EvidenceId::text(self : EvidenceId) -> String {
+  "ev-\{self.digest}"
+}
+
+///|
+/// A judgment is proven, refuted, or unknown. It is never a probability and
+/// never a number that looks like a confidence score.
+#derive(Eq, Debug)
+pub(all) enum Judgment {
+  Proven(verification~ : String)
+  Refuted(counterexample~ : Array[(String, Bool)], reason~ : String)
+  Unknown(reason~ : String)
+}
+
+///|
+pub fn Judgment::text(self : Judgment) -> String {
+  match self {
+    Proven(_) => "proven"
+    Refuted(_) => "refuted"
+    Unknown(_) => "unknown"
+  }
+}
+
+///|
+/// Why a judgment is unknown; empty for proven or refuted.
+pub fn Judgment::reason(self : Judgment) -> String {
+  match self {
+    Unknown(reason~) => reason
+    Refuted(reason~, ..) => reason
+    Proven(_) => ""
+  }
+}
+
+///|
+/// The model a semantic claim was made under.
+#derive(Eq, Debug)
+pub struct ModelRef {
+  id : String
+  kind : String
+  assumptions : Array[String]
+  domain : Array[String]
+}
+
+///|
+pub fn ModelRef::new(
+  id~ : String,
+  kind~ : String,
+  assumptions~ : Array[String],
+  domain~ : Array[String],
+) -> ModelRef {
+  { id, kind, assumptions: assumptions.copy(), domain: domain.copy(), }
+}
+
+///|
+pub fn ModelRef::id(self : ModelRef) -> String {
+  self.id
+}
+
+///|
+pub fn ModelRef::kind(self : ModelRef) -> String {
+  self.kind
+}
+
+///|
+pub fn ModelRef::assumptions(self : ModelRef) -> Iter[String] {
+  self.assumptions.iter()
+}
+
+///|
+pub fn ModelRef::domain(self : ModelRef) -> Iter[String] {
+  self.domain.iter()
+}
+
+///|
+/// One evidence record: a proposition, its judgment, the model and
+/// assumptions, and the verification method. `necessary` says whether the
+/// proposition is a necessary obligation of a rewrite.
+#derive(Eq, Debug)
+pub struct EvidenceRecord {
+  id : EvidenceId
+  candidate : CandidateId
+  proposition : String
+  judgment : Judgment
+  model : ModelRef?
+  assumptions : Array[String]
+  verification_method : String
+  necessary : Bool
+  details : String
+}
+
+///|
+pub fn EvidenceRecord::new(
+  id~ : EvidenceId,
+  candidate~ : CandidateId,
+  proposition~ : String,
+  judgment~ : Judgment,
+  model~ : ModelRef?,
+  assumptions~ : Array[String],
+  verification_method~ : String,
+  necessary~ : Bool,
+  details~ : String,
+) -> EvidenceRecord {
+  {
+    id,
+    candidate,
+    proposition,
+    judgment,
+    model,
+    assumptions: assumptions.copy(),
+    verification_method,
+    necessary,
+    details,
+  }
+}
+
+///|
+pub fn EvidenceRecord::id(self : EvidenceRecord) -> EvidenceId {
+  self.id
+}
+
+///|
+pub fn EvidenceRecord::proposition(self : EvidenceRecord) -> String {
+  self.proposition
+}
+
+///|
+pub fn EvidenceRecord::judgment(self : EvidenceRecord) -> Judgment {
+  self.judgment
+}
+
+///|
+pub fn EvidenceRecord::verification_method(self : EvidenceRecord) -> String {
+  self.verification_method
+}
+
+///|
+pub fn EvidenceRecord::necessary(self : EvidenceRecord) -> Bool {
+  self.necessary
+}
+
+///|
+pub fn EvidenceRecord::details(self : EvidenceRecord) -> String {
+  self.details
+}
+
+///|
+pub fn EvidenceRecord::model(self : EvidenceRecord) -> ModelRef? {
+  self.model
+}
+
+///|
+pub fn EvidenceRecord::assumptions(self : EvidenceRecord) -> Iter[String] {
+  self.assumptions.iter()
+}
+
+///|
+/// The expected engineering benefit of acting on a candidate. It is kept
+/// separate from correctness and is never a confidence score.
+#derive(Eq, Debug)
+pub(all) enum Benefit {
+  OccurrenceCount(count~ : Int32)
+  Unknown(reason~ : String)
+}
+
+///|
+pub fn Benefit::text(self : Benefit) -> String {
+  match self {
+    OccurrenceCount(count~) => "\{count} occurrence(s)"
+    Unknown(reason~) => "unknown: \{reason}"
+  }
+}
+
+///|
+/// A deduplicated candidate and every occurrence that produced it.
+#derive(Debug)
+pub struct Candidate {
+  id : CandidateId
+  rule : RuleConfig
+  summary : String
+  evidence : String
+  sites : Array[SiteRef]
+  occurrences : Array[OccurrenceRef]
+  evidence_records : Array[EvidenceRecord]
+  mut correctness : Judgment
+  mut benefit : Benefit
+}
+
+///|
+pub fn Candidate::new(
+  id~ : CandidateId,
+  rule~ : RuleConfig,
+  summary~ : String,
+  evidence~ : String,
+  sites~ : Array[SiteRef],
+  occurrences~ : Array[OccurrenceRef],
+) -> Candidate {
+  {
+    id,
+    rule,
+    summary,
+    evidence,
+    sites: sites.copy(),
+    occurrences: occurrences.copy(),
+    evidence_records: [],
+    correctness: Unknown(reason="no necessary obligation set was checked"),
+    benefit: OccurrenceCount(count=occurrences.length()),
+  }
+}
+
+///|
+pub fn Candidate::id(self : Candidate) -> CandidateId {
+  self.id
+}
+
+///|
+pub fn Candidate::rule(self : Candidate) -> RuleConfig {
+  self.rule
+}
+
+///|
+pub fn Candidate::summary(self : Candidate) -> String {
+  self.summary
+}
+
+///|
+pub fn Candidate::sites(self : Candidate) -> Iter[SiteRef] {
+  self.sites.iter()
+}
+
+///|
+pub fn Candidate::occurrences(self : Candidate) -> Iter[OccurrenceRef] {
+  self.occurrences.iter()
+}
+
+///|
+pub fn Candidate::evidence_records(self : Candidate) -> Iter[EvidenceRecord] {
+  self.evidence_records.iter()
+}
+
+///|
+pub fn Candidate::correctness(self : Candidate) -> Judgment {
+  self.correctness
+}
+
+///|
+pub fn Candidate::benefit(self : Candidate) -> Benefit {
+  self.benefit
+}
+
+///|
+/// One scanned entry, with its graph kept for bounded inspection.
+pub struct EntryRecord {
+  id : EntryRef
+  file : String
+  status : @inventory.CoverageStatus
+  reasons : Array[String]
+  graph : @graph.Graph?
+}
+
+///|
+pub fn EntryRecord::id(self : EntryRecord) -> EntryRef {
+  self.id
+}
+
+///|
+pub fn EntryRecord::file(self : EntryRecord) -> String {
+  self.file
+}
+
+///|
+pub fn EntryRecord::status(self : EntryRecord) -> @inventory.CoverageStatus {
+  self.status
+}
+
+///|
+pub fn EntryRecord::reasons(self : EntryRecord) -> Iter[String] {
+  self.reasons.iter()
+}
+
+///|
+pub fn EntryRecord::graph(self : EntryRecord) -> @graph.Graph? {
+  self.graph
+}
+
+///|
+/// A dataset diagnostic, including parser and inventory diagnostics.
+#derive(Debug)
+pub struct DiagnosticRecord {
+  kind : String
+  package_path : String
+  file : String?
+  message : String
+}
+
+///|
+pub fn DiagnosticRecord::new(
+  kind~ : String,
+  package_path~ : String,
+  file~ : String?,
+  message~ : String,
+) -> DiagnosticRecord {
+  { kind, package_path, file, message, }
+}
+
+///|
+/// The dataset statistics, derived from the records. No field is maintained
+/// by a counting script.
+#derive(Eq, Debug)
+pub struct Statistics {
+  entries_total : Int32
+  entries_complete : Int32
+  entries_partial : Int32
+  entries_failed : Int32
+  entries_not_run : Int32
+  raw_candidates : Int32
+  deduplicated_candidates : Int32
+  candidates_proven : Int32
+  candidates_refuted : Int32
+  candidates_unknown : Int32
+  evidence_proven : Int32
+  evidence_refuted : Int32
+  evidence_unknown : Int32
+  evidence_necessary : Int32
+  by_rule : Array[(String, Int32)]
+  by_package : Array[(String, Int32)]
+}
+
+///|
+pub fn Statistics::entries_total(self : Statistics) -> Int32 {
+  self.entries_total
+}
+
+///|
+pub fn Statistics::deduplicated_candidates(self : Statistics) -> Int32 {
+  self.deduplicated_candidates
+}
+
+///|
+/// The dataset.
+pub struct Dataset {
+  snapshot : SourceSnapshot
+  producer : @graph.Producer
+  profile : String
+  finding_scope : String
+  inventory : @inventory.Inventory
+  entries : Array[EntryRecord]
+  candidates : Array[Candidate]
+  diagnostics : Array[DiagnosticRecord]
+  raw_candidates : Int32
+  mut statistics : Statistics
+}
+
+///|
+pub fn Dataset::snapshot(self : Dataset) -> SourceSnapshot {
+  self.snapshot
+}
+
+///|
+pub fn Dataset::producer(self : Dataset) -> @graph.Producer {
+  self.producer
+}
+
+///|
+pub fn Dataset::inventory(self : Dataset) -> @inventory.Inventory {
+  self.inventory
+}
+
+///|
+pub fn Dataset::entries(self : Dataset) -> Iter[EntryRecord] {
+  self.entries.iter()
+}
+
+///|
+pub fn Dataset::candidates(self : Dataset) -> Iter[Candidate] {
+  self.candidates.iter()
+}
+
+///|
+pub fn Dataset::diagnostics(self : Dataset) -> Iter[DiagnosticRecord] {
+  self.diagnostics.iter()
+}
+
+///|
+pub fn Dataset::statistics(self : Dataset) -> Statistics {
+  self.statistics
+}
+
+///|
+pub fn Dataset::profile(self : Dataset) -> String {
+  self.profile
+}
+
+///|
+pub fn Dataset::finding_scope(self : Dataset) -> String {
+  self.finding_scope
+}
+
+///|
+pub fn Dataset::raw_candidates(self : Dataset) -> Int32 {
+  self.raw_candidates
+}

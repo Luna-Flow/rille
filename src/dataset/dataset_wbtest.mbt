@@ -1,0 +1,192 @@
+// The dataset: deterministic candidate ids within one snapshot, derived
+// statistics, bounded queries, snapshot-bound cursors and stale-cursor
+// rejection.
+
+///|
+fn ds_file(path : String, text : String) -> @inventory.RepositoryFile {
+  @inventory.RepositoryFile::new(
+    path~,
+    text=Some(text),
+    read_error=None,
+    target_condition=None,
+    unknown_target=false,
+  )
+}
+
+///|
+fn ds_repository() -> @inventory.Repository {
+  let packages = [
+    @inventory.RepositoryPackage::new(
+      path="p",
+      imports=Map([]),
+      config_error=None,
+      files=[
+        ds_file(
+          "src/p/a.mbt", "pub fn f(alpha_flag : Bool, beta_flag : Bool) -> Int {\n  if alpha_flag && beta_flag { return 1 }\n  if alpha_flag && beta_flag { return 2 }\n  if alpha_flag || beta_flag { return 3 }\n  if alpha_flag || beta_flag { return 4 }\n  0\n}\n",
+        ),
+      ],
+      unknown_targets=[],
+    ),
+  ]
+  @inventory.Repository::new(
+    module_name="m",
+    source_dir="src",
+    target="native",
+    packages~,
+  )
+}
+
+///|
+fn ds_scan() -> @scan.ScanResult raise {
+  @scan.scan(
+    ds_repository(),
+    @inventory.Selection::new(packages=[], files=[], entries=[]),
+    profile=@scan.Profile::Structural,
+    findings=@scan.FindingScope::Reachable,
+    depth=0,
+    producer={
+      name: "rille",
+      version: "0.0.4-test",
+      commit: @graph.Known("abc"),
+      module_commit: @graph.Known("def"),
+    },
+  )
+}
+
+///|
+fn ds_view(dataset : Dataset) -> DatasetView raise {
+  let files = dataset.files()
+  let mut manifest = Json::null()
+  let mut entries_text = ""
+  let mut candidates_text = ""
+  let mut diagnostics_text = ""
+  let mut statistics = Json::null()
+  let evidence : Map[String, String] = Map([])
+  let graphs : Map[String, String] = Map([])
+  for pair in files {
+    let (path, text) = pair
+    if path == "manifest.json" {
+      manifest = parse_json(text)
+    } else if path == "entries.jsonl" {
+      entries_text = text
+    } else if path == "candidates.jsonl" {
+      candidates_text = text
+    } else if path == "diagnostics.jsonl" {
+      diagnostics_text = text
+    } else if path == "statistics.json" {
+      statistics = parse_json(text)
+    } else if path.has_prefix("evidence/") {
+      evidence[path] = text
+    } else if path.has_prefix("graphs/") {
+      graphs[path] = text
+    }
+  }
+  DatasetView::new(
+    manifest~,
+    entries=parse_jsonl(entries_text),
+    candidates=parse_jsonl(candidates_text),
+    diagnostics=parse_jsonl(diagnostics_text),
+    statistics~,
+    evidence~,
+    graphs~,
+  )
+}
+
+///|
+// oracle: A
+test "candidate ids are deterministic within a snapshot" {
+  let first = Dataset::build(ds_scan())
+  let second = Dataset::build(ds_scan())
+  assert_eq(first.snapshot().id(), second.snapshot().id())
+  let ids = first.candidates().map(c => c.id().text()).collect()
+  let other = second.candidates().map(c => c.id().text()).collect()
+  assert_eq(ids, other)
+  assert_eq(first.statistics().deduplicated_candidates, ids.length())
+  assert_eq(first.statistics().raw_candidates, first.raw_candidates())
+}
+
+///|
+// oracle: A
+test "bounded findings paginate with a snapshot-bound cursor" {
+  let dataset = Dataset::build(ds_scan())
+  let view = ds_view(dataset)
+  let first = view.findings(
+    filter=FindingFilter::none(),
+    limit=1,
+    cursor=None,
+    max_output_bytes=None,
+  )
+  assert_eq(field(first, "total"), Some(Json::number(2)))
+  assert_eq(field(first, "returned"), Some(Json::number(1)))
+  assert_eq(field(first, "truncated"), Some(Json::boolean(true)))
+  let next = match field(first, "next_cursor") {
+    Some(Json::String(cursor)) => cursor
+    _ => fail("expected a next cursor")
+  }
+  let second = view.findings(
+    filter=FindingFilter::none(),
+    limit=1,
+    cursor=Some(next),
+    max_output_bytes=None,
+  )
+  assert_eq(field(second, "offset"), Some(Json::number(1)))
+  assert_eq(field(second, "returned"), Some(Json::number(1)))
+  let stale = try
+    view.findings(
+      filter=FindingFilter::none(),
+      limit=1,
+      cursor=Some("v1:other:abc:0"),
+      max_output_bytes=None,
+    )
+  catch {
+    DatasetError::StaleCursor(_) => true
+    _ => false
+  } noraise {
+    _ => false
+  }
+  assert_true(stale)
+}
+
+///|
+// oracle: A
+test "a byte bound is explicit and keeps valid JSON" {
+  let dataset = Dataset::build(ds_scan())
+  let view = ds_view(dataset)
+  let document = view.findings(
+    filter=FindingFilter::none(),
+    limit=2,
+    cursor=None,
+    max_output_bytes=Some(800),
+  )
+  assert_eq(field(document, "truncated"), Some(Json::boolean(true)))
+  assert_true(document.stringify().length() <= 800)
+}
+
+///|
+// oracle: A
+test "inspect returns a bounded local graph" {
+  let dataset = Dataset::build(ds_scan())
+  let view = ds_view(dataset)
+  let id = dataset.candidates().collect()[0].id().text()
+  let summary = view.inspect(
+    id~,
+    view="summary",
+    max_nodes=80,
+    max_output_bytes=None,
+  )
+  assert_eq(field(summary, "schema"), Some(Json::string("rille.inspect/1")))
+  let graph = view.inspect(
+    id~,
+    view="graph",
+    max_nodes=1,
+    max_output_bytes=None,
+  )
+  let excerpt = field(graph, "graphs")
+  match excerpt {
+    Some(Json::Array(items)) =>
+      if items.length() > 0 {
+        assert_true(field(items[0], "graph") is Some(Json::Object(_)))
+      }
+    _ => fail("expected graph excerpts")
+  }
+}

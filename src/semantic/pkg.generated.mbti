@@ -1,0 +1,205 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/semantic"
+
+import {
+  "Luna-Flow/rille/flow",
+  "Luna-Flow/rille/inventory",
+  "Luna-Flow/rille/reason",
+  "Luna-Flow/rille/source",
+  "Luna-Flow/rille/syntax",
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub struct Binding {
+  id : @syntax.BindingId
+  name : String
+  written_type : @syntax.TypeName?
+  mutable : Bool
+  kind : BindingKind
+  span : @source.Span
+}
+pub fn Binding::id(Self) -> @syntax.BindingId
+pub fn Binding::kind(Self) -> BindingKind
+pub fn Binding::mutable(Self) -> Bool
+pub fn Binding::name(Self) -> String
+pub fn Binding::written_type(Self) -> @syntax.TypeName?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum BindingKind {
+  Parameter
+  Local
+  MutableLocal
+  LoopBinder
+  PatternBinder
+}
+
+#derive(@debug.Debug)
+pub struct ConditionFact {
+  index : Int32
+  text : String
+  span : @source.Span
+  region : Int32
+  formula : @reason.Formula?
+  atoms : Array[String]
+  bindings : Array[ValueFact]
+  unsupported : Array[String]
+}
+pub fn ConditionFact::atoms(Self) -> Array[String]
+pub fn ConditionFact::bindings(Self) -> Array[ValueFact]
+pub fn ConditionFact::formula(Self) -> @reason.Formula?
+pub fn ConditionFact::index(Self) -> Int32
+pub fn ConditionFact::region(Self) -> Int32
+pub fn ConditionFact::span(Self) -> @source.Span
+pub fn ConditionFact::text(Self) -> String
+pub fn ConditionFact::unsupported(Self) -> Array[String]
+
+#derive(@debug.Debug)
+pub struct Definition {
+  id : Int32
+  binding : @syntax.BindingId
+  kind : DefinitionKind
+  span : @source.Span
+}
+pub fn Definition::binding(Self) -> @syntax.BindingId
+pub fn Definition::id(Self) -> Int32
+pub fn Definition::kind(Self) -> DefinitionKind
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DefinitionKind {
+  Parameter
+  Initial
+  Assignment
+  LoopEntry
+  LoopJoin
+}
+
+#derive(@debug.Debug)
+pub struct EffectSummary {
+  effect : @flow.Effect
+  reasons : Array[String]
+}
+pub fn EffectSummary::effect(Self) -> @flow.Effect
+pub fn EffectSummary::empty() -> Self
+pub fn EffectSummary::reasons(Self) -> Array[String]
+pub fn EffectSummary::unknown(String) -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub struct FunctionKey {
+  package_path : String
+  name : String
+}
+pub fn FunctionKey::new(package_path~ : String, name~ : String) -> Self
+pub fn FunctionKey::text(Self) -> String
+
+#derive(@debug.Debug)
+type RawFunction
+
+#derive(@debug.Debug)
+pub struct Region {
+  id : Int32
+  kind : RegionKind
+  span : @source.Span
+  parent : Int32?
+}
+pub fn Region::id(Self) -> Int32
+pub fn Region::kind(Self) -> RegionKind
+pub fn Region::parent(Self) -> Int32?
+pub fn Region::span(Self) -> @source.Span
+
+#derive(@debug.Debug)
+pub struct RegionEffect {
+  kind : String
+  span : @source.Span
+  effect : EffectSummary
+}
+pub fn RegionEffect::effect(Self) -> EffectSummary
+pub fn RegionEffect::kind(Self) -> String
+pub fn RegionEffect::span(Self) -> @source.Span
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum RegionKind {
+  FunctionEntry
+  ConditionalEvaluation
+  ThenBranch
+  ElseBranch
+  LoopInitialization
+  IterableEvaluation
+  LoopCondition
+  LoopBody
+  LoopUpdate
+  NormalLoopExit
+  CallReceiver
+  CallArgument
+  ClosureBody
+  Handler
+}
+pub fn RegionKind::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct SemanticDiagnostic {
+  kind : String
+  span : @source.Span
+  message : String
+}
+pub fn SemanticDiagnostic::kind(Self) -> String
+pub fn SemanticDiagnostic::message(Self) -> String
+pub fn SemanticDiagnostic::new(kind~ : String, span~ : @source.Span, message~ : String) -> Self
+
+pub struct SemanticIndex {
+  // private fields
+}
+pub fn SemanticIndex::build(@inventory.Repository, Array[FunctionKey]) -> Self
+pub fn SemanticIndex::keys(Self) -> Array[FunctionKey]
+pub fn SemanticIndex::model(Self, FunctionKey) -> SemanticModel?
+
+#derive(@debug.Debug)
+pub struct SemanticModel {
+  key : FunctionKey
+  file : String
+  params : Array[Binding]
+  bindings : Array[Binding]
+  definitions : Array[Definition]
+  conditions : Array[ConditionFact]
+  regions : Array[Region]
+  region_effects : Array[RegionEffect]
+  effect : EffectSummary
+  bool_domain : Array[Binding]
+  domain_model : @reason.Model?
+  diagnostics : Array[SemanticDiagnostic]
+  loop_conservative : Bool
+}
+pub fn SemanticModel::bindings(Self) -> Array[Binding]
+pub fn SemanticModel::bool_domain(Self) -> Array[Binding]
+pub fn SemanticModel::conditions(Self) -> Array[ConditionFact]
+pub fn SemanticModel::definitions(Self) -> Array[Definition]
+pub fn SemanticModel::diagnostics(Self) -> Array[SemanticDiagnostic]
+pub fn SemanticModel::domain_model(Self) -> @reason.Model?
+pub fn SemanticModel::effect(Self) -> EffectSummary
+pub fn SemanticModel::file(Self) -> String
+pub fn SemanticModel::key(Self) -> FunctionKey
+pub fn SemanticModel::loop_conservative(Self) -> Bool
+pub fn SemanticModel::params(Self) -> Array[Binding]
+pub fn SemanticModel::region_effects(Self) -> Array[RegionEffect]
+pub fn SemanticModel::regions(Self) -> Array[Region]
+
+#derive(Eq, @debug.Debug)
+pub struct ValueFact {
+  binding : @syntax.BindingId
+  definitions : Array[Int32]
+  stable : Bool
+  reason : String
+}
+pub fn ValueFact::binding(Self) -> @syntax.BindingId
+pub fn ValueFact::definitions(Self) -> Array[Int32]
+pub fn ValueFact::reason(Self) -> String
+pub fn ValueFact::stable(Self) -> Bool
+
+// Type aliases
+
+// Traits

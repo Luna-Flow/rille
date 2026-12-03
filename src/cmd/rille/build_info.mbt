@@ -4,7 +4,7 @@
 ///|
 /// The version of rille: the `version` of its `moon.mod` (a test checks
 /// that they are equal, so a release that bumps one must bump the other).
-let rille_version : String = "0.0.3"
+let rille_version : String = "0.0.4"
 
 ///|
 /// The producer of a graph drawn from the module at `module_root`.

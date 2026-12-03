@@ -1,0 +1,6 @@
+options(
+  targets: {
+    "native.mbt": [ "native" ],
+    "js.mbt": [ "js" ],
+  },
+)

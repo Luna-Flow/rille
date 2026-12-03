@@ -30,6 +30,42 @@ priv enum Command {
   )
   /// `rille parse <dir>...`: parse every `.mbt` file below the directories.
   Parse(dirs~ : Array[String])
+  /// `rille inventory --module <root> --target <target>`
+  Inventory(module_root~ : String, target~ : String)
+  /// `rille scan --module <root> [--package <path>...] [--file <path>...]
+  /// [--entry <name>...] [--depth N] [--target T] [--profile P]
+  /// [--findings selected|reachable]`
+  Scan(
+    module_root~ : String,
+    packages~ : Array[String],
+    files~ : Array[String],
+    entries~ : Array[String],
+    depth~ : Int32,
+    target~ : String,
+    profile~ : @scan.Profile,
+    findings~ : @scan.FindingScope,
+    out~ : String?,
+  )
+  /// `rille findings --db <dir> [--rule R] [--package P] [--file F]
+  /// [--limit N] [--cursor C] [--max-output-bytes B]`
+  Findings(
+    db~ : String,
+    rule~ : String?,
+    package_path~ : String?,
+    file~ : String?,
+    limit~ : Int32,
+    cursor~ : String?,
+    max_output_bytes~ : Int32?,
+  )
+  /// `rille inspect --db <dir> --id <candidate> [--view summary|evidence|graph]
+  /// [--max-nodes N] [--max-output-bytes B]`
+  Inspect(
+    db~ : String,
+    id~ : String,
+    view~ : String,
+    max_nodes~ : Int32,
+    max_output_bytes~ : Int32?,
+  )
   /// `rille audit --module <root> --package <path> --entry <name>
   /// [--entry <name>...] [--depth N] [--target T]`
   Audit(
@@ -53,6 +89,15 @@ let usage : String =
   #|              [--depth N] [--format json|mermaid|dot|text|tests]
   #|              [--target T] [--width N | --no-truncate]
   #|              [--fold] [--hide NAMES]
+  #|  rille inventory --module <root> [--target T]
+  #|  rille scan --module <root> [--package <path>...] [--file <path>...]
+  #|             [--entry <name>...] [--depth N] [--target T]
+  #|             [--profile structural|evidence]
+  #|             [--findings selected|reachable] [--out <dir>]
+  #|  rille findings --db <dir> [--rule R] [--package P] [--file F]
+  #|                  [--limit N] [--cursor C] [--max-output-bytes B]
+  #|  rille inspect --db <dir> --id <id> [--view summary|evidence|graph]
+  #|                [--max-nodes N] [--max-output-bytes B]
   #|  rille parse <dir>...
   #|  rille audit --module <root> --package <path> --entry <name>
   #|              [--entry <name>...] [--depth N] [--target T]
@@ -87,6 +132,23 @@ let usage : String =
   #|        <path> of the module at <root>, and print one `rille.audit/1`
   #|        JSON document. One resolver is reused for every entry; a failing
   #|        entry is recorded with its reason and the rest still run.
+  #|inventory
+  #|        list every package, file and declaration of the module for a
+  #|        target, with test/target exclusions and all diagnostics; print
+  #|        one `rille.inventory/1` JSON document.
+  #|scan    run the structural rules over the selected entries. Package and
+  #|        file selectors choose the reported scope; entry selectors refine
+  #|        it. No selector means every eligible entry. Ambiguous selectors
+  #|        are errors with their candidates. `--profile structural` keeps
+  #|        the v0.0.3 analysis; `--findings selected` restricts reported
+  #|        findings without restricting resolution.
+  #|findings
+  #|        query a stored dataset with bounded, deterministic results; the
+  #|        cursor is tied to the dataset snapshot. Filters: --rule, --package,
+  #|        --file. Default --limit 20.
+  #|inspect
+  #|        read one candidate: summary, its evidence records, or a bounded
+  #|        local graph excerpt (default --view summary, --max-nodes 80).
   #|version the version of rille and the commit it was built from (also
   #|        --version).
 
@@ -208,6 +270,180 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
           )
         (None, _) => Err("graph: --module is required")
         (_, None) => Err("graph: --entry is required")
+      }
+    }
+    ["inventory", .. rest] => {
+      let mut module_root : String? = None
+      let mut target = "native"
+      let mut i = 0
+      while i < rest.length() {
+        let flag = rest[i]
+        if i + 1 >= rest.length() {
+          return Err("inventory: \{flag} needs a value")
+        }
+        let value = rest[i + 1]
+        match flag {
+          "--module" => module_root = Some(value)
+          "--target" => target = value
+          _ => return Err("inventory: unknown option \{flag}")
+        }
+        i += 2
+      }
+      match module_root {
+        Some(module_root) => Ok(Inventory(module_root~, target~))
+        None => Err("inventory: --module is required")
+      }
+    }
+    ["scan", .. rest] => {
+      let mut module_root : String? = None
+      let packages : Array[String] = []
+      let files : Array[String] = []
+      let entries : Array[String] = []
+      let mut depth = 1
+      let mut target = "native"
+      let mut profile = @scan.Profile::Structural
+      let mut findings = @scan.FindingScope::Selected
+      let mut out : String? = None
+      let mut i = 0
+      while i < rest.length() {
+        let flag = rest[i]
+        if i + 1 >= rest.length() {
+          return Err("scan: \{flag} needs a value")
+        }
+        let value = rest[i + 1]
+        match flag {
+          "--module" => module_root = Some(value)
+          "--package" => packages.push(value)
+          "--file" => files.push(value)
+          "--entry" => entries.push(value)
+          "--depth" =>
+            depth = match parse_natural(value) {
+              Some(n) => n
+              None => return Err("scan: --depth needs a number >= 0")
+            }
+          "--target" => target = value
+          "--profile" =>
+            profile = match value {
+              "structural" => @scan.Profile::Structural
+              "evidence" => @scan.Profile::Evidence
+              _ => return Err("scan: unknown profile \{value}")
+            }
+          "--findings" =>
+            findings = match value {
+              "selected" => @scan.FindingScope::Selected
+              "reachable" => @scan.FindingScope::Reachable
+              _ => return Err("scan: unknown findings scope \{value}")
+            }
+          "--out" => out = Some(value)
+          _ => return Err("scan: unknown option \{flag}")
+        }
+        i += 2
+      }
+      match module_root {
+        Some(module_root) =>
+          Ok(
+            Scan(
+              module_root~,
+              packages~,
+              files~,
+              entries~,
+              depth~,
+              target~,
+              profile~,
+              findings~,
+              out~,
+            ),
+          )
+        None => Err("scan: --module is required")
+      }
+    }
+    ["findings", .. rest] => {
+      let mut db : String? = None
+      let mut rule : String? = None
+      let mut package_path : String? = None
+      let mut file : String? = None
+      let mut limit = 20
+      let mut cursor : String? = None
+      let mut max_output_bytes : Int32? = None
+      let mut i = 0
+      while i < rest.length() {
+        let flag = rest[i]
+        if i + 1 >= rest.length() {
+          return Err("findings: \{flag} needs a value")
+        }
+        let value = rest[i + 1]
+        match flag {
+          "--db" => db = Some(value)
+          "--rule" => rule = Some(value)
+          "--package" => package_path = Some(value)
+          "--file" => file = Some(value)
+          "--cursor" => cursor = Some(value)
+          "--limit" =>
+            limit = match parse_natural(value) {
+              Some(n) if n > 0 && n <= 1000 => n
+              _ => return Err("findings: --limit needs a number in 1..1000")
+            }
+          "--max-output-bytes" =>
+            max_output_bytes = match parse_natural(value) {
+              Some(n) if n > 0 => Some(n)
+              _ => return Err("findings: --max-output-bytes needs a number > 0")
+            }
+          _ => return Err("findings: unknown option \{flag}")
+        }
+        i += 2
+      }
+      match db {
+        Some(db) =>
+          Ok(
+            Findings(
+              db~,
+              rule~,
+              package_path~,
+              file~,
+              limit~,
+              cursor~,
+              max_output_bytes~,
+            ),
+          )
+        None => Err("findings: --db is required")
+      }
+    }
+    ["inspect", .. rest] => {
+      let mut db : String? = None
+      let mut id : String? = None
+      let mut view = "summary"
+      let mut max_nodes = 80
+      let mut max_output_bytes : Int32? = None
+      let mut i = 0
+      while i < rest.length() {
+        let flag = rest[i]
+        if i + 1 >= rest.length() {
+          return Err("inspect: \{flag} needs a value")
+        }
+        let value = rest[i + 1]
+        match flag {
+          "--db" => db = Some(value)
+          "--id" => id = Some(value)
+          "--view" => view = value
+          "--max-nodes" =>
+            max_nodes = match parse_natural(value) {
+              Some(n) if n > 0 => n
+              _ => return Err("inspect: --max-nodes needs a number > 0")
+            }
+          "--max-output-bytes" =>
+            max_output_bytes = match parse_natural(value) {
+              Some(n) if n > 0 => Some(n)
+              _ => return Err("inspect: --max-output-bytes needs a number > 0")
+            }
+          _ => return Err("inspect: unknown option \{flag}")
+        }
+        i += 2
+      }
+      match (db, id) {
+        (Some(db), Some(id)) =>
+          Ok(Inspect(db~, id~, view~, max_nodes~, max_output_bytes~))
+        (None, _) => Err("inspect: --db is required")
+        (_, None) => Err("inspect: --id is required")
       }
     }
     ["audit", .. rest] => {

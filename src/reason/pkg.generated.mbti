@@ -1,0 +1,101 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/reason"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn contradiction(Model, Formula) -> Decision
+
+pub fn equivalent(Model, Formula, Formula) -> Decision
+
+pub fn eval_reference(Formula, Map[Int32, Bool]) -> Bool?
+
+pub fn implies(Model, Formula, Formula) -> Decision
+
+pub fn satisfiable(Model, Formula) -> Decision
+
+pub fn tautology(Model, Formula) -> Decision
+
+// Errors
+pub suberror ReasonError {
+  InvalidDomain(message~ : String)
+  IncompatibleModels(message~ : String)
+}
+pub impl Show for ReasonError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Decision {
+  Proven(proof~ : Proof, witness~ : Array[(String, Bool)])
+  Refuted(counterexample~ : Array[(String, Bool)])
+  Unknown(reason~ : String)
+}
+pub fn Decision::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct Domain {
+  variables : Array[VarId]
+}
+pub fn Domain::empty() -> Self
+pub fn Domain::length(Self) -> Int32
+pub fn Domain::variable(Self, String) -> VarId?
+pub fn Domain::variables(Self) -> Array[VarId]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Formula {
+  True
+  False
+  Atom(VarId)
+  Not(Formula)
+  And(Formula, Formula)
+  Or(Formula, Formula)
+}
+pub fn Formula::atom(VarId) -> Self
+pub fn Formula::atoms(Self) -> Array[VarId]
+pub fn Formula::from_bool(Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct Model {
+  id : String
+  kind : String
+  assumptions : Array[String]
+  domain : Domain
+  max_variables : Int32
+  budget : Int32
+}
+pub fn Model::assumptions(Self) -> Array[String]
+pub fn Model::budget(Self) -> Int32
+pub fn Model::compatible(Self, Self) -> Unit raise ReasonError
+pub fn Model::domain(Self) -> Domain
+pub fn Model::id(Self) -> String
+pub fn Model::kind(Self) -> String
+pub fn Model::new(id~ : String, kind~ : String, assumptions~ : Array[String], variable_names~ : Array[String], max_variables~ : Int32, budget~ : Int32) -> Self raise ReasonError
+
+#derive(Eq, @debug.Debug)
+pub struct Proof {
+  verification_method : String
+  model : String
+  assumptions : Array[String]
+  domain_size : Int32
+  assignments_checked : Int32
+}
+pub fn Proof::assignments_checked(Self) -> Int32
+pub fn Proof::assumptions(Self) -> Array[String]
+pub fn Proof::domain_size(Self) -> Int32
+pub fn Proof::model(Self) -> String
+pub fn Proof::verification_method(Self) -> String
+
+#derive(Eq, Hash, @debug.Debug)
+pub struct VarId {
+  index : Int32
+  name : String
+}
+pub fn VarId::index(Self) -> Int32
+pub fn VarId::name(Self) -> String
+pub fn VarId::new(index~ : Int32, name~ : String) -> Self
+
+// Type aliases
+
+// Traits

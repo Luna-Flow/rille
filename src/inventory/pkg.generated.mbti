@@ -1,0 +1,258 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/inventory"
+
+import {
+  "Luna-Flow/rille/config",
+  "Luna-Flow/rille/graph",
+  "Luna-Flow/rille/resolve",
+  "Luna-Flow/rille/source",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn compare_declaration_id(DeclarationId, DeclarationId) -> Int32
+
+pub fn digest_text(String) -> String
+
+pub fn normalize_package_path(String) -> Result[String, String]
+
+pub fn normalize_source_path(String) -> Result[String, String]
+
+// Errors
+pub suberror SelectorError {
+  InvalidPath(path~ : String, reason~ : String)
+  UnknownPackage(package_path~ : String, candidates~ : Array[String])
+  UnknownFile(path~ : String, candidates~ : Array[String])
+  ExcludedFile(path~ : String, reason~ : String)
+  UnknownEntry(entry~ : String, candidates~ : Array[String])
+  AmbiguousEntry(entry~ : String, candidates~ : Array[String])
+}
+pub impl Show for SelectorError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Accounting {
+  discovered : Int32
+  selected : Int32
+  excluded : Int32
+  requested : Int32
+  complete : Int32
+  partial : Int32
+  failed : Int32
+  not_run : Int32
+}
+pub fn Accounting::file_counts(Array[InventoryFile]) -> (Int32, Int32, Int32)
+pub fn Accounting::new(Array[InventoryFile], Array[CoverageRecord]) -> Self
+pub fn Accounting::violations(Self) -> Array[String]
+
+#derive(@debug.Debug)
+pub struct CoverageRecord {
+  scope_kind : String
+  scope_id : String
+  status : CoverageStatus
+  reasons : Array[String]
+}
+pub fn CoverageRecord::new(scope_kind~ : String, scope_id~ : String, status~ : CoverageStatus, reasons~ : Array[String]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CoverageStatus {
+  Complete
+  Partial
+  Failed
+  NotRun
+}
+pub fn CoverageStatus::text(Self) -> String
+
+#derive(@debug.Debug)
+pub struct Declaration {
+  id : DeclarationId
+  span : @source.Span
+  has_body : Bool
+}
+pub fn Declaration::has_body(Self) -> Bool
+pub fn Declaration::id(Self) -> DeclarationId
+pub fn Declaration::span(Self) -> @source.Span
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub struct DeclarationId {
+  package_path : String
+  file : String
+  kind : DeclarationKind
+  owner : String
+  name : String
+  start_line : Int32
+  start_col : Int32
+}
+pub fn DeclarationId::display_name(Self) -> String
+pub fn DeclarationId::file(Self) -> String
+pub fn DeclarationId::kind(Self) -> DeclarationKind
+pub fn DeclarationId::name(Self) -> String
+pub fn DeclarationId::new(package_path~ : String, file~ : String, kind~ : DeclarationKind, owner~ : String, name~ : String, start_line~ : Int32, start_col~ : Int32) -> Self
+pub fn DeclarationId::owner(Self) -> String
+pub fn DeclarationId::package_path(Self) -> String
+pub fn DeclarationId::reference(Self) -> String
+pub fn DeclarationId::start_col(Self) -> Int32
+pub fn DeclarationId::start_line(Self) -> Int32
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) enum DeclarationKind {
+  Free
+  Inherent
+  TraitImpl
+}
+pub fn DeclarationKind::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ExclusionReason {
+  TestFile
+  Target(String)
+  PackageConfigMissing
+}
+pub fn ExclusionReason::text(Self) -> String
+
+#derive(@debug.Debug)
+pub struct Inventory {
+  module_name : String
+  source_dir : String
+  target : String
+  packages : Array[InventoryPackage]
+  files : Array[InventoryFile]
+  declarations : Array[Declaration]
+  diagnostics : Array[InventoryDiagnostic]
+  coverage : Array[CoverageRecord]
+}
+pub fn Inventory::accounting(Self) -> Accounting
+pub fn Inventory::build(Repository) -> Self
+pub fn Inventory::coverage(Self) -> Iter[CoverageRecord]
+pub fn Inventory::declaration_list(Self) -> Array[Declaration]
+pub fn Inventory::declarations(Self) -> Iter[Declaration]
+pub fn Inventory::diagnostic_list(Self) -> Array[InventoryDiagnostic]
+pub fn Inventory::diagnostics(Self) -> Iter[InventoryDiagnostic]
+pub fn Inventory::entries(Self) -> Array[Declaration]
+pub fn Inventory::file_list(Self) -> Array[InventoryFile]
+pub fn Inventory::files(Self) -> Iter[InventoryFile]
+pub fn Inventory::find_package_record(Self, String) -> InventoryPackage?
+pub fn Inventory::module_name(Self) -> String
+pub fn Inventory::package_list(Self) -> Array[InventoryPackage]
+pub fn Inventory::packages(Self) -> Iter[InventoryPackage]
+pub fn Inventory::select(Self, Selection) -> SelectedScope raise SelectorError
+pub fn Inventory::selected_files(Self) -> Array[String]
+pub fn Inventory::selected_packages(Self) -> Array[String]
+pub fn Inventory::source_dir(Self) -> String
+pub fn Inventory::target(Self) -> String
+pub fn Inventory::to_json(Self) -> @json.Json
+
+#derive(@debug.Debug)
+pub struct InventoryDiagnostic {
+  kind : InventoryDiagnosticKind
+  package_path : String
+  file : String?
+  span : @source.Span?
+  message : String
+}
+pub fn InventoryDiagnostic::kind(Self) -> InventoryDiagnosticKind
+pub fn InventoryDiagnostic::message(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InventoryDiagnosticKind {
+  Parser
+  Unreadable
+  MissingPackage
+  UnknownTarget
+  DuplicateDeclaration
+}
+pub fn InventoryDiagnosticKind::text(Self) -> String
+
+#derive(@debug.Debug)
+pub struct InventoryFile {
+  path : String
+  package_path : String
+  target : @graph.TargetChoice
+  selected : Bool
+  exclusion : ExclusionReason?
+  readable : Bool
+  digest : String
+  declarations : Array[DeclarationId]
+}
+pub fn InventoryFile::declarations(Self) -> Iter[DeclarationId]
+pub fn InventoryFile::package_path(Self) -> String
+pub fn InventoryFile::path(Self) -> String
+pub fn InventoryFile::readable(Self) -> Bool
+pub fn InventoryFile::selected(Self) -> Bool
+pub fn InventoryFile::target(Self) -> @graph.TargetChoice
+
+#derive(@debug.Debug)
+pub struct InventoryPackage {
+  path : String
+  files : Array[InventoryFile]
+  status : CoverageStatus
+  reasons : Array[String]
+}
+pub fn InventoryPackage::files(Self) -> Iter[InventoryFile]
+pub fn InventoryPackage::path(Self) -> String
+pub fn InventoryPackage::status(Self) -> CoverageStatus
+
+#derive(@debug.Debug)
+pub struct Repository {
+  module_name : String
+  source_dir : String
+  target : String
+  packages : Array[RepositoryPackage]
+}
+pub fn Repository::find_package(Self, String) -> RepositoryPackage?
+pub fn Repository::full_package_path(Self, String) -> String
+pub fn Repository::module_name(Self) -> String
+pub fn Repository::new(module_name~ : String, source_dir~ : String, target~ : String, packages~ : Array[RepositoryPackage]) -> Self
+pub fn Repository::relative_package_path(Self, String) -> String?
+pub fn Repository::target(Self) -> String
+pub fn Repository::workspace(Self) -> @resolve.Workspace
+
+#derive(@debug.Debug)
+pub struct RepositoryFile {
+  path : String
+  text : String?
+  read_error : String?
+  target_condition : @config.TargetCondition?
+  unknown_target : Bool
+}
+pub fn RepositoryFile::new(path~ : String, text~ : String?, read_error~ : String?, target_condition~ : @config.TargetCondition?, unknown_target~ : Bool) -> Self
+
+#derive(@debug.Debug)
+pub struct RepositoryPackage {
+  path : String
+  imports : Map[String, String]
+  config_error : String?
+  files : Array[RepositoryFile]
+  unknown_targets : Array[String]
+}
+pub fn RepositoryPackage::new(path~ : String, imports~ : Map[String, String], config_error~ : String?, files~ : Array[RepositoryFile], unknown_targets~ : Array[String]) -> Self
+pub fn RepositoryPackage::resolver_files(Self, String) -> Array[@source.SourceFile]
+
+#derive(@debug.Debug)
+pub struct SelectedScope {
+  packages : Array[String]
+  files : Array[String]
+  entries : Array[Declaration]
+}
+pub fn SelectedScope::contains_file(Self, String) -> Bool
+pub fn SelectedScope::contains_package(Self, String) -> Bool
+pub fn SelectedScope::entries(Self) -> Iter[Declaration]
+pub fn SelectedScope::files(Self) -> Iter[String]
+pub fn SelectedScope::packages(Self) -> Iter[String]
+
+#derive(@debug.Debug)
+pub struct Selection {
+  packages : Array[String]
+  files : Array[String]
+  entries : Array[String]
+}
+pub fn Selection::entries(Self) -> Iter[String]
+pub fn Selection::files(Self) -> Iter[String]
+pub fn Selection::new(packages~ : Array[String], files~ : Array[String], entries~ : Array[String]) -> Self
+pub fn Selection::none() -> Self
+pub fn Selection::packages(Self) -> Iter[String]
+
+// Type aliases
+
+// Traits

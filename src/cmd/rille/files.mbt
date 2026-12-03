@@ -140,3 +140,144 @@ fn module_workspace(
   }
   { module_name: name, target, load, }
 }
+
+///|
+/// The text of a file and, when it cannot be read, the reason.
+fn read_file_detail(path : String) -> (String?, String?) {
+  (Some(@fs.read_file_to_string(path)), None) catch {
+    IOError(message) => (None, Some(message))
+  }
+}
+
+///|
+/// Whether a directory name is one rille does not descend into when it
+/// discovers packages.
+fn skipped_directory(name : String) -> Bool {
+  name == "_build" ||
+  name == "target" ||
+  name == "node_modules" ||
+  (name.length() > 0 && name.get_char(0) is Some('.'))
+}
+
+///|
+/// Every directory below `dir` that has a `moon.pkg`, with its
+/// module-relative package identity (empty for the source root).
+fn discover_package_dirs(
+  dir : String,
+  rel : String,
+  out : Array[(String, String)],
+) -> Unit raise CliError {
+  let entries = @fs.read_dir(dir) catch {
+    _ => raise Unreadable("cannot read the directory \{dir}")
+  }
+  out.push((rel, dir))
+  for name in entries {
+    if skipped_directory(name) {
+      continue
+    }
+    let path = if dir.has_suffix("/") { dir + name } else { dir + "/" + name }
+    let is_dir = @fs.is_dir(path) catch { _ => false }
+    if is_dir {
+      let child = if rel == "" { name } else { rel + "/" + name }
+      discover_package_dirs(path, child, out)
+    }
+  }
+}
+
+///|
+/// Reads a module into the inventory's pure repository. Every discovered
+/// file keeps its read error; a package whose `moon.pkg` cannot be read or
+/// parsed keeps that reason, so the inventory can count it as failed rather
+/// than omit it.
+fn repository_from_disk(
+  root : String,
+  target : String,
+) -> @inventory.Repository raise CliError {
+  let policy_note = "(under moonrun or moonx, the policy must allow reading the module)"
+  let moon_mod = match read_text(root + "/moon.mod") {
+    Some(text) => text
+    None => raise Unreadable("cannot read \{root}/moon.mod \{policy_note}")
+  }
+  let info = @config.module_info(moon_mod) catch {
+    e => raise Invalid("\{root}/moon.mod: \{e}")
+  }
+  let source_prefix = if info.source_dir == "" {
+    ""
+  } else {
+    info.source_dir + "/"
+  }
+  let source_root = if info.source_dir == "" {
+    root
+  } else {
+    root + "/" + info.source_dir
+  }
+  let dirs : Array[(String, String)] = []
+  discover_package_dirs(source_root, "", dirs)
+  dirs.sort_by((a, b) => a.0.compare(b.0))
+  let packages : Array[@inventory.RepositoryPackage] = []
+  for pair in dirs {
+    let (rel, dir) = pair
+    let shown_dir = if rel == "" {
+      source_prefix
+    } else {
+      source_prefix + rel + "/"
+    }
+    let moon_pkg_path = dir + "/moon.pkg"
+    let file_names = mbt_files_in(dir)
+    let has_package = @fs.path_exists(moon_pkg_path)
+    if !has_package && file_names.length() == 0 {
+      continue
+    }
+    let (imports, targets, unknown_targets, config_error) = if !has_package {
+      (Map([]), Map([]), [], Some("no moon.pkg in " + dir))
+    } else {
+      match read_file_detail(moon_pkg_path) {
+        (Some(text), _) =>
+          try @config.package_config(text) catch {
+            e => (Map([]), Map([]), [], Some("\{e}"))
+          } noraise {
+            config =>
+              (config.imports, config.targets, config.unknown_targets, None)
+          }
+        (None, reason) =>
+          (
+            Map([]),
+            Map([]),
+            [],
+            Some(
+              "cannot read \{moon_pkg_path}: " + reason.unwrap_or("unreadable"),
+            ),
+          )
+      }
+    }
+    let files : Array[@inventory.RepositoryFile] = []
+    for name in file_names {
+      let path = shown_dir + name
+      let (text, read_error) = read_file_detail(dir + "/" + name)
+      files.push(
+        @inventory.RepositoryFile::new(
+          path~,
+          text~,
+          read_error~,
+          target_condition=targets.get(name),
+          unknown_target=unknown_targets.contains(name),
+        ),
+      )
+    }
+    packages.push(
+      @inventory.RepositoryPackage::new(
+        path=rel,
+        imports~,
+        config_error~,
+        files~,
+        unknown_targets~,
+      ),
+    )
+  }
+  @inventory.Repository::new(
+    module_name=info.name,
+    source_dir=info.source_dir,
+    target~,
+    packages~,
+  )
+}

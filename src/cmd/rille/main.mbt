@@ -75,6 +75,40 @@ fn run(args : ArrayView[String]) -> String raise CliError {
         module_root, package_path, entry, depth, format, target, cut, fold, hide,
       )
     Ok(Parse(dirs~)) => run_parse(dirs) + "\n"
+    Ok(Inventory(module_root~, target~)) => run_inventory(module_root, target)
+    Ok(
+      Scan(
+        module_root~,
+        packages~,
+        files~,
+        entries~,
+        depth~,
+        target~,
+        profile~,
+        findings~,
+        out~,
+      ),
+    ) =>
+      run_scan(
+        module_root, packages, files, entries, depth, target, profile, findings,
+        out,
+      )
+    Ok(
+      Findings(
+        db~,
+        rule~,
+        package_path~,
+        file~,
+        limit~,
+        cursor~,
+        max_output_bytes~,
+      ),
+    ) =>
+      run_findings(
+        db, rule, package_path, file, limit, cursor, max_output_bytes,
+      )
+    Ok(Inspect(db~, id~, view~, max_nodes~, max_output_bytes~)) =>
+      run_inspect(db, id, view, max_nodes, max_output_bytes)
     Ok(Audit(module_root~, package_path~, entries~, depth~, target~)) =>
       run_audit(module_root, package_path, entries, depth, target)
     Err(message) => raise Usage("\{message}\n\{usage}")
