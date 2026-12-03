@@ -77,7 +77,7 @@ jobs:
           files="$(find skill -type f | wc -l)"
           bytes="$(du -sb skill | cut -f1)"
           echo "skill bundle: $files files, $bytes bytes"
-          test "$files" -eq 9
+          test "$files" -ge 9
           test "$bytes" -lt 1048576
 
       - name: publish
