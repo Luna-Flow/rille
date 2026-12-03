@@ -88,6 +88,15 @@ priv enum Command {
     site~ : String?,
     max_output_bytes~ : Int32?,
   )
+  /// `rille coverage --db <dir> [--status S] [--limit N] [--cursor C]
+  /// [--max-output-bytes B]`
+  Coverage(
+    db~ : String,
+    status~ : String?,
+    limit~ : Int32,
+    cursor~ : String?,
+    max_output_bytes~ : Int32?,
+  )
   /// `rille audit --module <root> --package <path> --entry <name>
   /// [--entry <name>...] [--depth N] [--target T]`
   Audit(
@@ -115,6 +124,7 @@ priv enum Command {
     limit~ : Int32,
     cursor~ : String?,
     max_output_bytes~ : Int32?,
+    module_root~ : String?,
   )
   /// `rille help`
   Help
@@ -148,6 +158,8 @@ let usage : String =
   #|                [--max-nodes N] [--max-output-bytes B]
   #|  rille obligations --db <dir> --id <id> --kind <kind> [--site S]
   #|                    [--max-output-bytes B]
+  #|  rille coverage --db <dir> [--status complete|partial|failed|not_run]
+  #|                 [--limit N] [--cursor C] [--max-output-bytes B]
   #|  rille ledger init --db <dir> --out <ledger>
   #|  rille ledger annotate --db <dir> --ledger <dir> --id <id>
   #|                        --state unexamined|investigating|deferred|examined
@@ -158,7 +170,7 @@ let usage : String =
   #|  rille ledger query --db <dir> --ledger <dir> [--state S] [--kind K]
   #|                     [--id I] [--limit N] [--cursor C]
   #|                     [--max-output-bytes B]
-  #|  rille ledger validate --db <dir> --ledger <dir>
+  #|  rille ledger validate --db <dir> --ledger <dir> [--module <root>]
   #|  rille parse <dir>...
   #|  rille audit --module <root> --package <path> --entry <name>
   #|              [--entry <name>...] [--depth N] [--target T]
@@ -203,14 +215,20 @@ let usage : String =
   #|        file selectors choose the reported scope; entry selectors refine
   #|        it. No selector means every eligible entry. Ambiguous selectors
   #|        are errors with their candidates. `--declaration-id` selects one
-  #|        exact declaration by its canonical text (`<reference> kind=fn`,
-  #|        `kind=method` or `kind=impl`), with no fuzzy fallback.
+  #|        exact declaration by the `selector` that `inventory` and
+  #|        `coverage` print (`rille.declaration/1:...`, bound to the source
+  #|        snapshot and target; another snapshot or target is refused), or
+  #|        by its canonical display text (`<reference> kind=fn`,
+  #|        `kind=method` or `kind=impl`) when exactly one declaration prints
+  #|        that text; there is no fuzzy fallback.
   #|        `--profile structural` keeps the v0.0.3 analysis; `--findings
   #|        selected` restricts reported findings without restricting
   #|        resolution. `--format summary` writes the same dataset and prints
   #|        one bounded `rille.scan-summary/1` object (it needs --out); its
   #|        `coverage` object accounts for every selected entry as complete,
-  #|        partial, failed or not run.
+  #|        partial, failed or not run against the selection the scan
+  #|        recorded, and states `complete_claim`; a directory that could not
+  #|        be listed is recorded, never treated as empty.
   #|validate
   #|        check every stored artifact of the dataset <dir> against the
   #|        manifest, recompute its identities and statistics, and exit
@@ -234,9 +252,11 @@ let usage : String =
   #|        the total node budget, and an unknown id fails the request.
   #|obligations
   #|        the rewrite plan of one candidate for one named rewrite: the
-  #|        obligations that rewrite would have to prove, each evaluated
-  #|        only against records that state the same proposition, so a
-  #|        question the dataset never asked is `missing`, not `unknown`.
+  #|        obligations that rewrite would have to prove, each judged only
+  #|        by a validated record of the same candidate, snapshot, target,
+  #|        model and typed subject; a matching proposition name alone is
+  #|        not evidence, and a question the dataset never asked is
+  #|        `missing`, not `unknown`.
   #|        A plan never certifies a transformation: it reports what is
   #|        proven, what is missing and what is refuted, and its
   #|        `transformation_correctness` stays unknown. Kinds, in order:
@@ -248,6 +268,14 @@ let usage : String =
   #|        merge_repeated_condition, merge_similar_branches and
   #|        merge_similar_loops are accepted as deprecated aliases, and the
   #|        plan reports the canonical kind.
+  #|coverage
+  #|        every stored entry's trace — declaration, `selector` for
+  #|        `scan --declaration-id`, file, target, status, reasons and
+  #|        per-stage coverage — paged by status, with the dataset's
+  #|        accounting: the selection it recorded, whether discovery was
+  #|        complete, and `complete_claim` (complete_known_scope,
+  #|        discovery_incomplete, partial or unknown). Reads only the entry
+  #|        records.
   #|ledger  the investigation ledger next to a dataset: an append-only chain
   #|        of annotations, claims, evidence and decisions. `init` records the
   #|        dataset identity and never overwrites an existing ledger;
@@ -683,6 +711,54 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
         _ => Err("obligations: --kind is required")
       }
     }
+    ["coverage", .. rest] => {
+      let mut db : String? = None
+      let mut status : String? = None
+      let mut limit = 20
+      let mut cursor : String? = None
+      let mut max_output_bytes : Int32? = None
+      let mut i = 0
+      while i < rest.length() {
+        let flag = rest[i]
+        if i + 1 >= rest.length() {
+          return Err("coverage: \{flag} needs a value")
+        }
+        let value = rest[i + 1]
+        match flag {
+          "--db" => db = Some(value)
+          "--status" => {
+            if status is Some(_) {
+              return Err("coverage: --status is given more than once")
+            }
+            if !@dataset.coverage_entry_statuses.contains(value) {
+              return Err(
+                "coverage: unknown --status \{value}; expected " +
+                @dataset.coverage_entry_statuses.join(", "),
+              )
+            }
+            status = Some(value)
+          }
+          "--limit" =>
+            limit = match parse_natural(value) {
+              Some(n) if n > 0 => n
+              _ => return Err("coverage: --limit needs a number > 0")
+            }
+          "--cursor" => cursor = Some(value)
+          "--max-output-bytes" =>
+            max_output_bytes = match parse_natural(value) {
+              Some(n) if n > 0 => Some(n)
+              _ => return Err("coverage: --max-output-bytes needs a number > 0")
+            }
+          _ => return Err("coverage: unknown option \{flag}")
+        }
+        i += 2
+      }
+      match db {
+        Some(db) =>
+          Ok(Coverage(db~, status~, limit~, cursor~, max_output_bytes~))
+        None => Err("coverage: --db is required")
+      }
+    }
     ["validate", .. rest] => {
       let mut db : String? = None
       let mut i = 0
@@ -767,6 +843,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let mut limit = 20
       let mut cursor : String? = None
       let mut max_output_bytes : Int32? = None
+      let mut module_root : String? = None
       let mut i = 0
       while i < rest.length() {
         let flag = rest[i]
@@ -783,6 +860,13 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
           "--note" => note = Some(value)
           "--input" => input = Some(value)
           "--kind" => kind = Some(value)
+          // Only `validate` reads source text, to check reference bounds.
+          "--module" =>
+            if action == "validate" {
+              module_root = Some(value)
+            } else {
+              return Err("ledger: --module applies only to `ledger validate`")
+            }
           "--cursor" => cursor = Some(value)
           "--limit" =>
             limit = match parse_natural(value) {
@@ -814,6 +898,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
               limit~,
               cursor~,
               max_output_bytes~,
+              module_root~,
             ),
           )
         None => Err("ledger: --db is required")

@@ -398,13 +398,16 @@ fn analyzer_evidence_map(view : @dataset.DatasetView) -> Map[String, String] {
 }
 
 ///|
-/// The analyzer records this ledger actually cites, read from the dataset's own
-/// evidence artifacts and verified before they are trusted.
+/// The analyzer records this ledger actually cites, read through the dataset's
+/// validated evidence reader: for each cited candidate its whole evidence
+/// artifact is checked (declared ids exactly, no duplicate, owner, analysis
+/// identity, typed subject, judgment shape), and only cited candidates are
+/// read. Returns analyzer id -> candidate and analyzer id -> machine judgment.
 fn cited_analyzer_records(
   state : @ledger.LedgerState,
   view : @dataset.DatasetView,
   db : String,
-) -> Map[String, String] raise CliError {
+) -> (Map[String, String], Map[String, String]) raise CliError {
   let declared = analyzer_evidence_map(view)
   let wanted : Map[String, Array[String]] = Map([])
   for evidence_id in state.evidence_order {
@@ -426,77 +429,104 @@ fn cited_analyzer_records(
       None => ()
     }
   }
-  let found : Map[String, String] = Map([])
+  let owners : Map[String, String] = Map([])
+  let judgments : Map[String, String] = Map([])
   if wanted.length() == 0 {
-    return found
-  }
-  // A stored analyzer record names the analysis key of its dataset; fall back
-  // to the dataset id only for a dataset without one.
-  let expected_dataset = match
-    json_string_field(view.manifest(), "analysis_key") {
-    Some(text) =>
-      if text != "" {
-        text
-      } else {
-        view.dataset_id() catch {
-          e => raise Invalid("\{e}")
-        }
-      }
-    None => view.dataset_id() catch { e => raise Invalid("\{e}") }
+    return (owners, judgments)
   }
   let io = @dataset.QueryIo::new(loader=payload_loader(db, view.manifest()))
   for candidate, ids in wanted {
-    let plan = view.inspect_plan(id=candidate, view="evidence") catch {
-      e => raise Invalid("\{e}")
+    let records = view.candidate_evidence(id=candidate, io~) catch {
+      e =>
+        raise Invalid(
+          "the analyzer evidence of \{candidate} does not validate: \{e}",
+        )
     }
-    for path in plan {
-      let text = io.read(path) catch {
-        e =>
-          raise Invalid(
-            "cannot read the analyzer evidence of \{candidate}: \{e}",
-          )
-      }
-      let records = @dataset.parse_jsonl(text) catch {
-        e => raise Invalid("\{path}: \{e}")
-      }
-      for record in records {
-        let id = match json_string_field(record, "id") {
-          Some(text) => text
-          _ => continue
-        }
-        if !ids.contains(id) {
-          continue
-        }
-        let owner = match json_string_field(record, "candidate") {
-          Some(text) => text
-          _ => ""
-        }
-        if owner != candidate {
-          raise Invalid(
-            "the analyzer record \{id} belongs to \{owner}, not to \{candidate}",
-          )
-        }
-        let dataset = match json_string_field(record, "dataset") {
-          Some(text) => text
-          _ => ""
-        }
-        if dataset != expected_dataset {
-          raise Invalid(
-            "the analyzer record \{id} belongs to dataset \{dataset}, the dataset is \{expected_dataset}",
-          )
-        }
-        found[id] = candidate
+    for record in records {
+      if ids.contains(record.id()) {
+        owners[record.id()] = candidate
+        judgments[record.id()] = record.judgment()
       }
     }
     for id in ids {
-      if !found.contains(id) {
+      if !owners.contains(id) {
         raise Invalid(
           "the ledger cites analyzer evidence \{id}, which the dataset does not store for \{candidate}",
         )
       }
     }
   }
-  found
+  (owners, judgments)
+}
+
+///|
+/// The stored digest of each source input of the dataset, by path. An input
+/// that was not read has no digest.
+fn stored_input_digests(view : @dataset.DatasetView) -> Map[String, String] {
+  let out : Map[String, String] = Map([])
+  let source_inputs = json_field(view.manifest(), "source_inputs").unwrap_or(
+    Json::null(),
+  )
+  for input in json_array_field(source_inputs, "inputs") {
+    match (json_string_field(input, "path"), json_field(input, "read")) {
+      (Some(path), Some(read)) =>
+        match json_string_field(read, "digest") {
+          Some(digest) =>
+            if json_string_field(read, "state") == Some("read") {
+              out[path] = digest
+            }
+          None => ()
+        }
+      _ => ()
+    }
+  }
+  out
+}
+
+///|
+/// The text of every source file the ledger cites, read from the module at
+/// `root` and accepted only when its bytes are valid UTF-8 with exactly the
+/// digest the dataset stored. A different module, a changed or unreadable
+/// file, or a file the dataset could not read is an error, never a silent
+/// fallback to path-only checking.
+fn verified_source_text(
+  state : @ledger.LedgerState,
+  view : @dataset.DatasetView,
+  root : String,
+) -> Map[String, String] raise CliError {
+  let digests = stored_input_digests(view)
+  let read_verified = (path : String) => {
+    let bytes = @fs.read_file_to_bytes(root + "/" + path) catch {
+      _ => raise Unreadable("ledger validate: cannot read \{root}/\{path}")
+    }
+    let text = @utf8.decode(bytes) catch {
+      _ => raise Invalid("ledger validate: \{root}/\{path} is not UTF-8")
+    }
+    match digests.get(path) {
+      Some(digest) =>
+        if @inventory.digest_text(text) != digest {
+          raise Invalid(
+            "ledger validate: \{root}/\{path} differs from the dataset's source snapshot",
+          )
+        }
+      None =>
+        raise Invalid(
+          "ledger validate: the dataset has no digest for \{path}, so its text cannot be verified",
+        )
+    }
+    text
+  }
+  // The module itself must be the dataset's.
+  ignore(read_verified("moon.mod"))
+  let sources = source_paths_of(view)
+  let out : Map[String, String] = Map([])
+  for path in @ledger.cited_source_paths(state) {
+    // A path the dataset does not name is reported by the validator.
+    if sources.contains(path) {
+      out[path] = read_verified(path)
+    }
+  }
+  out
 }
 
 ///|
@@ -559,6 +589,7 @@ fn validator_inputs(
     }
     candidate_evidence[id] = ids
   }
+  let (owners, judgments) = cited_analyzer_records(state, view, db)
   @ledger.ValidatorInputs::new(
     dataset_id=view.dataset_id() catch { e => raise Invalid("\{e}") },
     source_snapshot_id=view.snapshot_id() catch { e => raise Invalid("\{e}") },
@@ -567,9 +598,10 @@ fn validator_inputs(
       _ => ""
     },
     candidate_evidence~,
-    evidence_candidate=cited_analyzer_records(state, view, db),
+    evidence_candidate=owners,
     source_paths=source_paths_of(view),
     artifacts=cited_artifacts(state, ledger),
+    evidence_judgment=judgments,
   )
 }
 
@@ -595,6 +627,7 @@ fn run_ledger(
   limit : Int32,
   cursor : String?,
   max_output_bytes : Int32?,
+  module_root~ : String? = None,
 ) -> String raise CliError {
   match action {
     "init" => {
@@ -755,12 +788,33 @@ fn run_ledger(
       }
       let (state, view) = read_ledger(db_path, ledger_path)
       let inputs = validator_inputs(state, view, db_path, ledger_path)
+      let inputs = match module_root {
+        Some(root) =>
+          inputs.with_source_text(
+            verified_source_text(state, view, root),
+            covers_every_cited_file=true,
+          )
+        None => inputs
+      }
       let problems = @ledger.validate_ledger(state, inputs)
       let report : Map[String, Json] = Map([])
       report["schema"] = Json::string("rille.ledger-validate/1")
       report["ledger"] = Json::string(ledger_path)
       report["dataset"] = Json::string(state.meta.dataset_id)
       report["events"] = Json::number(state.events.length().to_double())
+      // Without the module, references are checked against the dataset's
+      // source paths and the coordinate convention only; no line or column
+      // bound is claimed.
+      report["source_bounds_verified"] = Json::boolean(
+        inputs.source_bounds_verified(),
+      )
+      report["source_reference_validation"] = Json::string(
+        if inputs.source_bounds_verified() {
+          "source_text_bounds_against_stored_digests"
+        } else {
+          "manifest_paths_and_coordinate_shape_only"
+        },
+      )
       report["ok"] = Json::boolean(problems.length() == 0)
       report["errors"] = Json::array(problems.map(Json::string))
       if problems.length() > 0 {

@@ -120,6 +120,8 @@ fn run(args : ArrayView[String]) -> String raise CliError {
     Ok(Validate(db~)) => run_validate(db)
     Ok(Obligations(db~, id~, kind~, site~, max_output_bytes~)) =>
       run_obligations(db, id, kind, site, max_output_bytes)
+    Ok(Coverage(db~, status~, limit~, cursor~, max_output_bytes~)) =>
+      run_coverage(db, status, limit, cursor, max_output_bytes)
     Ok(Audit(module_root~, package_path~, entries~, depth~, target~)) =>
       run_audit(module_root, package_path, entries, depth, target)
     Ok(
@@ -136,10 +138,23 @@ fn run(args : ArrayView[String]) -> String raise CliError {
         limit~,
         cursor~,
         max_output_bytes~,
+        module_root~,
       ),
     ) =>
       run_ledger(
-        action, db, out, ledger, id, state, note, input, kind, limit, cursor, max_output_bytes,
+        action,
+        db,
+        out,
+        ledger,
+        id,
+        state,
+        note,
+        input,
+        kind,
+        limit,
+        cursor,
+        max_output_bytes,
+        module_root~,
       )
     Err(message) => raise Usage("\{message}\n\{usage}")
   }

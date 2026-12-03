@@ -1210,10 +1210,22 @@ test "ledger: the evidence relation and its required arrays are enforced" {
     "no-source-refs",
     ledger_fields_without(base, "source_refs"),
   )
-  ignore(no_source)
-  // source_refs is optional in decoding but a record with no reference at all
-  // is refused; with an artifact-free source_read it has no support.
-  assert_true(source_message.contains("no source reference"))
+  // Every array of a record is required: a missing or null one is refused,
+  // never read as empty.
+  assert_true(no_source != 0)
+  assert_true(source_message.contains("source_refs is missing"))
+  let (null_source, null_message) = attempt(
+    "null-source-refs",
+    ledger_fields_with(base, "source_refs", "null"),
+  )
+  assert_true(null_source != 0)
+  assert_true(null_message.contains("source_refs is null"))
+  let (no_limitations, limitations_message) = attempt(
+    "no-limitations",
+    ledger_fields_without(base, "limitations"),
+  )
+  assert_true(no_limitations != 0)
+  assert_true(limitations_message.contains("limitations is missing"))
   assert_eq(ledger_digest_of_tree(ledger), before)
 }
 

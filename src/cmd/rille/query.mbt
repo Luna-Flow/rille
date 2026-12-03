@@ -38,7 +38,8 @@ fn run_inventory(
   }
   let repository = repository_from_disk(module_root, target)
   let inventory = @inventory.Inventory::build(repository)
-  let document = match inventory.to_json() {
+  let document = match
+    inventory.to_json(source_snapshot=Some(repository.inputs().id())) {
     Json::Object(m) => {
       m["producer"] = producer_json(producer(module_root))
       Json::object(m)
@@ -141,6 +142,9 @@ fn inventory_summary(
   discovery_json["diagnostics"] = Json::number(
     inputs.diagnostics().length().to_double(),
   )
+  discovery_json["failures"] = discovery_failures_json(
+    inputs.discovery_failures(),
+  )
   let m : Map[String, Json] = Map([])
   m["schema"] = Json::string("rille.inventory-summary/1")
   m["module"] = Json::string(inventory.module_name())
@@ -180,13 +184,35 @@ fn run_scan(
   format : String,
 ) -> String raise CliError {
   let repository = repository_from_disk(module_root, target)
-  // A canonical declaration id is exact: a malformed one is a usage error, not
-  // a name to guess at.
+  let snapshot = repository.inputs().id()
+  // A declaration id is exact: a malformed one is a usage error, not a name
+  // to guess at. A framed selector names the snapshot and target it was
+  // printed for, and selects nothing in another one.
   let declarations : Array[@inventory.DeclarationId] = []
+  let declaration_texts : Array[String] = []
   for text in declaration_ids {
-    match @inventory.parse_canonical_declaration(text) {
-      Ok(id) => declarations.push(id)
-      Err(reason) => raise Usage("scan: --declaration-id \{text}: \{reason}")
+    if @inventory.is_declaration_selector(text) {
+      match @inventory.parse_declaration_selector(text) {
+        Ok(selector) => {
+          if selector.target() != target {
+            raise Usage(
+              "scan: --declaration-id: the selector is for target `\{selector.target()}`, this scan reads `\{target}`",
+            )
+          }
+          if selector.source_snapshot() != snapshot {
+            raise Usage(
+              "scan: --declaration-id: the selector is for source snapshot \{selector.source_snapshot()}, this module is now \{snapshot}; print a fresh selector with `rille inventory` or `rille coverage`",
+            )
+          }
+          declarations.push(selector.declaration())
+        }
+        Err(reason) => raise Usage("scan: --declaration-id: \{reason}")
+      }
+    } else {
+      match @inventory.parse_canonical_declaration(text) {
+        Ok(_) => declaration_texts.push(text)
+        Err(reason) => raise Usage("scan: --declaration-id \{text}: \{reason}")
+      }
     }
   }
   let selection = @inventory.Selection::new(
@@ -194,6 +220,7 @@ fn run_scan(
     files~,
     entries~,
     declarations~,
+    declaration_texts~,
   )
   let result = @scan.scan(
     repository,
@@ -232,4 +259,37 @@ fn run_scan(
     }
     (_, None) => result.to_json().stringify(indent=2) + "\n"
   }
+}
+
+///|
+/// The directories discovery could not list or classify: the count, the first
+/// 20 with their code and message, and how many were left out.
+fn discovery_failures_json(
+  failures : Array[@inventory.DiscoveryFailure],
+) -> Json {
+  let items : Array[Json] = []
+  for failure in failures {
+    if items.length() >= 20 {
+      break
+    }
+    items.push(
+      Json::object(
+        Map([
+          ("path", Json::string(failure.path())),
+          ("code", Json::string(failure.code())),
+          ("message", Json::string(failure.message())),
+        ]),
+      ),
+    )
+  }
+  Json::object(
+    Map([
+      ("count", Json::number(failures.length().to_double())),
+      ("items", Json::array(items)),
+      (
+        "omitted",
+        Json::number((failures.length() - items.length()).to_double()),
+      ),
+    ]),
+  )
 }
