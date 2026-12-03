@@ -1,0 +1,1963 @@
+{
+  "schema": "rille.audit/1",
+  "producer": {
+    "name": "rille",
+    "version": "0.0.4",
+    "commit": null,
+    "commit_unknown": "not embedded: built from a source checkout",
+    "module_commit": "46dd6343df35f0d8dd62ad0cca986d92fb76ce7c"
+  },
+  "source_provenance": {
+    "head": {
+      "commit": "46dd6343df35f0d8dd62ad0cca986d92fb76ce7c"
+    },
+    "worktree": {
+      "kind": "unverified",
+      "reason": "worktree cleanliness was not checked"
+    }
+  },
+  "module": "Luna-Flow/rille",
+  "target": "native",
+  "entries": [
+    {
+      "package": "walk",
+      "entry": "DrawError::output",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "Frame::bind",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "Frame::lookup",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "Walker::add",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "Walker::walk_opt",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "6 loops share a body shape",
+              "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm2/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body0",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body6",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body3",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm13/body0"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_opt/body0/arm0/body0/call0/body0/arm2/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      141,
+                      7
+                    ],
+                    "end": [
+                      143,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_opt/body0/arm0/body0/call0/body0/arm4/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      152,
+                      7
+                    ],
+                    "end": [
+                      154,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_opt/body0/arm0/body0/call0/body0/arm4/body6",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      165,
+                      7
+                    ],
+                    "end": [
+                      167,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_opt/body0/arm0/body0/call0/body0/arm6/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      192,
+                      7
+                    ],
+                    "end": [
+                      194,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_opt/body0/arm0/body0/call0/body0/arm6/body3",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      195,
+                      7
+                    ],
+                    "end": [
+                      197,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_opt/body0/arm0/body0/call0/body0/arm13/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      224,
+                      7
+                    ],
+                    "end": [
+                      226,
+                      8
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "Walker::walk",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "condition `a in args` repeats in Walker::walk_call",
+              "evidence": "identical normalized condition text, not binding equality",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk_call#body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1",
+                "Luna-Flow/rille/walk::Walker::walk_call#body1"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk/body0/arm14/body0/call0/body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      290,
+                      19
+                    ],
+                    "end": [
+                      292,
+                      20
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk/body0/arm14/body0/call0/body1",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      334,
+                      3
+                    ],
+                    "end": [
+                      336,
+                      4
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "3 tests nested >= 2 deep in Walker::walk_call",
+              "evidence": "nesting depth counts the test nodes between the body and the test",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk_call#body0/arm0/body0/arm1/body0",
+                "Luna-Flow/rille/walk::Walker::walk_call#body0/arm0/body0/arm1/body0/arm1/body0",
+                "Luna-Flow/rille/walk::Walker::walk_call#body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk/body0/arm14/body0/call0/body0/arm0/body0/arm1/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      284,
+                      11
+                    ],
+                    "end": [
+                      298,
+                      12
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk/body0/arm14/body0/call0/body0/arm0/body0/arm1/body0/arm1/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      287,
+                      15
+                    ],
+                    "end": [
+                      296,
+                      16
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk/body0/arm14/body0/call0/body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      290,
+                      19
+                    ],
+                    "end": [
+                      292,
+                      20
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "6 loops share a body shape",
+              "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm2/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body0",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body6",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body3",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm13/body0"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk/body0/arm2/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      141,
+                      7
+                    ],
+                    "end": [
+                      143,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk/body0/arm4/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      152,
+                      7
+                    ],
+                    "end": [
+                      154,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk/body0/arm4/body6",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      165,
+                      7
+                    ],
+                    "end": [
+                      167,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk/body0/arm6/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      192,
+                      7
+                    ],
+                    "end": [
+                      194,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk/body0/arm6/body3",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      195,
+                      7
+                    ],
+                    "end": [
+                      197,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk/body0/arm13/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      224,
+                      7
+                    ],
+                    "end": [
+                      226,
+                      8
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "summary": "2 loops share a body shape",
+              "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk_call#body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1",
+                "Luna-Flow/rille/walk::Walker::walk_call#body1"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk/body0/arm14/body0/call0/body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      290,
+                      19
+                    ],
+                    "end": [
+                      292,
+                      20
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk/body0/arm14/body0/call0/body1",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      334,
+                      3
+                    ],
+                    "end": [
+                      336,
+                      4
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "Walker::walk_arm",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "6 loops share a body shape",
+              "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm2/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body0",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body6",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body3",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm13/body0"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_arm/body2/arm0/body1/call0/body0/arm2/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      141,
+                      7
+                    ],
+                    "end": [
+                      143,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_arm/body2/arm0/body1/call0/body0/arm4/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      152,
+                      7
+                    ],
+                    "end": [
+                      154,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_arm/body2/arm0/body1/call0/body0/arm4/body6",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      165,
+                      7
+                    ],
+                    "end": [
+                      167,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_arm/body2/arm0/body1/call0/body0/arm6/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      192,
+                      7
+                    ],
+                    "end": [
+                      194,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_arm/body2/arm0/body1/call0/body0/arm6/body3",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      195,
+                      7
+                    ],
+                    "end": [
+                      197,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_arm/body2/arm0/body1/call0/body0/arm13/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      224,
+                      7
+                    ],
+                    "end": [
+                      226,
+                      8
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "summary": "6 loops share a body shape",
+              "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm2/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body0",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body6",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body3",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm13/body0"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_arm/body3/call0/body0/arm2/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      141,
+                      7
+                    ],
+                    "end": [
+                      143,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_arm/body3/call0/body0/arm4/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      152,
+                      7
+                    ],
+                    "end": [
+                      154,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_arm/body3/call0/body0/arm4/body6",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      165,
+                      7
+                    ],
+                    "end": [
+                      167,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_arm/body3/call0/body0/arm6/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      192,
+                      7
+                    ],
+                    "end": [
+                      194,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_arm/body3/call0/body0/arm6/body3",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      195,
+                      7
+                    ],
+                    "end": [
+                      197,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_arm/body3/call0/body0/arm13/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      224,
+                      7
+                    ],
+                    "end": [
+                      226,
+                      8
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "exit_of",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "Walker::walk_call",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "condition `a in args` repeats in Walker::walk_call",
+              "evidence": "identical normalized condition text, not binding equality",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk_call#body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1",
+                "Luna-Flow/rille/walk::Walker::walk_call#body1"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      290,
+                      19
+                    ],
+                    "end": [
+                      292,
+                      20
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body1",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      334,
+                      3
+                    ],
+                    "end": [
+                      336,
+                      4
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "3 tests nested >= 2 deep in Walker::walk_call",
+              "evidence": "nesting depth counts the test nodes between the body and the test",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk_call#body0/arm0/body0/arm1/body0",
+                "Luna-Flow/rille/walk::Walker::walk_call#body0/arm0/body0/arm1/body0/arm1/body0",
+                "Luna-Flow/rille/walk::Walker::walk_call#body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm0/body0/arm1/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      284,
+                      11
+                    ],
+                    "end": [
+                      298,
+                      12
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm0/body0/arm1/body0/arm1/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      287,
+                      15
+                    ],
+                    "end": [
+                      296,
+                      16
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      290,
+                      19
+                    ],
+                    "end": [
+                      292,
+                      20
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "summary": "1 tests nested >= 2 deep in Walker::call",
+              "evidence": "nesting depth counts the test nodes between the body and the test",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::call#body1/arm1/body0/else0"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body2/arm0/body0/call0/body1/arm1/body0/else0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      427,
+                      14
+                    ],
+                    "end": [
+                      433,
+                      8
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "2 loops share a body shape",
+              "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk_call#body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1",
+                "Luna-Flow/rille/walk::Walker::walk_call#body1"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      290,
+                      19
+                    ],
+                    "end": [
+                      292,
+                      20
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body1",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      334,
+                      3
+                    ],
+                    "end": [
+                      336,
+                      4
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "summary": "6 loops share a body shape",
+              "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm2/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body0",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body6",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body3",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm13/body0"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1/body0/call0/body0/arm2/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      141,
+                      7
+                    ],
+                    "end": [
+                      143,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1/body0/call0/body0/arm4/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      152,
+                      7
+                    ],
+                    "end": [
+                      154,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1/body0/call0/body0/arm4/body6",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      165,
+                      7
+                    ],
+                    "end": [
+                      167,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1/body0/call0/body0/arm6/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      192,
+                      7
+                    ],
+                    "end": [
+                      194,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1/body0/call0/body0/arm6/body3",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      195,
+                      7
+                    ],
+                    "end": [
+                      197,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm0/body0/arm1/body0/arm1/body0/arm0/body1/body0/call0/body0/arm13/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      224,
+                      7
+                    ],
+                    "end": [
+                      226,
+                      8
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "summary": "6 loops share a body shape",
+              "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm2/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body0",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body6",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body3",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm13/body0"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm3/body0/call0/body0/arm2/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      141,
+                      7
+                    ],
+                    "end": [
+                      143,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm3/body0/call0/body0/arm4/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      152,
+                      7
+                    ],
+                    "end": [
+                      154,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm3/body0/call0/body0/arm4/body6",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      165,
+                      7
+                    ],
+                    "end": [
+                      167,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm3/body0/call0/body0/arm6/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      192,
+                      7
+                    ],
+                    "end": [
+                      194,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm3/body0/call0/body0/arm6/body3",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      195,
+                      7
+                    ],
+                    "end": [
+                      197,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm3/body0/call0/body0/arm13/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      224,
+                      7
+                    ],
+                    "end": [
+                      226,
+                      8
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "summary": "6 loops share a body shape",
+              "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm2/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body0",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body6",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body3",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm13/body0"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm4/body0/call0/body0/arm2/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      141,
+                      7
+                    ],
+                    "end": [
+                      143,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm4/body0/call0/body0/arm4/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      152,
+                      7
+                    ],
+                    "end": [
+                      154,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm4/body0/call0/body0/arm4/body6",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      165,
+                      7
+                    ],
+                    "end": [
+                      167,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm4/body0/call0/body0/arm6/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      192,
+                      7
+                    ],
+                    "end": [
+                      194,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm4/body0/call0/body0/arm6/body3",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      195,
+                      7
+                    ],
+                    "end": [
+                      197,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body0/arm4/body0/call0/body0/arm13/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      224,
+                      7
+                    ],
+                    "end": [
+                      226,
+                      8
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "summary": "6 loops share a body shape",
+              "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm2/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body0",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body6",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body3",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm13/body0"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body1/body0/call0/body0/arm2/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      141,
+                      7
+                    ],
+                    "end": [
+                      143,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body1/body0/call0/body0/arm4/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      152,
+                      7
+                    ],
+                    "end": [
+                      154,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body1/body0/call0/body0/arm4/body6",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      165,
+                      7
+                    ],
+                    "end": [
+                      167,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body1/body0/call0/body0/arm6/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      192,
+                      7
+                    ],
+                    "end": [
+                      194,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body1/body0/call0/body0/arm6/body3",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      195,
+                      7
+                    ],
+                    "end": [
+                      197,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_call/body1/body0/call0/body0/arm13/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      224,
+                      7
+                    ],
+                    "end": [
+                      226,
+                      8
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "Walker::target_of",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "Walker::type_of",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "1 tests nested >= 2 deep in Resolver::field_type",
+              "evidence": "nesting depth counts the test nodes between the body and the test",
+              "sites": [
+                "Luna-Flow/rille/resolve::Resolver::field_type#body0/arm0/body0/arm0/body0"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::type_of/body2/body0/cond0/call0/body0/arm0/body0/arm0/body0",
+                  "span": {
+                    "file": "src/resolve/resolve.mbt",
+                    "start": [
+                      385,
+                      11
+                    ],
+                    "end": [
+                      388,
+                      12
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "Walker::call",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "1 tests nested >= 2 deep in Walker::call",
+              "evidence": "nesting depth counts the test nodes between the body and the test",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::call#body1/arm1/body0/else0"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::call/body1/arm1/body0/else0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      427,
+                      14
+                    ],
+                    "end": [
+                      433,
+                      8
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "Walker::walk_body",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "6 loops share a body shape",
+              "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+              "sites": [
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm2/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body0",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm4/body6",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body2",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm6/body3",
+                "Luna-Flow/rille/walk::Walker::walk#body0/arm13/body0"
+              ],
+              "occurrences": [
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_body/body2/call0/body0/arm2/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      141,
+                      7
+                    ],
+                    "end": [
+                      143,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_body/body2/call0/body0/arm4/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      152,
+                      7
+                    ],
+                    "end": [
+                      154,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_body/body2/call0/body0/arm4/body6",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      165,
+                      7
+                    ],
+                    "end": [
+                      167,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_body/body2/call0/body0/arm6/body2",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      192,
+                      7
+                    ],
+                    "end": [
+                      194,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_body/body2/call0/body0/arm6/body3",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      195,
+                      7
+                    ],
+                    "end": [
+                      197,
+                      8
+                    ]
+                  }
+                },
+                {
+                  "id": "Luna-Flow/rille/walk::Walker::walk_body/body2/call0/body0/arm13/body0",
+                  "span": {
+                    "file": "src/walk/walk.mbt",
+                    "start": [
+                      224,
+                      7
+                    ],
+                    "end": [
+                      226,
+                      8
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "draw",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "walk",
+      "entry": "draw_with",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    }
+  ]
+}

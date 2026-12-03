@@ -140,3 +140,240 @@ fn module_workspace(
   }
   { module_name: name, target, load, }
 }
+
+///|
+/// The text of a file and, when it cannot be read, the reason.
+fn read_file_detail(path : String) -> (String?, String?) {
+  (Some(@fs.read_file_to_string(path)), None) catch {
+    IOError(message) => (None, Some(message))
+  }
+}
+
+///|
+/// Whether a directory name is one rille does not descend into when it
+/// discovers packages.
+fn skipped_directory(name : String) -> Bool {
+  name == "_build" ||
+  name == "target" ||
+  name == "node_modules" ||
+  (name.length() > 0 && name.get_char(0) is Some('.'))
+}
+
+///|
+/// Every directory below `dir` that has a `moon.pkg`, with its
+/// module-relative package identity (empty for the source root).
+fn discover_package_dirs(
+  dir : String,
+  rel : String,
+  out : Array[(String, String)],
+) -> Unit raise CliError {
+  let entries = @fs.read_dir(dir) catch {
+    _ => raise Unreadable("cannot read the directory \{dir}")
+  }
+  out.push((rel, dir))
+  for name in entries {
+    if skipped_directory(name) {
+      continue
+    }
+    let path = if dir.has_suffix("/") { dir + name } else { dir + "/" + name }
+    let is_dir = @fs.is_dir(path) catch { _ => false }
+    if is_dir {
+      let child = if rel == "" { name } else { rel + "/" + name }
+      discover_package_dirs(path, child, out)
+    }
+  }
+}
+
+///|
+/// Reads a module into the inventory's pure repository. Every discovered
+/// file keeps its read error; a package whose `moon.pkg` cannot be read or
+/// parsed keeps that reason, so the inventory can count it as failed rather
+/// than omit it.
+fn repository_from_disk(
+  root : String,
+  target : String,
+) -> @inventory.Repository raise CliError {
+  let policy_note = "(under moonrun or moonx, the policy must allow reading the module)"
+  let moon_mod = match read_text(root + "/moon.mod") {
+    Some(text) => text
+    None => raise Unreadable("cannot read \{root}/moon.mod \{policy_note}")
+  }
+  let info = @config.module_info(moon_mod) catch {
+    e => raise Invalid("\{root}/moon.mod: \{e}")
+  }
+  // Every input is digested here, from the bytes just read, and never read a
+  // second time. Read errors are diagnostics; they are not part of identity.
+  let inputs : Array[@inventory.InputRecord] = []
+  let input_diagnostics : Array[String] = []
+  inputs.push(
+    @inventory.InputRecord::new(
+      relative_path="moon.mod",
+      kind=@inventory.InputKind::ModuleConfig,
+      state=@inventory.InputState::Read(@inventory.digest_text(moon_mod)),
+      target_condition=None,
+      target_unknown=false,
+    ),
+  )
+  let source_prefix = if info.source_dir == "" {
+    ""
+  } else {
+    info.source_dir + "/"
+  }
+  let source_root = if info.source_dir == "" {
+    root
+  } else {
+    root + "/" + info.source_dir
+  }
+  let dirs : Array[(String, String)] = []
+  discover_package_dirs(source_root, "", dirs)
+  dirs.sort_by((a, b) => a.0.compare(b.0))
+  let packages : Array[@inventory.RepositoryPackage] = []
+  for pair in dirs {
+    let (rel, dir) = pair
+    let shown_dir = if rel == "" {
+      source_prefix
+    } else {
+      source_prefix + rel + "/"
+    }
+    let moon_pkg_path = dir + "/moon.pkg"
+    let file_names = mbt_files_in(dir)
+    let has_package = @fs.path_exists(moon_pkg_path)
+    if !has_package && file_names.length() == 0 {
+      continue
+    }
+    let (imports, targets, unknown_targets, config_error) = if !has_package {
+      inputs.push(
+        @inventory.InputRecord::new(
+          relative_path=shown_dir + "moon.pkg",
+          kind=@inventory.InputKind::PackageConfig,
+          state=@inventory.InputState::Missing,
+          target_condition=None,
+          target_unknown=false,
+        ),
+      )
+      input_diagnostics.push("no moon.pkg in " + dir)
+      (Map([]), Map([]), [], Some("no moon.pkg in " + dir))
+    } else {
+      match read_file_detail(moon_pkg_path) {
+        (Some(text), _) => {
+          let digest = @inventory.digest_text(text)
+          let outcome = try @config.package_config(text) catch {
+            e => Err("\{e}")
+          } noraise {
+            config => Ok(config)
+          }
+          match outcome {
+            Ok(config) => {
+              inputs.push(
+                @inventory.InputRecord::new(
+                  relative_path=shown_dir + "moon.pkg",
+                  kind=@inventory.InputKind::PackageConfig,
+                  state=@inventory.InputState::Read(digest),
+                  target_condition=None,
+                  target_unknown=false,
+                ),
+              )
+              (config.imports, config.targets, config.unknown_targets, None)
+            }
+            Err(message) => {
+              inputs.push(
+                @inventory.InputRecord::new(
+                  relative_path=shown_dir + "moon.pkg",
+                  kind=@inventory.InputKind::PackageConfig,
+                  state=@inventory.InputState::Invalid(digest),
+                  target_condition=None,
+                  target_unknown=false,
+                ),
+              )
+              input_diagnostics.push("\{moon_pkg_path}: \{message}")
+              (Map([]), Map([]), [], Some(message))
+            }
+          }
+        }
+        (None, reason) => {
+          inputs.push(
+            @inventory.InputRecord::new(
+              relative_path=shown_dir + "moon.pkg",
+              kind=@inventory.InputKind::PackageConfig,
+              state=@inventory.InputState::Unreadable,
+              target_condition=None,
+              target_unknown=false,
+            ),
+          )
+          input_diagnostics.push(
+            "cannot read \{moon_pkg_path}: " + reason.unwrap_or("unreadable"),
+          )
+          (
+            Map([]),
+            Map([]),
+            [],
+            Some(
+              "cannot read \{moon_pkg_path}: " + reason.unwrap_or("unreadable"),
+            ),
+          )
+        }
+      }
+    }
+    let files : Array[@inventory.RepositoryFile] = []
+    for name in file_names {
+      let path = shown_dir + name
+      let (text, read_error) = read_file_detail(dir + "/" + name)
+      match read_error {
+        Some(message) => input_diagnostics.push(path + ": " + message)
+        None => ()
+      }
+      let state = match text {
+        Some(content) =>
+          @inventory.InputState::Read(@inventory.digest_text(content))
+        None => @inventory.InputState::Unreadable
+      }
+      inputs.push(
+        @inventory.InputRecord::new(
+          relative_path=path,
+          kind=@inventory.InputKind::Source,
+          state~,
+          target_condition=targets.get(name),
+          target_unknown=unknown_targets.contains(name),
+        ),
+      )
+      files.push(
+        @inventory.RepositoryFile::new(
+          path~,
+          text~,
+          read_error~,
+          target_condition=targets.get(name),
+          unknown_target=unknown_targets.contains(name),
+        ),
+      )
+    }
+    packages.push(
+      @inventory.RepositoryPackage::new(
+        path=rel,
+        imports~,
+        config_error~,
+        files~,
+        unknown_targets~,
+      ),
+    )
+  }
+  let manifest = @inventory.SourceInputManifest::new(
+    origin="disk",
+    module_name=info.name,
+    source_dir=info.source_dir,
+    target~,
+    discovery_complete=true,
+    inputs~,
+    diagnostics=input_diagnostics,
+  ) catch {
+    e => raise Invalid("\{e}")
+  }
+  @inventory.Repository::with_inputs(
+    module_name=info.name,
+    source_dir=info.source_dir,
+    target~,
+    packages~,
+    inputs=manifest,
+  ) catch {
+    e => raise Invalid("\{e}")
+  }
+}

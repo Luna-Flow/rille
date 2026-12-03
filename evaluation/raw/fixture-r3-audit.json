@@ -1,0 +1,509 @@
+{
+  "schema": "rille.audit/1",
+  "producer": {
+    "name": "rille",
+    "version": "0.0.3",
+    "commit": null,
+    "commit_unknown": "not embedded: built from a source checkout",
+    "module_commit": "46dd6343df35f0d8dd62ad0cca986d92fb76ce7c"
+  },
+  "source_provenance": {
+    "head": {
+      "commit": "46dd6343df35f0d8dd62ad0cca986d92fb76ce7c"
+    },
+    "worktree": {
+      "kind": "unverified",
+      "reason": "worktree cleanliness was not checked"
+    }
+  },
+  "module": "Test/acceptance",
+  "target": "native",
+  "entries": [
+    {
+      "package": "semantics",
+      "entry": "stable_condition",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "condition `alpha_flag && beta_flag` repeats in stable_condition",
+              "evidence": "identical normalized condition text, not binding equality",
+              "sites": [
+                "Test/acceptance/semantics::stable_condition#body0",
+                "Test/acceptance/semantics::stable_condition#body1"
+              ],
+              "occurrences": [
+                {
+                  "id": "Test/acceptance/semantics::stable_condition/body0",
+                  "span": {
+                    "file": "src/semantics/semantics.mbt",
+                    "start": [
+                      2,
+                      3
+                    ],
+                    "end": [
+                      4,
+                      4
+                    ]
+                  }
+                },
+                {
+                  "id": "Test/acceptance/semantics::stable_condition/body1",
+                  "span": {
+                    "file": "src/semantics/semantics.mbt",
+                    "start": [
+                      5,
+                      3
+                    ],
+                    "end": [
+                      7,
+                      4
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "semantics",
+      "entry": "changed_state",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "condition `current > threshold` repeats in changed_state",
+              "evidence": "identical normalized condition text, not binding equality",
+              "sites": [
+                "Test/acceptance/semantics::changed_state#body0",
+                "Test/acceptance/semantics::changed_state#body1"
+              ],
+              "occurrences": [
+                {
+                  "id": "Test/acceptance/semantics::changed_state/body0",
+                  "span": {
+                    "file": "src/semantics/semantics.mbt",
+                    "start": [
+                      13,
+                      3
+                    ],
+                    "end": [
+                      15,
+                      4
+                    ]
+                  }
+                },
+                {
+                  "id": "Test/acceptance/semantics::changed_state/body1",
+                  "span": {
+                    "file": "src/semantics/semantics.mbt",
+                    "start": [
+                      16,
+                      3
+                    ],
+                    "end": [
+                      18,
+                      4
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "semantics",
+      "entry": "shadowed",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "semantics",
+      "entry": "branch_join",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "semantics",
+      "entry": "external_effect",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "semantics",
+      "entry": "loop_regions",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "semantics",
+      "entry": "similar_branches",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [
+            {
+              "summary": "the branches of an if have the same shape",
+              "evidence": "then and else project to the same ordered forest; shape is not semantic equivalence",
+              "sites": [
+                "Test/acceptance/semantics::similar_branches#body0"
+              ],
+              "occurrences": [
+                {
+                  "id": "Test/acceptance/semantics::similar_branches/body0",
+                  "span": {
+                    "file": "src/semantics/semantics.mbt",
+                    "start": [
+                      63,
+                      3
+                    ],
+                    "end": [
+                      75,
+                      4
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "package": "semantics",
+      "entry": "unsupported_match",
+      "depth": 1,
+      "result": "ok",
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8",
+          "ordinal": 1,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2",
+          "ordinal": 2,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10",
+          "ordinal": 3,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2",
+          "ordinal": 4,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2",
+          "ordinal": 5,
+          "status": "complete",
+          "findings": [],
+          "diagnostics": []
+        }
+      ]
+    }
+  ]
+}

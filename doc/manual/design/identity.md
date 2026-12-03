@@ -139,3 +139,13 @@ one.
 5. The unit of a partition table is the function entry (`site`, under no
    constraint); the table of a call is derived from it under that call's
    constraints.
+
+## v0.0.4 dataset identity
+
+The persistent dataset adds a third layer above `site` and graph-local
+`id`: a `SiteRef` (package, function, edge path), an `OccurrenceRef`
+(entry, node, site, span), and a `CandidateId` (snapshot plus a digest of
+the rule, exact sites and proposition). A `NodeId` remains graph-local and
+is never treated as global identity. Equal display text across revisions
+is not correspondence; cross-revision matching stays explicit and
+uncertain. See [dataset](dataset.md).

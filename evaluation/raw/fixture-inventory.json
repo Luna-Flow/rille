@@ -1,0 +1,701 @@
+{
+  "schema": "rille.inventory/1",
+  "module": "Test/acceptance",
+  "source": "src",
+  "target": "native",
+  "packages": [
+    {
+      "path": "",
+      "status": "complete",
+      "reasons": [],
+      "files": []
+    },
+    {
+      "path": "beta",
+      "status": "complete",
+      "reasons": [],
+      "files": [
+        {
+          "path": "src/beta/beta.mbt",
+          "package": "beta",
+          "target": "known",
+          "selected": true,
+          "readable": true,
+          "digest": "99d5438851ddd542098e22b32c59cc82622feaa8f085a17ea66aef547f62c281",
+          "declarations": [
+            "beta:src/beta/beta.mbt:1:1 same_name",
+            "beta:src/beta/beta.mbt:9:1 caller"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "alpha",
+      "status": "complete",
+      "reasons": [],
+      "files": [
+        {
+          "path": "src/alpha/alpha.mbt",
+          "package": "alpha",
+          "target": "known",
+          "selected": true,
+          "readable": true,
+          "digest": "34dcd8747a66cc2bd221016b0701b0254bd3263f5b3f9a8fbddf53ebd7c459ae",
+          "declarations": [
+            "alpha:src/alpha/alpha.mbt:1:1 same_name",
+            "alpha:src/alpha/alpha.mbt:9:1 helper"
+          ]
+        },
+        {
+          "path": "src/alpha/extra.mbt",
+          "package": "alpha",
+          "target": "known",
+          "selected": true,
+          "readable": true,
+          "digest": "7de369eccc51c4017a571be3731e15104ca289ec3756e20342c96627930f3b3e",
+          "declarations": [
+            "alpha:src/alpha/extra.mbt:1:1 extra"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "nopkg",
+      "status": "failed",
+      "reasons": [
+        "package configuration: no moon.pkg in testdata/acceptance/repo/src/nopkg"
+      ],
+      "files": [
+        {
+          "path": "src/nopkg/orphan.mbt",
+          "package": "nopkg",
+          "target": "known",
+          "selected": false,
+          "excluded": "package_config_missing",
+          "readable": true,
+          "digest": "96606cdd79e7821d0d14022a197a890ca75454f3b511ff952ab363a2f082bfd1",
+          "declarations": []
+        }
+      ]
+    },
+    {
+      "path": "broken",
+      "status": "partial",
+      "reasons": [
+        "parser diagnostics"
+      ],
+      "files": [
+        {
+          "path": "src/broken/broken.mbt",
+          "package": "broken",
+          "target": "known",
+          "selected": true,
+          "readable": true,
+          "digest": "f9045f435ac102e82aaf6c2b4e39a10e25b25ace07063c22cf89313ded4a37ff",
+          "declarations": [
+            "broken:src/broken/broken.mbt:1:1 broken"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "targets",
+      "status": "complete",
+      "reasons": [],
+      "files": [
+        {
+          "path": "src/targets/js.mbt",
+          "package": "targets",
+          "target": "known",
+          "selected": false,
+          "excluded": "target:native",
+          "readable": true,
+          "digest": "d1c9436d8edb7cee115af6b5a3a963656f7c88902493dd74692c6d3877d5ff8f",
+          "declarations": []
+        },
+        {
+          "path": "src/targets/native.mbt",
+          "package": "targets",
+          "target": "known",
+          "selected": true,
+          "readable": true,
+          "digest": "5d87ed8906a1e5049d957184f898d920c5d6306889f1748aa524e65611e7ac71",
+          "declarations": [
+            "targets:src/targets/native.mbt:1:1 target_value"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "semantics",
+      "status": "complete",
+      "reasons": [],
+      "files": [
+        {
+          "path": "src/semantics/semantics.mbt",
+          "package": "semantics",
+          "target": "known",
+          "selected": true,
+          "readable": true,
+          "digest": "bb32b7df2c0b5fc1366ba92ce76962e959637205827ec46eecc64c0e8cc709ea",
+          "declarations": [
+            "semantics:src/semantics/semantics.mbt:1:1 stable_condition",
+            "semantics:src/semantics/semantics.mbt:11:1 changed_state",
+            "semantics:src/semantics/semantics.mbt:22:1 shadowed",
+            "semantics:src/semantics/semantics.mbt:31:1 branch_join",
+            "semantics:src/semantics/semantics.mbt:41:1 external_effect",
+            "semantics:src/semantics/semantics.mbt:50:1 loop_regions",
+            "semantics:src/semantics/semantics.mbt:62:1 similar_branches",
+            "semantics:src/semantics/semantics.mbt:78:1 unsupported_match"
+          ]
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "src/beta/beta.mbt",
+      "package": "beta",
+      "target": "known",
+      "selected": true,
+      "readable": true,
+      "digest": "99d5438851ddd542098e22b32c59cc82622feaa8f085a17ea66aef547f62c281",
+      "declarations": [
+        "beta:src/beta/beta.mbt:1:1 same_name",
+        "beta:src/beta/beta.mbt:9:1 caller"
+      ]
+    },
+    {
+      "path": "src/alpha/alpha.mbt",
+      "package": "alpha",
+      "target": "known",
+      "selected": true,
+      "readable": true,
+      "digest": "34dcd8747a66cc2bd221016b0701b0254bd3263f5b3f9a8fbddf53ebd7c459ae",
+      "declarations": [
+        "alpha:src/alpha/alpha.mbt:1:1 same_name",
+        "alpha:src/alpha/alpha.mbt:9:1 helper"
+      ]
+    },
+    {
+      "path": "src/alpha/extra.mbt",
+      "package": "alpha",
+      "target": "known",
+      "selected": true,
+      "readable": true,
+      "digest": "7de369eccc51c4017a571be3731e15104ca289ec3756e20342c96627930f3b3e",
+      "declarations": [
+        "alpha:src/alpha/extra.mbt:1:1 extra"
+      ]
+    },
+    {
+      "path": "src/nopkg/orphan.mbt",
+      "package": "nopkg",
+      "target": "known",
+      "selected": false,
+      "excluded": "package_config_missing",
+      "readable": true,
+      "digest": "96606cdd79e7821d0d14022a197a890ca75454f3b511ff952ab363a2f082bfd1",
+      "declarations": []
+    },
+    {
+      "path": "src/broken/broken.mbt",
+      "package": "broken",
+      "target": "known",
+      "selected": true,
+      "readable": true,
+      "digest": "f9045f435ac102e82aaf6c2b4e39a10e25b25ace07063c22cf89313ded4a37ff",
+      "declarations": [
+        "broken:src/broken/broken.mbt:1:1 broken"
+      ]
+    },
+    {
+      "path": "src/targets/js.mbt",
+      "package": "targets",
+      "target": "known",
+      "selected": false,
+      "excluded": "target:native",
+      "readable": true,
+      "digest": "d1c9436d8edb7cee115af6b5a3a963656f7c88902493dd74692c6d3877d5ff8f",
+      "declarations": []
+    },
+    {
+      "path": "src/targets/native.mbt",
+      "package": "targets",
+      "target": "known",
+      "selected": true,
+      "readable": true,
+      "digest": "5d87ed8906a1e5049d957184f898d920c5d6306889f1748aa524e65611e7ac71",
+      "declarations": [
+        "targets:src/targets/native.mbt:1:1 target_value"
+      ]
+    },
+    {
+      "path": "src/semantics/semantics.mbt",
+      "package": "semantics",
+      "target": "known",
+      "selected": true,
+      "readable": true,
+      "digest": "bb32b7df2c0b5fc1366ba92ce76962e959637205827ec46eecc64c0e8cc709ea",
+      "declarations": [
+        "semantics:src/semantics/semantics.mbt:1:1 stable_condition",
+        "semantics:src/semantics/semantics.mbt:11:1 changed_state",
+        "semantics:src/semantics/semantics.mbt:22:1 shadowed",
+        "semantics:src/semantics/semantics.mbt:31:1 branch_join",
+        "semantics:src/semantics/semantics.mbt:41:1 external_effect",
+        "semantics:src/semantics/semantics.mbt:50:1 loop_regions",
+        "semantics:src/semantics/semantics.mbt:62:1 similar_branches",
+        "semantics:src/semantics/semantics.mbt:78:1 unsupported_match"
+      ]
+    }
+  ],
+  "declarations": [
+    {
+      "id": {
+        "package": "beta",
+        "file": "src/beta/beta.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "caller",
+        "start": [
+          9,
+          1
+        ]
+      },
+      "display": "caller",
+      "reference": "beta:src/beta/beta.mbt:9:1 caller",
+      "span": {
+        "file": "src/beta/beta.mbt",
+        "start": [
+          9,
+          1
+        ],
+        "end": [
+          11,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "beta",
+        "file": "src/beta/beta.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "same_name",
+        "start": [
+          1,
+          1
+        ]
+      },
+      "display": "same_name",
+      "reference": "beta:src/beta/beta.mbt:1:1 same_name",
+      "span": {
+        "file": "src/beta/beta.mbt",
+        "start": [
+          1,
+          1
+        ],
+        "end": [
+          7,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "alpha",
+        "file": "src/alpha/alpha.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "helper",
+        "start": [
+          9,
+          1
+        ]
+      },
+      "display": "helper",
+      "reference": "alpha:src/alpha/alpha.mbt:9:1 helper",
+      "span": {
+        "file": "src/alpha/alpha.mbt",
+        "start": [
+          9,
+          1
+        ],
+        "end": [
+          11,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "alpha",
+        "file": "src/alpha/alpha.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "same_name",
+        "start": [
+          1,
+          1
+        ]
+      },
+      "display": "same_name",
+      "reference": "alpha:src/alpha/alpha.mbt:1:1 same_name",
+      "span": {
+        "file": "src/alpha/alpha.mbt",
+        "start": [
+          1,
+          1
+        ],
+        "end": [
+          7,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "alpha",
+        "file": "src/alpha/extra.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "extra",
+        "start": [
+          1,
+          1
+        ]
+      },
+      "display": "extra",
+      "reference": "alpha:src/alpha/extra.mbt:1:1 extra",
+      "span": {
+        "file": "src/alpha/extra.mbt",
+        "start": [
+          1,
+          1
+        ],
+        "end": [
+          3,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "broken",
+        "file": "src/broken/broken.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "broken",
+        "start": [
+          1,
+          1
+        ]
+      },
+      "display": "broken",
+      "reference": "broken:src/broken/broken.mbt:1:1 broken",
+      "span": {
+        "file": "src/broken/broken.mbt",
+        "start": [
+          1,
+          1
+        ],
+        "end": [
+          3,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "targets",
+        "file": "src/targets/native.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "target_value",
+        "start": [
+          1,
+          1
+        ]
+      },
+      "display": "target_value",
+      "reference": "targets:src/targets/native.mbt:1:1 target_value",
+      "span": {
+        "file": "src/targets/native.mbt",
+        "start": [
+          1,
+          1
+        ],
+        "end": [
+          3,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "semantics",
+        "file": "src/semantics/semantics.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "shadowed",
+        "start": [
+          22,
+          1
+        ]
+      },
+      "display": "shadowed",
+      "reference": "semantics:src/semantics/semantics.mbt:22:1 shadowed",
+      "span": {
+        "file": "src/semantics/semantics.mbt",
+        "start": [
+          22,
+          1
+        ],
+        "end": [
+          29,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "semantics",
+        "file": "src/semantics/semantics.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "branch_join",
+        "start": [
+          31,
+          1
+        ]
+      },
+      "display": "branch_join",
+      "reference": "semantics:src/semantics/semantics.mbt:31:1 branch_join",
+      "span": {
+        "file": "src/semantics/semantics.mbt",
+        "start": [
+          31,
+          1
+        ],
+        "end": [
+          39,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "semantics",
+        "file": "src/semantics/semantics.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "loop_regions",
+        "start": [
+          50,
+          1
+        ]
+      },
+      "display": "loop_regions",
+      "reference": "semantics:src/semantics/semantics.mbt:50:1 loop_regions",
+      "span": {
+        "file": "src/semantics/semantics.mbt",
+        "start": [
+          50,
+          1
+        ],
+        "end": [
+          60,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "semantics",
+        "file": "src/semantics/semantics.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "changed_state",
+        "start": [
+          11,
+          1
+        ]
+      },
+      "display": "changed_state",
+      "reference": "semantics:src/semantics/semantics.mbt:11:1 changed_state",
+      "span": {
+        "file": "src/semantics/semantics.mbt",
+        "start": [
+          11,
+          1
+        ],
+        "end": [
+          20,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "semantics",
+        "file": "src/semantics/semantics.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "external_effect",
+        "start": [
+          41,
+          1
+        ]
+      },
+      "display": "external_effect",
+      "reference": "semantics:src/semantics/semantics.mbt:41:1 external_effect",
+      "span": {
+        "file": "src/semantics/semantics.mbt",
+        "start": [
+          41,
+          1
+        ],
+        "end": [
+          48,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "semantics",
+        "file": "src/semantics/semantics.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "similar_branches",
+        "start": [
+          62,
+          1
+        ]
+      },
+      "display": "similar_branches",
+      "reference": "semantics:src/semantics/semantics.mbt:62:1 similar_branches",
+      "span": {
+        "file": "src/semantics/semantics.mbt",
+        "start": [
+          62,
+          1
+        ],
+        "end": [
+          76,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "semantics",
+        "file": "src/semantics/semantics.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "stable_condition",
+        "start": [
+          1,
+          1
+        ]
+      },
+      "display": "stable_condition",
+      "reference": "semantics:src/semantics/semantics.mbt:1:1 stable_condition",
+      "span": {
+        "file": "src/semantics/semantics.mbt",
+        "start": [
+          1,
+          1
+        ],
+        "end": [
+          9,
+          2
+        ]
+      },
+      "has_body": true
+    },
+    {
+      "id": {
+        "package": "semantics",
+        "file": "src/semantics/semantics.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "unsupported_match",
+        "start": [
+          78,
+          1
+        ]
+      },
+      "display": "unsupported_match",
+      "reference": "semantics:src/semantics/semantics.mbt:78:1 unsupported_match",
+      "span": {
+        "file": "src/semantics/semantics.mbt",
+        "start": [
+          78,
+          1
+        ],
+        "end": [
+          83,
+          2
+        ]
+      },
+      "has_body": true
+    }
+  ],
+  "diagnostics": [
+    {
+      "kind": "missing_package",
+      "package": "nopkg",
+      "message": "package nopkg: no moon.pkg in testdata/acceptance/repo/src/nopkg"
+    },
+    {
+      "kind": "parser",
+      "package": "broken",
+      "file": "src/broken/broken.mbt",
+      "span": {
+        "file": "src/broken/broken.mbt",
+        "start": [
+          1,
+          16
+        ],
+        "end": [
+          1,
+          17
+        ]
+      },
+      "message": "Unexpected token `{`, you may expect parameter name or label."
+    }
+  ],
+  "accounting": {
+    "discovered": 8,
+    "selected": 6,
+    "excluded": 2,
+    "requested": 7,
+    "complete": 5,
+    "partial": 1,
+    "failed": 1,
+    "not_run": 0
+  },
+  "accounting_violations": [],
+  "producer": {
+    "name": "rille",
+    "version": "0.0.4",
+    "commit": null,
+    "commit_unknown": "not embedded: built from a source checkout",
+    "module_commit": "46dd6343df35f0d8dd62ad0cca986d92fb76ce7c"
+  }
+}

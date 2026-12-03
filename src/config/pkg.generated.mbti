@@ -42,6 +42,7 @@ pub(all) enum TargetCondition {
   All(Array[TargetCondition])
   Any(Array[TargetCondition])
 }
+pub fn TargetCondition::encode(Self) -> String
 pub fn TargetCondition::holds(Self, String) -> Bool
 
 // Type aliases

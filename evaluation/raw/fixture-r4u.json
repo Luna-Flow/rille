@@ -1,0 +1,558 @@
+{
+  "schema": "rille.scan/1",
+  "producer": {
+    "name": "rille",
+    "version": "0.0.4",
+    "commit": null,
+    "commit_unknown": "not embedded: built from a source checkout",
+    "module_commit": "46dd6343df35f0d8dd62ad0cca986d92fb76ce7c"
+  },
+  "module": "Test/acceptance",
+  "target": "native",
+  "profile": "structural",
+  "findings_scope": "selected",
+  "depth": 1,
+  "scope": {
+    "packages": [
+      "beta",
+      "alpha",
+      "broken",
+      "targets",
+      "semantics"
+    ],
+    "files": [
+      "src/beta/beta.mbt",
+      "src/alpha/alpha.mbt",
+      "src/alpha/extra.mbt",
+      "src/broken/broken.mbt",
+      "src/targets/native.mbt",
+      "src/semantics/semantics.mbt"
+    ],
+    "entries": [
+      "beta:src/beta/beta.mbt:9:1 caller",
+      "beta:src/beta/beta.mbt:1:1 same_name",
+      "alpha:src/alpha/alpha.mbt:9:1 helper",
+      "alpha:src/alpha/alpha.mbt:1:1 same_name",
+      "alpha:src/alpha/extra.mbt:1:1 extra",
+      "broken:src/broken/broken.mbt:1:1 broken",
+      "targets:src/targets/native.mbt:1:1 target_value",
+      "semantics:src/semantics/semantics.mbt:22:1 shadowed",
+      "semantics:src/semantics/semantics.mbt:31:1 branch_join",
+      "semantics:src/semantics/semantics.mbt:50:1 loop_regions",
+      "semantics:src/semantics/semantics.mbt:11:1 changed_state",
+      "semantics:src/semantics/semantics.mbt:41:1 external_effect",
+      "semantics:src/semantics/semantics.mbt:62:1 similar_branches",
+      "semantics:src/semantics/semantics.mbt:1:1 stable_condition",
+      "semantics:src/semantics/semantics.mbt:78:1 unsupported_match"
+    ]
+  },
+  "entries": [
+    {
+      "package": "beta",
+      "name": "caller",
+      "entry": "beta::caller",
+      "depth": 1,
+      "file": "src/beta/beta.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 7,
+      "findings": []
+    },
+    {
+      "package": "beta",
+      "name": "same_name",
+      "entry": "beta::same_name",
+      "depth": 1,
+      "file": "src/beta/beta.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 2,
+      "findings": []
+    },
+    {
+      "package": "alpha",
+      "name": "helper",
+      "entry": "alpha::helper",
+      "depth": 1,
+      "file": "src/alpha/alpha.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 4,
+      "findings": []
+    },
+    {
+      "package": "alpha",
+      "name": "same_name",
+      "entry": "alpha::same_name",
+      "depth": 1,
+      "file": "src/alpha/alpha.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 2,
+      "findings": []
+    },
+    {
+      "package": "alpha",
+      "name": "extra",
+      "entry": "alpha::extra",
+      "depth": 1,
+      "file": "src/alpha/extra.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 4,
+      "findings": []
+    },
+    {
+      "package": "broken",
+      "name": "broken",
+      "entry": "broken::broken",
+      "depth": 1,
+      "file": "src/broken/broken.mbt",
+      "status": "partial",
+      "reasons": [
+        "the declaration's file has parser diagnostics"
+      ],
+      "nodes": 1,
+      "findings": []
+    },
+    {
+      "package": "targets",
+      "name": "target_value",
+      "entry": "targets::target_value",
+      "depth": 1,
+      "file": "src/targets/native.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 1,
+      "findings": []
+    },
+    {
+      "package": "semantics",
+      "name": "shadowed",
+      "entry": "semantics::shadowed",
+      "depth": 1,
+      "file": "src/semantics/semantics.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 2,
+      "findings": []
+    },
+    {
+      "package": "semantics",
+      "name": "branch_join",
+      "entry": "semantics::branch_join",
+      "depth": 1,
+      "file": "src/semantics/semantics.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 2,
+      "findings": []
+    },
+    {
+      "package": "semantics",
+      "name": "loop_regions",
+      "entry": "semantics::loop_regions",
+      "depth": 1,
+      "file": "src/semantics/semantics.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 3,
+      "findings": []
+    },
+    {
+      "package": "semantics",
+      "name": "changed_state",
+      "entry": "semantics::changed_state",
+      "depth": 1,
+      "file": "src/semantics/semantics.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 4,
+      "findings": [
+        {
+          "rule": "structural/repeated_condition_text",
+          "rule_version": "1;min_length=8",
+          "summary": "condition `current > threshold` repeats in changed_state",
+          "evidence": "identical normalized condition text, not binding equality",
+          "sites": [
+            "Test/acceptance/semantics::changed_state#body0",
+            "Test/acceptance/semantics::changed_state#body1"
+          ],
+          "occurrences": [
+            {
+              "entry": "semantics::changed_state",
+              "node": "Test/acceptance/semantics::changed_state/body0",
+              "site": "Test/acceptance/semantics::changed_state#body0",
+              "span": {
+                "file": "src/semantics/semantics.mbt",
+                "start": [
+                  13,
+                  3
+                ],
+                "end": [
+                  15,
+                  4
+                ]
+              }
+            },
+            {
+              "entry": "semantics::changed_state",
+              "node": "Test/acceptance/semantics::changed_state/body1",
+              "site": "Test/acceptance/semantics::changed_state#body1",
+              "span": {
+                "file": "src/semantics/semantics.mbt",
+                "start": [
+                  16,
+                  3
+                ],
+                "end": [
+                  18,
+                  4
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "semantics",
+      "name": "external_effect",
+      "entry": "semantics::external_effect",
+      "depth": 1,
+      "file": "src/semantics/semantics.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 3,
+      "findings": []
+    },
+    {
+      "package": "semantics",
+      "name": "similar_branches",
+      "entry": "semantics::similar_branches",
+      "depth": 1,
+      "file": "src/semantics/semantics.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 4,
+      "findings": [
+        {
+          "rule": "structural/similar_branch_shape",
+          "rule_version": "2",
+          "summary": "the branches of an if have the same shape",
+          "evidence": "then and else project to the same ordered forest; shape is not semantic equivalence",
+          "sites": [
+            "Test/acceptance/semantics::similar_branches#body0"
+          ],
+          "occurrences": [
+            {
+              "entry": "semantics::similar_branches",
+              "node": "Test/acceptance/semantics::similar_branches/body0",
+              "site": "Test/acceptance/semantics::similar_branches#body0",
+              "span": {
+                "file": "src/semantics/semantics.mbt",
+                "start": [
+                  63,
+                  3
+                ],
+                "end": [
+                  75,
+                  4
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "semantics",
+      "name": "stable_condition",
+      "entry": "semantics::stable_condition",
+      "depth": 1,
+      "file": "src/semantics/semantics.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 5,
+      "findings": [
+        {
+          "rule": "structural/repeated_condition_text",
+          "rule_version": "1;min_length=8",
+          "summary": "condition `alpha_flag && beta_flag` repeats in stable_condition",
+          "evidence": "identical normalized condition text, not binding equality",
+          "sites": [
+            "Test/acceptance/semantics::stable_condition#body0",
+            "Test/acceptance/semantics::stable_condition#body1"
+          ],
+          "occurrences": [
+            {
+              "entry": "semantics::stable_condition",
+              "node": "Test/acceptance/semantics::stable_condition/body0",
+              "site": "Test/acceptance/semantics::stable_condition#body0",
+              "span": {
+                "file": "src/semantics/semantics.mbt",
+                "start": [
+                  2,
+                  3
+                ],
+                "end": [
+                  4,
+                  4
+                ]
+              }
+            },
+            {
+              "entry": "semantics::stable_condition",
+              "node": "Test/acceptance/semantics::stable_condition/body1",
+              "site": "Test/acceptance/semantics::stable_condition#body1",
+              "span": {
+                "file": "src/semantics/semantics.mbt",
+                "start": [
+                  5,
+                  3
+                ],
+                "end": [
+                  7,
+                  4
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "semantics",
+      "name": "unsupported_match",
+      "entry": "semantics::unsupported_match",
+      "depth": 1,
+      "file": "src/semantics/semantics.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 4,
+      "findings": []
+    }
+  ],
+  "findings": [
+    {
+      "rule": "structural/similar_branch_shape",
+      "rule_version": "2",
+      "summary": "the branches of an if have the same shape",
+      "evidence": "then and else project to the same ordered forest; shape is not semantic equivalence",
+      "sites": [
+        "Test/acceptance/semantics::similar_branches#body0"
+      ],
+      "occurrences": [
+        {
+          "entry": "semantics::similar_branches",
+          "node": "Test/acceptance/semantics::similar_branches/body0",
+          "site": "Test/acceptance/semantics::similar_branches#body0",
+          "span": {
+            "file": "src/semantics/semantics.mbt",
+            "start": [
+              63,
+              3
+            ],
+            "end": [
+              75,
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rule": "structural/repeated_condition_text",
+      "rule_version": "1;min_length=8",
+      "summary": "condition `current > threshold` repeats in changed_state",
+      "evidence": "identical normalized condition text, not binding equality",
+      "sites": [
+        "Test/acceptance/semantics::changed_state#body0",
+        "Test/acceptance/semantics::changed_state#body1"
+      ],
+      "occurrences": [
+        {
+          "entry": "semantics::changed_state",
+          "node": "Test/acceptance/semantics::changed_state/body0",
+          "site": "Test/acceptance/semantics::changed_state#body0",
+          "span": {
+            "file": "src/semantics/semantics.mbt",
+            "start": [
+              13,
+              3
+            ],
+            "end": [
+              15,
+              4
+            ]
+          }
+        },
+        {
+          "entry": "semantics::changed_state",
+          "node": "Test/acceptance/semantics::changed_state/body1",
+          "site": "Test/acceptance/semantics::changed_state#body1",
+          "span": {
+            "file": "src/semantics/semantics.mbt",
+            "start": [
+              16,
+              3
+            ],
+            "end": [
+              18,
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rule": "structural/repeated_condition_text",
+      "rule_version": "1;min_length=8",
+      "summary": "condition `alpha_flag && beta_flag` repeats in stable_condition",
+      "evidence": "identical normalized condition text, not binding equality",
+      "sites": [
+        "Test/acceptance/semantics::stable_condition#body0",
+        "Test/acceptance/semantics::stable_condition#body1"
+      ],
+      "occurrences": [
+        {
+          "entry": "semantics::stable_condition",
+          "node": "Test/acceptance/semantics::stable_condition/body0",
+          "site": "Test/acceptance/semantics::stable_condition#body0",
+          "span": {
+            "file": "src/semantics/semantics.mbt",
+            "start": [
+              2,
+              3
+            ],
+            "end": [
+              4,
+              4
+            ]
+          }
+        },
+        {
+          "entry": "semantics::stable_condition",
+          "node": "Test/acceptance/semantics::stable_condition/body1",
+          "site": "Test/acceptance/semantics::stable_condition#body1",
+          "span": {
+            "file": "src/semantics/semantics.mbt",
+            "start": [
+              5,
+              3
+            ],
+            "end": [
+              7,
+              4
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "scope": "entry",
+      "id": "beta::caller",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "beta::same_name",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "alpha::helper",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "alpha::same_name",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "alpha::extra",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "broken::broken",
+      "status": "partial",
+      "reasons": [
+        "the declaration's file has parser diagnostics"
+      ]
+    },
+    {
+      "scope": "entry",
+      "id": "targets::target_value",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "semantics::shadowed",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "semantics::branch_join",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "semantics::loop_regions",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "semantics::changed_state",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "semantics::external_effect",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "semantics::similar_branches",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "semantics::stable_condition",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "semantics::unsupported_match",
+      "status": "complete",
+      "reasons": []
+    }
+  ],
+  "accounting": {
+    "discovered": 8,
+    "selected": 6,
+    "excluded": 2,
+    "requested": 15,
+    "complete": 14,
+    "partial": 1,
+    "failed": 0,
+    "not_run": 0
+  },
+  "accounting_violations": []
+}

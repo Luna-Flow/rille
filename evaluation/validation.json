@@ -1,0 +1,19 @@
+{
+  "schema": "rille.evaluation.validation/1",
+  "ok": true,
+  "checked": [
+    "manifest",
+    "hashes",
+    "fixture-r3-audit",
+    "rille-r3-audit",
+    "fixture-inventory",
+    "rille-inventory",
+    "fixture-r4u",
+    "rille-r4u",
+    "fixture-r4full",
+    "rille-r4full",
+    "negative-r4full",
+    "negative-corpus"
+  ],
+  "errors": []
+}

@@ -1,0 +1,406 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/dataset"
+
+import {
+  "Luna-Flow/rille/graph",
+  "Luna-Flow/rille/inventory",
+  "Luna-Flow/rille/scan",
+  "Luna-Flow/rille/source",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn analysis_key(String, String) -> String
+
+pub fn artifact_ref_of_json(@json.Json, Array[String]) -> ArtifactRef
+
+pub fn configuration_of_json(@json.Json, Array[String]) -> AnalysisConfiguration
+
+pub fn dataset_revision(String, Array[ArtifactRef]) -> String
+
+pub fn entry_identity_encoding(EntryRef) -> String
+
+pub fn is_normalized_path(String) -> Bool
+
+pub fn jsonl_record_count(String) -> Int32
+
+pub fn parse_json(String) -> @json.Json raise DatasetError
+
+pub fn parse_jsonl(String) -> Array[@json.Json] raise DatasetError
+
+pub fn report(Array[String]) -> @json.Json
+
+pub fn sorted_refs(Array[ArtifactRef]) -> Array[ArtifactRef]
+
+pub fn stored_manifest(@json.Json, Array[String]) -> StoredManifest?
+
+pub fn validate_artifact(ArtifactRef, String) -> Array[String]
+
+pub fn validate_full(DatasetView, Map[String, String]) -> Array[String]
+
+pub fn validate_metadata(DatasetView) -> Array[String]
+
+// Errors
+pub suberror DatasetError {
+  InvalidJson(message~ : String)
+  InvalidManifest(message~ : String)
+  NotFound(id~ : String)
+  InvalidCursor(message~ : String)
+  StaleCursor(message~ : String)
+  BudgetTooSmall(message~ : String, blocked~ : String?)
+}
+pub impl Show for DatasetError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct AnalysisConfiguration {
+  schema : String
+  analyzer_version : String
+  analyzer_commit : @graph.Commit
+  target : String
+  profile : String
+  finding_scope : String
+  depth : Int32
+  rules : Array[RuleConfig]
+  semantic_model_version : String
+  semantic_max_variables : Int32
+  semantic_evaluation_budget : Int32
+  scope_packages : Array[String]
+  scope_files : Array[String]
+  scope_entries : Array[String]
+  scope_declarations : Array[@inventory.DeclarationId]
+}
+pub fn AnalysisConfiguration::analyzer_commit(Self) -> @graph.Commit
+pub fn AnalysisConfiguration::analyzer_version(Self) -> String
+pub fn AnalysisConfiguration::depth(Self) -> Int32
+pub fn AnalysisConfiguration::encode(Self) -> String
+pub fn AnalysisConfiguration::finding_scope(Self) -> String
+pub fn AnalysisConfiguration::id(Self) -> String
+pub fn AnalysisConfiguration::new(schema~ : String, analyzer_version~ : String, analyzer_commit~ : @graph.Commit, target~ : String, profile~ : String, finding_scope~ : String, depth~ : Int32, rules~ : Array[RuleConfig], semantic_model_version~ : String, semantic_max_variables~ : Int32, semantic_evaluation_budget~ : Int32, scope_packages~ : Array[String], scope_files~ : Array[String], scope_entries~ : Array[String], scope_declarations~ : Array[@inventory.DeclarationId]) -> Self
+pub fn AnalysisConfiguration::profile(Self) -> String
+pub fn AnalysisConfiguration::rules(Self) -> Array[RuleConfig]
+pub fn AnalysisConfiguration::schema(Self) -> String
+pub fn AnalysisConfiguration::scope_declarations(Self) -> Array[@inventory.DeclarationId]
+pub fn AnalysisConfiguration::semantic_limits(Self) -> (Int32, Int32)
+pub fn AnalysisConfiguration::semantic_model_version(Self) -> String
+pub fn AnalysisConfiguration::target(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct ArtifactRef {
+  path : String
+  kind : String
+  owner : String?
+  bytes : Int32
+  sha256 : String
+  records : Int32?
+}
+pub fn ArtifactRef::bytes(Self) -> Int32
+pub fn ArtifactRef::kind(Self) -> String
+pub fn ArtifactRef::new(path~ : String, kind~ : String, owner~ : String?, content~ : String, records~ : Int32?) -> Self
+pub fn ArtifactRef::owner(Self) -> String?
+pub fn ArtifactRef::path(Self) -> String
+pub fn ArtifactRef::records(Self) -> Int32?
+pub fn ArtifactRef::sha256(Self) -> String
+pub fn ArtifactRef::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Benefit {
+  OccurrenceCount(count~ : Int32)
+  Unknown(reason~ : String)
+}
+pub fn Benefit::text(Self) -> String
+
+#derive(@debug.Debug)
+pub struct Candidate {
+  id : CandidateId
+  rule : RuleConfig
+  summary : String
+  evidence : String
+  sites : Array[SiteRef]
+  occurrences : Array[OccurrenceRef]
+  evidence_records : Array[EvidenceRecord]
+  mut correctness : Judgment
+  mut transformation : String?
+  mut transformation_correctness : Judgment
+  mut benefit : Benefit
+}
+pub fn Candidate::benefit(Self) -> Benefit
+pub fn Candidate::correctness(Self) -> Judgment
+pub fn Candidate::evidence_records(Self) -> Iter[EvidenceRecord]
+pub fn Candidate::id(Self) -> CandidateId
+pub fn Candidate::new(id~ : CandidateId, rule~ : RuleConfig, summary~ : String, evidence~ : String, sites~ : Array[SiteRef], occurrences~ : Array[OccurrenceRef]) -> Self
+pub fn Candidate::obligation_status(Self) -> Judgment
+pub fn Candidate::occurrences(Self) -> Iter[OccurrenceRef]
+pub fn Candidate::rule(Self) -> RuleConfig
+pub fn Candidate::sites(Self) -> Iter[SiteRef]
+pub fn Candidate::sort_key(Self) -> String
+pub fn Candidate::summary(Self) -> String
+pub fn Candidate::to_json(Self) -> @json.Json
+pub fn Candidate::transformation(Self) -> String?
+pub fn Candidate::transformation_correctness(Self) -> Judgment
+
+#derive(Eq, Hash, @debug.Debug)
+pub struct CandidateId {
+  snapshot : String
+  digest : String
+}
+pub fn CandidateId::digest(Self) -> String
+pub fn CandidateId::new(snapshot~ : String, digest~ : String) -> Self
+pub fn CandidateId::snapshot(Self) -> String
+pub fn CandidateId::text(Self) -> String
+
+pub struct Dataset {
+  snapshot : SourceSnapshot
+  configuration : AnalysisConfiguration
+  snapshot_inputs : @inventory.SourceInputManifest
+  analysis_key : String
+  mut dataset_id : String
+  completion_complete : Bool
+  producer : @graph.Producer
+  profile : String
+  finding_scope : String
+  inventory : @inventory.Inventory
+  entries : Array[EntryRecord]
+  candidates : Array[Candidate]
+  finding_keys : Map[CandidateId, @scan.FindingKey]
+  candidate_positions : Map[CandidateId, Int32]
+  diagnostics : Array[DiagnosticRecord]
+  raw_candidates : Int32
+  mut statistics : Statistics
+}
+pub fn Dataset::analysis_key(Self) -> String
+pub fn Dataset::artifact_refs(Self) -> Array[ArtifactRef]
+pub fn Dataset::attach_evidence(Self, CandidateId, Array[EvidenceRecord]) -> Unit
+pub fn Dataset::build(@scan.ScanResult) -> Self
+pub fn Dataset::candidate_index(Self, CandidateId) -> Int32?
+pub fn Dataset::candidates(Self) -> Iter[Candidate]
+pub fn Dataset::configuration(Self) -> AnalysisConfiguration
+pub fn Dataset::configuration_json(Self) -> @json.Json
+pub fn Dataset::dataset_id(Self) -> String
+pub fn Dataset::diagnostics(Self) -> Iter[DiagnosticRecord]
+pub fn Dataset::document(Self) -> @json.Json
+pub fn Dataset::entries(Self) -> Iter[EntryRecord]
+pub fn Dataset::files(Self) -> Array[(String, String)]
+pub fn Dataset::finding_key(Self, CandidateId) -> @scan.FindingKey?
+pub fn Dataset::finding_scope(Self) -> String
+pub fn Dataset::inventory(Self) -> @inventory.Inventory
+pub fn Dataset::manifest_json(Self, Array[ArtifactRef]) -> @json.Json
+pub fn Dataset::payloads(Self) -> Array[(String, String)]
+pub fn Dataset::producer(Self) -> @graph.Producer
+pub fn Dataset::profile(Self) -> String
+pub fn Dataset::raw_candidates(Self) -> Int32
+pub fn Dataset::refresh_statistics(Self) -> Unit
+pub fn Dataset::set_benefit(Self, CandidateId, Benefit) -> Unit
+pub fn Dataset::set_correctness(Self, CandidateId, Judgment) -> Unit
+pub fn Dataset::set_transformation(Self, CandidateId, transformation~ : String, judgment~ : Judgment) -> Unit
+pub fn Dataset::snapshot(Self) -> SourceSnapshot
+pub fn Dataset::statistics(Self) -> Statistics
+
+pub struct DatasetView {
+  manifest : @json.Json
+  entries : Array[@json.Json]
+  candidates : Array[@json.Json]
+  diagnostics : Array[@json.Json]
+  statistics : @json.Json
+  evidence : Map[String, String]
+  graphs : Map[String, String]
+}
+pub fn DatasetView::candidates(Self) -> Array[@json.Json]
+pub fn DatasetView::dataset_id(Self) -> String raise DatasetError
+pub fn DatasetView::diagnostics(Self) -> Array[@json.Json]
+pub fn DatasetView::entries(Self) -> Array[@json.Json]
+pub fn DatasetView::findings(Self, filter~ : FindingFilter, limit~ : Int32, cursor~ : String?, max_output_bytes~ : Int32?) -> @json.Json raise DatasetError
+pub fn DatasetView::inspect(Self, id~ : String, view~ : String, max_nodes~ : Int32, max_output_bytes~ : Int32?) -> @json.Json raise DatasetError
+pub fn DatasetView::inspect_plan(Self, id~ : String, view~ : String) -> Array[String] raise DatasetError
+pub fn DatasetView::manifest(Self) -> @json.Json
+pub fn DatasetView::new(manifest~ : @json.Json, entries~ : Array[@json.Json], candidates~ : Array[@json.Json], diagnostics~ : Array[@json.Json], statistics~ : @json.Json, evidence~ : Map[String, String], graphs~ : Map[String, String]) -> Self
+pub fn DatasetView::snapshot_id(Self) -> String raise DatasetError
+pub fn DatasetView::statistics(Self) -> @json.Json
+
+#derive(@debug.Debug)
+pub struct DiagnosticRecord {
+  kind : String
+  package_path : String
+  file : String?
+  message : String
+}
+pub fn DiagnosticRecord::new(kind~ : String, package_path~ : String, file~ : String?, message~ : String) -> Self
+
+pub struct EntryRecord {
+  id : EntryRef
+  file : String
+  status : @inventory.CoverageStatus
+  reasons : Array[String]
+  graph : @graph.Graph?
+  graph_ref : String?
+}
+pub fn EntryRecord::file(Self) -> String
+pub fn EntryRecord::graph(Self) -> @graph.Graph?
+pub fn EntryRecord::graph_ref(Self) -> String?
+pub fn EntryRecord::id(Self) -> EntryRef
+pub fn EntryRecord::reasons(Self) -> Iter[String]
+pub fn EntryRecord::status(Self) -> @inventory.CoverageStatus
+pub fn EntryRecord::to_json(Self) -> @json.Json
+
+#derive(Eq, Hash, @debug.Debug)
+pub struct EntryRef {
+  entry : @scan.EntryId
+}
+pub fn EntryRef::declaration(Self) -> @inventory.DeclarationId
+pub fn EntryRef::depth(Self) -> Int32
+pub fn EntryRef::entry_id(Self) -> @scan.EntryId
+pub fn EntryRef::name(Self) -> String
+pub fn EntryRef::new(entry~ : @scan.EntryId) -> Self
+pub fn EntryRef::package_path(Self) -> String
+pub fn EntryRef::serialized_id(Self) -> String
+pub fn EntryRef::text(Self) -> String
+
+#derive(Eq, Hash, @debug.Debug)
+pub struct EvidenceId {
+  candidate : String
+  digest : String
+}
+pub fn EvidenceId::new(candidate~ : String, digest~ : String) -> Self
+pub fn EvidenceId::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct EvidenceRecord {
+  id : EvidenceId
+  candidate : CandidateId
+  dataset : String
+  proposition : String
+  judgment : Judgment
+  model : ModelRef?
+  assumptions : Array[String]
+  verification_method : String
+  necessary : Bool
+  details : String
+}
+pub fn EvidenceRecord::assumptions(Self) -> Iter[String]
+pub fn EvidenceRecord::candidate(Self) -> CandidateId
+pub fn EvidenceRecord::dataset(Self) -> String
+pub fn EvidenceRecord::details(Self) -> String
+pub fn EvidenceRecord::id(Self) -> EvidenceId
+pub fn EvidenceRecord::judgment(Self) -> Judgment
+pub fn EvidenceRecord::model(Self) -> ModelRef?
+pub fn EvidenceRecord::necessary(Self) -> Bool
+pub fn EvidenceRecord::new(id~ : EvidenceId, candidate~ : CandidateId, dataset? : String, proposition~ : String, judgment~ : Judgment, model~ : ModelRef?, assumptions~ : Array[String], verification_method~ : String, necessary~ : Bool, details~ : String) -> Self
+pub fn EvidenceRecord::proposition(Self) -> String
+pub fn EvidenceRecord::to_json(Self) -> @json.Json
+pub fn EvidenceRecord::verification_method(Self) -> String
+
+pub struct FindingFilter {
+  rule : String?
+  package_path : String?
+  file : String?
+}
+pub fn FindingFilter::new(rule~ : String?, package_path~ : String?, file~ : String?) -> Self
+pub fn FindingFilter::none() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Judgment {
+  Proven(verification~ : String)
+  Refuted(counterexample~ : Array[(String, Bool)], reason~ : String)
+  Unknown(reason~ : String)
+}
+pub fn Judgment::reason(Self) -> String
+pub fn Judgment::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct ModelRef {
+  id : String
+  kind : String
+  assumptions : Array[String]
+  domain : Array[String]
+}
+pub fn ModelRef::assumptions(Self) -> Iter[String]
+pub fn ModelRef::domain(Self) -> Iter[String]
+pub fn ModelRef::id(Self) -> String
+pub fn ModelRef::kind(Self) -> String
+pub fn ModelRef::new(id~ : String, kind~ : String, assumptions~ : Array[String], domain~ : Array[String]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct OccurrenceRef {
+  entry : EntryRef
+  node : String
+  site : SiteRef
+  span : @source.Span
+}
+pub fn OccurrenceRef::entry(Self) -> EntryRef
+pub fn OccurrenceRef::new(entry~ : EntryRef, node~ : String, site~ : SiteRef, span~ : @source.Span) -> Self
+pub fn OccurrenceRef::node(Self) -> String
+pub fn OccurrenceRef::site(Self) -> SiteRef
+pub fn OccurrenceRef::span(Self) -> @source.Span
+
+#derive(Eq, Hash, @debug.Debug)
+pub struct RuleConfig {
+  id : String
+  version : String
+}
+pub fn RuleConfig::id(Self) -> String
+pub fn RuleConfig::new(id~ : String, version~ : String) -> Self
+pub fn RuleConfig::version(Self) -> String
+
+#derive(Eq, Hash, @debug.Debug)
+pub struct SiteRef {
+  function_package : String
+  function_name : String
+  path : String
+  declaration : @inventory.DeclarationId?
+}
+pub fn SiteRef::declaration(Self) -> @inventory.DeclarationId?
+pub fn SiteRef::new(function_package~ : String, function_name~ : String, path~ : String, declaration~ : @inventory.DeclarationId?) -> Self
+pub fn SiteRef::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct SourceSnapshot {
+  module_name : String
+  target : String
+  module_commit : @graph.Commit
+  digest : String
+}
+pub fn SourceSnapshot::digest(Self) -> String
+pub fn SourceSnapshot::id(Self) -> String
+pub fn SourceSnapshot::module_commit(Self) -> @graph.Commit
+pub fn SourceSnapshot::module_name(Self) -> String
+pub fn SourceSnapshot::new(module_name~ : String, target~ : String, module_commit~ : @graph.Commit, digest~ : String) -> Self
+pub fn SourceSnapshot::target(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct Statistics {
+  entries_total : Int32
+  entries_complete : Int32
+  entries_partial : Int32
+  entries_failed : Int32
+  entries_not_run : Int32
+  raw_candidates : Int32
+  deduplicated_candidates : Int32
+  candidates_proven : Int32
+  candidates_refuted : Int32
+  candidates_unknown : Int32
+  evidence_proven : Int32
+  evidence_refuted : Int32
+  evidence_unknown : Int32
+  evidence_necessary : Int32
+  by_rule : Array[(String, Int32)]
+  by_package : Array[(String, Int32)]
+}
+pub fn Statistics::deduplicated_candidates(Self) -> Int32
+pub fn Statistics::entries_total(Self) -> Int32
+
+pub struct StoredManifest {
+  analysis_key : String
+  dataset_id : String
+  source_snapshot_id : String
+  source_inputs : @inventory.SourceInputManifest
+  configuration : AnalysisConfiguration
+  refs : Array[ArtifactRef]
+  statistics : @json.Json
+  record_counts : Map[String, Int32]
+  completion_status : String
+}
+
+// Type aliases
+
+// Traits

@@ -26,6 +26,7 @@ msgstr ""
 #: manual/api/source.md:3
 #: manual/api/syntax.md:3
 #: manual/api/walk.md:3
+#: manual/design/inventory.md:3
 msgid "Purpose"
 msgstr ""
 
@@ -99,68 +100,73 @@ msgstr ""
 msgid "Command line"
 msgstr ""
 
-#: manual/api/cmd/rille.md:31
+#: manual/api/cmd/rille.md:39
 msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. The human formats cut texts at 80 characters; `--width N` (N > 0) cuts at N and `--no-truncate` keeps them whole; JSON is never cut. `help` describes each format. An entry given as a bare `name` that no function has, while methods `T::name` exist, fails with status 5 and names them: `no definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
 msgstr ""
 
-#: manual/api/cmd/rille.md:41
+#: manual/api/cmd/rille.md:49
+msgid "`inventory` prints one `rille.inventory/1` document; `scan` prints one `rille.scan/1` document, or writes a `rille.analysis/2` dataset when `--out` is given. `findings` and `inspect` are bounded read-only queries over that dataset; a cursor is valid only for the snapshot and filters that produced it. See the [workflow tutorial](../../tutorial/workflow.md)."
+msgstr ""
+
+#: manual/api/cmd/rille.md:55
 msgid "The exit status says which kind of failure stopped a run; a failure prints `rille: <message>` first:"
 msgstr ""
 
-#: manual/api/cmd/rille.md:44
+#: manual/api/cmd/rille.md:58
 msgid "Status"
 msgstr ""
 
-#: manual/api/cmd/rille.md:44
+#: manual/api/cmd/rille.md:58
+#: manual/design/evidence.md:22
 #: manual/verification.md:29
 msgid "Meaning"
 msgstr ""
 
-#: manual/api/cmd/rille.md:46
+#: manual/api/cmd/rille.md:60
 msgid "success (also `help` and `version`)"
 msgstr ""
 
-#: manual/api/cmd/rille.md:47
+#: manual/api/cmd/rille.md:61
 msgid "a defect of rille itself"
 msgstr ""
 
-#: manual/api/cmd/rille.md:48
-msgid "usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width`"
+#: manual/api/cmd/rille.md:62
+msgid "usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width`, ambiguous/unknown selector, stale cursor"
 msgstr ""
 
-#: manual/api/cmd/rille.md:49
+#: manual/api/cmd/rille.md:63
 msgid "a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`)"
 msgstr ""
 
-#: manual/api/cmd/rille.md:50
+#: manual/api/cmd/rille.md:64
 msgid "a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status)"
 msgstr ""
 
-#: manual/api/cmd/rille.md:51
+#: manual/api/cmd/rille.md:65
 msgid "the entry cannot be drawn: no definition, two or more, an `extern` stub"
 msgstr ""
 
-#: manual/api/cmd/rille.md:53
+#: manual/api/cmd/rille.md:67
 msgid "A package other than the entry's that cannot be read does not fail the run: calls into it stay unresolved (`outside_module`)."
 msgstr ""
 
-#: manual/api/cmd/rille.md:56
+#: manual/api/cmd/rille.md:70
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
 msgstr ""
 
-#: manual/api/cmd/rille.md:65
+#: manual/api/cmd/rille.md:79
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr ""
 
-#: manual/api/cmd/rille.md:73
+#: manual/api/cmd/rille.md:87
 msgid "Every output of `graph` names what produced it: the JSON document has a `producer` object (see [`Producer`](../graph.md#producer)), and the other formats start with one comment line (`#` in `text` and `tests`, `%%` in `mermaid`, `//` in `dot`):"
 msgstr ""
 
-#: manual/api/cmd/rille.md:82
+#: manual/api/cmd/rille.md:96
 msgid "`version` (also `--version`) prints `rille <version> (commit <hash>)`; a build from a source checkout has no commit embedded and says `commit unknown: not embedded: built from a source checkout`. The module's commit is the `HEAD` of the git checkout at the module root or above it, read from git's files; when no `.git` can be read (none, or a sandbox policy that does not allow it) the output says so instead."
 msgstr ""
 
-#: manual/api/cmd/rille.md:89
+#: manual/api/cmd/rille.md:103
 #: manual/api/config.md:101
 #: manual/api/graph.md:393
 #: manual/api/render.md:133
@@ -188,8 +194,8 @@ msgid "The `name`, `version` and `source` of a `moon.mod` text; `version` is `No
 msgstr ""
 
 #: manual/api/config.md:35
-#: manual/index.md:41
-#: manual/index.md:59
+#: manual/index.md:48
+#: manual/index.md:75
 msgid "Package"
 msgstr ""
 
@@ -205,6 +211,62 @@ msgstr ""
 msgid "True for a `.mbt` name not ending in `_test.mbt` or `_wbtest.mbt`."
 msgstr ""
 
+#: manual/api/dataset.md:1
+msgid "`dataset`: API"
+msgstr ""
+
+#: manual/api/dataset.md:3
+msgid "`Dataset::build(ScanResult)` — the `rille.analysis/2` model."
+msgstr ""
+
+#: manual/api/dataset.md:4
+msgid "`Dataset::files()` — every relative path and text; writing is the executable's job."
+msgstr ""
+
+#: manual/api/dataset.md:6
+msgid "`Dataset::manifest_json`, `document` — manifest and in-memory document."
+msgstr ""
+
+#: manual/api/dataset.md:8
+msgid "`Dataset::attach_evidence`, `set_correctness`, `set_benefit`, `refresh_statistics` — evidence attachment without rewriting structural findings."
+msgstr ""
+
+#: manual/api/dataset.md:11
+msgid "`DatasetView::new` and `DatasetView::findings` / `inspect` — bounded, deterministic queries over parsed artifacts."
+msgstr ""
+
+#: manual/api/dataset.md:18
+msgid "See [design](../design/dataset.md)."
+msgstr ""
+
+#: manual/api/evidence.md:1
+msgid "`evidence`: API"
+msgstr ""
+
+#: manual/api/evidence.md:3
+msgid "`enrich(dataset, scan, repository)` — compute local evidence for the functions named by candidates and attach it to the dataset."
+msgstr ""
+
+#: manual/api/evidence.md:5
+msgid "Evidence propositions for `repeated_condition_text`: `same_condition_text`, `same_lexical_bindings`, `same_reaching_definition`, `value_stability`, `region_compatibility`, `same_runtime_value`, `predicate_equivalence`, `unsupported_semantics`."
+msgstr ""
+
+#: manual/api/evidence.md:9
+msgid "Shape propositions: `region_compatibility`, `same_effect_categories`, `behavior_equivalence`."
+msgstr ""
+
+#: manual/api/evidence.md:11
+msgid "Necessary obligations are marked on each `EvidenceRecord`; the aggregate correctness is `refuted` if any necessary obligation is refuted, `unknown` if any is unknown, and `proven` only if all are proven. `value_stability` and `same_runtime_value` never yield `refuted`; an unstable value is `unknown`."
+msgstr ""
+
+#: manual/api/evidence.md:15
+msgid "Transformation correctness is separate: `Dataset::set_transformation` records a rewrite, and `transformation_correctness` stays `unknown` until a transformation exists and its necessary obligations are proven."
+msgstr ""
+
+#: manual/api/evidence.md:19
+msgid "See [design](../design/evidence.md)."
+msgstr ""
+
 #: manual/api/flow.md:1
 msgid "flow API"
 msgstr ""
@@ -214,6 +276,7 @@ msgid "`flow` holds semantic helpers over a decision graph. The first piece is t
 msgstr ""
 
 #: manual/api/flow.md:16
+#: manual/design/semantic.md:62
 msgid "Effects"
 msgstr ""
 
@@ -349,6 +412,46 @@ msgstr ""
 msgid "`tool_text` is `rille 0.1.0 (commit <hash>)` or `rille 0.1.0 (commit unknown: <reason>)`. `summary` adds the module and its commit, the package, entry, depth and target of the graph, on one line; the renderers print it as a comment. `to_json` is the `producer` object, fields in this order: `name`, `version`, `commit`, `module` and `module_commit`; a commit that is not known is `null` and is followed by `commit_unknown` or `module_commit_unknown` with the reason. `document` is what `rille graph --format json` prints: the graph's JSON form with `producer` after `schema`."
 msgstr ""
 
+#: manual/api/inventory.md:1
+msgid "`inventory`: API"
+msgstr ""
+
+#: manual/api/inventory.md:3
+msgid "`inventory` is pure. The executable builds a `Repository`; the inventory derives everything else."
+msgstr ""
+
+#: manual/api/inventory.md:6
+msgid "`Repository::new(module_name~, source_dir~, target~, packages~)` and `Repository::workspace` — the pure module view."
+msgstr ""
+
+#: manual/api/inventory.md:8
+msgid "`RepositoryFile::new`, `RepositoryPackage::new` — discovered files and packages, including read errors and target conditions."
+msgstr ""
+
+#: manual/api/inventory.md:10
+msgid "`Inventory::build(Repository)` — target-aware selection, parsing, declarations, diagnostics and package coverage."
+msgstr ""
+
+#: manual/api/inventory.md:14
+msgid "`Accounting::new(files, coverage)`, `Accounting::violations` — derived counters and the invariants."
+msgstr ""
+
+#: manual/api/inventory.md:16
+msgid "`DeclarationId` — structural declaration identity; `display_name` and `reference` are display only."
+msgstr ""
+
+#: manual/api/inventory.md:18
+msgid "`Selection::new(packages~, files~, entries~)` and `Inventory::select` — selector composition and explicit ambiguity errors (`SelectorError`)."
+msgstr ""
+
+#: manual/api/inventory.md:20
+msgid "`normalize_source_path`, `normalize_package_path` — path validation."
+msgstr ""
+
+#: manual/api/inventory.md:22
+msgid "See [design](../design/inventory.md)."
+msgstr ""
+
 #: manual/api/query.md:1
 msgid "query API"
 msgstr ""
@@ -383,6 +486,30 @@ msgstr ""
 
 #: manual/api/query.md:53
 msgid "See [the design](../design/query.md)."
+msgstr ""
+
+#: manual/api/reason.md:1
+msgid "`reason`: API"
+msgstr ""
+
+#: manual/api/reason.md:3
+msgid "`Model::new(id~, kind~, assumptions~, variable_names~, max_variables~, budget~)` — validated finite domain (maximum 12)."
+msgstr ""
+
+#: manual/api/reason.md:5
+msgid "`Model::compatible` — rejects different domains or assumptions."
+msgstr ""
+
+#: manual/api/reason.md:10
+msgid "`Proof` — method, model, assumptions, domain size, assignments checked."
+msgstr ""
+
+#: manual/api/reason.md:11
+msgid "`eval_reference` — independent evaluator used by the tests."
+msgstr ""
+
+#: manual/api/reason.md:13
+msgid "See [design](../design/reason.md)."
 msgstr ""
 
 #: manual/api/render.md:1
@@ -467,6 +594,58 @@ msgstr ""
 
 #: manual/api/resolve.md:112
 msgid "A definition's `target` is `Unknown` when its file is one of the package's `unknown_target_files`. A `WrittenType` is a type name with the package it is written in, whose imports give its alias."
+msgstr ""
+
+#: manual/api/scan.md:1
+msgid "`scan`: API"
+msgstr ""
+
+#: manual/api/scan.md:3
+msgid "`scan(repository, selection, profile~, findings~, depth~, producer~)` — one resolver per immutable workspace and target, one inventory, one `ScanResult`."
+msgstr ""
+
+#: manual/api/scan.md:9
+msgid "`ScannedEntry::id`, `declaration`, `status`, `reasons`, `graph`, `findings` — complete, partial or failed coverage per entry."
+msgstr ""
+
+#: manual/api/scan.md:11
+msgid "`ScanFinding`, `ScanOccurrence` — deduplicated cross-entry structural findings with every occurrence."
+msgstr ""
+
+#: manual/api/scan.md:13
+msgid "`EntryId` — structured package/name/depth identity."
+msgstr ""
+
+#: manual/api/scan.md:15
+msgid "`scan` never turns a successful graph construction into a claim of complete semantic coverage; the profile and coverage records say what was established."
+msgstr ""
+
+#: manual/api/semantic.md:1
+msgid "`semantic`: API"
+msgstr ""
+
+#: manual/api/semantic.md:3
+msgid "`SemanticIndex::build(repository, keys)` — parse only files that contain a requested function; `model(key)` computes and caches one model."
+msgstr ""
+
+#: manual/api/semantic.md:8
+msgid "`ConditionFact` — text, span, region, Boolean formula (when supported), atoms, referenced `ValueFact`s and unsupported reasons."
+msgstr ""
+
+#: manual/api/semantic.md:10
+msgid "`ValueFact` — binding, reaching-definition ids, stability and reason."
+msgstr ""
+
+#: manual/api/semantic.md:11
+msgid "`Region`, `RegionKind` — execution regions; `RegionEffect` — effect summary per structurally-delimited region."
+msgstr ""
+
+#: manual/api/semantic.md:13
+msgid "`EffectSummary` — `flow.Effect` plus explicit reasons."
+msgstr ""
+
+#: manual/api/semantic.md:16
+msgid "The supported subset and its limits are in [design](../design/semantic.md)."
 msgstr ""
 
 #: manual/api/source.md:1
@@ -593,6 +772,7 @@ msgstr ""
 
 #: manual/design/audit.md:11
 #: manual/design/query.md:10
+#: manual/design/reason.md:23
 msgid "Decisions"
 msgstr ""
 
@@ -711,6 +891,10 @@ msgid "The graph records the target its files were chosen for, since the same en
 msgstr ""
 
 #: manual/design/cmd/rille.md:60
+msgid "`inventory`, `scan`, `findings` and `inspect` keep the same boundary. The inventory and scan build a pure `Repository`/`Workspace`; only the executable reads the module. `scan --out DIR` is the only path that writes analysis artifacts, and it requires both the explicit output path and a WASM policy that allows writing `DIR`. Every other command is stdout-only."
+msgstr ""
+
+#: manual/design/cmd/rille.md:67
 msgid "The executable reads files through `moonbitlang/x/fs`, which has an implementation for every backend: it builds and runs on native, wasm, wasm-gc and js, and its tests run on each. On the linear-memory wasm backend it runs under `moonrun --policy` (and, once published, `moonx --experimental-policy`), which denies every host access the policy does not name; rille needs read access to the module and nothing else. Node.js passes its own path and the script's before the arguments, so the js build drops two leading arguments and the others one (`program_args_js.mbt`, `program_args.mbt`)."
 msgstr ""
 
@@ -750,6 +934,230 @@ msgstr ""
 
 #: manual/design/config.md:28
 msgid "No `moon.work`, no `.json` manifests, no `supported_targets`."
+msgstr ""
+
+#: manual/design/dataset.md:1
+msgid "Analysis dataset: design"
+msgstr ""
+
+#: manual/design/dataset.md:3
+msgid "Schema"
+msgstr ""
+
+#: manual/design/dataset.md:5
+msgid "The dataset is `rille.analysis/2`:"
+msgstr ""
+
+#: manual/design/dataset.md:19
+msgid "`rille.graph/1` documents are stored unchanged under `graphs/`; the manifest records compatibility with `rille.graph/1` and `rille.audit/1`."
+msgstr ""
+
+#: manual/design/dataset.md:22
+msgid "Structured identity"
+msgstr ""
+
+#: manual/design/dataset.md:24
+msgid "**Source snapshot**: module, target, module commit (known or unknown with a reason), and a digest over every selected file's path and content digest."
+msgstr ""
+
+#: manual/design/dataset.md:26
+msgid "**Entry**: package identity, display name and depth."
+msgstr ""
+
+#: manual/design/dataset.md:27
+msgid "**Site**: defining package, function name and the edge path inside the function. No delimiter-joined string is parsed back into identity."
+msgstr ""
+
+#: manual/design/dataset.md:29
+msgid "**Occurrence**: entry, graph-local node id, site and span. Node ids are graph-local and are never treated as global identity."
+msgstr ""
+
+#: manual/design/dataset.md:31
+msgid "**Candidate**: snapshot plus a digest of the rule id, rule version, exact site list and proposition summary."
+msgstr ""
+
+#: manual/design/dataset.md:33
+msgid "**Evidence**: candidate plus a digest of the proposition, judgment and details."
+msgstr ""
+
+#: manual/design/dataset.md:36
+msgid "Candidate ids are deterministic within one snapshot. Equal ids therefore mean the same rule, same sites and same proposition in the same source content. Cross-revision correspondence is never inferred from equal display text; it must be established explicitly and remains uncertain otherwise."
+msgstr ""
+
+#: manual/design/dataset.md:41
+msgid "Deduplication"
+msgstr ""
+
+#: manual/design/dataset.md:43
+msgid "Cross-entry structural deduplication keys on the structured rule/site/ summary identity and preserves every occurrence. A contextual semantic claim is not merged merely because it points at the same source site: evidence identity includes the proposition and judgment."
+msgstr ""
+
+#: manual/design/dataset.md:48
+msgid "Judgments"
+msgstr ""
+
+#: manual/design/dataset.md:50
+msgid "A judgment is `proven` (with its verification), `refuted` (with a counterexample or a reason) or `unknown` (with a reason). There is no numeric confidence. `correctness` and `benefit` are separate: a candidate can be correct and not worth rewriting, or beneficial-looking and unproven."
+msgstr ""
+
+#: manual/design/dataset.md:55
+msgid "Queries and cursors"
+msgstr ""
+
+#: manual/design/dataset.md:57
+msgid "`findings` filters by rule, package and file, sorts by the candidate's stable sort key and id, and applies `--limit`. The response always reports total, returned, offset, limit and truncation. A cursor is `v1:<snapshot>:<filter-digest>:<offset>`; a different snapshot or filter set is a stale cursor and an error. `inspect` returns one candidate, its evidence records, or a breadth-first local graph excerpt rooted at an occurrence, bounded by `--max-nodes`. Byte truncation drops records, sets `truncated` and `omitted_for_bytes`, and never emits invalid JSON."
+msgstr ""
+
+#: manual/design/dataset.md:66
+msgid "Writing"
+msgstr ""
+
+#: manual/design/dataset.md:68
+msgid "Writing is an executable-boundary operation and requires an explicit `--out <dir>` and a WASM policy that allows writing that directory. Without `--out`, every command is stdout-only."
+msgstr ""
+
+#: manual/design/evidence.md:1
+msgid "Evidence integration: design"
+msgstr ""
+
+#: manual/design/evidence.md:3
+msgid "Separation"
+msgstr ""
+
+#: manual/design/evidence.md:5
+msgid "A structural finding is immutable. Evidence is a separate record with its own identity, proposition, judgment, model, assumptions, method and whether it is a necessary obligation of a rewrite. The candidate's `correctness` is aggregated from its necessary obligations only:"
+msgstr ""
+
+#: manual/design/evidence.md:10
+msgid "any refuted necessary obligation -> `refuted` (the rewrite is blocked);"
+msgstr ""
+
+#: manual/design/evidence.md:11
+msgid "otherwise any unknown necessary obligation -> `unknown` (the rewrite is not proven);"
+msgstr ""
+
+#: manual/design/evidence.md:13
+msgid "all necessary obligations proven -> `proven`;"
+msgstr ""
+
+#: manual/design/evidence.md:14
+msgid "no necessary obligation -> `unknown`, never a proof."
+msgstr ""
+
+#: manual/design/evidence.md:16
+msgid "`benefit` is separate from correctness. No numeric confidence is assigned."
+msgstr ""
+
+#: manual/design/evidence.md:18
+msgid "Repeated condition text"
+msgstr ""
+
+#: manual/design/evidence.md:20
+msgid "For `structural/repeated_condition_text`, the evidence reports:"
+msgstr ""
+
+#: manual/design/evidence.md:22
+msgid "Proposition"
+msgstr ""
+
+#: manual/design/evidence.md:24
+msgid "normalized condition text is equal"
+msgstr ""
+
+#: manual/design/evidence.md:25
+msgid "the referenced `BindingId` sets are equal"
+msgstr ""
+
+#: manual/design/evidence.md:26
+msgid "the reaching-definition ids are equal"
+msgstr ""
+
+#: manual/design/evidence.md:27
+msgid "every referenced binding has one stable definition"
+msgstr ""
+
+#: manual/design/evidence.md:28
+msgid "the conditions are in the same region kind"
+msgstr ""
+
+#: manual/design/evidence.md:29
+msgid "binding + reaching definition + stability"
+msgstr ""
+
+#: manual/design/evidence.md:30
+msgid "finite Boolean equivalence under one model"
+msgstr ""
+
+#: manual/design/evidence.md:31
+msgid "what could not be modeled, with its reason"
+msgstr ""
+
+#: manual/design/evidence.md:33
+msgid "`same_runtime_value` and `predicate_equivalence` are necessary obligations. Each proposition states exactly what it established:"
+msgstr ""
+
+#: manual/design/evidence.md:36
+msgid "`same_reaching_definition` may be **refuted** when a binding reaches a different definition at the second occurrence;"
+msgstr ""
+
+#: manual/design/evidence.md:38
+msgid "`value_stability` and `same_runtime_value` are only ever **proven** or **unknown**. A different reaching definition is not a concrete runtime value difference, so an unstable value yields `unknown` with the reason \"no concrete runtime value difference was established\". It still blocks the rewrite, because a necessary obligation is not proven, but the record never claims to have observed a difference."
+msgstr ""
+
+#: manual/design/evidence.md:45
+msgid "This is the intended result for the RACB-002 \"changed state\" anti-rewrite example: the candidate is `unknown`, not `proven`, and no step claims a value it did not compute. `src/evidence/evidence_wbtest.mbt` and the negative fixture `testdata/acceptance/negative` pin the behavior: two sites with equal rule, summary and count but different sites are separate candidates; two identical condition texts on one line with an assignment between them are not equal values; a shadowed binding is not the same binding; and a candidate whose obligations all hold still has no transformation correctness until a transformation is attached."
+msgstr ""
+
+#: manual/design/evidence.md:55
+msgid "Similar branch and loop shape"
+msgstr ""
+
+#: manual/design/evidence.md:57
+msgid "Shape findings get:"
+msgstr ""
+
+#: manual/design/evidence.md:59
+msgid "`region_compatibility` — the same execution-region kind;"
+msgstr ""
+
+#: manual/design/evidence.md:60
+msgid "`same_effect_categories` — equal possible-effect category sets;"
+msgstr ""
+
+#: manual/design/evidence.md:61
+msgid "`behavior_equivalence` — always `unknown`, because equal shapes and equal effect categories do not imply equal behavior."
+msgstr ""
+
+#: manual/design/evidence.md:64
+msgid "These findings are metrics, not rewrite proposals; they carry no necessary correctness obligation."
+msgstr ""
+
+#: manual/design/evidence.md:67
+msgid "Obligations and transformation correctness"
+msgstr ""
+
+#: manual/design/evidence.md:69
+msgid "A candidate carries two separate judgments:"
+msgstr ""
+
+#: manual/design/evidence.md:71
+msgid "`obligation_status` (also `correctness`) — whether the evidence supports the claim that the repeated occurrence is the same problem;"
+msgstr ""
+
+#: manual/design/evidence.md:73
+msgid "`transformation_correctness` — whether a specific rewrite is correct. It stays `unknown` (\"no transformation was specified\") unless a transformation is attached with `Dataset::set_transformation`, and a transformation alone is never enough: its correctness still requires every necessary obligation to be proven."
+msgstr ""
+
+#: manual/design/evidence.md:79
+msgid "A dataset therefore never equates \"the obligations hold\" with \"the rewrite is correct\", and `validate` on load rejects a candidate that claims transformation correctness without naming a transformation."
+msgstr ""
+
+#: manual/design/evidence.md:83
+msgid "Profiles"
+msgstr ""
+
+#: manual/design/evidence.md:85
+msgid "`--profile structural` runs the same five rules over the same inventory and accounting as v0.0.3 and computes no semantic facts. `--profile evidence` additionally parses only the functions named by candidates and computes their local models. Both profiles use the same repository inventory and structural candidate accounting."
 msgstr ""
 
 #: manual/design/flow.md:1
@@ -1146,6 +1554,110 @@ msgstr ""
 msgid "The unit of a partition table is the function entry (`site`, under no constraint); the table of a call is derived from it under that call's constraints."
 msgstr ""
 
+#: manual/design/identity.md:143
+msgid "v0.0.4 dataset identity"
+msgstr ""
+
+#: manual/design/identity.md:145
+msgid "The persistent dataset adds a third layer above `site` and graph-local `id`: a `SiteRef` (package, function, edge path), an `OccurrenceRef` (entry, node, site, span), and a `CandidateId` (snapshot plus a digest of the rule, exact sites and proposition). A `NodeId` remains graph-local and is never treated as global identity. Equal display text across revisions is not correspondence; cross-revision matching stays explicit and uncertain. See [dataset](dataset.md)."
+msgstr ""
+
+#: manual/design/inventory.md:1
+msgid "Inventory and selection: design"
+msgstr ""
+
+#: manual/design/inventory.md:5
+msgid "The inventory answers \"what exists in this module for this target?\" without pretending that a successful graph construction means complete semantic coverage. It is pure: the executable reads the module and hands the inventory a `Repository`; tests and cached snapshots can build the same value without touching the file system."
+msgstr ""
+
+#: manual/design/inventory.md:11
+msgid "Paths and identities"
+msgstr ""
+
+#: manual/design/inventory.md:13
+msgid "A **package identity** is module-relative to the declared source directory (`\"\"` is the source-root package). `--package` accepts this identity."
+msgstr ""
+
+#: manual/design/inventory.md:15
+msgid "A **source path** is module-root-relative (`src/interval/mul.mbt`). `--file` accepts this path."
+msgstr ""
+
+#: manual/design/inventory.md:17
+msgid "Paths are normalized: `.` parts are removed, `/`-absolute, drive-qualified and backslash paths are rejected, and `..` that leaves the module root is rejected."
+msgstr ""
+
+#: manual/design/inventory.md:20
+msgid "A declaration identity is the tuple `(package, file, kind, owner, name, start line, start column)`. Display text (`f`, `T::m`) is derived and is never compared to decide identity. Two declarations with the same display name in different packages or files are different identities."
+msgstr ""
+
+#: manual/design/inventory.md:25
+msgid "File dispositions"
+msgstr ""
+
+#: manual/design/inventory.md:27
+msgid "Every discovered `.mbt` file has exactly one disposition:"
+msgstr ""
+
+#: manual/design/inventory.md:29
+msgid "selected (code file, target condition holds or is unknown);"
+msgstr ""
+
+#: manual/design/inventory.md:30
+msgid "excluded as `test_file` (test files are not enumerated in v0.0.4);"
+msgstr ""
+
+#: manual/design/inventory.md:31
+msgid "excluded as `target:<target>` (the file's target condition does not hold);"
+msgstr ""
+
+#: manual/design/inventory.md:32
+msgid "excluded as `package_config_missing` (the package has no readable `moon.pkg`)."
+msgstr ""
+
+#: manual/design/inventory.md:35
+msgid "Therefore `discovered = selected + excluded` holds by construction. A directory with `.mbt` files but no `moon.pkg` is a failed package rather than a silent omission."
+msgstr ""
+
+#: manual/design/inventory.md:39
+msgid "Coverage and accounting"
+msgstr ""
+
+#: manual/design/inventory.md:41
+msgid "Coverage is a typed record per scope (`package` in the inventory, `entry` in a scan). Each record has a status: `complete`, `partial`, `failed`, `not_run`. The accounting object is computed from those records:"
+msgstr ""
+
+#: manual/design/inventory.md:49
+msgid "Parser diagnostics, unreadable files, unknown target conditions and missing package configuration are retained as diagnostics. A broken package is `failed`; a package with a parser report or an unreadable selected file is `partial`."
+msgstr ""
+
+#: manual/design/inventory.md:54
+msgid "Selection"
+msgstr ""
+
+#: manual/design/inventory.md:56
+msgid "Package and file selectors contribute selected scopes by union."
+msgstr ""
+
+#: manual/design/inventory.md:57
+msgid "Entry selectors refine the selected scope."
+msgstr ""
+
+#: manual/design/inventory.md:58
+msgid "No selector means every eligible entry in every selected package."
+msgstr ""
+
+#: manual/design/inventory.md:59
+msgid "An entry that matches two or more declarations is an error listing the candidates. A bare name matches free functions; `Type::name` matches a method."
+msgstr ""
+
+#: manual/design/inventory.md:62
+msgid "Selection scope and resolution scope are independent. A file-level scan still resolves definitions from other files of the package and other packages in the module, and a resolver is created once per immutable workspace and target."
+msgstr ""
+
+#: manual/design/inventory.md:67
+msgid "`--findings selected` filters reported findings by occurrence file; `--findings reachable` does not. Neither changes what is resolved or drawn."
+msgstr ""
+
 #: manual/design/query.md:1
 msgid "query design"
 msgstr ""
@@ -1176,6 +1688,58 @@ msgstr ""
 
 #: manual/design/query.md:39
 msgid "Graph-local ids are not compared across graphs: a caller uses the owning graph, and external reports carry graph identity."
+msgstr ""
+
+#: manual/design/reason.md:1
+msgid "Finite Boolean reasoning: design"
+msgstr ""
+
+#: manual/design/reason.md:3
+msgid "Domain"
+msgstr ""
+
+#: manual/design/reason.md:5
+msgid "A model is an ordered finite domain of immutable Boolean parameters from one semantic model and source snapshot. Names are unique; the default maximum is 12 variables and the implementation rejects a larger maximum. Every model records its id, kind, assumptions and evaluation budget."
+msgstr ""
+
+#: manual/design/reason.md:10
+msgid "Formulas"
+msgstr ""
+
+#: manual/design/reason.md:17
+msgid "Only `Bool` literals and immutable `Bool` parameters from the same model are atoms. A comparison, field access, call or any other expression outside the subset is not approximated as an atom: the projection reports `unknown` with the unsupported reason. Consequently a concrete program equivalence is never claimed from opaque predicates."
+msgstr ""
+
+#: manual/design/reason.md:25
+msgid "`satisfiable(model, f)`: `Proven(proof, witness)` when a witness is found; `Refuted` when the domain is exhausted; `Unknown` when the budget is exhausted or an atom is outside the domain."
+msgstr ""
+
+#: manual/design/reason.md:28
+msgid "`implies(model, a, b)`: exhaustive search for `a && !b`. A counterexample is `Refuted`; no counterexample is `Proven` with the number of assignments checked."
+msgstr ""
+
+#: manual/design/reason.md:31
+msgid "`equivalent`: both implications."
+msgstr ""
+
+#: manual/design/reason.md:32
+msgid "`contradiction`: no satisfying assignment."
+msgstr ""
+
+#: manual/design/reason.md:33
+msgid "`tautology`: no assignment satisfies the negation."
+msgstr ""
+
+#: manual/design/reason.md:35
+msgid "Every proof records the method, model, assumptions, domain size and number of assignments checked. A proposition is proven only under those explicitly recorded assumptions."
+msgstr ""
+
+#: manual/design/reason.md:39
+msgid "Oracles"
+msgstr ""
+
+#: manual/design/reason.md:41
+msgid "The decision evaluator is a bit-mask evaluator. An independent reference evaluator uses an explicit variable-to-value map and a separate structural traversal. Tests enumerate small domains and compare both evaluators on every assignment, in addition to hand-written truth tables for implication, equivalence, contradiction and counterexamples."
 msgstr ""
 
 #: manual/design/render.md:1
@@ -1304,6 +1868,114 @@ msgstr ""
 
 #: manual/design/resolve.md:51
 msgid "Generic types are resolved by their name only; `T?` and function types are not followed."
+msgstr ""
+
+#: manual/design/semantic.md:1
+msgid "Semantic projection and local analysis: design"
+msgstr ""
+
+#: manual/design/semantic.md:3
+msgid "Parser boundary"
+msgstr ""
+
+#: manual/design/semantic.md:5
+msgid "Only `syntax` imports `moonbitlang/parser`. It exposes two views:"
+msgstr ""
+
+#: manual/design/semantic.md:7
+msgid "the structural view used by the decision graph (`Expr`, `FunctionDef`, ...);"
+msgstr ""
+
+#: manual/design/semantic.md:8
+msgid "the semantic view (`SemExpr`, `SemFunction`, `SemBody`), which retains literals, variable references, `let`/`let mut` bindings, assignment and its left-hand side, sequential composition, `if`/`else`, supported guards, `return`, short-circuit `&&`/`||`/`!`, loops, and unsupported constructs with their spans."
+msgstr ""
+
+#: manual/design/semantic.md:14
+msgid "An unsupported construct is `Unsupported(kind, text, parts, span)` or an `Opaque(kind, text, parts, span)`. It is never lowered to an empty step; its parts remain available for evaluation order and effects."
+msgstr ""
+
+#: manual/design/semantic.md:18
+msgid "Lexical bindings"
+msgstr ""
+
+#: manual/design/semantic.md:20
+msgid "`BindingId` is `(function ordinal in file, binder ordinal)`. Names are display data. Lowering resolves references through a lexical environment, so shadowing produces distinct ids and an assignment is tied to the binding it writes."
+msgstr ""
+
+#: manual/design/semantic.md:25
+msgid "Reaching definitions"
+msgstr ""
+
+#: manual/design/semantic.md:27
+msgid "The analysis is acyclic and local:"
+msgstr ""
+
+#: manual/design/semantic.md:29
+msgid "an initial definition for a parameter or `let`;"
+msgstr ""
+
+#: manual/design/semantic.md:30
+msgid "a new definition for an assignment;"
+msgstr ""
+
+#: manual/design/semantic.md:31
+msgid "a branch join unions the possible definitions of every binding;"
+msgstr ""
+
+#: manual/design/semantic.md:32
+msgid "a loop body is analyzed once and joined with its entry state; the model records `loop_conservative = true`;"
+msgstr ""
+
+#: manual/design/semantic.md:34
+msgid "an unknown call invalidates every mutable binding (it may write through an alias);"
+msgstr ""
+
+#: manual/design/semantic.md:36
+msgid "an unsupported construct or a write with no lexical binding invalidates mutable facts and records a diagnostic."
+msgstr ""
+
+#: manual/design/semantic.md:39
+msgid "This is not full MoonBit type inference and not general SSA. It establishes only local facts such as \"this name still refers to the same binding and the same reaching definition\"."
+msgstr ""
+
+#: manual/design/semantic.md:43
+msgid "Value propositions"
+msgstr ""
+
+#: manual/design/semantic.md:45
+msgid "The analysis keeps four different propositions separate:"
+msgstr ""
+
+#: manual/design/semantic.md:47
+msgid "`SameText`: normalized source text equality;"
+msgstr ""
+
+#: manual/design/semantic.md:48
+msgid "`SameBinding`: the same lexical `BindingId`;"
+msgstr ""
+
+#: manual/design/semantic.md:49
+msgid "`SameReachingDefinition`: the same reaching-definition ids;"
+msgstr ""
+
+#: manual/design/semantic.md:50
+msgid "`SameRuntimeValue`: same binding, same reaching definition, stable value, with no invalidation."
+msgstr ""
+
+#: manual/design/semantic.md:53
+msgid "`SameText` never implies any of the others."
+msgstr ""
+
+#: manual/design/semantic.md:55
+msgid "Regions"
+msgstr ""
+
+#: manual/design/semantic.md:57
+msgid "Regions are classified independently of whether their semantics are analyzable: function entry, conditional evaluation, then/else branches, loop initialization, iterable evaluation, loop condition, loop body, loop update, normal loop exit, call receiver, call arguments, closure bodies and handlers."
+msgstr ""
+
+#: manual/design/semantic.md:64
+msgid "Effects reuse `flow.Effect`, a finite powerset over eight categories. Join is set union, `empty` is the unit and `unknown` is absorbing. A call is unknown; purity is never inferred from the absence of visible calls. A loop adds `diverge` because it may not terminate. An unsupported construct or closure is unknown with an explicit reason. Equal effect-category sets say nothing about order, commutativity or behavior."
 msgstr ""
 
 #: manual/design/source.md:1
@@ -1502,7 +2174,7 @@ msgid "rille"
 msgstr ""
 
 #: manual/index.md:3
-msgid "This manual documents the `0.0.3` release of `Luna-Flow/rille`."
+msgid "This manual documents the `0.0.4` release of `Luna-Flow/rille`."
 msgstr ""
 
 #: manual/index.md:5
@@ -1518,322 +2190,448 @@ msgid "The tool reads syntax only. It never guesses: a call it cannot resolve fr
 msgstr ""
 
 #: manual/index.md:19
+msgid "v0.0.4 adds a target-aware repository inventory, scoped scans, a persistent `rille.analysis/2` dataset with bounded queries, a parser-free semantic projection, conservative reaching definitions and effects, finite Boolean decisions, and evidence attached to the existing five structural rules. A structural candidate is still a hypothesis; semantic claims are separate and carry their model, assumptions and verification method."
+msgstr ""
+
+#: manual/index.md:26
 msgid "Install"
 msgstr ""
 
-#: manual/index.md:21
+#: manual/index.md:28
 msgid "`rille` runs from the Mooncakes registry under `moonx`, sandboxed by a policy that allows reading the module (see the [command line tutorial](tutorial/cmd/rille.md)):"
 msgstr ""
 
-#: manual/index.md:29
+#: manual/index.md:36
 msgid "or from a checkout:"
 msgstr ""
 
-#: manual/index.md:37
+#: manual/index.md:44
 msgid "The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later."
 msgstr ""
 
-#: manual/index.md:39
+#: manual/index.md:46
 msgid "Layers"
 msgstr ""
 
-#: manual/index.md:41
+#: manual/index.md:48
 msgid "Layer"
 msgstr ""
 
-#: manual/index.md:41
+#: manual/index.md:48
 msgid "Responsibility"
 msgstr ""
 
-#: manual/index.md:43
+#: manual/index.md:50
 msgid "Vocabulary"
 msgstr ""
 
-#: manual/index.md:44
+#: manual/index.md:51
 msgid "Syntax"
 msgstr ""
 
-#: manual/index.md:44
+#: manual/index.md:51
 msgid "the only importer of `moonbitlang/parser`: diagnostics and rille's view of a file"
 msgstr ""
 
-#: manual/index.md:45
+#: manual/index.md:52
 msgid "Configuration"
 msgstr ""
 
-#: manual/index.md:45
+#: manual/index.md:52
 msgid "`moon.mod` and `moon.pkg`: module name and version, imports, target files"
 msgstr ""
 
-#: manual/index.md:46
+#: manual/index.md:53
 msgid "Model"
 msgstr ""
 
-#: manual/index.md:46
+#: manual/index.md:53
 msgid "node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, `Producer`, JSON form"
 msgstr ""
 
-#: manual/index.md:47
+#: manual/index.md:54
 msgid "Resolution"
 msgstr ""
 
-#: manual/index.md:47
+#: manual/index.md:54
 msgid "names to definitions; unresolved as a value with its reason"
 msgstr ""
 
-#: manual/index.md:48
+#: manual/index.md:55
 msgid "Walk"
 msgstr ""
 
-#: manual/index.md:48
+#: manual/index.md:55
 msgid "the view of a body to a graph, through `GraphBuilder`"
 msgstr ""
 
-#: manual/index.md:49
+#: manual/index.md:56
 msgid "Rendering"
 msgstr ""
 
-#: manual/index.md:49
+#: manual/index.md:56
 msgid "text tree, test list, Mermaid and DOT, from the graph alone"
 msgstr ""
 
-#: manual/index.md:50
-msgid "Edge"
-msgstr ""
-
-#: manual/index.md:50
-msgid "arguments, files (the module, its git commit), printing"
-msgstr ""
-
-#: manual/index.md:52
-msgid "Dependencies point downward: `source` depends on nothing; `syntax`, `config` and `graph` on `source` at most; `resolve` on `syntax` and `graph`; `walk` on `resolve`; `render` on `graph`; only `cmd/rille` reads files or prints."
+#: manual/index.md:57
+msgid "Inventory"
 msgstr ""
 
 #: manual/index.md:57
-msgid "Pages"
+msgid "target-aware repository, files, declarations, selection, accounting"
+msgstr ""
+
+#: manual/index.md:58
+msgid "Scan"
+msgstr ""
+
+#: manual/index.md:58
+msgid "repository/package/file/function scans, coverage, deduplicated findings"
 msgstr ""
 
 #: manual/index.md:59
-msgid "Tutorial"
+msgid "Dataset"
 msgstr ""
 
 #: manual/index.md:59
-msgid "API"
+msgid "`rille.analysis/2`, candidate identity, bounded queries"
 msgstr ""
 
-#: manual/index.md:59
-msgid "Design"
+#: manual/index.md:60
+msgid "Semantic"
 msgstr ""
 
-#: manual/index.md:61
-msgid "`source`: files and spans"
-msgstr ""
-
-#: manual/index.md:61
-msgid "[tutorial](tutorial/source.md)"
+#: manual/index.md:60
+msgid "bindings, reaching definitions, regions, effects"
 msgstr ""
 
 #: manual/index.md:61
-msgid "[API](api/source.md)"
+msgid "Reasoning"
 msgstr ""
 
 #: manual/index.md:61
-msgid "[design](design/source.md)"
+msgid "finite Boolean decisions by exhaustive enumeration"
 msgstr ""
 
 #: manual/index.md:62
-msgid "`syntax`: the parser, behind rille's own values"
+msgid "Evidence"
 msgstr ""
 
 #: manual/index.md:62
-msgid "[tutorial](tutorial/syntax.md)"
-msgstr ""
-
-#: manual/index.md:62
-msgid "[API](api/syntax.md)"
-msgstr ""
-
-#: manual/index.md:62
-msgid "[design](design/syntax.md)"
+msgid "propositions and rewrite obligations for structural findings"
 msgstr ""
 
 #: manual/index.md:63
-msgid "`config`: `moon.mod` and `moon.pkg`"
+msgid "Edge"
 msgstr ""
 
 #: manual/index.md:63
-msgid "[tutorial](tutorial/config.md)"
-msgstr ""
-
-#: manual/index.md:63
-msgid "[API](api/config.md)"
-msgstr ""
-
-#: manual/index.md:63
-msgid "[design](design/config.md)"
-msgstr ""
-
-#: manual/index.md:64
-msgid "`graph`: the decision graph and its JSON form"
-msgstr ""
-
-#: manual/index.md:64
-msgid "[tutorial](tutorial/graph.md)"
-msgstr ""
-
-#: manual/index.md:64
-msgid "[API](api/graph.md)"
-msgstr ""
-
-#: manual/index.md:64
-msgid "[design](design/graph.md)"
+msgid "arguments, files (the module, its git commit), printing"
 msgstr ""
 
 #: manual/index.md:65
-msgid "`resolve`: names to definitions"
-msgstr ""
-
-#: manual/index.md:65
-msgid "[tutorial](tutorial/resolve.md)"
-msgstr ""
-
-#: manual/index.md:65
-msgid "[API](api/resolve.md)"
-msgstr ""
-
-#: manual/index.md:65
-msgid "[design](design/resolve.md)"
-msgstr ""
-
-#: manual/index.md:66
-msgid "`walk`: a function's decision graph"
-msgstr ""
-
-#: manual/index.md:66
-msgid "[tutorial](tutorial/walk.md)"
-msgstr ""
-
-#: manual/index.md:66
-msgid "[API](api/walk.md)"
-msgstr ""
-
-#: manual/index.md:66
-msgid "[design](design/walk.md)"
-msgstr ""
-
-#: manual/index.md:67
-msgid "`render`: text, Mermaid and DOT"
-msgstr ""
-
-#: manual/index.md:67
-msgid "[tutorial](tutorial/render.md)"
-msgstr ""
-
-#: manual/index.md:67
-msgid "[API](api/render.md)"
-msgstr ""
-
-#: manual/index.md:67
-msgid "[design](design/render.md)"
-msgstr ""
-
-#: manual/index.md:68
-msgid "`query`: derived views of a graph"
-msgstr ""
-
-#: manual/index.md:68
-msgid "[API](api/query.md)"
-msgstr ""
-
-#: manual/index.md:68
-msgid "[design](design/query.md)"
-msgstr ""
-
-#: manual/index.md:69
-msgid "`audit`: rules, findings and the `rille.audit/1` document"
-msgstr ""
-
-#: manual/index.md:69
-msgid "[API](api/audit.md)"
-msgstr ""
-
-#: manual/index.md:69
-msgid "[design](design/audit.md)"
-msgstr ""
-
-#: manual/index.md:70
-msgid "`flow`: effect summaries (provisional)"
-msgstr ""
-
-#: manual/index.md:70
-msgid "[API](api/flow.md)"
-msgstr ""
-
-#: manual/index.md:70
-msgid "[design](design/flow.md)"
-msgstr ""
-
-#: manual/index.md:71
-msgid "`cmd/rille`: the command line"
-msgstr ""
-
-#: manual/index.md:71
-msgid "[tutorial](tutorial/cmd/rille.md)"
-msgstr ""
-
-#: manual/index.md:71
-msgid "[API](api/cmd/rille.md)"
-msgstr ""
-
-#: manual/index.md:71
-msgid "[design](design/cmd/rille.md)"
+msgid "Dependencies point downward: `source` depends on nothing; `syntax`, `config` and `graph` on `source` at most; `resolve` on `syntax` and `graph`; `walk` on `resolve`; `render` on `graph`; `inventory` on `source`, `syntax` and `config`; `scan` on `inventory`, `resolve` and `walk`; `semantic` on `syntax`, `flow` and `reason`; `dataset` on `inventory` and `scan`; `evidence` on `dataset`, `semantic` and `reason`; only `cmd/rille` reads files or prints."
 msgstr ""
 
 #: manual/index.md:73
-msgid "Design note under review: [structural identity and invocation context](design/identity.md) (sites and ids, filtering in presentation). Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
+msgid "Pages"
+msgstr ""
+
+#: manual/index.md:75
+msgid "Tutorial"
+msgstr ""
+
+#: manual/index.md:75
+msgid "API"
+msgstr ""
+
+#: manual/index.md:75
+msgid "Design"
+msgstr ""
+
+#: manual/index.md:77
+msgid "`source`: files and spans"
+msgstr ""
+
+#: manual/index.md:77
+msgid "[tutorial](tutorial/source.md)"
+msgstr ""
+
+#: manual/index.md:77
+msgid "[API](api/source.md)"
+msgstr ""
+
+#: manual/index.md:77
+msgid "[design](design/source.md)"
+msgstr ""
+
+#: manual/index.md:78
+msgid "`syntax`: the parser, behind rille's own values"
+msgstr ""
+
+#: manual/index.md:78
+msgid "[tutorial](tutorial/syntax.md)"
+msgstr ""
+
+#: manual/index.md:78
+msgid "[API](api/syntax.md)"
+msgstr ""
+
+#: manual/index.md:78
+msgid "[design](design/syntax.md)"
 msgstr ""
 
 #: manual/index.md:79
+msgid "`config`: `moon.mod` and `moon.pkg`"
+msgstr ""
+
+#: manual/index.md:79
+msgid "[tutorial](tutorial/config.md)"
+msgstr ""
+
+#: manual/index.md:79
+msgid "[API](api/config.md)"
+msgstr ""
+
+#: manual/index.md:79
+msgid "[design](design/config.md)"
+msgstr ""
+
+#: manual/index.md:80
+msgid "`graph`: the decision graph and its JSON form"
+msgstr ""
+
+#: manual/index.md:80
+msgid "[tutorial](tutorial/graph.md)"
+msgstr ""
+
+#: manual/index.md:80
+msgid "[API](api/graph.md)"
+msgstr ""
+
+#: manual/index.md:80
+msgid "[design](design/graph.md)"
+msgstr ""
+
+#: manual/index.md:81
+msgid "`resolve`: names to definitions"
+msgstr ""
+
+#: manual/index.md:81
+msgid "[tutorial](tutorial/resolve.md)"
+msgstr ""
+
+#: manual/index.md:81
+msgid "[API](api/resolve.md)"
+msgstr ""
+
+#: manual/index.md:81
+msgid "[design](design/resolve.md)"
+msgstr ""
+
+#: manual/index.md:82
+msgid "`walk`: a function's decision graph"
+msgstr ""
+
+#: manual/index.md:82
+msgid "[tutorial](tutorial/walk.md)"
+msgstr ""
+
+#: manual/index.md:82
+msgid "[API](api/walk.md)"
+msgstr ""
+
+#: manual/index.md:82
+msgid "[design](design/walk.md)"
+msgstr ""
+
+#: manual/index.md:83
+msgid "`render`: text, Mermaid and DOT"
+msgstr ""
+
+#: manual/index.md:83
+msgid "[tutorial](tutorial/render.md)"
+msgstr ""
+
+#: manual/index.md:83
+msgid "[API](api/render.md)"
+msgstr ""
+
+#: manual/index.md:83
+msgid "[design](design/render.md)"
+msgstr ""
+
+#: manual/index.md:84
+msgid "`query`: derived views of a graph"
+msgstr ""
+
+#: manual/index.md:84
+msgid "[API](api/query.md)"
+msgstr ""
+
+#: manual/index.md:84
+msgid "[design](design/query.md)"
+msgstr ""
+
+#: manual/index.md:85
+msgid "`audit`: rules, findings and the `rille.audit/1` document"
+msgstr ""
+
+#: manual/index.md:85
+msgid "[API](api/audit.md)"
+msgstr ""
+
+#: manual/index.md:85
+msgid "[design](design/audit.md)"
+msgstr ""
+
+#: manual/index.md:86
+msgid "`flow`: effect summaries (provisional)"
+msgstr ""
+
+#: manual/index.md:86
+msgid "[API](api/flow.md)"
+msgstr ""
+
+#: manual/index.md:86
+msgid "[design](design/flow.md)"
+msgstr ""
+
+#: manual/index.md:87
+msgid "`inventory`: the repository for one target"
+msgstr ""
+
+#: manual/index.md:87
+msgid "[API](api/inventory.md)"
+msgstr ""
+
+#: manual/index.md:87
+msgid "[design](design/inventory.md)"
+msgstr ""
+
+#: manual/index.md:88
+msgid "`scan`: scoped scans and coverage"
+msgstr ""
+
+#: manual/index.md:88
+#: manual/index.md:89
+#: manual/index.md:92
+msgid "[workflow](tutorial/workflow.md)"
+msgstr ""
+
+#: manual/index.md:88
+msgid "[API](api/scan.md)"
+msgstr ""
+
+#: manual/index.md:89
+msgid "`dataset`: the persistent analysis"
+msgstr ""
+
+#: manual/index.md:89
+msgid "[API](api/dataset.md)"
+msgstr ""
+
+#: manual/index.md:89
+msgid "[design](design/dataset.md)"
+msgstr ""
+
+#: manual/index.md:90
+msgid "`semantic`: local facts"
+msgstr ""
+
+#: manual/index.md:90
+msgid "[API](api/semantic.md)"
+msgstr ""
+
+#: manual/index.md:90
+msgid "[design](design/semantic.md)"
+msgstr ""
+
+#: manual/index.md:91
+msgid "`reason`: finite Boolean decisions"
+msgstr ""
+
+#: manual/index.md:91
+msgid "[API](api/reason.md)"
+msgstr ""
+
+#: manual/index.md:91
+msgid "[design](design/reason.md)"
+msgstr ""
+
+#: manual/index.md:92
+msgid "`evidence`: claims and obligations"
+msgstr ""
+
+#: manual/index.md:92
+msgid "[API](api/evidence.md)"
+msgstr ""
+
+#: manual/index.md:92
+msgid "[design](design/evidence.md)"
+msgstr ""
+
+#: manual/index.md:93
+msgid "`cmd/rille`: the command line"
+msgstr ""
+
+#: manual/index.md:93
+msgid "[tutorial](tutorial/cmd/rille.md)"
+msgstr ""
+
+#: manual/index.md:93
+msgid "[API](api/cmd/rille.md)"
+msgstr ""
+
+#: manual/index.md:93
+msgid "[design](design/cmd/rille.md)"
+msgstr ""
+
+#: manual/index.md:95
+msgid "Design note under review: [structural identity and invocation context](design/identity.md) (sites and ids, filtering in presentation). Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
+msgstr ""
+
+#: manual/index.md:101
 msgid "Exported items"
 msgstr ""
 
-#: manual/index.md:102
+#: manual/index.md:124
 msgid "`flow`: `EffectKind`, `Effect` (provisional)"
 msgstr ""
 
-#: manual/index.md:104
+#: manual/index.md:126
 msgid "Where to read next"
 msgstr ""
 
-#: manual/index.md:106
+#: manual/index.md:128
 msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr ""
 
-#: manual/index.md:107
+#: manual/index.md:129
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md); for the proposed use of sites and ids across call sites (under review): the [identity note](design/identity.md)."
 msgstr ""
 
-#: manual/index.md:111
+#: manual/index.md:133
 msgid "To draw a function in a program: the [walk tutorial](tutorial/walk.md)."
 msgstr ""
 
-#: manual/index.md:112
+#: manual/index.md:134
 msgid "To see which calls rille follows: the [resolve design](design/resolve.md)."
 msgstr ""
 
-#: manual/index.md:113
+#: manual/index.md:135
 msgid "To see how rille was checked against hand-drawn graphs: the [verification](verification.md)."
 msgstr ""
 
-#: manual/index.md:115
+#: manual/index.md:137
 msgid "To run the tool and cite what produced a graph: the [command line](tutorial/cmd/rille.md)."
 msgstr ""
 
-#: manual/index.md:118
+#: manual/index.md:140
 msgid "Validation"
 msgstr ""
 
-#: manual/index.md:125
+#: manual/index.md:147
 msgid "`just ready` runs these together with formatting, `moon info` and coverage."
 msgstr ""
 
@@ -1861,14 +2659,30 @@ msgid "see the options"
 msgstr ""
 
 #: manual/tutorial/cmd/rille.md:6
-msgid "draw a decision graph"
+msgid "list the module for a target"
 msgstr ""
 
 #: manual/tutorial/cmd/rille.md:7
-msgid "check that a source tree parses"
+msgid "scan a repository, package, file or function"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:8
+msgid "query stored candidates"
 msgstr ""
 
 #: manual/tutorial/cmd/rille.md:9
+msgid "read one candidate's evidence"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:10
+msgid "draw a decision graph"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:11
+msgid "check that a source tree parses"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:13
 #: manual/tutorial/config.md:9
 #: manual/tutorial/graph.md:15
 #: manual/tutorial/render.md:10
@@ -1879,7 +2693,7 @@ msgstr ""
 msgid "Quick start"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:15
+#: manual/tutorial/cmd/rille.md:19
 #: manual/tutorial/graph.md:31
 #: manual/tutorial/render.md:28
 #: manual/tutorial/syntax.md:20
@@ -1887,27 +2701,35 @@ msgstr ""
 msgid "Everyday tasks"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:17
+#: manual/tutorial/cmd/rille.md:21
 msgid "Draw a decision graph"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:25
+#: manual/tutorial/cmd/rille.md:29
+msgid "Inventory, scan and inspect"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:39
+msgid "A scan writes only with an explicit `--out`; a WASM policy must allow writing that directory. Without `--out`, the scan is stdout-only."
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:42
 msgid "Run sandboxed on wasm"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:34
+#: manual/tutorial/cmd/rille.md:51
 msgid "Relative paths in the policy are resolved against the policy file. Without read access to the module, rille prints `cannot read <root>/moon.mod` and names the policy as the cause."
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:38
+#: manual/tutorial/cmd/rille.md:55
 msgid "Cite what produced a graph"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:44
+#: manual/tutorial/cmd/rille.md:61
 msgid "prints `rille <version> (commit ...)`. Every graph starts with the same information and the commit of the module it read: the `producer` object in JSON, the first comment line in the other formats. To let a sandboxed run read the module's commit, the policy must also allow reading the checkout's `.git` (for a worktree, its `.git` file and the main repository's `.git`)."
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:51
+#: manual/tutorial/cmd/rille.md:68
 #: manual/tutorial/config.md:24
 #: manual/tutorial/graph.md:58
 #: manual/tutorial/render.md:51
@@ -1918,11 +2740,11 @@ msgstr ""
 msgid "Common pitfalls"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:53
+#: manual/tutorial/cmd/rille.md:70
 msgid "`--package` is the path below the module's source directory (`interval` for `library/src/interval` of a module whose `moon.mod` says `source = \"src\"`), not a full package name."
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:57
+#: manual/tutorial/cmd/rille.md:74
 #: manual/tutorial/config.md:30
 #: manual/tutorial/graph.md:68
 #: manual/tutorial/render.md:59
@@ -1933,7 +2755,7 @@ msgstr ""
 msgid "Next steps"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:59
+#: manual/tutorial/cmd/rille.md:76
 msgid "The [graph API](../../api/graph.md) describes what `rille graph` prints."
 msgstr ""
 
@@ -2253,6 +3075,142 @@ msgstr ""
 
 #: manual/tutorial/walk.md:52
 msgid "The [design](../design/walk.md) lists what becomes a node and the order of nodes."
+msgstr ""
+
+#: manual/tutorial/workflow.md:1
+msgid "The agent workflow"
+msgstr ""
+
+#: manual/tutorial/workflow.md:3
+msgid "This tutorial follows one review from inventory to a verified rewrite."
+msgstr ""
+
+#: manual/tutorial/workflow.md:5
+msgid "1. Inventory"
+msgstr ""
+
+#: manual/tutorial/workflow.md:11
+msgid "Read `accounting` and `accounting_violations`. `discovered` must equal `selected + excluded`; `requested` must equal `complete + partial + failed + not_run`. A failed package is not omitted: it has a `package_config_missing` exclusion and a diagnostic. Test files and target-excluded files are explicit exclusions."
+msgstr ""
+
+#: manual/tutorial/workflow.md:17
+msgid "2. Scoped scan"
+msgstr ""
+
+#: manual/tutorial/workflow.md:24
+msgid "Package and file selectors choose the reported scope; entry selectors refine it. A file scan still resolves from other files of the package and from other packages. Use `--findings selected` when you only care about the selected source; `--findings reachable` includes findings from expanded callees."
+msgstr ""
+
+#: manual/tutorial/workflow.md:29
+msgid "3. Bounded query"
+msgstr ""
+
+#: manual/tutorial/workflow.md:36
+msgid "The response reports total/returned/offset/truncated and a `next_cursor`. Continue with `--cursor`; do not remove the limit to \"see everything\"."
+msgstr ""
+
+#: manual/tutorial/workflow.md:39
+msgid "4. Inspect evidence"
+msgstr ""
+
+#: manual/tutorial/workflow.md:45
+msgid "Read each proposition. `proven` means proven under the recorded model and assumptions; `refuted` blocks the corresponding rewrite; `unknown` says what was not established. A candidate with no necessary obligations is never a proof."
+msgstr ""
+
+#: manual/tutorial/workflow.md:50
+msgid "A changed mutable value between two occurrences refutes `same_reaching_definition` and leaves `value_stability` and `same_runtime_value` `unknown`: a different definition is not a concrete runtime value difference. The rewrite stays blocked because a necessary obligation is not proven, and no record claims a difference the tool did not compute."
+msgstr ""
+
+#: manual/tutorial/workflow.md:56
+msgid "5. Inspect the local graph and source"
+msgstr ""
+
+#: manual/tutorial/workflow.md:62
+msgid "Then open the reported `file:line`. The graph is a map of the decisions the flow meets; the source is the program."
+msgstr ""
+
+#: manual/tutorial/workflow.md:65
+msgid "6. Formulate atomic claims"
+msgstr ""
+
+#: manual/tutorial/workflow.md:67
+msgid "Write each claim separately:"
+msgstr ""
+
+#: manual/tutorial/workflow.md:69
+msgid "the normalized condition text is identical;"
+msgstr ""
+
+#: manual/tutorial/workflow.md:70
+msgid "the referenced lexical bindings are the same;"
+msgstr ""
+
+#: manual/tutorial/workflow.md:71
+msgid "the reaching definitions are the same;"
+msgstr ""
+
+#: manual/tutorial/workflow.md:72
+msgid "the values are stable;"
+msgstr ""
+
+#: manual/tutorial/workflow.md:73
+msgid "the execution-region kinds are compatible;"
+msgstr ""
+
+#: manual/tutorial/workflow.md:74
+msgid "the predicates are equivalent in the finite Boolean model."
+msgstr ""
+
+#: manual/tutorial/workflow.md:76
+msgid "Do not merge them into \"this condition is repeated, so hoisting is safe\"."
+msgstr ""
+
+#: manual/tutorial/workflow.md:78
+msgid "7. Validate independently"
+msgstr ""
+
+#: manual/tutorial/workflow.md:80
+msgid "For a finite Boolean claim, check the model and assumptions and, where it matters, test the function. For a changed value, test both entry paths. rille does not replace this check."
+msgstr ""
+
+#: manual/tutorial/workflow.md:84
+msgid "8. Rewrite and rescan"
+msgstr ""
+
+#: manual/tutorial/workflow.md:86
+msgid "Rewrite only after every necessary obligation is proven. Rescan the affected file or package and compare candidate ids and evidence. A successful build is not a proof of behavioral equivalence."
+msgstr ""
+
+#: manual/tutorial/workflow.md:90
+msgid "Anti-patterns"
+msgstr ""
+
+#: manual/tutorial/workflow.md:92
+msgid "Reimplementing inventory or scheduling in a helper script."
+msgstr ""
+
+#: manual/tutorial/workflow.md:93
+msgid "Reading every complete graph by default."
+msgstr ""
+
+#: manual/tutorial/workflow.md:94
+msgid "Investigating duplicate occurrences repeatedly."
+msgstr ""
+
+#: manual/tutorial/workflow.md:95
+msgid "Treating a structural candidate as a verified defect."
+msgstr ""
+
+#: manual/tutorial/workflow.md:96
+msgid "Inventing statistics: `statistics.json` and `accounting` are derived."
+msgstr ""
+
+#: manual/tutorial/workflow.md:97
+msgid "Unbounded output; use the bounds."
+msgstr ""
+
+#: manual/tutorial/workflow.md:98
+msgid "Claiming a rewrite succeeded without independent evidence."
 msgstr ""
 
 #: manual/verification.md:1

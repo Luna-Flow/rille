@@ -1,0 +1,8 @@
+command: moon check --target wasm --deny-warn
+exit: 0
+
+== stdout ==
+
+== stderr ==
+Finished. moon: no work to do
+

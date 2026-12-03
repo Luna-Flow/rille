@@ -14,8 +14,11 @@ It is written in MoonBit and serves the feedback loop of
 [floating](https://github.com/Luna-Flow/floating), where route reviews start
 from decision graphs that are drawn by hand today.
 
-Status: v0.3. `rille` is a composable structural analyzer: `rille graph`
-draws a graph as JSON, a text tree, a test list, Mermaid or DOT (every
+Status: v0.0.4. `rille` is a composable repository and evidence analyzer:
+`rille inventory` lists the module for a target, `rille scan` runs the
+structural rules over a repository, package, file or function scope, and
+`rille findings` / `rille inspect` query a bounded evidence dataset.
+`rille graph` draws a graph as JSON, a text tree, a test list, Mermaid or DOT (every
 output names the rille and the source commit that produced it); `rille audit`
 runs five structural rules over a batch of entries and prints one
 `rille.audit/1` document; `rille parse` checks that a source tree parses.
@@ -61,6 +64,15 @@ read for every target, and calls into it are marked `target_unknown`.
 
 ## Layers
 
+v0.0.4 adds `inventory` (target-aware repository model), `scan` (scoped
+scans), `semantic` (bindings, reaching definitions, regions and effects),
+`reason` (finite Boolean decisions), `dataset` (the `rille.analysis/2`
+artifact and bounded queries) and `evidence` (claims attached to structural
+findings).
+
+See the [agent skill](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md), the [workflow
+tutorial](doc/manual/tutorial/workflow.md) and the [design notes](doc/manual/design/dataset.md).
+
 | Layer | Package | Responsibility |
 | --- | --- | --- |
 | Vocabulary | `source` | `SourceFile`, `Span` |
@@ -94,6 +106,34 @@ sites, summary and evidence — never a proof of a bug, a semantic equivalence
 or a safe rewrite. One resolver is reused for the batch, and a failed entry
 is recorded with its reason while the rest still run. See the
 [audit API](doc/manual/api/audit.md).
+
+## Inventory, scoped scan and evidence
+
+`rille inventory` is the target-aware repository frontend: every package,
+source file and declaration, with test/target exclusions, parser reports,
+unreadable files and missing packages retained. Its `accounting` object is
+derived from typed records and `accounting_violations` must be empty.
+
+`rille scan` runs the five structural rules over a repository, package, file
+or function scope. `--package` and `--file` contribute scopes by union;
+`--entry` refines them; an ambiguous entry is an error with its candidates.
+`--findings selected` restricts reporting without restricting resolution.
+`--profile structural` preserves the v0.0.3 analysis; `--profile evidence`
+adds local semantic evidence for the functions named by candidates.
+
+With `--out <dir>`, a scan writes the `rille.analysis/2` dataset described in
+[the dataset design](doc/manual/design/dataset.md). `rille findings` and
+`rille inspect` query it with bounded responses, stable order and
+snapshot-bound cursors. Without `--out`, every command is stdout-only.
+
+For `repeated_condition_text`, evidence separates text equality, lexical
+binding correspondence, reaching-definition correspondence, value stability,
+region compatibility and finite Boolean predicate equivalence. Necessary
+rewrite obligations are marked; a refuted obligation blocks the rewrite and
+an unknown one prevents claiming it proven. Equal shapes or equal effect
+categories never imply equal behavior. See the [agent
+skill](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md) and the [workflow
+tutorial](doc/manual/tutorial/workflow.md).
 
 ## JSON schema
 
@@ -151,6 +191,15 @@ Changes of the schema:
 ## Command line
 
 ```text
+rille inventory --module <root> [--target T]
+rille scan --module <root> [--package P...] [--file F...] [--entry E...]
+           [--profile structural|evidence] [--findings selected|reachable]
+           [--depth N] [--target T] [--out DIR]
+rille findings --db DIR [--rule R] [--package P] [--file F]
+                [--limit N] [--cursor C] [--max-output-bytes B]
+rille inspect --db DIR --id ID [--view summary|evidence|graph]
+              [--max-nodes N] [--max-output-bytes B]
+rille validate --db DIR
 rille graph --module <root> --package <path> --entry <name>
             [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
             [--width N | --no-truncate]
@@ -170,7 +219,7 @@ its commit, the package, entry, depth and target. `rille version` (or
 `--version`) prints the version and the commit rille was built from. A
 build from a source checkout says `commit unknown: not embedded`; a
 published build names its commit, written in by the publish workflow
-([`scripts/stamp-build-commit.sh`](scripts/stamp-build-commit.sh)). The
+([`scripts/stamp-build-commit.sh`](https://github.com/Luna-Flow/rille/blob/main/scripts/stamp-build-commit.sh)). The
 module's commit is the `HEAD` of its git checkout, read from git's files; a
 sandboxed run sees it only when its policy allows reading the `.git`.
 
@@ -179,10 +228,13 @@ target: wasm-gc by default, also `--target native`, `wasm` or `js`).
 
 ### As an agent skill
 
-[`skill/SKILL.md`](skill/SKILL.md) tells an agent when to call rille, how to
-run it sandboxed, and how to read its output, unresolved calls and exit
-statuses; [`skill/policy.example.json`](skill/policy.example.json) is the
-policy it runs under.
+[`skill/SKILL.md`](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md)
+tells an agent when to call rille, how to run it sandboxed, and how to read its
+output, unresolved calls and exit statuses. It runs under one of the three
+policies shipped with the skill:
+[readonly](https://github.com/Luna-Flow/rille/blob/main/skill/policy.readonly.example.json),
+[query](https://github.com/Luna-Flow/rille/blob/main/skill/policy.query.example.json) and
+[artifact](https://github.com/Luna-Flow/rille/blob/main/skill/policy.artifact.example.json).
 
 ### Exit status
 
@@ -246,7 +298,7 @@ know, it says:
   Use a published version, or cite the commit of the checkout yourself.
 - `module ... (commit unknown: ...)`: no `.git` at or above the module root,
   or a sandbox policy that does not allow reading it. Allow the `.git` (see
-  [the skill](skill/SKILL.md)), or cite the commit yourself. When the module
+  [the skill](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md)), or cite the commit yourself. When the module
   is a `git archive` of a commit, cite that commit.
 - The module commit is `HEAD`'s: changes in the working tree are not seen.
   Draw from a clean checkout or an archive when the graph is to be cited.

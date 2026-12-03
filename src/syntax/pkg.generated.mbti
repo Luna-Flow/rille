@@ -11,6 +11,8 @@ pub fn diagnostics(@source.SourceFile) -> Array[Diagnostic]
 
 pub fn parse(@source.SourceFile) -> ParsedFile
 
+pub fn parse_semantic(@source.SourceFile) -> ParsedSemanticFile
+
 // Errors
 
 // Types and methods
@@ -28,6 +30,13 @@ pub(all) struct Binder {
   name : String
   written_type : TypeName?
 }
+
+#derive(Eq, Hash, @debug.Debug)
+pub struct BindingId {
+  function_ordinal : Int32
+  binder_ordinal : Int32
+}
+pub fn BindingId::new(function_ordinal~ : Int32, binder_ordinal~ : Int32) -> Self
 
 #derive(@debug.Debug)
 pub(all) enum Body {
@@ -105,6 +114,74 @@ pub(all) struct ParsedFile {
   items : Array[Item]
   diagnostics : Array[Diagnostic]
 }
+
+#derive(@debug.Debug)
+pub struct ParsedSemanticFile {
+  path : String
+  functions : Array[SemFunction]
+  diagnostics : Array[Diagnostic]
+}
+pub fn ParsedSemanticFile::diagnostics(Self) -> Iter[Diagnostic]
+pub fn ParsedSemanticFile::functions(Self) -> Iter[SemFunction]
+pub fn ParsedSemanticFile::path(Self) -> String
+
+#derive(@debug.Debug)
+pub struct SemBinder {
+  id : BindingId
+  name : String
+  written_type : TypeName?
+  mutable : Bool
+  span : @source.Span
+}
+pub fn SemBinder::id(Self) -> BindingId
+pub fn SemBinder::mutable(Self) -> Bool
+pub fn SemBinder::name(Self) -> String
+pub fn SemBinder::written_type(Self) -> TypeName?
+
+#derive(@debug.Debug)
+pub(all) enum SemBody {
+  Code(SemExpr)
+  Extern
+}
+
+#derive(@debug.Debug)
+pub(all) enum SemExpr {
+  BoolLit(value~ : Bool, span~ : @source.Span)
+  Unit(span~ : @source.Span)
+  Var(binding~ : BindingId?, name~ : String, span~ : @source.Span)
+  Let(bindings~ : Array[SemBinder], value~ : SemExpr, body~ : SemExpr, span~ : @source.Span)
+  Assign(binding~ : BindingId?, name~ : String, value~ : SemExpr, augmented~ : Bool, span~ : @source.Span)
+  Seq(items~ : Array[SemExpr], span~ : @source.Span)
+  If(cond~ : SemExpr, cond_text~ : String, then_~ : SemExpr, else_~ : SemExpr?, span~ : @source.Span)
+  Guard(cond~ : SemExpr, cond_text~ : String, binders~ : Array[SemBinder], otherwise~ : SemExpr?, rest~ : SemExpr, span~ : @source.Span)
+  While(cond~ : SemExpr, cond_text~ : String, body~ : SemExpr, else_~ : SemExpr?, span~ : @source.Span)
+  For(init~ : Array[(SemBinder, SemExpr)], cond~ : SemExpr?, cond_text~ : String, update~ : Array[SemExpr], body~ : SemExpr, else_~ : SemExpr?, span~ : @source.Span)
+  ForIn(binders~ : Array[SemBinder], iterable~ : SemExpr, iterable_text~ : String, body~ : SemExpr, else_~ : SemExpr?, span~ : @source.Span)
+  Return(value~ : SemExpr?, span~ : @source.Span)
+  Raise(value~ : SemExpr, span~ : @source.Span)
+  And(lhs~ : SemExpr, rhs~ : SemExpr, span~ : @source.Span)
+  Or(lhs~ : SemExpr, rhs~ : SemExpr, span~ : @source.Span)
+  Not(value~ : SemExpr, span~ : @source.Span)
+  Call(callee~ : String, receiver~ : SemExpr?, args~ : Array[SemExpr], span~ : @source.Span)
+  Opaque(kind~ : String, text~ : String, parts~ : Array[SemExpr], span~ : @source.Span)
+  Unsupported(kind~ : String, text~ : String, parts~ : Array[SemExpr], span~ : @source.Span)
+  Closure(text~ : String, span~ : @source.Span)
+}
+pub fn SemExpr::span(Self) -> @source.Span
+
+#derive(@debug.Debug)
+pub struct SemFunction {
+  owner : Owner
+  name : String
+  params : Array[SemBinder]
+  body : SemBody
+  span : @source.Span
+}
+pub fn SemFunction::body(Self) -> SemBody
+pub fn SemFunction::name(Self) -> String
+pub fn SemFunction::owner(Self) -> Owner
+pub fn SemFunction::params(Self) -> Array[SemBinder]
+pub fn SemFunction::span(Self) -> @source.Span
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TypeName {

@@ -1,0 +1,13 @@
+command: moon test --target js --deny-warn
+exit: 255
+
+== stdout ==
+
+== stderr ==
+Error: failed to run test for target Js
+
+Caused by:
+    0: Failed to run test for Luna-Flow/rille/audit BlackboxTest
+    1: Failed to spawn command Command { std: cd "/data/sessions/4b46a4c4-61ab-45e4-8cf4-70e30b2e3821/workspace" && "node" "--enable-source-maps" "/data/sessions/4b46a4c4-61ab-45e4-8cf4-70e30b2e3821/workspace/_build/js/debug/test/audit/audit.blackbox_test.js" "audit_test.mbt:0-17", kill_on_drop: true }
+    2: No such file or directory (os error 2)
+

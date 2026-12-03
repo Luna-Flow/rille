@@ -6,6 +6,76 @@ All notable changes to this repository are recorded here. The format follows
 
 ## Unreleased
 
+## 0.0.4 - 2026-12-03
+
+### Added
+
+- `inventory`: a target-aware, pure repository inventory. It uses the
+  module's declared source directory, each package's `moon.pkg`, and the
+  target-specific file selection; test files and target-excluded files keep
+  typed exclusion records. Parser reports, unreadable files, missing
+  packages and unknown target conditions are retained. Counters are derived
+  from typed records, and `discovered = selected + excluded` and
+  `requested = complete + partial + failed + not_run` are checked.
+- `scan`: repository, package, file and function scans over one inventory and
+  one resolver. `--package` and `--file` contribute scopes by union;
+  `--entry` refines them. Ambiguous selectors raise with their candidates.
+  `--findings selected|reachable` separates reporting from resolution.
+  `--profile structural|evidence` separates the v0.0.3 rules from local
+  semantic evidence.
+- `rille.analysis/2`: a persistent dataset (`manifest.json`,
+  `inventory.jsonl`, `entries.jsonl`, `candidates.jsonl`,
+  `diagnostics.jsonl`, `statistics.json`, `evidence/`, `graphs/`) with
+  structured snapshot, declaration, site, occurrence, candidate, rule and
+  evidence identities. Candidate ids are deterministic within a snapshot.
+  Cross-entry structural deduplication keeps every occurrence. Statistics
+  are derived, never hand-counted.
+- `findings` and `inspect`: bounded, deterministic queries over a stored
+  dataset. `--limit`, `--cursor`, `--max-nodes` and `--max-output-bytes`
+  bound responses; truncation is explicit; cursors are bound to the dataset
+  snapshot and filters.
+- Parser-free semantic projection in `syntax` and local analysis in
+  `semantic`: lexical `BindingId`, immutable and mutable bindings, assignment
+  and its left-hand side, sequential composition, if/else and guards,
+  returns, short-circuit `&&`/`||`/`!`, explicit unsupported constructs with
+  spans, execution regions, and conservative effects. Reaching definitions
+  are unioned at branch joins; loops are analyzed once and marked
+  conservative.
+- `reason`: finite Boolean reasoning by exhaustive enumeration over a
+  validated immutable-Bool-parameter domain (default maximum 12), with
+  `true`, `false`, `atom`, `not`, `and`, `or`, SAT, implication, equivalence,
+  contradiction and tautology. Decisions are `Proven(evidence)`,
+  `Refuted(counterexample)` or `Unknown(reason)`; budgets are explicit; an
+  independent reference evaluator is tested against the decision evaluator.
+- Evidence for the existing five rules, with priority on
+  `repeated_condition_text`: text equality, lexical binding correspondence,
+  reaching-definition correspondence, value stability, region compatibility
+  and predicate equivalence, plus necessary rewrite obligations. Shape rules
+  get conservative region and effect-category evidence and never claim
+  behavioral equivalence.
+- Acceptance fixtures for duplicate names, cross-file and cross-package
+  calls, target-specific files, missing packages, parser failures, shadowing,
+  mutable reassignment, branch joins, unknown calls, loops, Boolean
+  implication/equivalence, unsupported syntax and a changed-state
+  anti-rewrite case.
+- `skill/SKILL.md` documents the inventory -> scoped scan -> bounded query ->
+  inspect evidence -> validate -> rewrite -> rescan workflow, with read-only
+  and artifact-writing WASM policy examples.
+
+### Changed
+
+- `rille version` and every producer now report `0.0.4`.
+- The five structural rules are unchanged; their findings remain immutable
+  observations. Evidence and rewrite obligations are attached separately.
+- `rille.analysis/2` replaces the draft `rille.analysis/1`. The manifest and
+  every record carry exact identity; `rille validate --db DIR` runs full
+  reference validation (entries, graphs, occurrence nodes, spans and sites)
+  and exits nonzero on any inconsistency.
+- `scan` reports structural, resolution and semantic coverage separately; a
+  structural-only profile never claims semantic completeness.
+- `inspect` resolves graphs by exact entry identity and enforces its byte
+  budget by raising instead of silently truncating.
+
 ## 0.0.3 - 2026-12-02
 
 ### Added

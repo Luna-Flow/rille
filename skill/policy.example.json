@@ -1,5 +1,0 @@
-{
-  "fs": {
-    "read": ["/absolute/path/to/the/module"]
-  }
-}

@@ -1,6 +1,6 @@
 # rille
 
-This manual documents the `0.0.3` release of `Luna-Flow/rille`.
+This manual documents the `0.0.4` release of `Luna-Flow/rille`.
 
 ## Overview
 
@@ -15,6 +15,13 @@ read.
 
 The tool reads syntax only. It never guesses: a call it cannot resolve from
 what is written stays in the graph, marked unresolved, with the reason.
+
+v0.0.4 adds a target-aware repository inventory, scoped scans, a persistent
+`rille.analysis/2` dataset with bounded queries, a parser-free semantic
+projection, conservative reaching definitions and effects, finite Boolean
+decisions, and evidence attached to the existing five structural rules. A
+structural candidate is still a hypothesis; semantic claims are separate and
+carry their model, assumptions and verification method.
 
 ## Install
 
@@ -47,12 +54,21 @@ The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later.
 | Resolution | `resolve` | names to definitions; unresolved as a value with its reason |
 | Walk | `walk` | the view of a body to a graph, through `GraphBuilder` |
 | Rendering | `render` | text tree, test list, Mermaid and DOT, from the graph alone |
+| Inventory | `inventory` | target-aware repository, files, declarations, selection, accounting |
+| Scan | `scan` | repository/package/file/function scans, coverage, deduplicated findings |
+| Dataset | `dataset` | `rille.analysis/2`, candidate identity, bounded queries |
+| Semantic | `semantic` | bindings, reaching definitions, regions, effects |
+| Reasoning | `reason` | finite Boolean decisions by exhaustive enumeration |
+| Evidence | `evidence` | propositions and rewrite obligations for structural findings |
 | Edge | `cmd/rille` | arguments, files (the module, its git commit), printing |
 
 Dependencies point downward: `source` depends on nothing; `syntax`,
 `config` and `graph` on `source` at most; `resolve` on `syntax` and
-`graph`; `walk` on `resolve`; `render` on `graph`; only `cmd/rille` reads files or
-prints.
+`graph`; `walk` on `resolve`; `render` on `graph`; `inventory` on `source`,
+`syntax` and `config`; `scan` on `inventory`, `resolve` and `walk`;
+`semantic` on `syntax`, `flow` and `reason`; `dataset` on `inventory` and
+`scan`; `evidence` on `dataset`, `semantic` and `reason`; only `cmd/rille`
+reads files or prints.
 
 ## Pages
 
@@ -68,6 +84,12 @@ prints.
 | `query`: derived views of a graph | — | [API](api/query.md) | [design](design/query.md) |
 | `audit`: rules, findings and the `rille.audit/1` document | — | [API](api/audit.md) | [design](design/audit.md) |
 | `flow`: effect summaries (provisional) | — | [API](api/flow.md) | [design](design/flow.md) |
+| `inventory`: the repository for one target | — | [API](api/inventory.md) | [design](design/inventory.md) |
+| `scan`: scoped scans and coverage | [workflow](tutorial/workflow.md) | [API](api/scan.md) | — |
+| `dataset`: the persistent analysis | [workflow](tutorial/workflow.md) | [API](api/dataset.md) | [design](design/dataset.md) |
+| `semantic`: local facts | — | [API](api/semantic.md) | [design](design/semantic.md) |
+| `reason`: finite Boolean decisions | — | [API](api/reason.md) | [design](design/reason.md) |
+| `evidence`: claims and obligations | [workflow](tutorial/workflow.md) | [API](api/evidence.md) | [design](design/evidence.md) |
 | `cmd/rille`: the command line | [tutorial](tutorial/cmd/rille.md) | [API](api/cmd/rille.md) | [design](design/cmd/rille.md) |
 
 Design note under review: [structural identity and invocation
