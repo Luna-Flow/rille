@@ -31,6 +31,33 @@ Read one record at a time; never collapse several into a single vague claim.
 | `same_effect_kinds` | the two regions have the same effect kinds |
 | `behavior_equivalence` | always `unknown`: equal shapes and equal effect kinds do not imply equal behavior |
 
+## Which candidates carry records
+
+Only `structural/repeated_condition_text` (the propositions above except the
+shape ones) and `structural/similar_branch_shape` /
+`structural/similar_loop_shape` (`same_region_kind`, `region_compatibility`,
+`same_effect_kinds`, `behavior_equivalence`) get evidence records.
+`structural/deep_nesting` and `structural/decision_density` get none, so no
+row of their plans is ever discharged by the analyzer.
+
+## Raw judgment, admission, effective judgment
+
+Every consumer (`obligations`, `findings --with-evidence`, `ledger`) reads a
+record through one admission (`interpret_evidence`). The raw `judgment` is
+never rewritten; what a consumer may act on is the *effective* judgment:
+
+| Admission | When | Effective judgment |
+| --- | --- | --- |
+| `current_semantic_evidence` | a Boolean semantic record of model `semantic-local/4`, kind `immutable_bool_parameters`, exact assumptions, a typed subject of the scope its proposition needs, owned by the model's declaration, and a complete witness for a refutation | the raw one |
+| `structural_observation` | any other proposition | the raw one, about that proposition only |
+| `historical_observation` | a dataset or model of a withdrawn or unrecognized version (`semantic-local/2`, `/3`) | `unknown` |
+| `undecided_evidence` | a current Boolean record whose raw judgment is `unknown` | `unknown` |
+| `rejected_semantic_evidence` | no model or subject, an abstract or other model kind, wrong assumptions, a subject scope the proposition does not take (`incompatible_proposition_subject`), a foreign declaration, an invalid witness | `unknown` |
+
+The subject scope each Boolean judgment needs: a `predicate_equivalence` proof
+covers `all_sites` (two or more); its refutation names a `site_pair`; a path
+proposition names one `exact_site` with a path formula.
+
 ## Interpretation rules
 
 - `proven` means proven **under the recorded model and assumptions**, inside

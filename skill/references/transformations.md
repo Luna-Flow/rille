@@ -1,10 +1,19 @@
 # Transformations: obligations before edits
 
 A rewrite is safe only when every necessary obligation holds *and* the concrete
-patch has been verified. In this milestone the analyzer computes the first part
-for the evidence profile and nothing for the second: no command certifies a
-transformation, so `transformation_correctness` stays `unknown` in every
-report.
+patch has been verified. The analyzer does neither by itself. `obligations`
+lists the rows a rewrite kind needs and judges each one only from admissible
+evidence; today only two rows can be discharged that way (below), so every
+other row is resolved by the investigator with independent evidence
+(procedures P10–P70, probes P02). No command certifies a transformation, so
+`transformation_correctness` stays `unknown` in every report.
+
+Which procedure uses which kind: P10 `remove_repeated_condition` and
+`merge_branches`; P20 `hoist_condition` and `cache_value`; P30
+`extract_function` (and `merge_branches`); P50 `remove_unreachable_branch`; P60
+`fuse_loops`. P40 (abstraction design) and invariant proofs in P20 have no
+rewrite kind: use the procedure's manual checklist, never an invented
+`--kind`.
 
 ## Obligations to name before editing
 
@@ -21,7 +30,10 @@ State them explicitly, in this order, for the rewrite you plan:
 | remove an unreachable branch | the path conjunction is unsatisfiable, and the reachable behavior and effects are unchanged |
 
 An empty obligation set is never a proof. A `refuted` necessary obligation
-blocks the rewrite; any `unknown` one leaves it unproven.
+blocks that specific rewrite; an `unknown` or `missing` one leaves it unproven
+until the investigator resolves it independently. An `incomplete` plan is not a
+prohibition on an isolated experimental patch (gate G4); it is a prohibition
+on claiming proof.
 
 ## The plan command (v0.0.5 working tree)
 
@@ -61,8 +73,9 @@ the validated evidence reader:
 No other proposition discharges a row. In particular `same_condition_text` is
 equal text, not semantic identity; `same_lexical_bindings` and
 `same_reaching_definition` are not runtime equality; `same_effect_kinds` is not
-observable-effect equality; `region_compatibility` (equal region kinds) says
-nothing about path coverage or execution frequency; `value_stability` is not
+observable-effect equality; `same_region_kind` (equal region kinds) says
+nothing about path coverage or execution frequency, and `region_compatibility`
+is always `unknown`; `value_stability` is not
 stability over an arbitrary interval. These appear under `observations`. A
 refuted `same_reaching_definition` is reported as a `conservative_blocker` for
 a reuse proposal, not as proof that every rewrite fails.
@@ -89,10 +102,10 @@ proven the plan stays `incomplete`.
 
 Two consequences worth stating in a report:
 
-- A shape finding is a metric. Its plan always ends `incomplete`, because
+- A shape finding is a locator. Its plan always ends `incomplete`, because
   the producer's necessary `behavior_equivalence` record is not proven and no
   observation of shape or effect kinds establishes it. That is the
-  machine-readable form of "a metric is not a rewrite proposal".
+  machine-readable form of "a similar shape is not a rewrite proposal".
 - A `--profile structural` dataset holds no records at all, so `obligations`
   refuses it instead of printing rows that read like a verdict.
 
@@ -104,8 +117,8 @@ Two consequences worth stating in a report:
   verifier checked it.
 - It does not accept a label or a display string as matching evidence: the
   proposition, sites, region and model must be the same.
-- `references/transformations.md` policy applies even when no command supports
-  it: say what you checked, and keep `unknown` where you did not.
+- The obligations in the first table apply even when no command supports the
+  rewrite: say what you checked, and keep `unknown` where you did not.
 
 ## Separating observation from claim
 

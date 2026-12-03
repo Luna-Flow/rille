@@ -14,11 +14,17 @@ test can check it. Use the cheapest rung that is adequate:
 A direct source read or a written contract can come first: the ladder is about
 cost and adequacy, not about doing an analyzer query before reading code.
 
-## The checked-in fixture
+## The checked-in fixtures
 
-`skill/examples/verification/` is a runnable module. The implementation under
-test is a map lookup; the oracle is a linear scan over the same pairs that never
-calls `Map`, so it cannot inherit a map bug:
+`skill/examples/procedures/` holds one small module per procedure P10–P70,
+each with a witness, an adjacent boundary, a negative control and a faulty
+alternative that its oracle is shown to reject (`examples/procedures/README.md`
+lists them with the command, target and recorded result). The procedure for
+designing such a probe is P02.
+
+`skill/examples/verification/` is the smallest of them. The implementation
+under test is a map lookup; the oracle is a linear scan over the same pairs
+that never calls `Map`, so it cannot inherit a map bug:
 
 ```moonbit
 pub fn lookup(table : Map[Int, Int], key : Int) -> Int? {
@@ -38,11 +44,14 @@ pub fn linear(keys : Array[Int], values : Array[Int], key : Int) -> Int? {
 ```
 
 The test inserts `key = i * 3`, `value = i * 7 + 1` for `i` in `0..<32`, then
-checks every inserted key (including key `0` in slot 0), a missing key, a
-negative key, and 100 deterministic pseudo-random keys from a fixed-seed
-`UInt32` LCG. Every expectation comes from `linear`, not from `lookup`. A
-negative control asserts that a deliberately wrong expectation is false, so a
-broken oracle cannot agree with everything.
+counts the probe keys on which a lookup disagrees with `linear`: every inserted
+key (including key `0` in slot 0), a missing key, a negative key, and 100
+deterministic pseudo-random keys from a fixed-seed `UInt32` LCG. `lookup` has
+zero mismatches. The negative control runs the same check on two faulty
+lookups defined only in the test — one that loses the zero key, one that reads
+the neighbouring key — and requires each to have at least one mismatch, on a
+named witness (key `0` and key `3`). An oracle that agreed with everything
+would fail that test.
 
 Run it exactly as checked in:
 
@@ -54,7 +63,7 @@ moon test
 Actual output on the implementation toolchain:
 
 ```text
-Total tests: 1, passed: 1, failed: 0.
+Total tests: 2, passed: 2, failed: 0.
 ```
 
 ## Three outcomes to record

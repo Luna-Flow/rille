@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "example/procedures/p10"
+
+// Values
+pub fn merged(Bool, Array[String]) -> Int32
+
+pub fn twice_immutable(Bool, Array[String]) -> Int32
+
+pub fn twice_mutable(Bool, Array[String]) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

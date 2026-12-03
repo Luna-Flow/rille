@@ -1,119 +1,180 @@
 # A ledger session, command by command
 
-Every command below was run against the checked-in fixture
-`testdata/acceptance/repo` (package `semantics`) with the v0.0.5 working tree.
-The outputs are excerpts, not reconstructions.
+Every command below was run on the procedure fixtures
+(`skill/examples/procedures`, package `p10`) with the pinned v0.0.5 build of
+this branch: the wasm build under `moonrun --policy`, one policy per
+operation (`references/commands.md`). The full commands, outputs and exit
+statuses are kept in
+`evaluation/release-0.0.5/v0.0.5/logs/skill/` (steps 30–99); the outputs
+below are excerpts of those logs, not reconstructions. `$DB`, `$L` and `$IN`
+are absolute paths; the dataset and ledger directories were created empty
+first, because `moonrun` resolves every policy root when it starts.
+
+```bash
+W=/abs/rille/_build/wasm/release/build/cmd/rille/rille.wasm
+AR="moonrun --policy /abs/policy/artifact.json $W"
+Q="moonrun --policy /abs/policy/query.json $W"
+LG="moonrun --policy /abs/policy/ledger.json $W"
+LM="moonrun --policy /abs/policy/ledger-module.json $W"
+```
 
 ## 1. Persist a dataset with a bounded reply
 
 ```bash
-rille scan --module testdata/acceptance/repo --package semantics \
-  --profile evidence --out scratch/db --format summary
+$AR scan --module "$MOD" --target native --profile evidence \
+  --findings selected --out "$DB" --format summary
 ```
 
-```json
-{"schema":"rille.scan-summary/1","out":"scratch/db",
- "dataset":"dataset-daa744ce6d8f33d1…","profile":"evidence",
- "statistics":{"entries_total":8,"entries_complete":8,"deduplicated_candidates":3},
- "diagnostic_counts":{"parser":1,"missing_package":1},"manifest_path":"manifest.json"}
-```
+`rille.scan-summary/1`, 2,256 bytes: 38 entries, all complete,
+`complete_claim: complete_known_scope`, 11 candidates.
 
-1,151 bytes. The same scope with the default format prints 15,908 bytes,
-11,283 of them the manifest.
-
-## 2. Pick a candidate without inspecting it
+## 2. Pick the candidates from the compact page
 
 ```bash
-rille findings --db scratch/db --format compact --limit 1
+$Q findings --db "$DB" --format compact --with-evidence \
+  --rule structural/repeated_condition_text --limit 10 --max-output-bytes 48000
 ```
+
+Two of the four candidates are the P10 pair. For `twice_mutable` the summary
+lists, among its three excerpts:
 
 ```json
-{"schema":"rille.findings/2","total":3,"returned":1,"truncated":true,
- "next_cursor":"v2:dataset-daa744ce…:compact:0:1",
- "candidates":[{"id":"cand-98432c18…","rule":"structural/repeated_condition_text",
-   "first_site":{"file":"src/semantics/semantics.mbt","start":[13,3],
-                 "end":[15,4],"site":"semantics::changed_state#body0"},
-   "distinct_site_count":2,"occurrence_count":2,
-   "packages":["Test/acceptance/semantics"],
-   "files":["src/semantics/semantics.mbt"],"evidence_count":9,
-   "obligation_status":{"judgment":"unknown","reason":"no transformation was specified: the records are atomic observations, not an obligation contract"},
-   "transformation_correctness":{"judgment":"unknown","reason":"no transformation was specified"},
-   "evidence_summary":null,"next_action":"inspect_evidence"}]}
+{"proposition":"predicate_equivalence","judgment":"unknown",
+ "effective_judgment":"unknown","admission":"rejected_semantic_evidence",
+ "admission_reason":"no_model","necessary":true,
+ "reason":"at least one condition is outside the finitely supported Boolean subset or unresolved: ..."}
+{"proposition":"same_reaching_definition","judgment":"refuted",
+ "effective_judgment":"refuted","admission":"structural_observation",
+ "reason":"a referenced binding has a different reaching definition"}
 ```
 
-The line `src/semantics/semantics.mbt:13` needed no `inspect`.
+`ready` is a mutable local, so the condition is outside the finite model of
+immutable Bool parameters; for `twice_immutable` the same proposition is
+`proven` as `current_semantic_evidence` (step 39 of the logs).
 
-## 3. Record the investigation, then resume it
+## 3. A claim refuted by a witness
 
 ```bash
-rille ledger init --db scratch/db --out scratch/ledger
-rille ledger annotate --db scratch/db --ledger scratch/ledger \
-  --id cand-98432c18… --state investigating --note "read both spans"
-rille ledger claim --db scratch/db --ledger scratch/ledger --input claim.json
-rille ledger record --db scratch/db --ledger scratch/ledger --input evidence.json
-rille ledger decide --db scratch/db --ledger scratch/ledger --input decision.json
+$LG ledger init --db "$DB" --out "$L"
+$LG ledger annotate --db "$DB" --ledger "$L" --id "$CM" --state investigating \
+  --note "does the second ready && enabled test see the value the first saw?"
+$LG ledger claim  --db "$DB" --ledger "$L" --input "$IN/claim-mutable.json"
+$LG ledger record --db "$DB" --ledger "$L" --input "$IN/ev-mutable-witness.json"
+$LG ledger record --db "$DB" --ledger "$L" --input "$IN/ev-mutable-rd.json"
+$LG ledger decide --db "$DB" --ledger "$L" --input "$IN/decide-mutable.json"
+$LG ledger annotate --db "$DB" --ledger "$L" --id "$CM" --state examined \
+  --note "refuted by the (true, true) witness; see claim-mutable-merge"
 ```
 
-`claim.json` (every array is required, even when empty; a missing or `null`
-array is refused):
+The claim is the proposal, stated so that one input can refute it. Every
+array is required, even when empty.
 
 ```json
-{"claim_id":"claim-001","candidate_ids":["cand-98432c18…"],
- "root_cause_key":"semantics.changed_state.current",
- "kind":"correctness",
- "proposition":"the second `current > threshold` test reads a different value of `current` than the first",
- "locations":[{"file":"src/semantics/semantics.mbt","start":[13,3],"end":[15,4]}],
- "assumptions":[],"target_restrictions":[],"contract_refs":[],
- "would_change_my_mind":"a proof that both tests always see the same value",
+{"claim_id":"claim-mutable-merge","candidate_ids":["<CM>"],
+ "root_cause_key":"p10.twice_mutable.ready","kind":"correctness",
+ "proposition":"merging the two ready && enabled tests of twice_mutable into one test preserves its result and trace",
+ "locations":[{"file":"src/p10/p10.mbt","start":[36,3],"end":[44,4]}],
+ "assumptions":["the merge is p10::merged: one test, both bodies in order"],
+ "target_restrictions":[],"contract_refs":[],
+ "would_change_my_mind":"a valuation of (ready0, enabled) on which twice_mutable and merged differ",
  "proposed_remedy":null}
 ```
 
-`evidence.json`:
+The deciding record is a differential test with a structured witness. Its
+artifact is the fixture test log, copied under the ledger's `artifacts/` and
+cited by its SHA-256; the source reference is the assignment that makes the
+values differ (`ready = false`, line 39).
 
 ```json
-{"claim_id":"claim-001","evidence_id":"ev-source-1",
- "method":"source_read","relation":"contradicts",
- "statement":"the first test assigns `current` before the second test reads it",
- "artifact_refs":[],"analyzer_evidence_ids":[],
- "source_refs":[{"file":"src/semantics/semantics.mbt","start":[13,3],"end":[15,4]}],
- "limitations":[],"counterexample":null}
+{"claim_id":"claim-mutable-merge","evidence_id":"ev-mutable-witness",
+ "method":"differential_test","relation":"contradicts",
+ "statement":"on ready0 = true, enabled = true twice_mutable returns 1 with trace [a] and merged returns 3 with trace [a, b]",
+ "artifact_refs":[{"path":"artifacts/p10-test-native.txt","sha256":"<sha256>"}],
+ "analyzer_evidence_ids":[],
+ "source_refs":[{"file":"src/p10/p10.mbt","start":[39,5],"end":[39,18]}],
+ "limitations":["one valuation; the claim is universal, so one witness refutes it"],
+ "counterexample":{"input":{"ready0":true,"enabled":true},
+   "expected":{"result":1,"trace":["a"]},"observed":{"result":3,"trace":["a","b"]},
+   "target":"native","assumptions":["merged is the proposed merge"]}}
 ```
 
-`decision.json`:
+The analyzer's refuted reaching definition is cited, but as `inconclusive`:
+a different reaching definition is not a different runtime value, so it does
+not by itself refute the merge.
 
 ```json
-{"claim_id":"claim-001","judgment":"refuted","disposition":"no_change",
- "evidence_ids":["ev-source-1"],
- "reason":"the first test assigns `current`",
+{"claim_id":"claim-mutable-merge","evidence_id":"ev-mutable-reaching-definition",
+ "method":"analyzer_fact","relation":"inconclusive",
+ "statement":"the analyzer refutes same_reaching_definition for the two tests: ready has another reaching definition at the second test",
+ "artifact_refs":[],"analyzer_evidence_ids":["<same_reaching_definition record>"],
+ "source_refs":[],
+ "limitations":["a different reaching definition is not a different runtime value; it does not by itself refute the merge"],
+ "counterexample":null}
+```
+
+```json
+{"claim_id":"claim-mutable-merge","judgment":"refuted","disposition":"no_change",
+ "evidence_ids":["ev-mutable-witness","ev-mutable-reaching-definition"],
+ "reason":"the first branch assigns ready = false, so on (true, true) the merge runs the second body and the original does not",
  "reviewer":"maintainer"}
 ```
 
-A `contradicts` record needs a structured witness or a source contradiction:
-`counterexample: null` is accepted here only because `source_refs` names the
-assignment. A `supports` record may not carry a witness, and a decision's
-judgment must match the relation of the records it cites.
+## 4. An upgrade the ledger refuses
+
+Citing the mutable candidate's `predicate_equivalence` record as `supports`
+is refused (exit 4) and appends nothing:
+
+```text
+rille: the ledger does not validate: the evidence ev-mutable-predicate-upgrade
+supports its claim by citing analyzer evidence ev-08c3fa6e…, which is not
+admissible (rejected_semantic_evidence: no_model); its machine judgment is
+unknown and its effective judgment unknown
+```
+
+An `analyzer_fact` may support or contradict only through an admissible
+record's effective judgment (`references/claims.md`).
+
+## 5. A claim supported on a finite domain
+
+For `twice_immutable` the claim covers every valuation of its two Bool
+parameters. Two `supports` records: the analyzer's `predicate_equivalence`
+(proven, `current_semantic_evidence`, limited to equal predicates) and the
+exhaustive four-row test of the fixture for result and trace. The decision is
+`proven` with disposition `actionable`; it is a reviewed claim
+(`provenance: agent_submitted`), not a certificate of the rewrite, and the
+`obligations` plan for the same candidate stays `incomplete` (step 42 of the
+logs: only `predicate_equivalence` is proven there).
+
+A third candidate, the deep nesting in `p20::count_guarded`, is annotated
+`deferred` with the missing evidence named in its note.
+
+## 6. Validate, resume, and check the dataset was not written
 
 ```bash
-rille ledger query --db scratch/db --ledger scratch/ledger --limit 2
-rille ledger validate --db scratch/db --ledger scratch/ledger
+$LG ledger validate --db "$DB" --ledger "$L"
+$LM ledger validate --db "$DB" --ledger "$L" --module "$MOD"
+$LG ledger query --db "$DB" --ledger "$L" --state unexamined --limit 10 --max-output-bytes 12000
 ```
 
 ```json
-{"schema":"rille.ledger-validate/1","events":4,"ok":true,"errors":[]}
+{"schema":"rille.ledger-validate/1","events":12,"source_bounds_verified":false,
+ "source_reference_validation":"manifest_paths_and_coordinate_shape_only","ok":true,"errors":[]}
+{"schema":"rille.ledger-validate/1","events":12,"source_bounds_verified":true,
+ "source_reference_validation":"source_text_bounds_against_stored_digests","ok":true,"errors":[]}
 ```
 
-## 4. Resume in a new process
-
-```bash
-rille ledger query --db scratch/db --ledger scratch/ledger --state unexamined
-```
-
-Only the candidates without an annotation are returned; the examined one and
-its claim carry over from the events, and the dataset was never written.
+Only `--module` checks line and column bounds against the source text;
+without it a location is checked for its manifest path and coordinate shape
+only, so cite coordinates you read from the file. The unexamined query returns the 8 candidates
+without an annotation; the three annotated ones and their claims carry over
+from the events. A SHA-256 over every file of the dataset directory is the
+same before `ledger init` and after the last `ledger validate`.
 
 ## Anti-patterns this session avoids
 
 - Reading the whole manifest or every graph to learn one line.
-- Inspecting the same candidate again after a restart.
-- Treating `obligation_status: unknown` as permission to rewrite.
+- Citing a rejected or historical record as support, or a reaching-definition
+  record as proof about runtime values.
+- Treating `obligations_met`, `incomplete` or a reviewed `proven` claim as a
+  transformation certificate.
 - Editing the dataset to record a decision.

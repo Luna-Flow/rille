@@ -1,0 +1,28 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "example/procedures/p30"
+
+// Values
+pub fn store_skipping_empty(Sink, Array[String]) -> Int32
+
+pub fn store_skipping_empty_extracted(Sink, Array[String]) -> Int32
+
+pub fn store_until_empty(Sink, Array[String]) -> Int32
+
+pub fn store_until_empty_extracted(Sink, Array[String]) -> Int32
+
+pub fn store_until_empty_lost_exit(Sink, Array[String]) -> Int32
+
+pub fn store_until_empty_reordered(Sink, Array[String]) -> Int32
+
+// Errors
+
+// Types and methods
+pub struct Sink {
+  trace : Array[String]
+  mut counter : Int32
+}
+pub fn Sink::new() -> Self
+
+// Type aliases
+
+// Traits

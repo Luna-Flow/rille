@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "example/procedures/p20"
+
+// Values
+pub fn count_advance_one(Array[Int32], Array[Int32]) -> Int32
+
+pub fn count_guarded(Array[Int32], Array[Int32], (Array[Int32], Int32, Array[Int32]) -> Int32?) -> Int32
+
+pub fn count_unguarded(Array[Int32], Array[Int32], (Array[Int32], Int32, Array[Int32]) -> Int32?) -> Int32
+
+pub fn find_full(Array[Int32], Int32, Array[Int32]) -> Int32?
+
+pub fn find_head(Array[Int32], Int32, Array[Int32]) -> Int32?
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

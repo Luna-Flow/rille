@@ -33,8 +33,11 @@ claim. Report `complete_claim` as it is:
 | `partial` | the selection is fully known, but some record is partial, failed or not run |
 | `unknown` | the dataset did not record its selection or discovery, or the records do not match the selection one to one |
 
-The summary shows the first 20 non-complete entries; the rest are never
-dropped. Page them with `rille coverage --db <dir> --status partial|failed|not_run`
+The scan summary (`scan --format summary`) lists the first 20 non-complete
+entries under `failures` and counts the rest in `failures_omitted`; the rest
+are never dropped. The `coverage` command's summary lists none: it carries
+counts only, including `discovery_failures_count` and
+`declaration_gaps_count`. Page them with `rille coverage --db <dir> --status partial|failed|not_run`
 (`--limit`, `--cursor`, `--max-output-bytes` as in `findings`). A page carries
 only the counts, the checks, `complete_claim` and the number of discovery
 failures and declaration gaps, so its size does not grow with the module; the
@@ -50,6 +53,13 @@ target is refused instead of selecting a different declaration. Never edit
 the old dataset.
 
 ## Reading failures
+
+- Discovery failures and declaration gaps are about the module's files and
+  package configs; failed entries are selected declarations whose analysis
+  failed. They are counted separately and are never added together. The
+  `coverage` page carries only the counts of the first two
+  (`discovery_failures_count`, `declaration_gaps_count`); their items are in
+  the scan summary and the dataset's inputs.
 
 - A failed package keeps its reason and diagnostic; it is not omitted.
 - An `extern` or unsupported declaration is not complete.

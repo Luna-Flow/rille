@@ -74,7 +74,14 @@ A query shows a decision as `reviewed_claim_judgment` with
   `[l, 1]..[l, 1]` is a valid empty range); it then reports
   `"source_text_bounds_against_stored_digests"`. It cannot decide whether the
   natural-language proposition is true.
-- An `analyzer_fact` record cites the machine judgment exactly: `supports`
-  needs a `proven` record and `contradicts` a `refuted` one; an `unknown`
-  record can only be cited as `inconclusive`. The cited records are read
-  through the same validated reader as `obligations`.
+- An `analyzer_fact` record cites the *effective* machine judgment of an
+  *admissible* record: `supports` needs a record whose effective judgment is
+  `proven` and `contradicts` one whose effective judgment is `refuted`, and in
+  both cases the record must be admitted as current semantic evidence or as a
+  structural observation of its own proposition. A historical (withdrawn or
+  unrecognized model), rejected or undecided record can be cited only as
+  `inconclusive`, whatever its raw judgment says. The cited records are read
+  through the same validated reader and the same admission as `obligations`
+  (`interpret_evidence`). Matching a judgment does not prove the claim's prose:
+  a proven `same_reaching_definition` supports a claim about reaching
+  definitions, not one about runtime values.

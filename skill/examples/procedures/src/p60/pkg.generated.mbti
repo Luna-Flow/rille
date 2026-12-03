@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "example/procedures/p60"
+
+// Values
+pub fn fused_next(Array[Int32], Array[String]) -> Array[Int32]
+
+pub fn fused_same(Array[Int32], Array[String]) -> Array[Int32]
+
+pub fn two_pass_next(Array[Int32], Array[String]) -> Array[Int32]
+
+pub fn two_pass_same(Array[Int32], Array[String]) -> Array[Int32]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

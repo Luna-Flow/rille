@@ -1,15 +1,84 @@
 # Command reference
 
-Every command runs under a policy and through the published executable:
+Two executables exist, and they are not interchangeable:
+
+| Executable | How to run it | What it has |
+| --- | --- | --- |
+| published `Luna-Flow/rille/cmd/rille@0.0.4` | `moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 <command>` | the commands under "Commands (published 0.0.4)" only |
+| pinned local v0.0.5 build of this branch (unreleased) | see "Running the pinned build" | every command below, including `coverage`, `obligations` and `ledger` |
+
+The procedures (P01–P70) need the local v0.0.5 build. Do not run them with
+`@0.0.4` and do not fall back to it silently: its help lists no `obligations`,
+`coverage` or `ledger`, and it refuses `inventory --format`, `scan --format`,
+`scan --declaration-id`, `findings --format`, `--with-evidence`, `--group-by`
+and a repeated `inspect --id`.
+
+## Running the pinned build
+
+Build from a recorded revision of this repository:
 
 ```bash
-moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 \
-  <command> [args...]
+moon build --target native --release   # _build/native/release/build/cmd/rille/rille.exe
+moon build --target wasm --release     # _build/wasm/release/build/cmd/rille/rille.wasm
 ```
 
-`$POLICY` is an absolute path. Prefer the pinned `@0.0.4`.
+`rille version` on this build prints `rille 0.0.4 (commit unknown: ...)`: the
+module version is not bumped before release, and a build from a checkout
+embeds no commit. Record the repository revision yourself, and identify the
+build by its `rille help`, which lists `obligations`, `coverage` and `ledger`.
 
-## Commands
+Under a filesystem policy, run the wasm build with `moonrun`, the runtime that
+`moonx --experimental-policy` uses:
+
+```bash
+R="moonrun --policy $POLICY /abs/rille/_build/wasm/release/build/cmd/rille/rille.wasm"
+$R help
+```
+
+The native build reads and writes with the invoking user's permissions and
+enforces no policy; use it only where the task authorizes that, and say so in
+the record. It also follows a package directory that is a symlink out of the
+module, which the wasm build under a policy does not (the v0.0.5 gate logs,
+steps 74): containment is the policy's, not rille's. `$POLICY` and every path
+inside a policy are absolute.
+
+What has been run with these policies: the pinned wasm build under `moonrun
+--policy` (the gate and `evaluation/release-0.0.5/v0.0.5/logs/skill/`).
+What has not: `moonx --experimental-policy` with the v0.0.5 commands, because
+v0.0.5 is not published. `moonrun` resolves every path a policy names when it
+starts, so create the analysis and ledger directories (empty) before the first
+command; `scan --out` and `ledger init` accept an empty directory.
+
+## Policies
+
+Four example policies ship with the skill. Replace the absolute paths before
+use. Each turns off every capability it does not name: no network, environment
+or process access.
+
+| Policy | Reads | Writes | For |
+| --- | --- | --- | --- |
+| `policy.readonly.example.json` | the module | — | `inventory`, stdout `scan`, `graph`, `audit`, `parse` |
+| `policy.artifact.example.json` | the module and the analysis directory | the analysis directory | `scan --out <dir>` |
+| `policy.query.example.json` | the analysis directory | — | `findings`, `inspect`, `validate`, `obligations`, `coverage` |
+| `policy.ledger.example.json` | the analysis directory, the ledger and the named input files | the ledger | every `ledger` command; add the module to reads for `ledger validate --module` |
+
+A policy that denies a needed read or write fails with exit 3 and writes
+nothing. Use the policy for the operation; do not widen one beyond the
+authorized scope.
+
+## Requirements the parser enforces (v0.0.5)
+
+Each of these is a usage error (exit 2) with the message shown:
+
+| Invocation | Message |
+| --- | --- |
+| `inventory --package P` without `--format summary` | `inventory: --package needs --format summary; the full inventory has no scoped schema` |
+| `scan --format summary` without `--out` | `scan: --format summary needs --out` |
+| `findings --with-evidence` without `--format compact` | `findings: --with-evidence needs --format compact` |
+| `findings --group-by rule --limit N` (also `--cursor`, `--with-evidence`) | `findings: --group-by takes no --limit` |
+| a page that cannot fit `--max-output-bytes` | e.g. `no compact findings page fits max_output_bytes=300` |
+
+## Commands (published 0.0.4)
 
 ```text
 rille inventory --module <root> [--target T]
@@ -41,8 +110,8 @@ rille help
 ## v0.0.5 working-tree commands
 
 These exist in the v0.0.5 working tree and are not in the published `@0.0.4`.
-Until v0.0.5 is released, run them from a checkout
-(`moon run src/cmd/rille -- <command>`) and pin the version in any report.
+Until v0.0.5 is released, run them with the pinned build above and record the
+source revision in any report.
 
 ```text
 rille inventory --module <root> [--target T]
@@ -169,7 +238,10 @@ can discharge today.
   enforce them.
 
 
-## moonx examples
+## moonx examples (published 0.0.4)
+
+These use only the 0.0.4 commands and run against the published package.
+For the v0.0.5 commands, substitute the pinned build for the `moonx` prefix.
 
 ```bash
 POLICY=/absolute/path/policy.readonly.example.json
@@ -282,11 +354,18 @@ analysis directory only.
 
 ## Output documents
 
-- `rille.inventory/1` — `inventory`.
-- `rille.scan/1` — `scan` without `--out`; the `--out` summary.
-- `rille.findings/1` — `findings`.
-- `rille.inspect/1` — `inspect`.
-- `rille.obligations/1` — `obligations`: `candidate`, `rewrite` (kind, intent,
+- `rille.inventory/1` — `inventory`; `rille.inventory-summary/1` —
+  `inventory --format summary` (v0.0.5).
+- `rille.scan/1` — `scan`; `rille.scan-summary/1` — `scan --out <dir>
+  --format summary` (v0.0.5).
+- `rille.findings/1` — `findings`; `rille.findings/2` — `findings --format
+  compact`; `rille.finding-groups/1` — `findings --group-by rule` (v0.0.5).
+- `rille.inspect/1` — `inspect`; `rille.inspect-batch/1` — `inspect` with a
+  repeated `--id` (v0.0.5).
+- `rille.coverage/1` and `rille.coverage-groups/1` — `coverage` (v0.0.5).
+- `rille.ledger-init/1`, `rille.ledger-event/1`, `rille.ledger-query/1`,
+  `rille.ledger-validate/1` — `ledger` (v0.0.5).
+- `rille.obligations/1` — `obligations` (v0.0.5): `candidate`, `rewrite` (kind, intent,
   rules), `obligations` (one row per obligation with `proposition`, `requires`,
   `status`, and the records that state it), `models` (each distinct model id
   once, referenced by index from a row), `counts`, `status`,

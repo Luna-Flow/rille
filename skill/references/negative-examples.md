@@ -77,25 +77,29 @@ reasoning traps around the evidence it already reports.
   the shape of the code.
 - **Remedy.** State the input, the expected and the observed value.
 
-## 10. `replace_all` cannot hoist the trailing bound
+## 10. Prove a redundant bound from the actual suffix contract
 
 - **Observation.** In `moonbitlang/core` `builtin/string_methods.mbt`
-  (pinned at `889712cf`), `StringView::replace_all` and `String::replace_all`
-  find `old` in the current suffix `view`, then guard
-  `end + old_len <= len` before copying.
+  (pinned at `889712cf`), `StringView::replace_all` (line 2239) and
+  `String::replace_all` (line 2289) find `old` in the current suffix `view`,
+  then guard `end + old_len <= len` before copying (lines 2264 and 2314).
 - **Boundary.** With a nonempty `old` and a successful find in the current
   suffix, the match index `end` satisfies `0 <= end` and
   `end + old_len <= view.length() <= len`, and the sum cannot overflow because
   the match fits a valid length. The guard is redundant by induction after
   suffix selection, but this is a source-level argument for that case, not a
   measured speedup and not a proof of the whole transformation.
-- **Remedy.** Remove the guard only with the induction written down, and record
-  that the benefit is unmeasured.
+- **Remedy.** The trap is to hoist or delete the guard because the text
+  repeats; the valid route is the suffix contract. Remove the guard only with
+  that induction written down (P20), a regression that detects a mutant
+  changing the suffix advance, and the benefit recorded as unmeasured.
+  `skill/examples/procedures/p20` runs this argument on a small model of the
+  loop.
 
-A related anti-rewrite: `LinkedHashMap::set_with_hash` updates an existing key
-without growing, so its repeated grow test must stay after the existing-key
-check. The pinned source is `linked_hash_map.mbt` at the same commit; no change
-to Core is proposed here.
+A related anti-rewrite: `Map::set_with_hash` in `builtin/linked_hash_map.mbt`
+(line 185, same commit) updates an existing key without growing, so its grow
+test must stay on the insert paths, after the existing-key check. No change to
+Core is proposed here.
 
 ## What to record with a negative example
 

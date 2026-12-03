@@ -6,17 +6,17 @@
 
 ///|
 /// The lookup under test.
-pub fn lookup(table : Map[Int, Int], key : Int) -> Int? {
+pub fn lookup(table : Map[Int32, Int32], key : Int32) -> Int32? {
   table.get(key)
 }
 
 ///|
 /// The independent reference: a linear scan over the inserted pairs.
 pub fn linear(
-  keys : Array[Int],
-  values : Array[Int],
-  key : Int,
-) -> Int? {
+  keys : Array[Int32],
+  values : Array[Int32],
+  key : Int32,
+) -> Int32? {
   let mut i = 0
   while i < keys.length() {
     if keys[i] == key {

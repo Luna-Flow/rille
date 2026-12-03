@@ -1,75 +1,61 @@
-# Agent workflows
+# Scope recipes
 
-Each workflow is bounded, read-only where it says so, and ends with independent
-verification. `$R` is the `moonx --experimental-policy "$POLICY"
-Luna-Flow/rille/cmd/rille@0.0.4` prefix from `commands.md`.
+These are the command sequences for the usual scopes. They locate sites and
+fill the queue; what to do with a candidate is decided by the procedure the
+handbook routes it to (`SKILL.md` §2), and every claim passes gates G0–G6.
+`$R` is the pinned v0.0.5 build run under a policy (`commands.md`, "Running
+the pinned build"); the published `@0.0.4` has no `--format summary`,
+`coverage`, `obligations` or `ledger`.
 
-## A. Single-function review
+## Terms to keep apart
 
-Goal: review one declaration's branches.
+| Term | What it is | What it is not |
+| --- | --- | --- |
+| structural candidate | a rule matched a shape: repeated condition text, deep nesting, decision density, similar branch or loop shape | a defect, or a rewrite proposal |
+| evidence record | one proposition with a raw judgment, an admission and an effective judgment (`evidence.md`) | a proof of any other proposition |
+| obligation plan | the rows a named rewrite kind needs, judged from admissible records (`transformations.md`) | a certificate: `transformation_correctness` stays `unknown` |
+| ledger decision | a reviewed claim, `provenance: agent_submitted` (`claims.md`) | an analyzer judgment |
 
-1. **Locate the declaration.** `inventory --module <root>` and find the
-   `file:line:col` of the function.
-2. **Draw its graph.** `graph --module <root> --package <p> --entry <name>
-   --depth 1`. The graph is a map of the decisions, not the program.
-3. **Read the source** at the reported sites.
-4. **Run a function-scoped evidence scan.** `scan --module <root> --package <p>
-   --entry <name> --profile evidence`.
-5. **Establish atomic claims** for each candidate: which proposition, which
-   judgment, under which model and assumptions.
-6. **Independently validate** each claim against the source or a test. Do not
-   report rille's `proven` as your own without that check.
+## One declaration
 
-## B. Package audit
+1. Read the declaration and its contract first. For one obvious question, stop
+   here and follow the procedure without a scan (P00 step 4).
+2. Find it: `$R inventory --module "$ROOT" --target "$T" --package "$P"
+   --format summary`, or the full inventory for its `selector`.
+3. `$R scan --module "$ROOT" --target "$T" --declaration-id "$SELECTOR"
+   --profile evidence --out "$DB" --format summary`, then P01 steps 3–7.
+4. `$R graph --module "$ROOT" --package "$P" --entry <name> --depth 1
+   --format text` when the decision structure helps; it is a syntax-derived
+   tree, not a CFG.
 
-Goal: audit one package end to end.
+## One package or file
 
-1. `inventory --module <root>` once.
-2. `scan --module <root> --package <p> --profile evidence --out <dir>` under the
-   artifact policy.
-3. `validate --db <dir>` under the query policy; exit 0 means internally
-   consistent.
-4. `findings --db <dir> --limit 20`; page with `next_cursor`.
-5. `inspect --db <dir> --id <id> --view evidence` for the candidates worth
-   reading, then `--view graph`.
-6. Verify each observation against the source.
+P01 §A as written, with `--package "$P"` or `--file <path>`. A file scan still
+resolves callees from the rest of the module; selection changes what is
+reported, never what is resolved.
 
-## C. File audit
+## A repository
 
-Goal: audit one file while keeping cross-file resolution.
+1. `$R inventory --module "$ROOT" --target "$T" --format summary`; read
+   `complete_claim`, the exclusions and `accounting_violations` (which must be
+   empty; `accounting` holds counters and is not expected to be).
+2. Choose the scope explicitly (packages, files or declarations) instead of
+   every entry, and record the choice.
+3. P01 §A steps 2–8 on that scope, then §B for each failed or partial entry
+   and §C for the queue.
+4. Report coverage as `coverage.md` says; never claim complete coverage while
+   an entry is `partial`, `failed` or `not_run`.
 
-1. `inventory --module <root>`; note the file's package.
-2. `scan --module <root> --file <path> --profile evidence --out <dir>` under the
-   artifact policy (optionally `--entry <name>`). The scan still resolves
-   callees from the rest of the package and module.
-3. `validate --db <dir>`, then page findings and inspect as in B.
+## Changing code
 
-## D. Repository audit
+Only through the procedure's G4 (isolated patch) and G5 (acceptance). After
+an edit, rescan into a fresh `--out`: candidate ids are bound to the source
+snapshot, so compare by declaration, rule and source span, not by id or count.
 
-Goal: audit a deliberately chosen scope with coverage accounting.
+## Efficiency
 
-1. `inventory --module <root>` once; check that `accounting_violations` is
-   empty. `accounting` holds the derived counters; it is not expected to be
-   empty.
-2. Choose a scope explicitly — a package, a set of files, or a set of entries —
-   rather than every entry.
-3. `scan --module <root> <selectors> --profile evidence --out <dir>`.
-4. `validate --db <dir>`.
-5. Prioritize candidates, page with `findings`, and inspect only the top ones.
-6. Track coverage: do not claim complete coverage when any requested entry was
-   `partial`, `failed` or `not_run`.
-
-## E. Refactoring
-
-Goal: change code only after independent evidence.
-
-1. **Collect evidence first** (workflow A or B). Record the candidate id, the
-   propositions, their judgments and the model/assumptions.
-2. **Formulate the transformation** explicitly and verify it against the
-   evidence: every necessary obligation must be `proven`, and a changed
-   reaching definition alone does not establish a changed runtime value.
-3. **Edit the source.**
-4. **Run the regression tests.**
-5. **Rescan the affected scope** and compare: the source snapshot changed, so
-   **candidate ids are not stable across snapshots**; compare by rule, summary
-   and sites, not by id.
+- Do not dump every graph; read one candidate's bounded excerpt at a time.
+- Do not rebuild rille's inventory, deduplication or counting in scripts.
+- Cache by candidate id and site in the ledger instead of re-reading.
+- Always pass `--limit`, `--cursor` and `--max-output-bytes`; never rely on
+  unbounded output.
