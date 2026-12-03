@@ -195,11 +195,19 @@ test "inspect returns a bounded local graph" {
 // oracle: A
 test "dataset, source and configuration identities are distinct" {
   let dataset = Dataset::build(ds_scan())
-  assert_true(dataset.dataset_id() != dataset.snapshot().id())
+  // The analysis key names the inputs; the dataset id names the bytes.
+  assert_true(dataset.analysis_key() != dataset.snapshot().id())
   assert_true(dataset.configuration().id() != dataset.snapshot().id())
+  let files = dataset.files()
+  assert_true(dataset.dataset_id() != dataset.analysis_key())
   let view = ds_view(dataset)
-  assert_eq(view.validate(full=false), [])
-  assert_eq(view.validate(full=true), [])
+  assert_eq(validate_metadata(view), [])
+  // Full validation needs every stored file, including the manifest.
+  let stored : Map[String, String] = Map([])
+  for pair in files {
+    stored[pair.0] = pair.1
+  }
+  assert_eq(validate_full(view, stored), [])
 }
 
 ///|
@@ -289,4 +297,87 @@ test "inspect applies a global node budget" {
   }
   assert_true(total <= 1)
   assert_eq(field(graph, "truncated"), Some(Json::boolean(true)))
+}
+
+///|
+// oracle: E
+test "candidate identity encodes the declaration kind, not its reference" {
+  let free = @inventory.DeclarationId::new(
+    package_path="p",
+    file="a.mbt",
+    kind=@inventory.DeclarationKind::Free,
+    owner="",
+    name="f",
+    start_line=1,
+    start_col=1,
+  )
+  let inherent = @inventory.DeclarationId::new(
+    package_path="p",
+    file="a.mbt",
+    kind=@inventory.DeclarationKind::Inherent,
+    owner="",
+    name="f",
+    start_line=1,
+    start_col=1,
+  )
+  // The display reference cannot tell them apart; the structured identity must.
+  assert_eq(free.reference(), inherent.reference())
+  let rule = RuleConfig::new(
+    id="structural/repeated_condition_text",
+    version="1",
+  )
+  let free_sites = [
+    SiteRef::new(
+      function_package="p",
+      function_name="f",
+      path="if0",
+      declaration=Some(free),
+    ),
+  ]
+  let inherent_sites = [
+    SiteRef::new(
+      function_package="p",
+      function_name="f",
+      path="if0",
+      declaration=Some(inherent),
+    ),
+  ]
+  assert_true(
+    candidate_digest("snapshot-s", rule, free_sites, "summary") !=
+    candidate_digest("snapshot-s", rule, inherent_sites, "summary"),
+  )
+}
+
+///|
+// oracle: E
+test "candidate identity binds to the source snapshot" {
+  let declaration = @inventory.DeclarationId::new(
+    package_path="p",
+    file="a.mbt",
+    kind=@inventory.DeclarationKind::Free,
+    owner="",
+    name="f",
+    start_line=1,
+    start_col=1,
+  )
+  let rule = RuleConfig::new(
+    id="structural/repeated_condition_text",
+    version="1",
+  )
+  let sites = [
+    SiteRef::new(
+      function_package="p",
+      function_name="f",
+      path="if0",
+      declaration=Some(declaration),
+    ),
+  ]
+  assert_true(
+    candidate_digest("snapshot-a", rule, sites, "summary") !=
+    candidate_digest("snapshot-b", rule, sites, "summary"),
+  )
+  assert_eq(
+    candidate_digest("snapshot-a", rule, sites, "summary"),
+    candidate_digest("snapshot-a", rule, sites, "summary"),
+  )
 }

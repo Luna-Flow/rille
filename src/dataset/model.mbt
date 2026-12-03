@@ -745,7 +745,16 @@ pub fn Statistics::deduplicated_candidates(self : Statistics) -> Int32 {
 pub struct Dataset {
   snapshot : SourceSnapshot
   configuration : AnalysisConfiguration
-  dataset_id : String
+  /// The exact inputs the source snapshot was read from.
+  snapshot_inputs : @inventory.SourceInputManifest
+  /// The analysis key: source inputs plus configuration, independent of the
+  /// stored bytes.
+  analysis_key : String
+  /// The dataset revision: analysis key plus every stored artifact digest.
+  /// It is finalized when the dataset is serialized.
+  mut dataset_id : String
+  /// Whether every requested entry completed.
+  completion_complete : Bool
   producer : @graph.Producer
   profile : String
   finding_scope : String
@@ -830,6 +839,11 @@ pub fn Dataset::configuration(self : Dataset) -> AnalysisConfiguration {
 ///|
 pub fn Dataset::dataset_id(self : Dataset) -> String {
   self.dataset_id
+}
+
+///|
+pub fn Dataset::analysis_key(self : Dataset) -> String {
+  self.analysis_key
 }
 
 ///|

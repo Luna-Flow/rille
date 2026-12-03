@@ -11,11 +11,35 @@ import {
 }
 
 // Values
+pub fn analysis_key(String, String) -> String
+
+pub fn artifact_ref_of_json(@json.Json, Array[String]) -> ArtifactRef
+
+pub fn configuration_of_json(@json.Json, Array[String]) -> AnalysisConfiguration
+
+pub fn dataset_revision(String, Array[ArtifactRef]) -> String
+
 pub fn entry_identity_encoding(EntryRef) -> String
+
+pub fn is_normalized_path(String) -> Bool
+
+pub fn jsonl_record_count(String) -> Int32
 
 pub fn parse_json(String) -> @json.Json raise DatasetError
 
 pub fn parse_jsonl(String) -> Array[@json.Json] raise DatasetError
+
+pub fn report(Array[String]) -> @json.Json
+
+pub fn sorted_refs(Array[ArtifactRef]) -> Array[ArtifactRef]
+
+pub fn stored_manifest(@json.Json, Array[String]) -> StoredManifest?
+
+pub fn validate_artifact(ArtifactRef, String) -> Array[String]
+
+pub fn validate_full(DatasetView, Map[String, String]) -> Array[String]
+
+pub fn validate_metadata(DatasetView) -> Array[String]
 
 // Errors
 pub suberror DatasetError {
@@ -60,6 +84,24 @@ pub fn AnalysisConfiguration::scope_declarations(Self) -> Array[@inventory.Decla
 pub fn AnalysisConfiguration::semantic_limits(Self) -> (Int32, Int32)
 pub fn AnalysisConfiguration::semantic_model_version(Self) -> String
 pub fn AnalysisConfiguration::target(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct ArtifactRef {
+  path : String
+  kind : String
+  owner : String?
+  bytes : Int32
+  sha256 : String
+  records : Int32?
+}
+pub fn ArtifactRef::bytes(Self) -> Int32
+pub fn ArtifactRef::kind(Self) -> String
+pub fn ArtifactRef::new(path~ : String, kind~ : String, owner~ : String?, content~ : String, records~ : Int32?) -> Self
+pub fn ArtifactRef::owner(Self) -> String?
+pub fn ArtifactRef::path(Self) -> String
+pub fn ArtifactRef::records(Self) -> Int32?
+pub fn ArtifactRef::sha256(Self) -> String
+pub fn ArtifactRef::to_json(Self) -> @json.Json
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Benefit {
@@ -110,7 +152,10 @@ pub fn CandidateId::text(Self) -> String
 pub struct Dataset {
   snapshot : SourceSnapshot
   configuration : AnalysisConfiguration
-  dataset_id : String
+  snapshot_inputs : @inventory.SourceInputManifest
+  analysis_key : String
+  mut dataset_id : String
+  completion_complete : Bool
   producer : @graph.Producer
   profile : String
   finding_scope : String
@@ -123,11 +168,14 @@ pub struct Dataset {
   raw_candidates : Int32
   mut statistics : Statistics
 }
+pub fn Dataset::analysis_key(Self) -> String
+pub fn Dataset::artifact_refs(Self) -> Array[ArtifactRef]
 pub fn Dataset::attach_evidence(Self, CandidateId, Array[EvidenceRecord]) -> Unit
 pub fn Dataset::build(@scan.ScanResult) -> Self
 pub fn Dataset::candidate_index(Self, CandidateId) -> Int32?
 pub fn Dataset::candidates(Self) -> Iter[Candidate]
 pub fn Dataset::configuration(Self) -> AnalysisConfiguration
+pub fn Dataset::configuration_json(Self) -> @json.Json
 pub fn Dataset::dataset_id(Self) -> String
 pub fn Dataset::diagnostics(Self) -> Iter[DiagnosticRecord]
 pub fn Dataset::document(Self) -> @json.Json
@@ -136,7 +184,8 @@ pub fn Dataset::files(Self) -> Array[(String, String)]
 pub fn Dataset::finding_key(Self, CandidateId) -> @scan.FindingKey?
 pub fn Dataset::finding_scope(Self) -> String
 pub fn Dataset::inventory(Self) -> @inventory.Inventory
-pub fn Dataset::manifest_json(Self) -> @json.Json
+pub fn Dataset::manifest_json(Self, Array[ArtifactRef]) -> @json.Json
+pub fn Dataset::payloads(Self) -> Array[(String, String)]
 pub fn Dataset::producer(Self) -> @graph.Producer
 pub fn Dataset::profile(Self) -> String
 pub fn Dataset::raw_candidates(Self) -> Int32
@@ -166,7 +215,6 @@ pub fn DatasetView::manifest(Self) -> @json.Json
 pub fn DatasetView::new(manifest~ : @json.Json, entries~ : Array[@json.Json], candidates~ : Array[@json.Json], diagnostics~ : Array[@json.Json], statistics~ : @json.Json, evidence~ : Map[String, String], graphs~ : Map[String, String]) -> Self
 pub fn DatasetView::snapshot_id(Self) -> String raise DatasetError
 pub fn DatasetView::statistics(Self) -> @json.Json
-pub fn DatasetView::validate(Self, full~ : Bool) -> Array[String]
 
 #derive(@debug.Debug)
 pub struct DiagnosticRecord {
@@ -338,6 +386,18 @@ pub struct Statistics {
 }
 pub fn Statistics::deduplicated_candidates(Self) -> Int32
 pub fn Statistics::entries_total(Self) -> Int32
+
+pub struct StoredManifest {
+  analysis_key : String
+  dataset_id : String
+  source_snapshot_id : String
+  source_inputs : @inventory.SourceInputManifest
+  configuration : AnalysisConfiguration
+  refs : Array[ArtifactRef]
+  statistics : @json.Json
+  record_counts : Map[String, Int32]
+  completion_status : String
+}
 
 // Type aliases
 

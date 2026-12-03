@@ -109,6 +109,7 @@ fn run(args : ArrayView[String]) -> String raise CliError {
       )
     Ok(Inspect(db~, id~, view~, max_nodes~, max_output_bytes~)) =>
       run_inspect(db, id, view, max_nodes, max_output_bytes)
+    Ok(Validate(db~)) => run_validate(db)
     Ok(Audit(module_root~, package_path~, entries~, depth~, target~)) =>
       run_audit(module_root, package_path, entries, depth, target)
     Err(message) => raise Usage("\{message}\n\{usage}")

@@ -19,7 +19,7 @@ pub fn Dataset::attach_evidence(
     Some(i) => {
       let candidate = self.candidates[i]
       for record_value in records {
-        let record = { ..record_value, dataset: self.dataset_id, }
+        let record = { ..record_value, dataset: self.analysis_key, }
         if !candidate.evidence_records.iter().any(r => r.id == record.id) {
           candidate.evidence_records.push(record)
         }

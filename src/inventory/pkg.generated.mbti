@@ -23,6 +23,7 @@ pub fn normalize_source_path(String) -> Result[String, String]
 pub suberror InputIdentityError {
   DuplicateInput(path~ : String, kind~ : String)
   ManifestMismatch(field~ : String, manifest~ : String, repository~ : String)
+  MalformedInput(message~ : String)
 }
 pub impl Show for InputIdentityError
 
@@ -130,15 +131,13 @@ pub struct InputRecord {
   relative_path : String
   kind : InputKind
   state : InputState
-  target_condition : @config.TargetCondition?
-  target_unknown : Bool
+  target : String
 }
 pub fn InputRecord::kind(Self) -> InputKind
 pub fn InputRecord::new(relative_path~ : String, kind~ : InputKind, state~ : InputState, target_condition~ : @config.TargetCondition?, target_unknown~ : Bool) -> Self
 pub fn InputRecord::relative_path(Self) -> String
 pub fn InputRecord::state(Self) -> InputState
-pub fn InputRecord::target_condition(Self) -> @config.TargetCondition?
-pub fn InputRecord::target_unknown(Self) -> Bool
+pub fn InputRecord::target(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) enum InputState {
@@ -310,6 +309,7 @@ pub fn SourceInputManifest::diagnostics(Self) -> Array[String]
 pub fn SourceInputManifest::digest(Self) -> String
 pub fn SourceInputManifest::discovery_complete(Self) -> Bool
 pub fn SourceInputManifest::encode(Self) -> String
+pub fn SourceInputManifest::from_json(@json.Json) -> Self raise InputIdentityError
 pub fn SourceInputManifest::id(Self) -> String
 pub fn SourceInputManifest::inputs(Self) -> Array[InputRecord]
 pub fn SourceInputManifest::module_name(Self) -> String
@@ -317,6 +317,7 @@ pub fn SourceInputManifest::new(origin~ : String, module_name~ : String, source_
 pub fn SourceInputManifest::origin(Self) -> String
 pub fn SourceInputManifest::source_dir(Self) -> String
 pub fn SourceInputManifest::target(Self) -> String
+pub fn SourceInputManifest::to_json(Self) -> @json.Json
 
 // Type aliases
 

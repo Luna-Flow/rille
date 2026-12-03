@@ -75,12 +75,10 @@ fn read_dir_map(
 }
 
 ///|
-/// Reads a stored dataset. A missing optional record file is an empty
-/// record set only where the writer may legitimately omit it.
-fn read_dataset(
-  db : String,
-  full~ : Bool,
-) -> @dataset.DatasetView raise CliError {
+/// Reads a stored dataset's metadata: the manifest and the records every
+/// query needs. Payload artifacts stay unread, so this never claims full
+/// validation.
+fn read_metadata(db : String) -> @dataset.DatasetView raise CliError {
   let manifest_text = read_optional(db + "/manifest.json")
   let manifest = @dataset.parse_json(manifest_text) catch {
     e => raise Invalid("\{db}/manifest.json: \{e}")
@@ -88,36 +86,16 @@ fn read_dataset(
   let candidates = @dataset.parse_jsonl(read_optional(db + "/candidates.jsonl")) catch {
     e => raise Invalid("\{db}/candidates.jsonl: \{e}")
   }
-  let entries = if full {
-    @dataset.parse_jsonl(read_optional(db + "/entries.jsonl")) catch {
-      e => raise Invalid("\{db}/entries.jsonl: \{e}")
-    }
-  } else {
-    []
+  let entries = @dataset.parse_jsonl(read_optional(db + "/entries.jsonl")) catch {
+    e => raise Invalid("\{db}/entries.jsonl: \{e}")
   }
-  let diagnostics = if full {
-    @dataset.parse_jsonl(read_optional(db + "/diagnostics.jsonl")) catch {
-      e => raise Invalid("\{db}/diagnostics.jsonl: \{e}")
-    }
-  } else {
-    []
+  let diagnostics = @dataset.parse_jsonl(
+    read_optional(db + "/diagnostics.jsonl"),
+  ) catch {
+    e => raise Invalid("\{db}/diagnostics.jsonl: \{e}")
   }
-  let statistics = if full {
-    @dataset.parse_json(read_optional(db + "/statistics.json")) catch {
-      e => raise Invalid("\{db}/statistics.json: \{e}")
-    }
-  } else {
-    Json::null()
-  }
-  let evidence = if full {
-    read_dir_map(db + "/evidence", "evidence/")
-  } else {
-    Map([])
-  }
-  let graphs = if full {
-    read_dir_map(db + "/graphs", "graphs/")
-  } else {
-    Map([])
+  let statistics = @dataset.parse_json(read_optional(db + "/statistics.json")) catch {
+    e => raise Invalid("\{db}/statistics.json: \{e}")
   }
   let view = @dataset.DatasetView::new(
     manifest~,
@@ -125,14 +103,96 @@ fn read_dataset(
     candidates~,
     diagnostics~,
     statistics~,
-    evidence~,
-    graphs~,
+    evidence=Map([]),
+    graphs=Map([]),
   )
-  let errors = view.validate(full~)
+  let errors = @dataset.validate_metadata(view)
   if errors.length() > 0 {
     raise Invalid("invalid dataset " + db + ": " + errors.join("; "))
   }
   view
+}
+
+///|
+/// Every stored file of a dataset, by normalized relative path. Only the
+/// full validator and an explicit artifact read use this.
+fn read_all_files(db : String) -> Map[String, String] raise CliError {
+  let files : Map[String, String] = Map([])
+  for
+    name in [
+      "manifest.json", "inventory.jsonl", "entries.jsonl", "candidates.jsonl", "diagnostics.jsonl",
+      "statistics.json",
+    ] {
+    let path = db + "/" + name
+    if @fs.path_exists(path) {
+      files[name] = @fs.read_file_to_string(path) catch {
+        _ => raise Unreadable("cannot read " + path)
+      }
+    }
+  }
+  for pair in [("evidence", "evidence/"), ("graphs", "graphs/")] {
+    let (dir, prefix) = pair
+    for name, text in read_dir_map(db + "/" + dir, prefix) {
+      files[name] = text
+    }
+  }
+  files
+}
+
+///|
+/// Reads a dataset and validates every artifact and cross-reference.
+fn read_validated(
+  db : String,
+) -> (@dataset.DatasetView, Array[String]) raise CliError {
+  let files = read_all_files(db)
+  let manifest = @dataset.parse_json(files.get("manifest.json").unwrap_or("")) catch {
+    e => raise Invalid("\{db}/manifest.json: \{e}")
+  }
+  let records = (name : String) => {
+    @dataset.parse_jsonl(files.get(name).unwrap_or("")) catch {
+      e => raise Invalid("\{db}/" + name + ": \{e}")
+    }
+  }
+  let statistics = @dataset.parse_json(
+    files.get("statistics.json").unwrap_or(""),
+  ) catch {
+    e => raise Invalid("\{db}/statistics.json: \{e}")
+  }
+  let evidence : Map[String, String] = Map([])
+  let graphs : Map[String, String] = Map([])
+  for path, text in files {
+    if path.has_prefix("evidence/") {
+      evidence[path] = text
+    } else if path.has_prefix("graphs/") {
+      graphs[path] = text
+    }
+  }
+  let view = @dataset.DatasetView::new(
+    manifest~,
+    entries=records("entries.jsonl"),
+    candidates=records("candidates.jsonl"),
+    diagnostics=records("diagnostics.jsonl"),
+    statistics~,
+    evidence~,
+    graphs~,
+  )
+  (view, @dataset.validate_full(view, files))
+}
+
+///|
+/// `rille validate --db <dir>`: full validation, nonzero on any error.
+fn run_validate(db : String) -> String raise CliError {
+  let (_, errors) = read_validated(db)
+  let report : Map[String, Json] = Map([])
+  report["schema"] = Json::string("rille.validate/1")
+  report["db"] = Json::string(db)
+  report["scope"] = Json::string("full")
+  report["ok"] = Json::boolean(errors.length() == 0)
+  report["errors"] = Json::array(errors.map(Json::string))
+  if errors.length() > 0 {
+    raise Invalid("dataset " + db + " failed validation: " + errors.join("; "))
+  }
+  Json::object(report).stringify() + "\n"
 }
 
 ///|
@@ -145,7 +205,7 @@ fn run_findings(
   cursor : String?,
   max_output_bytes : Int32?,
 ) -> String raise CliError {
-  let view = read_dataset(db, full=false)
+  let view = read_metadata(db)
   let filter = @dataset.FindingFilter::new(rule~, package_path~, file~)
   let document = view.findings(filter~, limit~, cursor~, max_output_bytes~) catch {
     @dataset.DatasetError::StaleCursor(message~) => raise Usage(message)
@@ -163,7 +223,10 @@ fn run_inspect(
   max_nodes : Int32,
   max_output_bytes : Int32?,
 ) -> String raise CliError {
-  let view = read_dataset(db, full=true)
+  let (view, errors) = read_validated(db)
+  if errors.length() > 0 {
+    raise Invalid("invalid dataset " + db + ": " + errors.join("; "))
+  }
   let document = view.inspect(
     id~,
     view=view_name,
@@ -182,6 +245,6 @@ fn dataset_summary(out : String, dataset : @dataset.Dataset) -> String {
   let m : Map[String, Json] = Map([])
   m["schema"] = Json::string("rille.scan/1")
   m["out"] = Json::string(out)
-  m["manifest"] = dataset.manifest_json()
+  m["manifest"] = dataset.manifest_json(dataset.artifact_refs())
   Json::object(m).stringify(indent=2) + "\n"
 }

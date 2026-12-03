@@ -75,6 +75,8 @@ priv enum Command {
     depth~ : Int32,
     target~ : String,
   )
+  /// `rille validate --db <dir>`
+  Validate(db~ : String)
   /// `rille help`
   Help
   /// `rille version`, `rille --version`
@@ -96,6 +98,7 @@ let usage : String =
   #|             [--findings selected|reachable] [--out <dir>]
   #|  rille findings --db <dir> [--rule R] [--package P] [--file F]
   #|                  [--limit N] [--cursor C] [--max-output-bytes B]
+  #|  rille validate --db <dir>
   #|  rille inspect --db <dir> --id <id> [--view summary|evidence|graph]
   #|                [--max-nodes N] [--max-output-bytes B]
   #|  rille parse <dir>...
@@ -142,6 +145,11 @@ let usage : String =
   #|        are errors with their candidates. `--profile structural` keeps
   #|        the v0.0.3 analysis; `--findings selected` restricts reported
   #|        findings without restricting resolution.
+  #|validate
+  #|        check every stored artifact of the dataset <dir> against the
+  #|        manifest, recompute its identities and statistics, and exit
+  #|        nonzero on any inconsistency. `findings` checks only metadata;
+  #|        `inspect` checks the artifacts it reads.
   #|findings
   #|        query a stored dataset with bounded, deterministic results; the
   #|        cursor is tied to the dataset snapshot. Filters: --rule, --package,
@@ -444,6 +452,26 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
           Ok(Inspect(db~, id~, view~, max_nodes~, max_output_bytes~))
         (None, _) => Err("inspect: --db is required")
         (_, None) => Err("inspect: --id is required")
+      }
+    }
+    ["validate", .. rest] => {
+      let mut db : String? = None
+      let mut i = 0
+      while i < rest.length() {
+        let flag = rest[i]
+        if i + 1 >= rest.length() {
+          return Err("validate: \{flag} needs a value")
+        }
+        let value = rest[i + 1]
+        match flag {
+          "--db" => db = Some(value)
+          _ => return Err("validate: unknown option \{flag}")
+        }
+        i += 2
+      }
+      match db {
+        Some(db) => Ok(Validate(db~))
+        None => Err("validate: --db is required")
       }
     }
     ["audit", .. rest] => {

@@ -3,14 +3,6 @@
 // at the end, never accumulated separately.
 
 ///|
-fn append_field(buffer : StringBuilder, value : String) -> Unit {
-  buffer.write_string(value.length().to_string())
-  buffer.write_char(':')
-  buffer.write_string(value)
-  buffer.write_char('\n')
-}
-
-///|
 fn relative_package(module_name : String, full_path : String) -> String {
   if full_path == module_name {
     ""
@@ -59,25 +51,42 @@ fn graph_artifact_id(
 }
 
 ///|
+/// The canonical candidate identity: the source snapshot, the rule, the
+/// proposition summary and every site's structured identity (function, edge
+/// path and the exact owning declaration, including its kind). `reference()`
+/// never appears here: display text is not identity, and two distinct
+/// FindingKeys therefore never share a digest.
 fn candidate_digest(
+  snapshot_id : String,
   rule : RuleConfig,
   sites : Array[SiteRef],
   summary : String,
 ) -> String {
-  let buffer = StringBuilder()
-  append_field(buffer, rule.id)
-  append_field(buffer, rule.version)
-  append_field(buffer, summary)
-  for site in sites {
-    append_field(buffer, site.function_package)
-    append_field(buffer, site.function_name)
-    append_field(buffer, site.path)
-    match site.declaration {
-      Some(declaration) => append_field(buffer, declaration.reference())
-      None => append_field(buffer, "<unknown-declaration>")
+  let site_encodings = sites.map(site => {
+    let declaration_encoding = match site.declaration {
+      Some(declaration) =>
+        identity_list("site-declaration/v1", [
+          identity_atom("some"),
+          encode_declaration(declaration),
+        ])
+      None => identity_list("site-declaration/v1", [identity_atom("none")])
     }
-  }
-  @inventory.digest_text(buffer.to_string())
+    identity_list("site/v1", [
+      identity_atom(site.function_package),
+      identity_atom(site.function_name),
+      identity_atom(site.path),
+      declaration_encoding,
+    ])
+  })
+  @inventory.digest_text(
+    identity_list("candidate/v2", [
+      identity_atom(snapshot_id),
+      identity_atom(rule.id),
+      identity_atom(rule.version),
+      identity_atom(summary),
+      identity_list("sites", site_encodings),
+    ]),
+  )
 }
 
 ///|
@@ -102,7 +111,7 @@ fn candidate_of_finding(
     id=finding.rule_id(),
     version=finding.rule_version(),
   )
-  let digest = candidate_digest(rule, sites, finding.summary())
+  let digest = candidate_digest(snapshot.id(), rule, sites, finding.summary())
   let id = CandidateId::new(snapshot=snapshot.id(), digest~)
   let occurrences : Array[OccurrenceRef] = []
   for occurrence in finding.occurrences() {
@@ -296,10 +305,9 @@ pub fn Dataset::build(scan : @scan.ScanResult) -> Dataset {
       .map(declaration => declaration.id())
       .collect(),
   )
-  let dataset_id = "dataset-" +
-    @inventory.digest_text(snapshot.id() + "|" + configuration.id())
   let source_id = snapshot.id()
   let config_id = configuration.id()
+  let key = analysis_key(source_id, config_id)
   let entries : Array[EntryRecord] = []
   for entry in scan.entries() {
     entries.push(entry_record(entry, source_id, config_id))
@@ -331,10 +339,21 @@ pub fn Dataset::build(scan : @scan.ScanResult) -> Dataset {
   }
   let diagnostics = diagnostic_records(scan)
   let statistics = statistics_of(entries, candidates, scan.raw_findings())
+  let mut completion_complete = true
+  for entry in entries {
+    match entry.status {
+      @inventory.CoverageStatus::Failed | @inventory.CoverageStatus::NotRun =>
+        completion_complete = false
+      _ => ()
+    }
+  }
   {
     snapshot,
     configuration,
-    dataset_id,
+    snapshot_inputs: scan.inputs(),
+    analysis_key: key,
+    dataset_id: key,
+    completion_complete,
     producer: scan.producer(),
     profile: scan.profile().text(),
     finding_scope: scan.finding_scope().text(),

@@ -97,14 +97,14 @@ fn InputState::encode(self : InputState) -> String {
 
 ///|
 /// One input, as it was read: its module-relative path, its kind, the state of
-/// the read and the target selection that applied to it.
+/// the read and the canonical encoding of the target selection that applied.
 #derive(Eq, Debug)
 pub struct InputRecord {
   relative_path : String
   kind : InputKind
   state : InputState
-  target_condition : @config.TargetCondition?
-  target_unknown : Bool
+  /// The canonical target-state encoding; a condition, `none` or `unknown`.
+  target : String
 }
 
 ///|
@@ -115,7 +115,12 @@ pub fn InputRecord::new(
   target_condition~ : @config.TargetCondition?,
   target_unknown~ : Bool,
 ) -> InputRecord {
-  { relative_path, kind, state, target_condition, target_unknown, }
+  {
+    relative_path,
+    kind,
+    state,
+    target: encode_target_state(target_condition, target_unknown),
+  }
 }
 
 ///|
@@ -134,15 +139,9 @@ pub fn InputRecord::state(self : InputRecord) -> InputState {
 }
 
 ///|
-pub fn InputRecord::target_condition(
-  self : InputRecord,
-) -> @config.TargetCondition? {
-  self.target_condition
-}
-
-///|
-pub fn InputRecord::target_unknown(self : InputRecord) -> Bool {
-  self.target_unknown
+/// The canonical target-state encoding of this record.
+pub fn InputRecord::target(self : InputRecord) -> String {
+  self.target
 }
 
 ///|
@@ -151,7 +150,7 @@ fn InputRecord::encode(self : InputRecord) -> String {
     identity_atom(self.relative_path),
     identity_atom(self.kind.text()),
     self.state.encode(),
-    encode_target_state(self.target_condition, self.target_unknown),
+    self.target,
   ])
 }
 
@@ -182,6 +181,8 @@ pub suberror InputIdentityError {
   DuplicateInput(path~ : String, kind~ : String)
   /// The manifest does not describe the repository it is attached to.
   ManifestMismatch(field~ : String, manifest~ : String, repository~ : String)
+  /// A stored manifest is not valid.
+  MalformedInput(message~ : String)
 }
 
 ///|
@@ -195,6 +196,8 @@ pub impl Show for InputIdentityError with fn output(self, logger) {
       logger.write_string(
         "the source input manifest has \{field} `\{manifest}`, the repository `\{repository}`",
       )
+    MalformedInput(message~) =>
+      logger.write_string("malformed source input manifest: " + message)
   }
 }
 
@@ -363,4 +366,167 @@ pub fn SourceInputManifest::digest(self : SourceInputManifest) -> String {
 /// The source snapshot identity: `snapshot-<sha256 of the canonical inputs>`.
 pub fn SourceInputManifest::id(self : SourceInputManifest) -> String {
   "snapshot-" + self.digest()
+}
+
+///|
+/// The JSON transport form of one input record. The target selection is stored
+/// as its canonical encoding, so a stored manifest can be re-encoded exactly
+/// without re-reading any file or rebuilding a condition tree.
+fn input_record_json(record : InputRecord) -> Json {
+  let m : Map[String, Json] = Map([])
+  m["path"] = Json::string(record.relative_path)
+  m["kind"] = Json::string(record.kind.text())
+  let state : Map[String, Json] = Map([])
+  state["state"] = Json::string(record.state.text())
+  match record.state.digest() {
+    "" => ()
+    digest => state["digest"] = Json::string(digest)
+  }
+  m["read"] = Json::object(state)
+  m["target"] = Json::string(record.target)
+  Json::object(m)
+}
+
+///|
+fn state_of_json(json : Json) -> InputState raise InputIdentityError {
+  let kind = match json {
+    Json::Object(map) =>
+      match map.get("state") {
+        Some(Json::String(value)) => value
+        _ => raise MalformedInput(message="an input record has no read state")
+      }
+    _ => raise MalformedInput(message="an input record is not an object")
+  }
+  let digest = match json {
+    Json::Object(map) =>
+      match map.get("digest") {
+        Some(Json::String(value)) => Some(value)
+        Some(_) =>
+          raise MalformedInput(message="an input digest is not a string")
+        None => None
+      }
+    _ => None
+  }
+  match kind {
+    "read" =>
+      match digest {
+        Some(value) => Read(value)
+        None => raise MalformedInput(message="a read input has no digest")
+      }
+    "invalid" =>
+      match digest {
+        Some(value) => Invalid(value)
+        None => raise MalformedInput(message="an invalid input has no digest")
+      }
+    "missing" =>
+      match digest {
+        Some(_) => raise MalformedInput(message="a missing input has a digest")
+        None => Missing
+      }
+    "unreadable" =>
+      match digest {
+        Some(_) =>
+          raise MalformedInput(message="an unreadable input has a digest")
+        None => Unreadable
+      }
+    other => raise MalformedInput(message="unknown read state `" + other + "`")
+  }
+}
+
+///|
+/// The stored form of a source input manifest.
+pub fn SourceInputManifest::to_json(self : SourceInputManifest) -> Json {
+  let m : Map[String, Json] = Map([])
+  m["format_version"] = Json::string("source-inputs/1")
+  m["origin"] = Json::string(self.origin)
+  m["module"] = Json::string(self.module_name)
+  m["source_dir"] = Json::string(self.source_dir)
+  m["target"] = Json::string(self.target)
+  m["discovery_complete"] = Json::boolean(self.discovery_complete)
+  m["inputs"] = Json::array(self.inputs.map(input_record_json))
+  m["diagnostics"] = Json::array(self.diagnostics.map(Json::string))
+  Json::object(m)
+}
+
+///|
+/// Reads back a stored manifest. Every required field is checked; an invalid
+/// manifest raises instead of becoming an empty one.
+pub fn SourceInputManifest::from_json(
+  json : Json,
+) -> SourceInputManifest raise InputIdentityError {
+  let object = match json {
+    Json::Object(map) => map
+    _ => raise MalformedInput(message="the source inputs are not an object")
+  }
+  let required_string = (key : String) => {
+    match object.get(key) {
+      Some(Json::String(value)) => value
+      Some(_) => raise MalformedInput(message="`" + key + "` is not a string")
+      None => raise MalformedInput(message="missing `" + key + "`")
+    }
+  }
+  let version = required_string("format_version")
+  if version != "source-inputs/1" {
+    raise MalformedInput(message="unsupported format version `" + version + "`")
+  }
+  let complete = match object.get("discovery_complete") {
+    Some(Json::True) => true
+    Some(Json::False) => false
+    Some(_) =>
+      raise MalformedInput(message="`discovery_complete` is not a boolean")
+    None => raise MalformedInput(message="missing `discovery_complete`")
+  }
+  let inputs : Array[InputRecord] = []
+  match object.get("inputs") {
+    Some(Json::Array(values)) =>
+      for value in values {
+        let input = match value {
+          Json::Object(fields) => fields
+          _ => raise MalformedInput(message="an input is not an object")
+        }
+        let path = match input.get("path") {
+          Some(Json::String(value)) => value
+          _ => raise MalformedInput(message="an input has no path")
+        }
+        let kind = match input.get("kind") {
+          Some(Json::String("module_config")) => ModuleConfig
+          Some(Json::String("package_config")) => PackageConfig
+          Some(Json::String("source")) => Source
+          Some(_) => raise MalformedInput(message="unknown input kind")
+          None => raise MalformedInput(message="an input has no kind")
+        }
+        let target = match input.get("target") {
+          Some(Json::String(value)) => value
+          _ => raise MalformedInput(message="an input has no target state")
+        }
+        let state = match input.get("read") {
+          Some(value) => state_of_json(value)
+          None => raise MalformedInput(message="an input has no read state")
+        }
+        inputs.push({ relative_path: path, kind, state, target, })
+      }
+    Some(_) => raise MalformedInput(message="`inputs` is not an array")
+    None => raise MalformedInput(message="missing `inputs`")
+  }
+  let diagnostics : Array[String] = []
+  match object.get("diagnostics") {
+    Some(Json::Array(values)) =>
+      for value in values {
+        match value {
+          Json::String(text) => diagnostics.push(text)
+          _ => raise MalformedInput(message="a diagnostic is not a string")
+        }
+      }
+    Some(_) => raise MalformedInput(message="`diagnostics` is not an array")
+    None => ()
+  }
+  SourceInputManifest::new(
+    origin=required_string("origin"),
+    module_name=required_string("module"),
+    source_dir=required_string("source_dir"),
+    target=required_string("target"),
+    discovery_complete=complete,
+    inputs~,
+    diagnostics~,
+  )
 }
