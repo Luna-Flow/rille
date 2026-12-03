@@ -3,13 +3,16 @@ package "Luna-Flow/rille/obligation"
 
 import {
   "Luna-Flow/rille/dataset",
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }
 
 // Values
 pub fn check_budget(@json.Json, Int32?) -> @json.Json raise ObligationError
 
-pub fn plan(kind~ : RewriteKind, candidate~ : @json.Json, records~ : Array[@dataset.CandidateEvidence], dataset~ : String, semantic_version? : String, site? : String?, alias_text? : String) -> @json.Json raise ObligationError
+pub fn obligation_kinds() -> Array[ObligationKind]
+
+pub fn plan(kind~ : RewriteKind, candidate~ : @json.Json, evidence~ : @dataset.EvidenceSet, site? : String?, alias_text? : String) -> @json.Json raise ObligationError
 
 pub fn rewrite_kinds() -> Array[RewriteKind]
 
@@ -18,22 +21,57 @@ pub(all) suberror ObligationError {
   KindNotApplicable(kind~ : String, rule~ : String, applies~ : Array[String])
   MalformedCandidate(message~ : String)
   BudgetTooSmall(message~ : String)
+  EvidenceMismatch(message~ : String)
+  SiteNotResolved(message~ : String)
 }
 pub impl Show for ObligationError
 
 // Types and methods
 pub struct Obligation {
-  key : String
+  kind : ObligationKind
   proposition : String
   subject : ObligationSubject
   requires : String
   oracle : String
 }
 pub fn Obligation::key(Self) -> String
+pub fn Obligation::kind(Self) -> ObligationKind
 pub fn Obligation::oracle(Self) -> String
 pub fn Obligation::proposition(Self) -> String
 pub fn Obligation::requires(Self) -> String
 pub fn Obligation::subject(Self) -> ObligationSubject
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ObligationKind {
+  PredicateEquivalence
+  PathExecutionPreserved
+  ValueStabilityInterval
+  EvaluationEffectsPreserved
+  EvaluationOrderPreserved
+  TargetPathCoverage
+  EvaluationFrequencyPreserved
+  ControlExitsPreserved
+  BranchPathRelation
+  BindingArgumentEquivalence
+  ObservableEffectsPreserved
+  ResultEquivalence
+  FreeCapturedBindingsPreserved
+  OwnershipAliasingPreserved
+  RaiseEffectPropagationPreserved
+  IterationDomainEquivalence
+  DependencyAliasFreedom
+  ExceptionBehaviorPreserved
+  ObservableOrderPreserved
+  ReferentialTransparency
+  LifetimeOwnershipPreserved
+  MemoryCostContract
+  PathUnsatisfiable
+  ReachableBehaviorPreserved
+  ReachableEffectsPreserved
+  DomainCoverage
+}
+pub fn ObligationKind::key(Self) -> String
+pub fn ObligationKind::parse(String) -> Self?
 
 #derive(Eq)
 pub(all) enum ObligationStatus {

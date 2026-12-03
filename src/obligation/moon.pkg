@@ -1,3 +1,7 @@
 import {
   "Luna-Flow/rille/dataset",
 }
+
+import {
+  "moonbitlang/core/encoding/utf8",
+} for "wbtest"

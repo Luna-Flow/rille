@@ -154,11 +154,143 @@ pub fn ObligationSubject::name(self : ObligationSubject) -> String {
 }
 
 ///|
+/// Every distinct obligation key of the table. The stable id of a row is
+/// `<rewrite_kind>.<key>`.
+#derive(Eq, Debug)
+pub(all) enum ObligationKind {
+  PredicateEquivalence
+  PathExecutionPreserved
+  ValueStabilityInterval
+  EvaluationEffectsPreserved
+  EvaluationOrderPreserved
+  TargetPathCoverage
+  EvaluationFrequencyPreserved
+  ControlExitsPreserved
+  BranchPathRelation
+  BindingArgumentEquivalence
+  ObservableEffectsPreserved
+  ResultEquivalence
+  FreeCapturedBindingsPreserved
+  OwnershipAliasingPreserved
+  RaiseEffectPropagationPreserved
+  IterationDomainEquivalence
+  DependencyAliasFreedom
+  ExceptionBehaviorPreserved
+  ObservableOrderPreserved
+  ReferentialTransparency
+  LifetimeOwnershipPreserved
+  MemoryCostContract
+  PathUnsatisfiable
+  ReachableBehaviorPreserved
+  ReachableEffectsPreserved
+  DomainCoverage
+}
+
+///|
+pub fn ObligationKind::key(self : ObligationKind) -> String {
+  match self {
+    PredicateEquivalence => "predicate_equivalence"
+    PathExecutionPreserved => "path_execution_preserved"
+    ValueStabilityInterval => "value_stability_interval"
+    EvaluationEffectsPreserved => "evaluation_effects_preserved"
+    EvaluationOrderPreserved => "evaluation_order_preserved"
+    TargetPathCoverage => "target_path_coverage"
+    EvaluationFrequencyPreserved => "evaluation_frequency_preserved"
+    ControlExitsPreserved => "control_exits_preserved"
+    BranchPathRelation => "branch_path_relation"
+    BindingArgumentEquivalence => "binding_argument_equivalence"
+    ObservableEffectsPreserved => "observable_effects_preserved"
+    ResultEquivalence => "result_equivalence"
+    FreeCapturedBindingsPreserved => "free_captured_bindings_preserved"
+    OwnershipAliasingPreserved => "ownership_aliasing_preserved"
+    RaiseEffectPropagationPreserved => "raise_effect_propagation_preserved"
+    IterationDomainEquivalence => "iteration_domain_equivalence"
+    DependencyAliasFreedom => "dependency_alias_freedom"
+    ExceptionBehaviorPreserved => "exception_behavior_preserved"
+    ObservableOrderPreserved => "observable_order_preserved"
+    ReferentialTransparency => "referential_transparency"
+    LifetimeOwnershipPreserved => "lifetime_ownership_preserved"
+    MemoryCostContract => "memory_cost_contract"
+    PathUnsatisfiable => "path_unsatisfiable"
+    ReachableBehaviorPreserved => "reachable_behavior_preserved"
+    ReachableEffectsPreserved => "reachable_effects_preserved"
+    DomainCoverage => "domain_coverage"
+  }
+}
+
+///|
+/// Strict decode of a key; any other text is `None`.
+pub fn ObligationKind::parse(text : String) -> ObligationKind? {
+  match text {
+    "predicate_equivalence" => Some(PredicateEquivalence)
+    "path_execution_preserved" => Some(PathExecutionPreserved)
+    "value_stability_interval" => Some(ValueStabilityInterval)
+    "evaluation_effects_preserved" => Some(EvaluationEffectsPreserved)
+    "evaluation_order_preserved" => Some(EvaluationOrderPreserved)
+    "target_path_coverage" => Some(TargetPathCoverage)
+    "evaluation_frequency_preserved" => Some(EvaluationFrequencyPreserved)
+    "control_exits_preserved" => Some(ControlExitsPreserved)
+    "branch_path_relation" => Some(BranchPathRelation)
+    "binding_argument_equivalence" => Some(BindingArgumentEquivalence)
+    "observable_effects_preserved" => Some(ObservableEffectsPreserved)
+    "result_equivalence" => Some(ResultEquivalence)
+    "free_captured_bindings_preserved" => Some(FreeCapturedBindingsPreserved)
+    "ownership_aliasing_preserved" => Some(OwnershipAliasingPreserved)
+    "raise_effect_propagation_preserved" =>
+      Some(RaiseEffectPropagationPreserved)
+    "iteration_domain_equivalence" => Some(IterationDomainEquivalence)
+    "dependency_alias_freedom" => Some(DependencyAliasFreedom)
+    "exception_behavior_preserved" => Some(ExceptionBehaviorPreserved)
+    "observable_order_preserved" => Some(ObservableOrderPreserved)
+    "referential_transparency" => Some(ReferentialTransparency)
+    "lifetime_ownership_preserved" => Some(LifetimeOwnershipPreserved)
+    "memory_cost_contract" => Some(MemoryCostContract)
+    "path_unsatisfiable" => Some(PathUnsatisfiable)
+    "reachable_behavior_preserved" => Some(ReachableBehaviorPreserved)
+    "reachable_effects_preserved" => Some(ReachableEffectsPreserved)
+    "domain_coverage" => Some(DomainCoverage)
+    _ => None
+  }
+}
+
+///|
+pub fn obligation_kinds() -> Array[ObligationKind] {
+  [
+    PredicateEquivalence,
+    PathExecutionPreserved,
+    ValueStabilityInterval,
+    EvaluationEffectsPreserved,
+    EvaluationOrderPreserved,
+    TargetPathCoverage,
+    EvaluationFrequencyPreserved,
+    ControlExitsPreserved,
+    BranchPathRelation,
+    BindingArgumentEquivalence,
+    ObservableEffectsPreserved,
+    ResultEquivalence,
+    FreeCapturedBindingsPreserved,
+    OwnershipAliasingPreserved,
+    RaiseEffectPropagationPreserved,
+    IterationDomainEquivalence,
+    DependencyAliasFreedom,
+    ExceptionBehaviorPreserved,
+    ObservableOrderPreserved,
+    ReferentialTransparency,
+    LifetimeOwnershipPreserved,
+    MemoryCostContract,
+    PathUnsatisfiable,
+    ReachableBehaviorPreserved,
+    ReachableEffectsPreserved,
+    DomainCoverage,
+  ]
+}
+
+///|
 /// One obligation of a plan. `proposition` names the analyzer proposition that
 /// may discharge it, or is empty when no record of this release can: such an
 /// obligation is `missing` and names the independent oracle a caller needs.
 pub struct Obligation {
-  key : String
+  kind : ObligationKind
   proposition : String
   subject : ObligationSubject
   requires : String
@@ -167,7 +299,12 @@ pub struct Obligation {
 
 ///|
 pub fn Obligation::key(self : Obligation) -> String {
-  self.key
+  self.kind.key()
+}
+
+///|
+pub fn Obligation::kind(self : Obligation) -> ObligationKind {
+  self.kind
 }
 
 ///|
@@ -198,7 +335,11 @@ fn row(
   requires : String,
   oracle : String,
 ) -> Obligation {
-  { key, proposition, subject, requires, oracle, }
+  let kind = match ObligationKind::parse(key) {
+    Some(kind) => kind
+    None => abort("unknown obligation key " + key)
+  }
+  { kind, proposition, subject, requires, oracle, }
 }
 
 ///|
@@ -480,7 +621,7 @@ pub fn RewriteKind::obligations(self : RewriteKind) -> Array[Obligation] {
           "domain_coverage",
           "",
           AllSites,
-          "the unsatifiability argument must cover the whole input domain of the branch, not a sample",
+          "the unsatisfiability argument must cover the whole input domain of the branch, not a sample",
           "argument over the full finite domain, or an explicit statement that it is partial",
         ),
       ]
@@ -545,6 +686,11 @@ pub(all) suberror ObligationError {
   MalformedCandidate(message~ : String)
   /// The response cannot fit the requested byte budget.
   BudgetTooSmall(message~ : String)
+  /// The evidence set belongs to another candidate than the one planned.
+  EvidenceMismatch(message~ : String)
+  /// `--site` names no site of the candidate, more than one, or is given for a
+  /// kind that has no exact-site obligation.
+  SiteNotResolved(message~ : String)
 }
 
 ///|
@@ -562,6 +708,8 @@ pub impl Show for ObligationError with fn output(self, logger) {
         )
       }
     MalformedCandidate(message~) => logger.write_string(message)
+    EvidenceMismatch(message~) => logger.write_string(message)
+    SiteNotResolved(message~) => logger.write_string(message)
     BudgetTooSmall(message~) =>
       logger.write_string("budget too small: \{message}")
   }
@@ -595,73 +743,251 @@ fn require(candidate : Json, key : String) -> String raise ObligationError {
 }
 
 ///|
+/// The semantic model versions whose global predicate records are exact
+/// universals over every candidate site. `semantic-local/2` decided equality on
+/// the sites' paths and `semantic-local/3` could omit unsupported sites, so
+/// their records stay readable but can never discharge an obligation.
+let corrected_semantic_versions : Array[String] = ["semantic-local/4"]
+
+///|
+fn legacy_predicate_note(semantic_version : String) -> String {
+  if semantic_version == "semantic-local/2" {
+    "legacy_path_qualified_semantics: semantic-local/2 decided predicate equivalence on the sites' paths, so its record is not a global equivalence proof"
+  } else if semantic_version == "semantic-local/3" {
+    "legacy_incomplete_site_quantification: semantic-local/3 could omit unsupported sites from the universal; rescan with semantic-local/4"
+  } else {
+    "unrecognized_semantic_model: \{semantic_version} is not a corrected global model; rescan with semantic-local/4"
+  }
+}
+
+///|
+/// What one plan is bound to: the dataset's analysis identity, and the one
+/// exact site a caller named.
+priv struct PlanScope {
+  semantic_version : String
+  source_snapshot : String
+  target : String
+  site : String?
+}
+
+///|
+/// What one record may say about one obligation, after its subject, model and
+/// identity were checked. Nothing else ever reaches a status.
+priv enum Admission {
+  /// The record proves the obligation's proposition over its exact subject.
+  Proof(model~ : String)
+  /// The record refutes it with a witness over its exact subject.
+  Refutation(model~ : String, detail~ : String)
+  /// The record is about this obligation's subject but establishes nothing,
+  /// or cannot be admitted as machine evidence; the reason says which.
+  Undecided(reason~ : String)
+  /// The record is about another subject (another exact site).
+  NotApplicable
+}
+
+///|
+/// The model checks every semantic proof needs: a model is named, it is a
+/// program model of this exact snapshot and target, of the finite Bool kind,
+/// produced by a corrected semantic version, and the record states exactly the
+/// model's assumptions.
+fn model_admissible(
+  record : @dataset.CandidateEvidence,
+  scope : PlanScope,
+) -> Result[String, String] {
+  // The dataset as a whole must come from a corrected model version.
+  if !corrected_semantic_versions.contains(scope.semantic_version) {
+    return Err(legacy_predicate_note(scope.semantic_version))
+  }
+  let id = match record.model_id() {
+    Some(id) => id
+    None =>
+      return Err(
+        "the record states no model, so a syntactic observation cannot discharge a semantic obligation",
+      )
+  }
+  match @dataset.model_program_inputs(id) {
+    Some((snapshot, target, kind, version)) => {
+      if snapshot != scope.source_snapshot || target != scope.target {
+        return Err(
+          "foreign_model: the record's model belongs to another snapshot or target",
+        )
+      }
+      if kind != "immutable_bool_parameters" ||
+        record.model_kind() != Some(kind) {
+        return Err("the record's model is not the finite Boolean program model")
+      }
+      if !corrected_semantic_versions.contains(version) {
+        return Err(legacy_predicate_note(version))
+      }
+    }
+    None =>
+      return Err(
+        "the record's model is not a program model of this analysis, so it cannot discharge an obligation",
+      )
+  }
+  let stated = record.assumptions()
+  let model_assumptions = record.model_assumptions()
+  if model_assumptions.length() == 0 || stated != model_assumptions {
+    return Err(
+      "incompatible_assumptions: the record's assumptions are not exactly its model's",
+    )
+  }
+  Ok(id)
+}
+
+///|
+/// Admits one record for one obligation. The subject decides applicability;
+/// the judgment, model and witness decide what it may say.
+fn admit(
+  obligation : Obligation,
+  record : @dataset.CandidateEvidence,
+  scope : PlanScope,
+) -> Admission {
+  let subject = match record.subject() {
+    Some(subject) => subject
+    None =>
+      return Undecided(
+        reason="the record has no typed subject (an older dataset); it is an observation, not a scoped proof",
+      )
+  }
+  match obligation.subject() {
+    AllSites =>
+      // A universal over every site: proven only over the full site set, and
+      // refuted only by a witness pair of the candidate's own sites.
+      match (record.judgment(), subject.scope()) {
+        ("proven", AllSites) =>
+          match model_admissible(record, scope) {
+            Ok(model) => Proof(model~)
+            Err(reason) => Undecided(reason~)
+          }
+        ("refuted", SitePair) => {
+          if record.counterexample().length() == 0 {
+            return Undecided(reason="the refutation carries no witness")
+          }
+          match model_admissible(record, scope) {
+            Ok(model) => Refutation(model~, detail=record.detail())
+            Err(reason) => Undecided(reason~)
+          }
+        }
+        ("unknown", _) => Undecided(reason=record.detail())
+        _ =>
+          Undecided(
+            reason="the record's subject (" +
+              subject.scope().text() +
+              ") does not match a universal over every site",
+          )
+      }
+    ExactSite => {
+      let site = match scope.site {
+        Some(site) => site
+        None =>
+          return Undecided(
+            reason="specific_site_required: this obligation is about one exact site and no --site was given",
+          )
+      }
+      let sites = subject.sites()
+      if subject.scope() != ExactSite ||
+        sites.length() != 1 ||
+        sites[0].text() != site {
+        return NotApplicable
+      }
+      match subject.path() {
+        Some(path) if path.formula() is Some(_) => ()
+        _ => return Undecided(reason="the site's path premise is unavailable")
+      }
+      match record.judgment() {
+        "proven" =>
+          match model_admissible(record, scope) {
+            Ok(model) => Proof(model~)
+            Err(reason) => Undecided(reason~)
+          }
+        "refuted" =>
+          match model_admissible(record, scope) {
+            Ok(model) => Refutation(model~, detail=record.detail())
+            Err(reason) => Undecided(reason~)
+          }
+        _ => Undecided(reason=record.detail())
+      }
+    }
+    // No analyzer record states a pair, interval or proposal obligation.
+    _ => NotApplicable
+  }
+}
+
+///|
 /// Why an obligation ended up at its status. The reason is part of the output:
 /// an obligation is never reported `unknown` without saying what is missing.
 fn discharge(
   obligation : Obligation,
   records : Array[@dataset.CandidateEvidence],
-  site : String?,
-  legacy_predicate : Bool,
+  scope : PlanScope,
 ) -> (ObligationStatus, String) {
   let proposition = obligation.proposition()
   if proposition == "" {
-    return (
-      Missing,
-      "no analyzer record in this release states this obligation; it needs the independent oracle named here",
-    )
+    match obligation.subject() {
+      Interval | ProposalDependent =>
+        return (
+          Unknown,
+          "proposal_scope_missing: this obligation depends on a concrete proposal (target location or interval) that a generic plan does not have; it needs the independent oracle named here",
+        )
+      _ =>
+        return (
+          Missing,
+          "no analyzer record in this release states this obligation; it needs the independent oracle named here",
+        )
+    }
   }
   let matching = records_of(proposition, records)
   if matching.length() == 0 {
     return (Missing, "no record states " + proposition)
   }
-  if legacy_predicate && proposition == "predicate_equivalence" {
+  let proofs : Array[String] = []
+  let refutations : Array[(String, String)] = []
+  let undecided : Array[String] = []
+  for record in matching {
+    match admit(obligation, record, scope) {
+      Proof(model~) => if !proofs.contains(model) { proofs.push(model) }
+      Refutation(model~, detail~) => refutations.push((model, detail))
+      Undecided(reason~) => undecided.push(reason)
+      NotApplicable => ()
+    }
+  }
+  if refutations.length() > 0 {
+    // A witness refutes this exact necessary proposition; a proof elsewhere
+    // does not cancel it, but the conflict is reported.
+    let note = if proofs.length() > 0 {
+      "conflict: a record proves and another refutes this proposition; the witness wins: "
+    } else {
+      ""
+    }
+    return (Refuted, note + refutations[0].1)
+  }
+  if proofs.length() > 1 {
     return (
       Unknown,
-      "legacy_path_qualified_semantics: semantic-local/2 decided predicate equivalence on the sites' paths, so its record is not a global equivalence proof",
+      "conflict: proofs under different models never combine into one proof",
     )
   }
-  if obligation.subject() is ExactSite {
-    match site {
-      None =>
-        return (
-          Unknown,
-          "specific_site_required: this obligation is about one exact site and no --site was given",
-        )
-      Some(_) =>
-        return (
-          Unknown,
-          "the record does not name an exact site, so it cannot discharge an exact-site obligation",
-        )
+  if proofs.length() == 1 {
+    if undecided.length() > 0 {
+      return (
+        Unknown,
+        "conflict: another record about the same subject does not establish the proposition: " +
+        undecided[0],
+      )
     }
+    return (
+      Proven,
+      "a record proves the proposition over its exact subject under one program model",
+    )
   }
-  let mut refutation = ""
-  let mut proven = false
-  let mut reason = ""
-  for record in matching {
-    match record.judgment() {
-      "refuted" => if refutation == "" { refutation = record.detail() }
-      "proven" =>
-        match record.model_id() {
-          Some(_) => proven = true
-          None =>
-            if reason == "" {
-              reason = "the record states no model, so a syntactic observation cannot discharge a semantic obligation"
-            }
-        }
-      _ =>
-        if reason == "" {
-          reason = "the record states the proposition without establishing it"
-        }
-    }
+  if undecided.length() > 0 {
+    return (Unknown, undecided[0])
   }
-  if refutation != "" {
-    (Refuted, refutation)
-  } else if proven {
-    (Proven, "a record states the proposition under an exact model")
-  } else if reason != "" {
-    (Unknown, reason)
-  } else {
-    (Unknown, "no record establishes the proposition")
+  match obligation.subject() {
+    ExactSite =>
+      (Missing, "no record states " + proposition + " for this exact site")
+    _ => (Unknown, "no record establishes the proposition")
   }
 }
 
@@ -711,6 +1037,7 @@ fn index_in(values : Array[String], value : String) -> Int32? {
 /// record of a candidate, so it is written once instead of once per row.
 fn model_index(
   models : Array[String],
+  model_details : Array[Json],
   record : @dataset.CandidateEvidence,
 ) -> Int32? {
   match record.model_id() {
@@ -720,6 +1047,16 @@ fn model_index(
         Some(index) => Some(index)
         None => {
           models.push(id)
+          let m : Map[String, Json] = Map([])
+          m["id"] = Json::string(id)
+          m["kind"] = match record.model_kind() {
+            Some(kind) => Json::string(kind)
+            None => Json::null()
+          }
+          m["assumptions"] = Json::array(
+            record.model_assumptions().map(Json::string),
+          )
+          model_details.push(Json::object(m))
           Some(models.length() - 1)
         }
       }
@@ -730,6 +1067,7 @@ fn model_index(
 fn evidence_json(
   record : @dataset.CandidateEvidence,
   models : Array[String],
+  model_details : Array[Json],
 ) -> Json {
   let m : Map[String, Json] = Map([])
   m["id"] = Json::string(record.id())
@@ -737,8 +1075,20 @@ fn evidence_json(
   m["necessary"] = Json::boolean(record.necessary())
   m["verification_method"] = Json::string(record.verification_method())
   m["detail"] = Json::string(record.detail())
-  m["model"] = match model_index(models, record) {
+  m["model"] = match model_index(models, model_details, record) {
     Some(index) => Json::number(index.to_double())
+    None => Json::null()
+  }
+  // The scope the record speaks about, so a reader sees why it applied.
+  m["subject"] = match record.subject() {
+    Some(subject) => {
+      let sm : Map[String, Json] = Map([])
+      sm["scope"] = Json::string(subject.scope().text())
+      sm["sites"] = Json::array(
+        subject.sites().map(site => Json::string(site.text())),
+      )
+      Json::object(sm)
+    }
     None => Json::null()
   }
   Json::object(m)
@@ -755,16 +1105,48 @@ fn count_of(
 ///|
 /// One `rille.obligations/1` plan for one candidate and one rewrite kind.
 ///
-/// The candidate's rule must be one the kind applies to. Every obligation is
-/// evaluated against records that state the same proposition and nothing else,
-/// so an obligation is `missing` unless the dataset asked the very question the
-/// rewrite depends on.
+/// The evidence is the set the dataset reader validated for this candidate:
+/// a hand-built record can never reach a plan, and a set read for another
+/// candidate is refused. Every obligation is evaluated against records that
+/// state the same proposition about the same exact subject, under a program
+/// model of this analysis, and nothing else.
 pub fn plan(
+  kind~ : RewriteKind,
+  candidate~ : Json,
+  evidence~ : @dataset.EvidenceSet,
+  site~ : String? = None,
+  alias_text~ : String = "",
+) -> Json raise ObligationError {
+  let id = require(candidate, "id")
+  if evidence.candidate() != id {
+    raise EvidenceMismatch(
+      message="the evidence set belongs to candidate \{evidence.candidate()}, not \{id}",
+    )
+  }
+  plan_records(
+    kind~,
+    candidate~,
+    records=evidence.records(),
+    dataset=evidence.dataset(),
+    semantic_version=evidence.semantic_version(),
+    source_snapshot=evidence.source_snapshot(),
+    target=evidence.target(),
+    site~,
+    alias_text~,
+  )
+}
+
+///|
+/// The plan over records already bound to `candidate`. Private: only `plan`,
+/// which takes a validated set, and this package's tests call it.
+fn plan_records(
   kind~ : RewriteKind,
   candidate~ : Json,
   records~ : Array[@dataset.CandidateEvidence],
   dataset~ : String,
   semantic_version~ : String = "",
+  source_snapshot~ : String = "",
+  target~ : String = "",
   site~ : String? = None,
   alias_text~ : String = "",
 ) -> Json raise ObligationError {
@@ -782,18 +1164,43 @@ pub fn plan(
     )
   }
   let planned = kind.obligations()
-  // semantic-local/2 decided predicate equivalence on the paths that reach the
-  // sites. That was never a global proof, so a record produced by that model
-  // can never discharge the global proposition, whatever its judgment says.
-  let legacy_predicate = semantic_version == "semantic-local/2"
+  // A named site must be exactly one of the candidate's sites, and only a kind
+  // with an exact-site obligation takes one.
+  let available = site_refs(candidate)
+  match site {
+    Some(text) => {
+      if !planned.iter().any(o => o.subject() is ExactSite) {
+        raise SiteNotResolved(
+          message="--site applies only to a kind with an exact-site obligation; \{kind.name()} has none",
+        )
+      }
+      let count = available.filter(s => s == text).length()
+      if count == 0 {
+        raise SiteNotResolved(
+          message="--site \{text} is not a site of candidate \{id}; available: " +
+            available.join(", "),
+        )
+      }
+      if count > 1 {
+        raise SiteNotResolved(
+          message="--site \{text} names more than one exact site of candidate \{id}",
+        )
+      }
+    }
+    None => ()
+  }
+  let scope : PlanScope = { semantic_version, source_snapshot, target, site, }
   let models : Array[String] = []
+  let model_details : Array[Json] = []
   let rows : Array[(ObligationStatus, Json)] = []
   for obligation in planned {
-    let (status, note) = discharge(obligation, records, site, legacy_predicate)
+    let (status, note) = discharge(obligation, records, scope)
     let matching = if obligation.proposition() == "" {
       []
     } else {
-      records_of(obligation.proposition(), records)
+      records_of(obligation.proposition(), records).filter(record => {
+        !(admit(obligation, record, scope) is NotApplicable)
+      })
     }
     let m : Map[String, Json] = Map([])
     m["obligation"] = Json::string(kind.name() + "." + obligation.key())
@@ -809,7 +1216,7 @@ pub fn plan(
     m["status"] = Json::string(status.text())
     m["reason"] = Json::string(note)
     m["evidence"] = Json::array(
-      matching.map(record => evidence_json(record, models)),
+      matching.map(record => evidence_json(record, models, model_details)),
     )
     rows.push((status, Json::object(m)))
   }
@@ -817,9 +1224,21 @@ pub fn plan(
   let refuted = count_of(rows, Refuted)
   let unknown = count_of(rows, Unknown)
   let missing = count_of(rows, Missing)
+  // A necessary record the table does not plan, and that is not proven, has
+  // unresolved relevance: it keeps the plan from being complete.
+  let open_unplanned = records
+    .filter(record => {
+      record.necessary() &&
+      !planned.iter().any(o => o.proposition() == record.proposition()) &&
+      record.judgment() != "proven"
+    })
+    .length()
   let status : PlanStatus = if refuted > 0 {
     Blocked
-  } else if unknown > 0 || missing > 0 {
+  } else if unknown > 0 ||
+    missing > 0 ||
+    open_unplanned > 0 ||
+    rows.length() == 0 {
     Incomplete
   } else {
     ObligationsMet
@@ -843,13 +1262,48 @@ pub fn plan(
       }
     }
   }
+  // Observations: records that discharge nothing here but explain it. A
+  // refuted reaching-definition correspondence is a conservative blocker for
+  // a reuse proposal, never a proof that every rewrite fails.
+  let reuse = kind is RemoveRepeatedCondition ||
+    kind is HoistCondition ||
+    kind is CacheValue
+  let observations : Array[Json] = []
+  let mut observation_count = 0
+  for record in records {
+    if record.necessary() ||
+      planned.iter().any(o => o.proposition() == record.proposition()) {
+      continue
+    }
+    observation_count += 1
+    if observations.length() < 16 {
+      let m : Map[String, Json] = Map([])
+      m["id"] = Json::string(record.id())
+      m["proposition"] = Json::string(record.proposition())
+      m["judgment"] = Json::string(record.judgment())
+      let blocker = reuse &&
+        record.proposition() == "same_reaching_definition" &&
+        record.judgment() == "refuted"
+      m["role"] = Json::string(
+        if blocker {
+          "conservative_blocker"
+        } else {
+          "observation"
+        },
+      )
+      if blocker {
+        m["reason"] = Json::string(
+          "a referenced binding has a different reaching definition between the sites: reusing one evaluation is not justified by this analysis; this is not a proof that the values differ",
+        )
+      }
+      observations.push(Json::object(m))
+    }
+  }
   let mut first_open : Obligation? = None
   let mut first_open_reason = ""
   for obligation in planned {
     if first_open is None {
-      let (open_status, open_reason) = discharge(
-        obligation, records, site, legacy_predicate,
-      )
+      let (open_status, open_reason) = discharge(obligation, records, scope)
       if open_status is Missing || open_status is Unknown {
         first_open = Some(obligation)
         first_open_reason = open_reason
@@ -930,7 +1384,11 @@ pub fn plan(
   m["obligations"] = Json::array(rows.map(row => row.1))
   // Model ids are referenced by index from each evidence row: one id is long
   // and usually shared, so writing it once keeps the document bounded.
-  m["models"] = Json::array(models.map(Json::string))
+  m["models"] = Json::array(model_details)
+  let observation_json : Map[String, Json] = Map([])
+  observation_json["count"] = Json::number(observation_count.to_double())
+  observation_json["items"] = Json::array(observations)
+  m["observations"] = Json::object(observation_json)
   m["counts"] = Json::object(obligation_count)
   m["status"] = Json::string(status.text())
   m["necessary_not_planned"] = Json::object(unplanned_json)

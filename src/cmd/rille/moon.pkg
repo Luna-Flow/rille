@@ -19,6 +19,10 @@ import {
   "moonbitlang/x/fs",
 }
 
+import {
+  "Luna-Flow/rille/semantic",
+} for "wbtest"
+
 pkgtype(kind: "executable")
 
 options(

@@ -46,25 +46,21 @@ fn run_obligations(
     @dataset.DatasetError::NotFound(id~) => raise Entry("no candidate \{id}")
     e => raise Invalid("\{e}")
   }
-  let records = view.candidate_evidence(id~, io~) catch {
+  // The validated set is the only evidence a plan accepts: the reader checks
+  // every record against the candidate, the analysis and its typed subject.
+  let evidence = view.evidence_set(id~, io~) catch {
     @dataset.DatasetError::NotFound(id~) => raise Entry("no candidate \{id}")
     e => raise Invalid("\{e}")
   }
-  let dataset = view.dataset_id() catch {
-    e => raise Invalid("dataset \{db}: \{e}")
-  }
-  // The model version is part of the evidence identity: a plan must know
-  // whether the dataset's predicate judgments are global or path-qualified.
-  let semantic_version = view.semantic_model_version()
   let document = @obligation.plan(
     kind~,
     candidate~,
-    records~,
-    dataset~,
-    semantic_version~,
+    evidence~,
     site~,
     alias_text~,
   ) catch {
+    @obligation.ObligationError::SiteNotResolved(_, ..) as e =>
+      raise Usage("obligations: \{e}")
     @obligation.ObligationError::KindNotApplicable(_, ..) as e =>
       raise Usage("\{e}")
     @obligation.ObligationError::MalformedCandidate(_, ..) as e =>

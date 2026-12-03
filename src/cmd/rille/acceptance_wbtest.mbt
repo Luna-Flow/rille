@@ -653,11 +653,16 @@ test "obligations: a plan states what holds and what was never established" {
       "\"obligation\":\"remove_repeated_condition.path_execution_preserved\"",
     ),
   )
-  // stable_condition: the predicate is proven under one model, and the four
-  // rows with no analyzer proposition stay missing, so the plan is incomplete.
+  // stable_condition: the predicate is proven over all sites under one
+  // program model; the two table-only rows are missing and the two rows that
+  // need a concrete proposal are unknown (`proposal_scope_missing`), so the
+  // plan is incomplete.
   assert_true(plan.contains("\"status\":\"incomplete\""))
   assert_true(plan.contains("\"proven\":1"))
-  assert_true(plan.contains("\"missing\":4"))
+  assert_true(plan.contains("\"missing\":2"))
+  assert_true(plan.contains("\"unknown\":2"))
+  assert_true(plan.contains("proposal_scope_missing"))
+  assert_true(plan.contains("\"scope\":\"all_sites\""))
   assert_true(plan.contains("\"required_oracle\""))
   // No aggregate of a plan ever certifies the rewrite.
   assert_true(plan.contains("\"certifies_transformation\":false"))
@@ -668,23 +673,24 @@ test "obligations: a plan states what holds and what was never established" {
 
 ///|
 // oracle: B
-test "obligations: a refuted obligation blocks the rewrite" {
+test "obligations: a changing-state candidate is never certified" {
   let (dir, id) = obligation_fixture("obligations-changed", "changed_state")
   let (status, plan) = acceptance_status([
     "obligations", "--db", dir, "--id", id, "--kind", "merge_repeated_condition",
   ])
   assert_eq(status, 0)
   // changed_state compares `current > threshold`, which is outside the finite
-  // Boolean subset, so no record states the global predicate obligation: the
-  // row is missing and names its oracle, not a proof and not a refutation.
+  // Boolean subset: the global predicate record is undecided, so the row is
+  // unknown and names its oracle, neither a proof nor a refutation.
   assert_true(
     plan.contains(
       "\"obligation\":\"remove_repeated_condition.predicate_equivalence\"",
     ),
   )
   assert_true(plan.contains("outside the finitely supported Boolean subset"))
-  assert_true(plan.contains("\"status\":\"missing\""))
+  assert_true(plan.contains("\"proven\":0"))
   assert_true(plan.contains("\"status\":\"incomplete\""))
+  assert_true(!plan.contains("\"status\":\"obligations_met\""))
   assert_true(plan.contains("exhaustive finite Boolean enumeration"))
   assert_true(plan.contains("\"certifies_transformation\":false"))
 }
@@ -708,7 +714,11 @@ test "obligations: a shape finding can never discharge behaviour equivalence" {
     plan.contains("\"obligation\":\"merge_branches.result_equivalence\""),
   )
   assert_true(plan.contains("\"status\":\"incomplete\""))
-  assert_true(plan.contains("\"missing\":6"))
+  assert_true(plan.contains("\"missing\":5"))
+  assert_true(plan.contains("\"unknown\":1"))
+  // The producer's necessary behaviour_equivalence record is not a row of
+  // this table: it is listed and keeps the plan open.
+  assert_true(plan.contains("\"necessary_not_planned\":{\"count\":1"))
   assert_true(plan.contains("\"certifies_transformation\":false"))
   // A plan for another rule is refused instead of silently planned.
   let (mismatch, message) = acceptance_status([
@@ -902,5 +912,166 @@ test "boolean evidence: equivalence is global, not path-conditioned" {
   assert_true(disagree_3((a, _b, _p) => a, (_a, b, _p) => b))
   assert_false(disagree_3((a, b, _p) => a && b, (a, b, _p) => a && b))
   // The model version is part of the evidence identity.
-  assert_true(repeated.contains("semantic-local/3"))
+  assert_true(repeated.contains(@semantic.model_version))
+}
+
+///|
+// oracle: A
+// R2-1.4: a stored evidence dataset carries typed subjects that the full
+// validator accepts; global predicate records are about all sites, local path
+// records about one exact site each, and no transformation is certified.
+test "boolean evidence: stored subjects are typed, scoped and validated" {
+  let dir = "_build/compact-cli/boolean-subjects"
+  integrity_remove_tree(dir)
+  ignore(
+    run(
+      [
+        "scan", "--module", "testdata/acceptance/boolean", "--entry", "path_pair",
+        "--profile", "evidence", "--out", dir, "--format", "summary",
+      ][:],
+    ),
+  )
+  let (validated, report) = acceptance_status(["validate", "--db", dir])
+  assert_eq(validated, 0)
+  assert_true(report.contains("\"ok\":true"))
+  let evidence = boolean_pair_evidence("boolean-subjects-view", "path_pair")
+  assert_true(evidence.contains("\"schema\":\"rille.evidence_subject/1\""))
+  assert_true(evidence.contains("\"scope\":\"all_sites\""))
+  assert_true(evidence.contains("\"scope\":\"exact_site\""))
+  assert_true(evidence.contains("\"proposition\":\"path_unsatisfiable\""))
+  assert_true(evidence.contains("\"proposition\":\"path_implies_condition\""))
+  assert_true(evidence.contains("\"proposition\":\"path_implies_negation\""))
+  // Both `alpha_flag && beta_flag` sites sit under `flag`; neither path
+  // implies the condition, so the local implication is refuted at each site,
+  // while the global predicate is proven over both sites.
+  assert_true(
+    evidence.contains(
+      "\"proposition\":\"predicate_equivalence\",\"judgment\":{\"judgment\":\"proven\"",
+    ),
+  )
+  assert_true(
+    evidence.contains(
+      "\"proposition\":\"path_implies_condition\",\"judgment\":{\"judgment\":\"refuted\"",
+    ),
+  )
+  assert_true(
+    !evidence.contains(
+      "\"transformation_correctness\":{\"judgment\":\"proven\"",
+    ),
+  )
+}
+
+///|
+// oracle: A
+// R2-2: the public plan takes only the reader's validated set, and refuses a
+// set read for another candidate; `--site` resolves one exact site.
+test "obligations: direct library calls cannot plan with a foreign evidence set" {
+  let (dir, id) = obligation_fixture("obligations-direct", "stable_condition")
+  let view = read_metadata(dir)
+  let io = @dataset.QueryIo::new(loader=payload_loader(dir, view.manifest()))
+  let candidate = view.candidate(id~)
+  let evidence = view.evidence_set(id~, io~)
+  assert_eq(evidence.candidate(), id)
+  // Regression: the reader once looked for a manifest key the writer never
+  // emits, so every set carried an empty model version and no proof could be
+  // admitted.
+  assert_eq(view.semantic_model_version(), @semantic.model_version)
+  assert_eq(evidence.semantic_version(), @semantic.model_version)
+  let plan = @obligation.plan(
+    kind=@obligation.RewriteKind::RemoveRepeatedCondition,
+    candidate~,
+    evidence~,
+  )
+  assert_true(plan.stringify().contains("\"certifies_transformation\":false"))
+  // Another candidate's record with this set is refused, not planned.
+  let other = candidate.stringify().replace_all(old=id, new="cand-other")
+  let foreign = @dataset.parse_json(other)
+  let refused = try {
+    ignore(
+      @obligation.plan(
+        kind=@obligation.RewriteKind::RemoveRepeatedCondition,
+        candidate=foreign,
+        evidence~,
+      ),
+    )
+    false
+  } catch {
+    @obligation.ObligationError::EvidenceMismatch(..) => true
+    _ => false
+  }
+  assert_true(refused)
+}
+
+///|
+// oracle: A
+test "obligations: remove_unreachable_branch needs one exact site" {
+  let (dir, id) = obligation_fixture("obligations-site", "stable_condition")
+  let (status, plan) = acceptance_status([
+    "obligations", "--db", dir, "--id", id, "--kind", "remove_unreachable_branch",
+  ])
+  assert_eq(status, 0)
+  assert_true(plan.contains("specific_site_required"))
+  assert_true(plan.contains("\"requires_site\":true"))
+  // Name the first available site.
+  let marker = "\"available_sites\":[\""
+  let start = match plan.find(marker) {
+    Some(i) => i + marker.length()
+    None => fail("no available sites")
+  }
+  let end = match plan.exact_view(start~, end=plan.length()).find("\"") {
+    Some(i) => start + i
+    None => fail("unterminated site")
+  }
+  let site = plan.exact_view(start~, end~).to_owned()
+  let (named, named_plan) = acceptance_status([
+    "obligations", "--db", dir, "--id", id, "--kind", "remove_unreachable_branch",
+    "--site", site,
+  ])
+  assert_eq(named, 0)
+  assert_true(named_plan.contains("\"scope\":\"exact_site\""))
+  assert_true(!named_plan.contains("specific_site_required"))
+  assert_true(named_plan.contains("\"certifies_transformation\":false"))
+  let (bad, message) = acceptance_status([
+    "obligations",
+    "--db",
+    dir,
+    "--id",
+    id,
+    "--kind",
+    "remove_unreachable_branch",
+    "--site",
+    site + "x",
+  ])
+  assert_eq(bad, 2)
+  assert_true(message.contains("is not a site"))
+  let (wrong_kind, wrong_message) = acceptance_status([
+    "obligations", "--db", dir, "--id", id, "--kind", "remove_repeated_condition",
+    "--site", site,
+  ])
+  assert_eq(wrong_kind, 2)
+  assert_true(wrong_message.contains("--site applies only"))
+}
+
+///|
+// oracle: A
+// The budget is the exact UTF-8 + LF size of the final document: one byte
+// short refuses the whole plan, the exact size prints it.
+test "obligations: the output budget is exact and all-or-nothing" {
+  let (dir, id) = obligation_fixture("obligations-budget", "stable_condition")
+  let args = [
+    "obligations", "--db", dir, "--id", id, "--kind", "remove_repeated_condition",
+  ]
+  let (status, plan) = acceptance_status(args)
+  assert_eq(status, 0)
+  let size = compact_cli_bytes(plan)
+  let (short, refused) = acceptance_status(
+    args + ["--max-output-bytes", (size - 1).to_string()],
+  )
+  assert_eq(short, 2)
+  assert_true(!refused.contains("rille.obligations/1"))
+  let (exact, printed) = acceptance_status(
+    args + ["--max-output-bytes", size.to_string()],
+  )
+  assert_eq(exact, 0)
+  assert_eq(printed, plan)
 }
