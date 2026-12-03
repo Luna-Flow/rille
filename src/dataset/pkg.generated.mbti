@@ -247,6 +247,7 @@ pub fn DatasetView::manifest(Self) -> @json.Json
 pub fn DatasetView::module_name(Self) -> String
 pub fn DatasetView::new(manifest~ : @json.Json, entries~ : Array[@json.Json], candidates~ : Array[@json.Json], diagnostics~ : Array[@json.Json], statistics~ : @json.Json, evidence~ : Map[String, String], graphs~ : Map[String, String]) -> Self
 pub fn DatasetView::profile(Self) -> String
+pub fn DatasetView::semantic_model_version(Self) -> String
 pub fn DatasetView::snapshot_id(Self) -> String raise DatasetError
 pub fn DatasetView::statistics(Self) -> @json.Json
 

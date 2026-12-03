@@ -40,7 +40,16 @@ fn run_obligations(
   let dataset = view.dataset_id() catch {
     e => raise Invalid("dataset \{db}: \{e}")
   }
-  let document = @obligation.plan(kind~, candidate~, records~, dataset~) catch {
+  // The model version is part of the evidence identity: a plan must know
+  // whether the dataset's predicate judgments are global or path-qualified.
+  let semantic_version = view.semantic_model_version()
+  let document = @obligation.plan(
+    kind~,
+    candidate~,
+    records~,
+    dataset~,
+    semantic_version~,
+  ) catch {
     @obligation.ObligationError::KindNotApplicable(_, ..) as e =>
       raise Usage("\{e}")
     @obligation.ObligationError::MalformedCandidate(_, ..) as e =>

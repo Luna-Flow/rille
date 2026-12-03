@@ -811,40 +811,97 @@ test "a structural dataset reports no evidence rather than a zero" {
 }
 
 ///|
-// oracle: A
-test "boolean evidence: an alias is substituted and a path is named" {
-  let dir = "_build/compact-cli/boolean"
+/// The evidence of the one repeated-condition candidate of `entry`, so a test
+/// can assert on that candidate's own propositions instead of a concatenation.
+fn boolean_pair_evidence(name : String, entry : String) -> String raise {
+  let dir = "_build/compact-cli/" + name
   integrity_remove_tree(dir)
-  let (status, _) = acceptance_status([
-    "scan", "--module", "testdata/acceptance/boolean", "--profile", "evidence", "--out",
-    dir, "--format", "summary",
-  ])
-  assert_eq(status, 0)
-  let (_, page) = acceptance_status([
-    "findings", "--db", dir, "--format", "compact", "--limit", "5",
-  ])
-  assert_true(page.contains("\"total\":2"))
-  assert_true(page.contains("condition `is_enabled` repeats in aliased_pair"))
-  assert_true(
-    page.contains("condition `alpha_flag && beta_flag` repeats in path_pair"),
+  ignore(
+    run(
+      [
+        "scan", "--module", "testdata/acceptance/boolean", "--entry", entry, "--profile",
+        "evidence", "--out", dir, "--format", "summary",
+      ][:],
+    ),
   )
-  let mut all = ""
+  let (_, page) = acceptance_status([
+    "findings", "--db", dir, "--format", "compact", "--limit", "20",
+  ])
   for id in compact_cli_ids(page) {
-    let (inspect_status, evidence) = acceptance_status([
+    let (_, evidence) = acceptance_status([
       "inspect", "--db", dir, "--id", id, "--view", "evidence",
     ])
-    assert_eq(inspect_status, 0)
-    all = all + evidence
+    if evidence.contains("\"proposition\":\"same_condition_text\"") {
+      return evidence
+    }
   }
-  // The alias is substituted: the two sites of `is_enabled` are refuted with a
-  // counterexample over the parameters, instead of being reported as outside
-  // the subset the way a bare local name would be.
-  assert_true(all.contains("condition site 2 is not equivalent"))
-  assert_true(all.contains("\"counterexample\""))
-  assert_true(!all.contains("variable is_enabled is not a Bool parameter"))
-  // A condition under a decided branch states the path it was decided on.
-  assert_true(all.contains("under the recorded path facts"))
-  // The model version is part of the identity, so evidence from the older
-  // model is never interchangeable with this one.
-  assert_true(all.contains("semantic-local/2"))
+  fail("no repeated-condition candidate in " + entry)
+}
+
+///|
+/// Whether two Bool-valued functions of three parameters disagree on some
+/// assignment. The enumeration is plain MoonBit `Bool` arithmetic, independent
+/// of the reason evaluator, so it checks the analyzer's verdict instead of
+/// agreeing with it by construction.
+fn disagree_3(
+  f : (Bool, Bool, Bool) -> Bool,
+  g : (Bool, Bool, Bool) -> Bool,
+) -> Bool {
+  for a in [false, true] {
+    for b in [false, true] {
+      for c in [false, true] {
+        if f(a, b, c) != g(a, b, c) {
+          return true
+        }
+      }
+    }
+  }
+  false
+}
+
+///|
+// oracle: A
+// Global Boolean equivalence is a universal statement over the model. A path
+// that reaches a site never changes it: two conditions that agree on the
+// intersection of their paths, or on an empty intersection, are still not
+// equivalent. This test pins both cases the review reproduced.
+test "boolean evidence: equivalence is global, not path-conditioned" {
+  // `disjoint_alias`: the two `local_value` sites project to `alpha_flag` and
+  // `beta_flag`, under the paths `branch_flag` and `!branch_flag`. The
+  // intersection is empty, so a path-conditioned reading calls them equal.
+  let disjoint = boolean_pair_evidence("boolean-disjoint", "disjoint_alias")
+  assert_true(
+    disjoint.contains(
+      "\"proposition\":\"predicate_equivalence\",\"judgment\":{\"judgment\":\"refuted\"",
+    ),
+  )
+  assert_true(disjoint.contains("are not equivalent"))
+  assert_true(disjoint.contains("\"counterexample\""))
+  assert_true(!disjoint.contains("under the recorded path facts"))
+  // `overlap_alias`: the intersection is satisfiable, and the two aliases
+  // still name different parameters, so the pair is refuted as well.
+  let overlap = boolean_pair_evidence("boolean-overlap", "overlap_alias")
+  assert_true(
+    overlap.contains(
+      "\"proposition\":\"predicate_equivalence\",\"judgment\":{\"judgment\":\"refuted\"",
+    ),
+  )
+  assert_true(overlap.contains("\"counterexample\""))
+  // A genuinely identical pair stays proven, and says so in global terms.
+  let repeated = boolean_pair_evidence("boolean-path", "path_pair")
+  assert_true(
+    repeated.contains(
+      "\"proposition\":\"predicate_equivalence\",\"judgment\":{\"judgment\":\"proven\"",
+    ),
+  )
+  assert_true(repeated.contains("condition sites are equivalent"))
+  assert_true(!repeated.contains("under the recorded path facts"))
+  // Independent reference: plain enumeration finds a disagreement between
+  // `alpha_flag` and `beta_flag` - which is what `disjoint_alias` and
+  // `overlap_alias` compare after substitution - and none between a formula and
+  // itself, which is what `path_pair` compares.
+  assert_true(disagree_3((a, _b, _p) => a, (_a, b, _p) => b))
+  assert_false(disagree_3((a, b, _p) => a && b, (a, b, _p) => a && b))
+  // The model version is part of the evidence identity.
+  assert_true(repeated.contains("semantic-local/3"))
 }

@@ -1008,13 +1008,26 @@ fn formula_of(
     None => (None, ["no finite Boolean model"])
     Some(_) => {
       let unsupported : Array[String] = []
+      // One shared remaining budget, decremented by every visited node, so an
+      // oversized formula is refused before a larger one is built.
+      let budget : Array[Int32] = [formula_node_limit]
       fn convert(
         e : @syntax.SemExpr,
         binding_vars : Map[@syntax.BindingId, @reason.VarId],
         substitutions : Map[@syntax.BindingId, @syntax.SemExpr],
         unsupported : Array[String],
         depth : Int32,
+        budget : Array[Int32],
       ) -> @reason.Formula? {
+        // Every visited node costs one unit before it is converted, so the
+        // bound holds even for a wide expression with no aliases.
+        budget[0] = budget[0] - 1
+        if budget[0] < 0 {
+          unsupported.push(
+            "the condition formula exceeds \{formula_node_limit} nodes",
+          )
+          return None
+        }
         match e {
           BoolLit(value~, ..) => Some(@reason.Formula::from_bool(value))
           Var(binding=Some(id), name~, ..) =>
@@ -1035,6 +1048,7 @@ fn formula_of(
                         substitutions,
                         unsupported,
                         depth + 1,
+                        budget,
                       )
                     }
                   None => {
@@ -1049,15 +1063,21 @@ fn formula_of(
           }
           Not(value~, ..) =>
             match
-              convert(value, binding_vars, substitutions, unsupported, depth) {
+              convert(
+                value, binding_vars, substitutions, unsupported, depth, budget,
+              ) {
               Some(inner) => Some(Not(inner))
               None => None
             }
           And(lhs~, rhs~, ..) =>
             match
               (
-                convert(lhs, binding_vars, substitutions, unsupported, depth),
-                convert(rhs, binding_vars, substitutions, unsupported, depth),
+                convert(
+                  lhs, binding_vars, substitutions, unsupported, depth, budget,
+                ),
+                convert(
+                  rhs, binding_vars, substitutions, unsupported, depth, budget,
+                ),
               ) {
               (Some(a), Some(b)) => Some(And(a, b))
               _ => None
@@ -1065,8 +1085,12 @@ fn formula_of(
           Or(lhs~, rhs~, ..) =>
             match
               (
-                convert(lhs, binding_vars, substitutions, unsupported, depth),
-                convert(rhs, binding_vars, substitutions, unsupported, depth),
+                convert(
+                  lhs, binding_vars, substitutions, unsupported, depth, budget,
+                ),
+                convert(
+                  rhs, binding_vars, substitutions, unsupported, depth, budget,
+                ),
               ) {
               (Some(a), Some(b)) => Some(Or(a, b))
               _ => None
@@ -1089,7 +1113,9 @@ fn formula_of(
           }
         }
       }
-      let formula = convert(expr, binding_vars, substitutions, unsupported, 0)
+      let formula = convert(
+        expr, binding_vars, substitutions, unsupported, 0, budget,
+      )
       let atoms = match formula {
         Some(f) => f.atoms().map(v => v.name)
         None => []
@@ -1696,10 +1722,26 @@ fn bool_domain_of(
       _ => ()
     }
   }
+  // A function without parameters can still have a Boolean condition (`if
+  // true`), so the empty domain is a real one-valuation domain and must not
+  // index the parameter list. A diagnostic needs a span; the first parameter
+  // is used when there is one, otherwise the domain is empty and the
+  // diagnostic carries an unknown location.
+  let domain_span = if params.length() > 0 {
+    params[0].span
+  } else {
+    @source.Span::{
+      file: "",
+      start_line: 1,
+      start_col: 1,
+      end_line: 1,
+      end_col: 1,
+    }
+  }
   if out.length() > model_max_variables {
     analyzer.diagnose(
       "domain_too_large",
-      params[0].span,
+      domain_span,
       "\{out.length()} Bool parameters exceed the maximum of \{model_max_variables}",
     )
     return (out, None)
@@ -1726,7 +1768,7 @@ fn bool_domain_of(
     evaluation_budget=model_evaluation_budget,
   ) catch {
     e => {
-      analyzer.diagnose("invalid_domain", params[0].span, "\{e}")
+      analyzer.diagnose("invalid_domain", domain_span, "\{e}")
       return (out, None)
     }
   }

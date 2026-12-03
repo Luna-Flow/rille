@@ -263,3 +263,57 @@ test "a condition records the branch decisions that reach it" {
   assert_eq(then_path[0].condition(), 0)
   assert_true(then_path[0].positive())
 }
+
+///|
+// oracle: A
+test "a function without parameters still has a one-valuation domain" {
+  // `if true` is a Boolean condition in a function with no parameters. The
+  // empty domain is one valuation, not a missing model, and nothing may index
+  // the parameter list to build it.
+  let source =
+    #|fn always() -> Int {
+    #|  if true {
+    #|    return 1
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(source, "always") catch { e => fail("\{e}") }
+  assert_eq(model.bool_domain().length(), 0)
+  assert_true(model.domain_model() is Some(_))
+  let condition = model.conditions()[0]
+  assert_true(condition.formula() is Some(_))
+  assert_eq(condition.atoms().length(), 0)
+}
+
+///|
+// oracle: B
+test "a condition wider than the node budget is refused, a narrower one is not" {
+  // 130 atoms and 129 connectives visit 259 nodes: over the 256-node budget.
+  let mut wide_body = "alpha"
+  let mut terms = 0
+  while terms < 129 {
+    wide_body = wide_body + " && alpha"
+    terms += 1
+  }
+  let wide_source = "fn wide(alpha : Bool) -> Int {\n  if " +
+    wide_body +
+    " {\n    return 1\n  }\n  0\n}\n"
+  let wide = model_of(wide_source, "wide") catch { e => fail("\{e}") }
+  let refused = wide.conditions()[0]
+  assert_true(refused.formula() is None)
+  assert_true(refused.unsupported().join("; ").contains("exceeds"))
+  // 120 atoms and 119 connectives visit 239 nodes: inside the budget.
+  let mut narrow_body = "alpha"
+  let mut narrow_terms = 0
+  while narrow_terms < 119 {
+    narrow_body = narrow_body + " && alpha"
+    narrow_terms += 1
+  }
+  let narrow_source = "fn narrow(alpha : Bool) -> Int {\n  if " +
+    narrow_body +
+    " {\n    return 1\n  }\n  0\n}\n"
+  let narrow = model_of(narrow_source, "narrow") catch { e => fail("\{e}") }
+  let accepted = narrow.conditions()[0]
+  assert_true(accepted.formula() is Some(_))
+  assert_eq(accepted.unsupported().length(), 0)
+}

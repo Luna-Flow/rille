@@ -11,6 +11,8 @@ import {
 }
 
 // Values
+pub let formula_node_limit : Int32
+
 pub let model_evaluation_budget : Int32
 
 pub let model_max_variables : Int32

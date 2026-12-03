@@ -376,6 +376,7 @@ pub fn plan(
   candidate~ : Json,
   records~ : Array[@dataset.CandidateEvidence],
   dataset~ : String,
+  semantic_version~ : String = "",
 ) -> Json raise ObligationError {
   let id = require(candidate, "id")
   let rule = require(candidate, "rule")
@@ -391,16 +392,28 @@ pub fn plan(
     )
   }
   let planned = kind.obligations()
+  // semantic-local/2 decided predicate equivalence on the paths that reach the
+  // sites. That was never a global proof, so a record produced by that model
+  // can never discharge the global proposition, whatever its judgment says.
+  let legacy_predicate = semantic_version == "semantic-local/2"
   let models : Array[String] = []
   let rows : Array[(ObligationStatus, Json)] = []
   for obligation in planned {
     let matching = records_of(obligation.proposition(), records)
-    let status = status_of(obligation.proposition(), records)
+    let mut status = status_of(obligation.proposition(), records)
+    let mut note = ""
+    if legacy_predicate && obligation.proposition() == "predicate_equivalence" {
+      status = Unknown
+      note = "legacy_path_qualified_semantics: semantic-local/2 decided predicate equivalence on the sites' paths, so its record is not a global equivalence proof"
+    }
     let m : Map[String, Json] = Map([])
     m["obligation"] = Json::string(kind.name() + "." + obligation.proposition())
     m["proposition"] = Json::string(obligation.proposition())
     m["requires"] = Json::string(obligation.requires())
     m["status"] = Json::string(status.text())
+    if note != "" {
+      m["note"] = Json::string(note)
+    }
     m["evidence"] = Json::array(
       matching.map(record => evidence_json(record, models)),
     )

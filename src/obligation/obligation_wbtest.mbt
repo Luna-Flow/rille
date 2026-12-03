@@ -289,3 +289,32 @@ test "the byte budget covers the printed document and one newline" {
   let unbudgeted = check_budget(document, None) catch { e => fail("\{e}") }
   assert_eq(unbudgeted.stringify(), printed)
 }
+
+///|
+// oracle: B
+test "a legacy path-qualified predicate record cannot discharge the global obligation" {
+  let records = ob_all_proven(MergeRepeatedCondition)
+  // Under the current model the same records reach `obligations_met`...
+  assert_true(
+    ob_text(MergeRepeatedCondition, records).contains(
+      "\"status\":\"obligations_met\"",
+    ),
+  )
+  // ...but a dataset produced by semantic-local/2 decided predicate
+  // equivalence on the sites' paths, so its record is not a global proof and
+  // the plan cannot complete.
+  let document = plan(
+    kind=MergeRepeatedCondition,
+    candidate=ob_candidate("structural/repeated_condition_text"),
+    records~,
+    dataset="dataset-x",
+    semantic_version="semantic-local/2",
+  ) catch {
+    e => fail("\{e}")
+  }
+  let text = document.stringify()
+  assert_true(text.contains("legacy_path_qualified_semantics"))
+  assert_true(text.contains("\"status\":\"incomplete\""))
+  assert_true(!text.contains("\"status\":\"obligations_met\""))
+  assert_true(text.contains("\"certifies_transformation\":false"))
+}

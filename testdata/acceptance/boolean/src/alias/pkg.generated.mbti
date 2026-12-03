@@ -4,6 +4,14 @@ package "Test/boolean/alias"
 // Values
 pub fn aliased_pair(Bool, Bool, Bool) -> Int32
 
+pub fn disjoint(Bool, Bool, Bool) -> Int32
+
+pub fn disjoint_alias(Bool, Bool, Bool) -> Int32
+
+pub fn overlap(Bool, Bool) -> Int32
+
+pub fn overlap_alias(Bool, Bool) -> Int32
+
 pub fn path_pair(Bool, Bool, Bool) -> Int32
 
 // Errors

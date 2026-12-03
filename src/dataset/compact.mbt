@@ -424,6 +424,18 @@ pub fn DatasetView::profile(self : DatasetView) -> String {
 }
 
 ///|
+/// The semantic model version the dataset was produced with. Evidence from two
+/// different model versions is not interchangeable, so a consumer that reads
+/// semantic judgments has to know which model produced them.
+pub fn DatasetView::semantic_model_version(self : DatasetView) -> String {
+  match
+    field(at(self.manifest, "analysis_configuration"), "semantic_model_version") {
+    Some(Json::String(text)) => text
+    _ => ""
+  }
+}
+
+///|
 /// The module name of the source snapshot.
 pub fn DatasetView::module_name(self : DatasetView) -> String {
   match field(at(self.manifest, "snapshot"), "module") {

@@ -213,76 +213,44 @@ fn model_ref(model : @semantic.SemanticModel) -> @dataset.ModelRef? {
 }
 
 ///|
-/// The formula a condition may assume when it is evaluated: the conjunction of
-/// the branch decisions that reach it, positive or negative.
-///
-/// It falls back to `True` when the path is empty or when any decision on it has
-/// no formula in the supported subset. `True` is the whole model, so a fallback
-/// keeps the claim at least as strong as an unqualified one, never stronger.
-fn path_premise(context : Context) -> @reason.Formula {
-  match (context.model, context.fact) {
-    (Some(model), Some(fact)) => {
-      let steps = fact.path()
-      if steps.length() == 0 {
-        return @reason.Formula::True
-      }
-      let conditions = model.conditions()
-      let mut premise = @reason.Formula::True
-      for step in steps {
-        let index = step.condition()
-        if index < 0 || index >= conditions.length() {
-          return @reason.Formula::True
-        }
-        let condition = conditions[index]
-        if condition.index() != index {
-          return @reason.Formula::True
-        }
-        match condition.formula() {
-          Some(formula) => {
-            let part = if step.positive() {
-              formula
-            } else {
-              @reason.Formula::Not(formula)
-            }
-            premise = @reason.Formula::And(premise, part)
-          }
-          None => return @reason.Formula::True
-        }
-      }
-      premise
-    }
-    _ => @reason.Formula::True
-  }
+/// The exact source location of a condition site, so a reason can name the two
+/// sites it compared instead of a display label or an ordinal.
+fn site_text(fact : @semantic.ConditionFact) -> String {
+  fact.span.file +
+  ":" +
+  fact.span.start_line.to_string() +
+  ":" +
+  fact.span.start_col.to_string() +
+  "-" +
+  fact.span.end_line.to_string() +
+  ":" +
+  fact.span.end_col.to_string()
 }
 
 ///|
-/// Whether `left` and `right` accept the same assignments that satisfy
-/// `premise`: every satisfying assignment that makes one side true makes the
-/// other true as well. A premise of `True` is plain equivalence, which is what
-/// an empty path gives.
-fn agrees_on(
-  model : @reason.Model,
-  premise : @reason.Formula,
-  left : @reason.Formula,
-  right : @reason.Formula,
-) -> @reason.Decision {
-  let forward = @reason.implies(
-    model,
-    @reason.Formula::And(premise, left),
-    right,
-  )
-  let backward = @reason.implies(
-    model,
-    @reason.Formula::And(premise, @reason.Formula::Not(left)),
-    @reason.Formula::Not(right),
-  )
-  match (forward, backward) {
-    (Proven(..), Proven(proof~, witness~)) => Proven(proof~, witness~)
-    (Refuted(counterexample~), _) => Refuted(counterexample~)
-    (_, Refuted(counterexample~)) => Refuted(counterexample~)
-    (Unknown(reason~), _) => Unknown(reason~)
-    (_, Unknown(reason~)) => Unknown(reason~)
+/// The distinct condition sites of a candidate whose formula projects into the
+/// finite Boolean model, in candidate order.
+///
+/// Two occurrences at the same exact source location are one site, because the
+/// universal proposition is about distinct sites; a site outside the subset is
+/// not counted as a supported site at all, and never as an equivalent one.
+fn supported_sites(contexts : Array[Context]) -> Array[Context] {
+  let out : Array[Context] = []
+  let seen : Map[String, Unit] = Map([])
+  for context in contexts {
+    match context.fact {
+      Some(fact) =>
+        if fact.formula() is Some(_) {
+          let key = site_text(fact)
+          if !seen.contains(key) {
+            seen[key] = ()
+            out.push(context)
+          }
+        }
+      None => ()
+    }
   }
+  out
 }
 
 ///|
@@ -588,82 +556,114 @@ fn repeated_condition_evidence(
       false, "binding and reaching-definition comparison only",
     ),
   )
-  // Predicate equivalence only when both formulas are in the same finite
-  // Boolean model. Opaque atoms are never treated as Boolean variables.
-  let mut predicate : @dataset.Judgment = Proven(
-    verification="all condition pairs are equivalent in the finite Boolean model",
-  )
-  let mut predicate_checked = 0
-  let mut used_path = false
-  for i in 1..<facts.length() {
-    match (facts[0].formula(), facts[i].formula()) {
-      (Some(left), Some(right)) => {
-        let first_model = contexts[0].model.unwrap().domain_model()
-        let other_model = contexts[i].model.unwrap().domain_model()
-        match (first_model, other_model) {
-          (Some(first), Some(second)) => {
-            let compatible = try first.compatible(second) catch {
-              _ => false
-            } noraise {
-              _ => true
-            }
-            if !compatible {
-              predicate = Unknown(
-                reason="the condition models are incompatible",
-              )
-              break
-            }
-            // The two sites are compared on the paths that reach them: a
-            // condition may assume the branch decisions above it, and nothing
-            // else. An empty path leaves the premise at `True`, which is plain
-            // equivalence.
-            let left_premise = path_premise(contexts[0])
-            let right_premise = path_premise(contexts[i])
-            if left_premise != True || right_premise != True {
-              used_path = true
-            }
-            let premise = @reason.Formula::And(left_premise, right_premise)
-            match from_reason(agrees_on(first, premise, left, right)) {
-              Proven(_) => predicate_checked += 1
-              Refuted(counterexample~, reason~) => {
-                predicate = Refuted(
-                  counterexample~,
-                  reason="condition site " +
-                    (i + 1).to_string() +
-                    " is not equivalent: " +
-                    reason,
-                )
-                break
-              }
-              Unknown(reason~) => {
-                predicate = Unknown(reason~)
-                break
-              }
-            }
+  // Predicate equivalence means one thing only: for every assignment of the
+  // model, both condition formulas take the same value. It is never qualified
+  // by the path that reaches a site - two conditions can agree on the
+  // intersection of their paths and still differ everywhere else, and a
+  // conjunction of two incompatible paths is false, which would make any pair
+  // vacuously "equivalent". A local, path-conditioned fact is a different
+  // proposition and is recorded separately.
+  let sites = supported_sites(contexts)
+  // A condition that could not be projected is named in the reason: the old
+  // wording called that "outside the subset", and it is still the most
+  // informative thing to say when a candidate has too few supported sites.
+  let outside = contexts.filter_map(context => {
+    match context.fact {
+      None => Some("the occurrence has no semantic condition")
+      Some(fact) =>
+        if fact.formula() is None {
+          if fact.unsupported().length() > 0 {
+            Some(fact.unsupported().join("; "))
+          } else {
+            Some("its expression is not in the Boolean subset")
           }
-          _ => {
-            predicate = Unknown(reason="no finite Boolean model")
-            break
-          }
+        } else {
+          None
         }
-      }
-      _ => {
-        predicate = Unknown(
-          reason="at least one condition is outside the finitely supported Boolean subset",
-        )
-        break
-      }
     }
-  }
-  if predicate is Proven(_) {
-    let basis = if used_path {
-      " condition sites agree under the recorded path facts of the finite Boolean model"
+  })
+  ignore(outside)
+  let mut predicate : @dataset.Judgment = Unknown(
+    reason=if outside.length() > 0 {
+      "at least one condition is outside the finitely supported Boolean subset"
     } else {
-      " condition sites are equivalent in the finite Boolean model"
+      "fewer than two distinct condition sites project into the finite Boolean model"
+    },
+  )
+  if sites.length() >= 2 {
+    let mut refutation : @dataset.Judgment? = None
+    let blockers : Array[String] = []
+    let mut proven = 0
+    for i in 1..<sites.length() {
+      let first = sites[0]
+      let other = sites[i]
+      match (first.fact, first.model, other.fact, other.model) {
+        (
+          Some(first_fact),
+          Some(first_model),
+          Some(other_fact),
+          Some(other_model),
+        ) =>
+          match
+            (
+              first_fact.formula(),
+              other_fact.formula(),
+              first_model.domain_model(),
+              other_model.domain_model(),
+            ) {
+            (Some(left), Some(right), Some(domain), Some(other_domain)) => {
+              let compatible = try domain.compatible(other_domain) catch {
+                _ => false
+              } noraise {
+                _ => true
+              }
+              if !compatible {
+                blockers.push(
+                  site_text(other_fact) + " has an incompatible model",
+                )
+                continue
+              }
+              match from_reason(@reason.equivalent(domain, left, right)) {
+                Proven(_) => proven += 1
+                Refuted(counterexample~, reason~) =>
+                  if refutation is None {
+                    refutation = Some(
+                      Refuted(
+                        counterexample~,
+                        reason=site_text(first_fact) +
+                          " and " +
+                          site_text(other_fact) +
+                          " are not equivalent: " +
+                          reason,
+                      ),
+                    )
+                  }
+                Unknown(reason~) => blockers.push(reason)
+              }
+            }
+            _ =>
+              blockers.push(
+                site_text(other_fact) + " has no finite Boolean model",
+              )
+          }
+        _ => blockers.push("a condition site has no semantic model")
+      }
     }
-    predicate = Proven(
-      verification="all " + (predicate_checked + 1).to_string() + basis,
-    )
+    // A refutation anywhere wins: the universal proposition is false even if
+    // another pair could not be decided.
+    match refutation {
+      Some(judgment) => predicate = judgment
+      None =>
+        if blockers.length() > 0 {
+          predicate = Unknown(reason=blockers[0])
+        } else if proven >= 1 {
+          predicate = Proven(
+            verification="all " +
+              sites.length().to_string() +
+              " condition sites are equivalent in the finite Boolean model",
+          )
+        }
+    }
   }
   let predicate_details = match predicate {
     Proven(verification~) => verification

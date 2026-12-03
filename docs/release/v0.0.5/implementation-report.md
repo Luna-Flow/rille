@@ -1,10 +1,12 @@
 # Rille v0.0.5 — implementation report
 
-Status at this commit: every gate of the contract is implemented, tested and
+Status at this commit: every gate of the first contract is implemented and
 committed, and the evidence-guided discovery flow is validated end to end on
-the checked-in workloads. No release is ready: `moon.mod` still says `0.0.4`,
-nothing was published, tagged or merged, and the version bump is left to the
-release owner.
+the checked-in workloads. Review 2 found a P0 defect in the Boolean evidence
+of S6; R2-1 fixed it and withdrew the path-conditioned reading, and R2-2 to
+R2-6 are not implemented yet. No release is ready: `moon.mod` still says
+`0.0.4`, nothing was published, tagged or merged, and no version is bumped by
+this remediation.
 
 ## Gates
 
@@ -17,7 +19,7 @@ release owner.
 | S3 skill protocol | PASS | commit `9bdff7b`: SKILL.md protocol section, `references/{triage,verification,claims,transformations,coverage}.md`, `examples/ledger-session.md`, v0.0.5 command table marked unpublished |
 | S4 coverage and recovery | PASS | per-entry failure trace and `--declaration-id`; `coverage` in `rille.scan-summary/1`: the fixture accounts 15 selected, 14 complete, 1 partial, `invariant_ok` true, 334/334 tests at that commit |
 | S5 typed obligations | PASS | `src/obligation` with a static table per `RewriteKind`, `rille obligations`, `rille.obligations/1`; `missing` is not `unknown`, nothing certifies a transformation; 349/349 tests on four targets |
-| S6 bounded Boolean | PASS | local Bool alias substitution (bound 4) and path facts; `predicate_equivalence` decided on the sites' paths; `semantic-local/2`; 353/353 tests on wasm-gc at that commit |
+| S6 bounded Boolean | PARTIAL | local Bool alias substitution (bound 4, plus a 256-node formula budget) landed, and path facts are recorded on every condition; the path-conditioned reading of `predicate_equivalence` it introduced was a **defect** and was withdrawn by R2-1, which restored exact global equivalence under `semantic-local/3` |
 | S7 integration | PASS | `evaluation/release-0.0.5/v0.0.5/` (`run_validation.mbtx`, `measurements.json`, `README.md`); fmt and `check --target all` clean, 353/353 tests on wasm-gc, native, js and wasm; version deliberately not bumped, nothing published, tagged or merged |
 
 No gate was claimed PASS without a command that ran. `moonbitlang/core@889712cf`
@@ -56,7 +58,7 @@ records.
   `rille.inventory-summary/1`, `rille.obligations/1`, `rille.ledger-*`.
 - A legacy `v1` findings cursor keeps working; a compact `v2` cursor is never
   interpreted as `v1` and vice versa.
-- `skills/SKILL.md` documents the new commands as working-tree (v0.0.5)
+- `skill/SKILL.md` documents the new commands as working-tree (v0.0.5)
   commands, not as published ones.
 
 ## Limitations and known gaps
@@ -77,10 +79,15 @@ records.
   call, the domain is capped at 12 parameters, and an alias chain longer than
   four is refused. Obligations are planned but never certified, so nothing in
   this milestone makes a rewrite look safe.
-- **A path premise confirms, it does not rescue.** The repeated-condition rule
-  groups by text, so two occurrences that were already textually equal are the
-  only pairs a path can confirm; a path premise never turns a refuted pair into
-  a proven one.
+- **Boolean evidence is global, and path facts are inert.** `predicate_equivalence`
+  is a universal statement over the exact finite model; it is never qualified by
+  a path, because the conjunction of two sites' paths can be false - which makes
+  any pair vacuously equal - and a lexical alias can denote a different formula
+  in each scope. `semantic-local/2` did qualify it and was wrong: that model
+  version is withdrawn and its records cannot discharge a plan. The recorded path
+  facts are used by no proposition yet; the separate `path_unsatisfiable`,
+  `path_implies_condition` and `path_implies_negation` propositions of R2-1.4
+  are not implemented.
 - **A plan covers only what rille computes.** The obligation table of a rewrite
   kind lists the propositions the analyzer can state, not every property the
   rewrite depends on: ownership, evaluation order and effect propagation are

@@ -9,7 +9,7 @@ import {
 // Values
 pub fn check_budget(@json.Json, Int32?) -> @json.Json raise ObligationError
 
-pub fn plan(kind~ : RewriteKind, candidate~ : @json.Json, records~ : Array[@dataset.CandidateEvidence], dataset~ : String) -> @json.Json raise ObligationError
+pub fn plan(kind~ : RewriteKind, candidate~ : @json.Json, records~ : Array[@dataset.CandidateEvidence], dataset~ : String, semantic_version? : String) -> @json.Json raise ObligationError
 
 pub fn rewrite_kinds() -> Array[RewriteKind]
 
