@@ -27,9 +27,10 @@ pub struct ValidatorInputs {
   source_bounds_verified : Bool
   /// ledger-relative artifact path -> its content
   artifacts : Map[String, String]
-  /// analyzer evidence id -> its machine judgment (`proven`, `refuted` or
-  /// `unknown`), from the validated reader
-  evidence_judgment : Map[String, String]
+  /// analyzer evidence id -> its shared interpretation: the raw machine
+  /// judgment, the effective judgment and whether it is admissible, from the
+  /// validated reader and `@dataset.interpret_evidence`
+  evidence_interpretation : Map[String, @dataset.EvidenceInterpretation]
 }
 
 ///|
@@ -42,7 +43,8 @@ pub fn ValidatorInputs::new(
   evidence_candidate~ : Map[String, String],
   source_paths~ : Map[String, Unit],
   artifacts~ : Map[String, String],
-  evidence_judgment~ : Map[String, String] = Map([]),
+  evidence_interpretation~ : Map[String, @dataset.EvidenceInterpretation] = Map([],
+  ),
 ) -> ValidatorInputs {
   {
     dataset_id,
@@ -54,7 +56,7 @@ pub fn ValidatorInputs::new(
     source_text: Map([]),
     source_bounds_verified: false,
     artifacts,
-    evidence_judgment,
+    evidence_interpretation,
   }
 }
 
@@ -271,23 +273,32 @@ pub fn validate_ledger(
               }
           }
         }
-        // An analyzer fact cites the machine judgment exactly: it supports
-        // only what the analyzer proved and contradicts only what it refuted.
-        // An `unknown` record can be cited only as inconclusive, so it never
-        // becomes a proof through a ledger relation.
+        // An analyzer fact cites the admitted judgment exactly: it supports
+        // only what current evidence proved and contradicts only what it
+        // refuted. A historical, rejected or undecided record can be cited
+        // only as inconclusive, so it never becomes decisive through a ledger
+        // relation. Matching a judgment does not prove the claim's prose.
         if evidence.evidence_method is AnalyzerFact {
           for analyzer_id in evidence.analyzer_evidence_ids {
-            match inputs.evidence_judgment.get(analyzer_id) {
-              Some(judgment) => {
-                let agrees = match evidence.relation {
-                  Supports => judgment == "proven"
-                  Contradicts => judgment == "refuted"
-                  Inconclusive => true
+            match inputs.evidence_interpretation.get(analyzer_id) {
+              Some(interpretation) => {
+                let needed = match evidence.relation {
+                  Supports => Some("proven")
+                  Contradicts => Some("refuted")
+                  Inconclusive => None
                 }
-                if !agrees {
-                  problems.push(
-                    "the evidence \{evidence_id} \{evidence.relation.text()} its claim by citing analyzer evidence \{analyzer_id}, whose machine judgment is \{judgment}",
-                  )
+                match needed {
+                  None => ()
+                  Some(_) if !interpretation.admissible() =>
+                    problems.push(
+                      "the evidence \{evidence_id} \{evidence.relation.text()} its claim by citing analyzer evidence \{analyzer_id}, which is not admissible (\{interpretation.admission().text()}: \{interpretation.reason()}); its machine judgment is \{interpretation.raw_judgment()} and its effective judgment \{interpretation.effective_judgment()}",
+                    )
+                  Some(judgment) if interpretation.effective_judgment() !=
+                    judgment =>
+                    problems.push(
+                      "the evidence \{evidence_id} \{evidence.relation.text()} its claim by citing analyzer evidence \{analyzer_id}, whose machine judgment is \{interpretation.effective_judgment()}",
+                    )
+                  Some(_) => ()
                 }
               }
               None => ()

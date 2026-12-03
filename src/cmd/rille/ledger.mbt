@@ -381,12 +381,13 @@ fn analyzer_evidence_map(view : @dataset.DatasetView) -> Map[String, String] {
 /// validated evidence reader: for each cited candidate its whole evidence
 /// artifact is checked (declared ids exactly, no duplicate, owner, analysis
 /// identity, typed subject, judgment shape), and only cited candidates are
-/// read. Returns analyzer id -> candidate and analyzer id -> machine judgment.
+/// read. Returns analyzer id -> candidate and analyzer id -> the record's
+/// shared interpretation (raw and effective judgment, admission).
 fn cited_analyzer_records(
   state : @ledger.LedgerState,
   view : @dataset.DatasetView,
   db : String,
-) -> (Map[String, String], Map[String, String]) raise CliError {
+) -> (Map[String, String], Map[String, @dataset.EvidenceInterpretation]) raise CliError {
   let declared = analyzer_evidence_map(view)
   let wanted : Map[String, Array[String]] = Map([])
   for evidence_id in state.evidence_order {
@@ -409,7 +410,7 @@ fn cited_analyzer_records(
     }
   }
   let owners : Map[String, String] = Map([])
-  let judgments : Map[String, String] = Map([])
+  let judgments : Map[String, @dataset.EvidenceInterpretation] = Map([])
   if wanted.length() == 0 {
     return (owners, judgments)
   }
@@ -424,7 +425,10 @@ fn cited_analyzer_records(
     for record in records {
       if ids.contains(record.id()) {
         owners[record.id()] = candidate
-        judgments[record.id()] = record.judgment()
+        judgments[record.id()] = @dataset.interpret_evidence(
+          record,
+          semantic_version=view.semantic_model_version(),
+        )
       }
     }
     for id in ids {
@@ -580,7 +584,7 @@ fn validator_inputs(
     evidence_candidate=owners,
     source_paths=source_paths_of(view),
     artifacts=cited_artifacts(state, ledger),
-    evidence_judgment=judgments,
+    evidence_interpretation=judgments,
   )
 }
 

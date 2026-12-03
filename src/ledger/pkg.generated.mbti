@@ -2,6 +2,7 @@
 package "Luna-Flow/rille/ledger"
 
 import {
+  "Luna-Flow/rille/dataset",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }
@@ -288,9 +289,9 @@ pub struct ValidatorInputs {
   source_text : Map[String, String]
   source_bounds_verified : Bool
   artifacts : Map[String, String]
-  evidence_judgment : Map[String, String]
+  evidence_interpretation : Map[String, @dataset.EvidenceInterpretation]
 }
-pub fn ValidatorInputs::new(dataset_id~ : String, source_snapshot_id~ : String, analysis_key~ : String, candidate_evidence~ : Map[String, Array[String]], evidence_candidate~ : Map[String, String], source_paths~ : Map[String, Unit], artifacts~ : Map[String, String], evidence_judgment? : Map[String, String]) -> Self
+pub fn ValidatorInputs::new(dataset_id~ : String, source_snapshot_id~ : String, analysis_key~ : String, candidate_evidence~ : Map[String, Array[String]], evidence_candidate~ : Map[String, String], source_paths~ : Map[String, Unit], artifacts~ : Map[String, String], evidence_interpretation? : Map[String, @dataset.EvidenceInterpretation]) -> Self
 pub fn ValidatorInputs::source_bounds_verified(Self) -> Bool
 pub fn ValidatorInputs::with_source_text(Self, Map[String, String], covers_every_cited_file~ : Bool) -> Self
 

@@ -730,24 +730,6 @@ fn require(candidate : Json, key : String) -> String raise ObligationError {
 }
 
 ///|
-/// The semantic model versions whose global predicate records are exact
-/// universals over every candidate site. `semantic-local/2` decided equality on
-/// the sites' paths and `semantic-local/3` could omit unsupported sites, so
-/// their records stay readable but can never discharge an obligation.
-let corrected_semantic_versions : Array[String] = ["semantic-local/4"]
-
-///|
-fn legacy_predicate_note(semantic_version : String) -> String {
-  if semantic_version == "semantic-local/2" {
-    "legacy_path_qualified_semantics: semantic-local/2 decided predicate equivalence on the sites' paths, so its record is not a global equivalence proof"
-  } else if semantic_version == "semantic-local/3" {
-    "legacy_incomplete_site_quantification: semantic-local/3 could omit unsupported sites from the universal; rescan with semantic-local/4"
-  } else {
-    "unrecognized_semantic_model: \{semantic_version} is not a corrected global model; rescan with semantic-local/4"
-  }
-}
-
-///|
 /// What one plan is bound to: the dataset's analysis identity, and the one
 /// exact site a caller named.
 priv struct PlanScope {
@@ -773,86 +755,32 @@ priv enum Admission {
 }
 
 ///|
-/// The model checks every semantic proof needs: a model is named, it is a
-/// program model of this exact snapshot and target, of the finite Bool kind,
-/// produced by a corrected semantic version, and the record states exactly the
-/// model's assumptions.
+/// The shared semantic admission of one record, as a model id to cite or the
+/// reason it cannot be relied on. The interpretation lives in `dataset`; this
+/// adds only that the model must belong to this plan's analysis.
 fn model_admissible(
   record : @dataset.CandidateEvidence,
   scope : PlanScope,
 ) -> Result[String, String] {
-  // The dataset as a whole must come from a corrected model version.
-  if !corrected_semantic_versions.contains(scope.semantic_version) {
-    return Err(legacy_predicate_note(scope.semantic_version))
+  let interpretation = @dataset.interpret_evidence(
+    record,
+    semantic_version=scope.semantic_version,
+  )
+  match interpretation.admission() {
+    CurrentSemantic => ()
+    _ => return Err(interpretation.reason() + ": " + interpretation.detail())
   }
-  let id = match record.model_id() {
-    Some(id) => id
-    None =>
-      return Err(
-        "the record states no model, so a syntactic observation cannot discharge a semantic obligation",
-      )
-  }
-  let (kind, version, declaration) = match record.model_identity() {
-    Some(
-      Program(
-        source_snapshot_id~,
-        target~,
-        kind~,
-        semantic_version~,
-        declaration~,
-        ..
-      ),
-    ) => {
+  match record.model_identity() {
+    Some(Program(source_snapshot_id~, target~, ..)) =>
       if source_snapshot_id != scope.source_snapshot || target != scope.target {
-        return Err(
+        Err(
           "foreign_model: the record's model belongs to another snapshot or target",
         )
+      } else {
+        Ok(record.model_id().unwrap_or(""))
       }
-      (kind, semantic_version, declaration)
-    }
-    Some(Abstract(_)) =>
-      return Err(
-        "abstract_model: an abstract model is not a model of this program, so it cannot discharge an obligation",
-      )
-    None =>
-      return Err(
-        "the record's model identity was not decoded, so it cannot discharge an obligation",
-      )
+    _ => Err("the record's model is not a program model of this analysis")
   }
-  if kind != "immutable_bool_parameters" || record.model_kind() != Some(kind) {
-    return Err("the record's model is not the finite Boolean program model")
-  }
-  if !corrected_semantic_versions.contains(version) {
-    return Err(legacy_predicate_note(version))
-  }
-  // The model must be the model of every site the record speaks about: the
-  // whole site set of a universal, both sites of a witness pair, the one site
-  // of a path fact. A site without a resolved declaration has no model.
-  match record.subject() {
-    Some(subject) =>
-      for site in subject.sites() {
-        match site.declaration() {
-          Some(owner) if owner.model_declaration() == declaration => ()
-          Some(_) =>
-            return Err(
-              "foreign_declaration: the record's model belongs to another declaration than one of its sites",
-            )
-          None =>
-            return Err(
-              "unresolved_declaration: a site of the record has no resolved declaration, so no model owns it",
-            )
-        }
-      }
-    None => return Err("the record has no typed subject")
-  }
-  let stated = record.assumptions()
-  let model_assumptions = record.model_assumptions()
-  if model_assumptions.length() == 0 || stated != model_assumptions {
-    return Err(
-      "incompatible_assumptions: the record's assumptions are not exactly its model's",
-    )
-  }
-  Ok(id)
 }
 
 ///|

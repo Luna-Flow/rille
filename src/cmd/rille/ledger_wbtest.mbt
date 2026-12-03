@@ -53,9 +53,10 @@ fn ledger_first_candidate(db : String) -> String raise {
 ///|
 fn ledger_write(name : String, text : String) -> String raise {
   let path = "_build/ledger-tests/input/" + name
-  let dir = "_build/ledger-tests/input"
-  if !@fs.path_exists(dir) {
-    @fs.create_dir(dir)
+  for dir in ["_build/ledger-tests", "_build/ledger-tests/input"] {
+    if !@fs.path_exists(dir) {
+      @fs.create_dir(dir)
+    }
   }
   @fs.write_string_to_file(path, text)
   path

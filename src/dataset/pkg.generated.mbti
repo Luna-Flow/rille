@@ -16,11 +16,17 @@ pub fn analysis_key(String, String) -> String
 
 pub fn artifact_ref_of_json(@json.Json, Array[String]) -> ArtifactRef
 
+pub let boolean_program_model_kind : String
+
+pub let boolean_semantic_propositions : Array[String]
+
 pub fn check_inspect_response_budget(@json.Json, Int32?, String?) -> @json.Json raise DatasetError
 
 pub fn configuration_of_json(@json.Json, Array[String]) -> AnalysisConfiguration
 
 pub let coverage_entry_statuses : Array[String]
+
+pub let current_semantic_versions : Array[String]
 
 pub fn dataset_revision(String, Array[ArtifactRef]) -> String
 
@@ -29,6 +35,8 @@ pub fn decode_evidence_subject(@json.Json, @json.Json, source_snapshot~ : String
 pub fn entry_identity_encoding(EntryRef) -> String
 
 pub let evidence_subject_schema : String
+
+pub fn interpret_evidence(CandidateEvidence, semantic_version~ : String) -> EvidenceInterpretation
 
 pub fn is_normalized_path(String) -> Bool
 
@@ -315,6 +323,16 @@ pub fn EntryRef::package_path(Self) -> String
 pub fn EntryRef::serialized_id(Self) -> String
 pub fn EntryRef::text(Self) -> String
 
+#derive(Eq, @debug.Debug)
+pub(all) enum EvidenceAdmission {
+  CurrentSemantic
+  Historical
+  Structural
+  Undecided
+  Rejected
+}
+pub fn EvidenceAdmission::text(Self) -> String
+
 #derive(Eq, Hash, @debug.Debug)
 pub struct EvidenceId {
   candidate : String
@@ -322,6 +340,21 @@ pub struct EvidenceId {
 }
 pub fn EvidenceId::new(candidate~ : String, digest~ : String) -> Self
 pub fn EvidenceId::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct EvidenceInterpretation {
+  raw_judgment : String
+  effective_judgment : String
+  admission : EvidenceAdmission
+  reason : String
+  detail : String
+}
+pub fn EvidenceInterpretation::admissible(Self) -> Bool
+pub fn EvidenceInterpretation::admission(Self) -> EvidenceAdmission
+pub fn EvidenceInterpretation::detail(Self) -> String
+pub fn EvidenceInterpretation::effective_judgment(Self) -> String
+pub fn EvidenceInterpretation::raw_judgment(Self) -> String
+pub fn EvidenceInterpretation::reason(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub struct EvidenceRecord {
@@ -356,6 +389,7 @@ pub struct EvidenceSet {
 }
 pub fn EvidenceSet::candidate(Self) -> String
 pub fn EvidenceSet::dataset(Self) -> String
+pub fn EvidenceSet::interpret(Self, CandidateEvidence) -> EvidenceInterpretation
 pub fn EvidenceSet::records(Self) -> Array[CandidateEvidence]
 pub fn EvidenceSet::semantic_version(Self) -> String
 pub fn EvidenceSet::sites(Self) -> Array[String]
