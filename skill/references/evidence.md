@@ -25,7 +25,9 @@ Read one record at a time; never collapse several into a single vague claim.
 | `same_region_kind` | the two regions are the same kind of region |
 | `region_compatibility` | always `unknown`: kind equality does not establish execution frequency or control dependence |
 | `same_runtime_value` | never proven in this release; a different reaching definition is not a concrete runtime-value difference |
-| `predicate_equivalence` | the finite Boolean predicates agree on the path that reaches the sites (exhaustively enumerated) |
+| `predicate_equivalence` | the finite Boolean predicates agree on **every** valuation of the model (global, exhaustively enumerated), over exactly the candidate's sites |
+| `path_unsatisfiable` | the path premise of one exact site has no valuation in the finite model (a local fact about that site) |
+| `path_implies_condition` / `path_implies_negation` | one site's path premise forces its condition true / false; `unknown` when the path is unreachable, never vacuously proven |
 | `same_effect_kinds` | the two regions have the same effect kinds |
 | `behavior_equivalence` | always `unknown`: equal shapes and equal effect kinds do not imply equal behavior |
 
@@ -38,17 +40,27 @@ Read one record at a time; never collapse several into a single vague claim.
 - `unknown` states what was not established. The candidate stays a hypothesis.
 - `predicate_equivalence` is the only proposition that can be `proven` as a
   semantic equivalence, and only when both sides project into the same finite
-  immutable-Boolean domain and enumeration succeeded. An immutable local Bool
-  alias is substituted by its definition, so an aliased condition is decided
-  rather than reported as an unsupported name — and it can be **refuted** with a
-  counterexample when two scopes bind the same alias text to different
-  parameters.
-- `predicate_equivalence` is decided on the paths that reach the two sites: each
-  condition may assume the branch decisions above it, and the verification text
-  says "under the recorded path facts" when a path was used. An empty or
-  unavailable path falls back to the whole model, so a path decision is never
-  weaker than an unqualified one, but it is also not a claim about inputs the
-  site can never see.
+  immutable-Boolean domain and enumeration succeeded. It is **global**: the
+  two conditions agree on every valuation, not only on the inputs that reach
+  the sites, and it never borrows a branch decision from a path. An immutable
+  local Bool alias is substituted by its definition, so an aliased condition is
+  decided rather than reported as an unsupported name — and it can be
+  **refuted** with a counterexample when two scopes bind the same alias text
+  to different parameters.
+- A proof's subject is the candidate's exact site set (`all_sites`); a
+  refutation names the site pair and its counterexample. A record about other
+  sites, or about some of them only, proves nothing about this candidate.
+- The path propositions are **local** to one exact site and its own path
+  premise. They are separate records, never part of `predicate_equivalence`,
+  and two conditions that agree "on their paths" are not thereby equivalent:
+  path categories do not establish equivalence.
+- An unreachable path makes both implications `unknown` (`unreachable_path`),
+  never vacuously `proven`. A satisfying valuation lives in the finite
+  abstraction; it does not assert that the site executes on that valuation.
+- `same_region_kind` says the two regions are the same kind of region; it does
+  not mean they execute the same number of times or under the same control
+  dependence. `same_effect_kinds` compares effect categories; equal categories
+  do not establish equal behavior.
 - An empty or incomplete obligation set is never a proof.
 
 ## Obligations and transformations

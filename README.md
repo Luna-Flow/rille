@@ -425,9 +425,7 @@ and commit conventions.
 MoonBit functions, the candidates and atomic evidence that released rille
 0.0.4 reports for them, and the exhaustive test that decides the rewrite. The
 runnable module, its policies and the raw analyzer output are under
-[`docs/examples/motivating/`](docs/examples/motivating/README.md); a Chinese
-summary of the RACB-003 results is
-[`docs/research/racb-003.zh-CN.md`](docs/research/racb-003.zh-CN.md).
+[`docs/examples/motivating/`](docs/examples/motivating/README.md).
 
 ## License
 

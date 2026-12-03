@@ -12,7 +12,7 @@ this remediation.
 
 | Stage | State | Evidence |
 | --- | --- | --- |
-| D0 Chinese docs | PASS | commit `49f36f0` on `docs/release-0.0.5-zh`: 117 `msgstr` entries in `doc/locale/zh_CN/LC_MESSAGES/manual.po` for `manual/index.md`, `tutorial/workflow.md`, `tutorial/cmd/rille.md` and `design/evidence.md`; only `msgstr` lines changed, the `.pot` and the English pages are untouched |
+| D0 Chinese docs | PASS | commit `9d8eafc` on this branch (cherry-picked from `49f36f0` on `docs/release-0.0.5-zh`): 117 `msgstr` entries in `doc/locale/zh_CN/LC_MESSAGES/manual.po` for `manual/index.md`, `tutorial/workflow.md`, `tutorial/cmd/rille.md` and `design/evidence.md`; only `msgstr` lines changed, the `.pot` and the English pages are untouched |
 | S0 baseline | PASS | commit `5f4aa3a`: `evaluation/release-0.0.5/baseline/` with `run_baseline.mbtx`, `measurements.json`, `README.md`; release worktree `ec895ad`, `moon check --target all` 0, 255/255 tests on four targets, fixture and self measurements, failure modes reproduced |
 | S1 compact queries | PASS | commit `5b6b623`: `scan/inventory --format summary`, `findings --format compact\|--with-evidence\|--group-by`, batch `inspect`, v2 cursors, byte budgets, injected read boundary; 283/283 tests at that commit |
 | S2 ledger | PASS | commit `2be0c9c`: `src/ledger` (model, codec, replay, validate, query), `rille ledger init/annotate/claim/record/decide/query/validate`, `skill/policy.ledger.example.json`; 294/294 tests at that commit |

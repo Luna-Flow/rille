@@ -105,7 +105,8 @@ They reduce mechanical queries; they do not prove anything by themselves.
    evidence count and a `next_action`. That is enough to choose what to read.
 3. **Group before paging.** `findings --group-by rule` shows the size of each
    rule family. Investigate across rules; do not spend the budget on one
-   family because it is first.
+   family because it is first, and never dismiss a whole group from its size
+   or rule name: each candidate is judged on its own sites.
 4. **Fetch evidence only for chosen candidates.** `--with-evidence` adds a
    bounded summary with at most three exact propositions. `inspect --id A --id
    B` reads several candidates in one request.
@@ -115,10 +116,14 @@ They reduce mechanical queries; they do not prove anything by themselves.
    cheaper than reading the source, and read the graph excerpt only when the
    local flow matters.
 6. **Plan the obligations of a named rewrite.** `obligations --db <dir> --id
-   <candidate> --kind <kind>` lists what that rewrite would have to prove and
-   which of those the dataset already established. `missing` means the dataset
-   never asked the question; `blocked` means a record refuted one. No plan
-   certifies a rewrite, and `obligations_met` is still not a proof.
+   <candidate> --kind <kind> [--site <site>]` lists every row of that kind's
+   fixed table and what the dataset established for each: `proven`,
+   `refuted`, `unknown` (asked but not established) or `missing` (never
+   asked). A refuted row makes the plan `blocked`; any unknown or missing row
+   leaves it `incomplete`. A site-scoped row such as `path_unsatisfiable` is
+   answered only for the exact site named with `--site`. No plan certifies a
+   rewrite: `obligations_met` is still not a proof, and the concrete patch
+   needs its own independent verification.
 7. **Record what you did.** `rille ledger` keeps investigation state, claims,
    evidence submissions and decisions next to the dataset, so a restarted
    process resumes instead of re-reading. The ledger never changes the
@@ -163,10 +168,14 @@ claim. Details and the negative examples: `references/verification.md` and
   deferred with a recorded limitation.
 - Report investigated, deferred and unexamined distinct sites and candidates,
   the remaining queue, unvisited files and why, and the failed/partial entry
-  counts. Deferral is not saturation of behavior; a file read is not behavior
-  coverage. See `references/coverage.md`.
+  counts. Saturation is about the candidate queue, not about files read: a
+  deferred candidate is not proven harmless, and a file read is not behavior
+  coverage. `rille coverage` reports the entry accounting and its
+  `complete_claim`. See `references/coverage.md`.
 
 ## Commands
+
+Published in `@0.0.4`:
 
 ```text
 rille inventory --module <root> [--target T]
@@ -183,9 +192,6 @@ rille findings --db <dir> [--rule R] [--package P] [--file F]
 rille inspect --db <dir> --id <candidate> [--view summary|evidence|graph]
               [--max-nodes N] [--max-output-bytes B]
 
-rille obligations --db <dir> --id <candidate> --kind <kind>
-                  [--max-output-bytes B]
-
 rille validate --db <dir>
 
 rille graph --module <root> --package <path> --entry <name>
@@ -196,6 +202,22 @@ rille parse <dir>...
 rille version
 rille help
 ```
+
+Only in the v0.0.5 working tree (unreleased): the summary and compact
+formats, `scan --declaration-id <selector>`, and
+
+```text
+rille obligations --db <dir> --id <candidate> --kind <kind> [--site <site>]
+                  [--max-output-bytes B]
+rille coverage --db <dir> [--status S] [--limit N] [--cursor C]
+               [--max-output-bytes B]
+rille ledger init|annotate|claim|record|decide|query|validate ...
+```
+
+`rille ledger validate --module <root>` additionally checks every cited source
+location against the source text, after verifying each file against the
+dataset's stored digest; without it only paths and coordinate shape are
+checked, and the report says so.
 
 Full option semantics and examples: `references/commands.md`.
 
