@@ -5,31 +5,45 @@
 // `proposal_scope_missing`; and no aggregate certifies a transformation.
 
 ///|
-fn ob_atom(text : String) -> String {
-  @utf8.encode(text).length().to_string() + ":" + text
-}
+/// The one declaration every test site belongs to.
+let ob_declaration : @inventory.DeclarationId = @inventory.DeclarationId::new(
+  package_path="p",
+  file="p/f.mbt",
+  kind=Free,
+  owner="",
+  name="f",
+  start_line=1,
+  start_col=1,
+)
 
 ///|
-/// A model identity in the exact framed `model-identity/v1` encoding.
+/// A program model identity in the canonical `model-identity/v1` encoding.
 fn ob_model_id(
   snapshot~ : String = "snap",
   target~ : String = "native",
   kind~ : String = "immutable_bool_parameters",
   version~ : String = "semantic-local/4",
+  declaration~ : String = ob_declaration.model_declaration(),
+  budget~ : Int32 = 1000000,
 ) -> String {
-  let items = [
-    ob_atom("program"),
-    ob_atom(snapshot),
-    ob_atom(target),
-    ob_atom("decl"),
-    ob_atom(kind),
-    ob_atom(version),
-    ob_atom("12"),
-    ob_atom("1000000"),
-  ]
-  ob_atom("model-identity/v1") +
-  ob_atom(items.length().to_string()) +
-  items.join("")
+  let identity : @reason.ModelIdentity = Program(
+    source_snapshot_id=snapshot,
+    target~,
+    declaration~,
+    kind~,
+    semantic_version=version,
+    max_variables=12,
+    evaluation_budget=budget,
+    assumptions=ob_assumptions,
+    binding_domain=[
+      @reason.BindingDescriptor::new(
+        name="a#0",
+        function_ordinal=0,
+        binder_ordinal=0,
+      ),
+    ],
+  )
+  identity.text()
 }
 
 ///|
@@ -43,7 +57,7 @@ fn ob_site(path : String) -> @dataset.SiteRef {
     function_package="p",
     function_name="f",
     path~,
-    declaration=None,
+    declaration=Some(ob_declaration),
   )
 }
 
@@ -96,6 +110,10 @@ fn ob_record(
     verification_method="test",
     detail="a test record",
     model_id=model,
+    model_identity=match model {
+      Some(text) => @reason.ModelIdentity::parse(text)
+      None => None
+    },
     subject~,
     model_kind=model.map(_ => "immutable_bool_parameters"),
     model_assumptions=if model is Some(_) { ob_assumptions } else { [] },
@@ -423,7 +441,7 @@ test "a witness pair refutes; conflicts are never resolved by a label" {
     "predicate_equivalence",
     "proven",
     true,
-    Some(ob_model_id() + ob_atom("x")),
+    Some(ob_model_id(budget=999)),
   )
   let two = ob_text(RemoveRepeatedCondition, [ob_proof("ev-1"), other])
   assert_eq(
@@ -688,4 +706,116 @@ test "the byte budget covers the printed document and one newline" {
   assert_true(refused)
   let unbudgeted = check_budget(document, None) catch { e => fail("\{e}") }
   assert_eq(unbudgeted.stringify(), printed)
+}
+
+///|
+test "a model proves only about the sites of its own declaration" {
+  let other = @inventory.DeclarationId::new(
+    package_path="p",
+    file="p/f.mbt",
+    kind=Free,
+    owner="",
+    name="g",
+    start_line=9,
+    start_col=1,
+  )
+  // The same snapshot, target, kind and Boolean domain, another function.
+  let foreign = ob_record(
+    "ev-foreign",
+    "predicate_equivalence",
+    "proven",
+    true,
+    Some(ob_model_id(declaration=other.model_declaration())),
+  )
+  let f = ob_text(RemoveRepeatedCondition, [foreign])
+  assert_eq(
+    ob_row_status(f, RemoveRepeatedCondition, "predicate_equivalence"),
+    "unknown",
+  )
+  assert_true(f.contains("foreign_declaration"))
+  // A universal whose second site belongs to the other function.
+  let mixed_sites = [
+    ob_site("if0"),
+    @dataset.SiteRef::new(
+      function_package="p",
+      function_name="g",
+      path="if0",
+      declaration=Some(other),
+    ),
+  ]
+  let mixed = ob_record(
+    "ev-mixed",
+    "predicate_equivalence",
+    "proven",
+    true,
+    Some(ob_model_id()),
+    subject=Some(ob_subject(AllSites, mixed_sites)),
+  )
+  assert_true(
+    ob_text(RemoveRepeatedCondition, [mixed]).contains("foreign_declaration"),
+  )
+  // A witness pair with one member of the other function.
+  let pair = ob_record(
+    "ev-pair",
+    "predicate_equivalence",
+    "refuted",
+    true,
+    Some(ob_model_id()),
+    subject=Some(ob_subject(SitePair, mixed_sites)),
+    counterexample=[("a#0", true)],
+  )
+  let p = ob_text(RemoveRepeatedCondition, [pair])
+  assert_eq(
+    ob_row_status(p, RemoveRepeatedCondition, "predicate_equivalence"),
+    "unknown",
+  )
+  // A site without a resolved declaration has no model at all.
+  let unresolved_sites = [
+    ob_site("if0"),
+    @dataset.SiteRef::new(
+      function_package="p",
+      function_name="f",
+      path="if1",
+      declaration=None,
+    ),
+  ]
+  let unresolved = ob_record(
+    "ev-unresolved",
+    "predicate_equivalence",
+    "proven",
+    true,
+    Some(ob_model_id()),
+    subject=Some(ob_subject(AllSites, unresolved_sites)),
+  )
+  assert_true(
+    ob_text(RemoveRepeatedCondition, [unresolved]).contains(
+      "unresolved_declaration",
+    ),
+  )
+}
+
+///|
+test "an abstract model is a valid identity but never program evidence" {
+  let identity : @reason.ModelIdentity = Abstract(
+    namespace_name="test",
+    kind="immutable_bool_parameters",
+    max_variables=12,
+    evaluation_budget=1000000,
+    assumptions=ob_assumptions,
+    binding_domain=[],
+  )
+  assert_true(@reason.ModelIdentity::parse(identity.text()) is Some(_))
+  let record = ob_record(
+    "ev-abstract",
+    "predicate_equivalence",
+    "proven",
+    true,
+    Some(identity.text()),
+  )
+  let t = ob_text(RemoveRepeatedCondition, [record])
+  assert_eq(
+    ob_row_status(t, RemoveRepeatedCondition, "predicate_equivalence"),
+    "unknown",
+  )
+  assert_true(t.contains("abstract_model"))
 }

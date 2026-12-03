@@ -92,10 +92,14 @@ pub(all) enum ModelIdentity {
 }
 pub fn ModelIdentity::assumptions(Self) -> Array[String]
 pub fn ModelIdentity::binding_domain(Self) -> Array[BindingDescriptor]
+pub fn ModelIdentity::binding_names(Self) -> Array[String]
+pub fn ModelIdentity::declaration(Self) -> String?
 pub fn ModelIdentity::evaluation_budget(Self) -> Int32
 pub fn ModelIdentity::kind(Self) -> String
 pub fn ModelIdentity::max_variables(Self) -> Int32
+pub fn ModelIdentity::parse(String) -> Self?
 pub fn ModelIdentity::program_inputs(Self) -> (String, String, String)?
+pub fn ModelIdentity::semantic_version(Self) -> String?
 pub fn ModelIdentity::text(Self) -> String
 
 #derive(Eq, @debug.Debug)

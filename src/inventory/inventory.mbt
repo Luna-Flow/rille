@@ -81,6 +81,23 @@ pub fn DeclarationId::canonical(self : DeclarationId) -> String {
 }
 
 ///|
+/// The canonical encoding of a declaration inside a program model identity:
+/// a length-framed `declaration/v2` list, so no two declarations share an
+/// encoding by moving a character across a field boundary. `semantic` writes
+/// it into every model it builds; readers compare it, never a display name.
+pub fn DeclarationId::model_declaration(self : DeclarationId) -> String {
+  @frame.identity_list("declaration/v2", [
+    @frame.identity_atom(self.package_path),
+    @frame.identity_atom(self.file),
+    @frame.identity_atom(self.kind.name()),
+    @frame.identity_atom(self.owner),
+    @frame.identity_atom(self.name),
+    @frame.identity_atom(self.start_line.to_string()),
+    @frame.identity_atom(self.start_col.to_string()),
+  ])
+}
+
+///|
 fn parse_declaration_index(text : StringView) -> Result[Int32, String] {
   if text.length() == 0 || text.length() > 9 {
     return Err("not a non-negative integer: \{text}")

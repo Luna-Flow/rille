@@ -17,6 +17,10 @@ pub struct CandidateEvidence {
   verification_method : String
   detail : String
   model_id : String?
+  /// The decoded identity of the record's model: the model id text parsed
+  /// completely and canonically, and checked against the record's own model
+  /// metadata and the dataset. `None` when the record names no model.
+  model_identity : @reason.ModelIdentity?
   /// The exact typed subject, decoded and checked against the candidate; `None`
   /// for a record that has none (an older dataset).
   subject : EvidenceSubject?
@@ -42,6 +46,7 @@ pub fn CandidateEvidence::new(
   verification_method~ : String,
   detail~ : String,
   model_id~ : String?,
+  model_identity~ : @reason.ModelIdentity? = None,
   subject~ : EvidenceSubject? = None,
   model_kind~ : String? = None,
   model_assumptions~ : Array[String] = [],
@@ -56,12 +61,20 @@ pub fn CandidateEvidence::new(
     verification_method,
     detail,
     model_id,
+    model_identity,
     subject,
     model_kind,
     model_assumptions: model_assumptions.copy(),
     assumptions: assumptions.copy(),
     counterexample: counterexample.copy(),
   }
+}
+
+///|
+pub fn CandidateEvidence::model_identity(
+  self : CandidateEvidence,
+) -> @reason.ModelIdentity? {
+  self.model_identity
 }
 
 ///|
@@ -113,7 +126,7 @@ fn record_strings(
 fn record_model(
   record : Json,
   what : String,
-) -> (String, String, Array[String])? raise DatasetError {
+) -> (String, String, Array[String], Array[String])? raise DatasetError {
   match json_field(record, "model") {
     None | Some(Json::Null) => None
     Some(Json::Object(_) as model) => {
@@ -123,8 +136,8 @@ fn record_model(
       }
       let kind = require_string(model, "kind", what + ": model")
       let assumptions = record_strings(model, "assumptions", what + ": model")
-      ignore(record_strings(model, "domain", what + ": model"))
-      Some((id, kind, assumptions))
+      let domain = record_strings(model, "domain", what + ": model")
+      Some((id, kind, assumptions, domain))
     }
     Some(_) => raise InvalidJson(message="\{what}: the model is malformed")
   }
@@ -313,23 +326,22 @@ pub fn DatasetView::candidate_evidence(
       Err(message) => raise InvalidJson(message~)
     }
     let model = record_model(record, what)
-    // A program model is bound to one snapshot and target: a record whose
-    // framed model id names another one, or whose stated kind differs from the
-    // id's, does not belong to this analysis.
-    match model {
-      Some((model_id, kind, _)) =>
-        match model_program_inputs(model_id) {
-          Some((snapshot, target, id_kind, _)) =>
-            if snapshot != self.snapshot_id() ||
-              target != manifest_target(self.manifest()) ||
-              id_kind != kind {
-              raise InvalidJson(
-                message="\{what}: the model belongs to another snapshot, target or model kind",
-              )
-            }
-          None => ()
-        }
-      None => ()
+    let assumptions = record_strings(record, "assumptions", what)
+    let identity = match model {
+      Some((model_id, kind, model_assumptions, domain)) =>
+        Some(
+          checked_model_identity(
+            self,
+            model_id~,
+            kind~,
+            model_assumptions~,
+            domain~,
+            assumptions~,
+            subject~,
+            what~,
+          ),
+        )
+      None => None
     }
     out.push({
       id: record_id,
@@ -341,13 +353,14 @@ pub fn DatasetView::candidate_evidence(
       ),
       detail: judgment_detail(record, what),
       model_id: model_id_of(record),
+      model_identity: identity,
       subject,
       model_kind: model.map(m => m.1),
       model_assumptions: match model {
         Some(m) => m.2
         None => []
       },
-      assumptions: record_strings(record, "assumptions", what),
+      assumptions,
       counterexample: record_counterexample(record, what),
     })
   }
@@ -452,41 +465,77 @@ pub fn DatasetView::evidence_set(
 }
 
 ///|
-/// The program inputs a model identity text names: source snapshot, target,
-/// kind and semantic version. `None` for an abstract model or a text that is
-/// not exactly the framed `model-identity/v1` encoding.
-pub fn model_program_inputs(id : String) -> (String, String, String, String)? {
-  let bytes = @utf8.encode(id)
-  let mut pos = 0
-  let atom = () => {
-    let mut len = 0
-    let mut digits = 0
-    while pos < bytes.length() && bytes[pos] >= b'0' && bytes[pos] <= b'9' {
-      if digits >= 9 {
-        return None
+/// The model a record names, decoded and checked. A model id that is not
+/// exactly one canonical `model-identity/v1` text, metadata that disagrees
+/// with the identity, a program model of another snapshot, target or semantic
+/// version, and a program model of a declaration none of the subject's sites
+/// belongs to are all malformed records: they never reach a consumer.
+///
+/// Which sites a model must own for a given proposition is a question of
+/// semantic admission (`interpret_evidence`), not of reading: a candidate-wide
+/// structural observation quotes the model of one of its sites.
+fn checked_model_identity(
+  view : DatasetView,
+  model_id~ : String,
+  kind~ : String,
+  model_assumptions~ : Array[String],
+  domain~ : Array[String],
+  assumptions~ : Array[String],
+  subject~ : EvidenceSubject?,
+  what~ : String,
+) -> @reason.ModelIdentity raise DatasetError {
+  let identity = match @reason.ModelIdentity::parse(model_id) {
+    Some(identity) => identity
+    None =>
+      raise InvalidJson(
+        message="\{what}: the model id is not a canonical model identity",
+      )
+  }
+  if identity.kind() != kind {
+    raise InvalidJson(
+      message="\{what}: the model kind disagrees with the model identity",
+    )
+  }
+  if identity.assumptions() != model_assumptions ||
+    identity.assumptions() != assumptions {
+    raise InvalidJson(
+      message="\{what}: the stated assumptions disagree with the model identity",
+    )
+  }
+  if identity.binding_names() != domain {
+    raise InvalidJson(
+      message="\{what}: the model domain disagrees with the model identity",
+    )
+  }
+  match identity {
+    Program(source_snapshot_id~, target~, semantic_version~, declaration~, ..) => {
+      if source_snapshot_id != view.snapshot_id() ||
+        target != manifest_target(view.manifest()) {
+        raise InvalidJson(
+          message="\{what}: the model belongs to another snapshot or target",
+        )
       }
-      len = len * 10 + (bytes[pos].to_int() - '0'.to_int())
-      pos += 1
-      digits += 1
+      if semantic_version != view.semantic_model_version() {
+        raise InvalidJson(
+          message="\{what}: the model's semantic version is not the dataset's",
+        )
+      }
+      match subject {
+        Some(subject) => {
+          let declared = subject
+            .sites()
+            .filter_map(site => site.declaration())
+            .map(d => d.model_declaration())
+          if declared.length() > 0 && !declared.contains(declaration) {
+            raise InvalidJson(
+              message="\{what}: the model belongs to another declaration",
+            )
+          }
+        }
+        None => ()
+      }
     }
-    if digits == 0 || pos >= bytes.length() || bytes[pos] != b':' {
-      return None
-    }
-    pos += 1
-    if pos + len > bytes.length() {
-      return None
-    }
-    let text = @utf8.decode(bytes[pos:pos + len]) catch { _ => return None }
-    pos += len
-    Some(text)
+    Abstract(_) => ()
   }
-  match (atom(), atom(), atom()) {
-    (Some("model-identity/v1"), Some(_), Some("program")) => ()
-    _ => return None
-  }
-  match (atom(), atom(), atom(), atom(), atom()) {
-    (Some(snapshot), Some(target), Some(_declaration), Some(kind), Some(version)
-    ) => Some((snapshot, target, kind, version))
-    _ => None
-  }
+  identity
 }

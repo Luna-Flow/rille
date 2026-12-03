@@ -18,9 +18,18 @@ pub fn json_string_field(@json.Json, String) -> String?
 
 pub fn parse_cursor_offset(StringView) -> Int32?
 
+pub fn parse_frame_int(String) -> Int32?
+
 // Errors
 
 // Types and methods
+pub struct FrameReader {
+  // private fields
+}
+pub fn FrameReader::at_end(Self) -> Bool
+pub fn FrameReader::atom(Self) -> String?
+pub fn FrameReader::list(Self, String) -> Int32?
+pub fn FrameReader::new(String) -> Self
 
 // Type aliases
 

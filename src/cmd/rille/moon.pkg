@@ -22,6 +22,7 @@ import {
 
 import {
   "Luna-Flow/rille/semantic",
+  "Luna-Flow/rille/reason",
 } for "wbtest"
 
 pkgtype(kind: "executable")

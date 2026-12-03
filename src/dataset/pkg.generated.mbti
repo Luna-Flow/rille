@@ -4,6 +4,7 @@ package "Luna-Flow/rille/dataset"
 import {
   "Luna-Flow/rille/graph",
   "Luna-Flow/rille/inventory",
+  "Luna-Flow/rille/reason",
   "Luna-Flow/rille/scan",
   "Luna-Flow/rille/source",
   "moonbitlang/core/debug",
@@ -32,8 +33,6 @@ pub let evidence_subject_schema : String
 pub fn is_normalized_path(String) -> Bool
 
 pub fn jsonl_record_count(String) -> Int32
-
-pub fn model_program_inputs(String) -> (String, String, String, String)?
 
 pub fn parse_json(String) -> @json.Json raise DatasetError
 
@@ -162,6 +161,7 @@ pub struct CandidateEvidence {
   verification_method : String
   detail : String
   model_id : String?
+  model_identity : @reason.ModelIdentity?
   subject : EvidenceSubject?
   model_kind : String?
   model_assumptions : Array[String]
@@ -175,9 +175,10 @@ pub fn CandidateEvidence::id(Self) -> String
 pub fn CandidateEvidence::judgment(Self) -> String
 pub fn CandidateEvidence::model_assumptions(Self) -> Array[String]
 pub fn CandidateEvidence::model_id(Self) -> String?
+pub fn CandidateEvidence::model_identity(Self) -> @reason.ModelIdentity?
 pub fn CandidateEvidence::model_kind(Self) -> String?
 pub fn CandidateEvidence::necessary(Self) -> Bool
-pub fn CandidateEvidence::new(id~ : String, proposition~ : String, judgment~ : String, necessary~ : Bool, verification_method~ : String, detail~ : String, model_id~ : String?, subject? : EvidenceSubject?, model_kind? : String?, model_assumptions? : Array[String], assumptions? : Array[String], counterexample? : Array[(String, Bool)]) -> Self
+pub fn CandidateEvidence::new(id~ : String, proposition~ : String, judgment~ : String, necessary~ : Bool, verification_method~ : String, detail~ : String, model_id~ : String?, model_identity? : @reason.ModelIdentity?, subject? : EvidenceSubject?, model_kind? : String?, model_assumptions? : Array[String], assumptions? : Array[String], counterexample? : Array[(String, Bool)]) -> Self
 pub fn CandidateEvidence::proposition(Self) -> String
 pub fn CandidateEvidence::subject(Self) -> EvidenceSubject?
 pub fn CandidateEvidence::verification_method(Self) -> String

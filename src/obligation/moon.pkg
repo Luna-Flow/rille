@@ -4,5 +4,6 @@ import {
 }
 
 import {
-  "moonbitlang/core/encoding/utf8",
+  "Luna-Flow/rille/reason",
+  "Luna-Flow/rille/inventory",
 } for "wbtest"

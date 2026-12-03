@@ -107,6 +107,7 @@ pub fn DeclarationId::canonical(Self) -> String
 pub fn DeclarationId::display_name(Self) -> String
 pub fn DeclarationId::file(Self) -> String
 pub fn DeclarationId::kind(Self) -> DeclarationKind
+pub fn DeclarationId::model_declaration(Self) -> String
 pub fn DeclarationId::name(Self) -> String
 pub fn DeclarationId::new(package_path~ : String, file~ : String, kind~ : DeclarationKind, owner~ : String, name~ : String, start_line~ : Int32, start_col~ : Int32) -> Self
 pub fn DeclarationId::owner(Self) -> String

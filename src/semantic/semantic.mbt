@@ -2105,30 +2105,6 @@ fn effect_of(analyzer : Analyzer, expr : @syntax.SemExpr) -> EffectSummary {
 }
 
 ///|
-/// The canonical encoding of a declaration, owned by `semantic` and supplied
-/// to `reason` as an opaque string. It is length-framed, so no two declarations
-/// can share an encoding by moving a character across a field boundary.
-fn declaration_identity(declaration : @inventory.DeclarationId) -> String {
-  fn atom(text : String) -> String {
-    @utf8.encode(text).length().to_string() + ":" + text
-  }
-  let fields = [
-    declaration.package_path(),
-    declaration.file(),
-    declaration.kind().name(),
-    declaration.owner(),
-    declaration.name(),
-    declaration.start_line().to_string(),
-    declaration.start_col().to_string(),
-  ]
-  let body = StringBuilder()
-  for field in fields {
-    body.write_string(atom(field))
-  }
-  atom("declaration/v2") + atom(fields.length().to_string()) + body.to_string()
-}
-
-///|
 fn bool_domain_of(
   analyzer : Analyzer,
   params : Array[Binding],
@@ -2183,7 +2159,7 @@ fn bool_domain_of(
   let model = @reason.Model::program(
     source_snapshot_id=snapshot_id,
     target~,
-    declaration=declaration_identity(key.declaration()),
+    declaration=key.declaration().model_declaration(),
     kind="immutable_bool_parameters",
     semantic_version=model_version,
     assumptions=[

@@ -792,25 +792,58 @@ fn model_admissible(
         "the record states no model, so a syntactic observation cannot discharge a semantic obligation",
       )
   }
-  match @dataset.model_program_inputs(id) {
-    Some((snapshot, target, kind, version)) => {
-      if snapshot != scope.source_snapshot || target != scope.target {
+  let (kind, version, declaration) = match record.model_identity() {
+    Some(
+      Program(
+        source_snapshot_id~,
+        target~,
+        kind~,
+        semantic_version~,
+        declaration~,
+        ..
+      ),
+    ) => {
+      if source_snapshot_id != scope.source_snapshot || target != scope.target {
         return Err(
           "foreign_model: the record's model belongs to another snapshot or target",
         )
       }
-      if kind != "immutable_bool_parameters" ||
-        record.model_kind() != Some(kind) {
-        return Err("the record's model is not the finite Boolean program model")
-      }
-      if !corrected_semantic_versions.contains(version) {
-        return Err(legacy_predicate_note(version))
-      }
+      (kind, semantic_version, declaration)
     }
+    Some(Abstract(_)) =>
+      return Err(
+        "abstract_model: an abstract model is not a model of this program, so it cannot discharge an obligation",
+      )
     None =>
       return Err(
-        "the record's model is not a program model of this analysis, so it cannot discharge an obligation",
+        "the record's model identity was not decoded, so it cannot discharge an obligation",
       )
+  }
+  if kind != "immutable_bool_parameters" || record.model_kind() != Some(kind) {
+    return Err("the record's model is not the finite Boolean program model")
+  }
+  if !corrected_semantic_versions.contains(version) {
+    return Err(legacy_predicate_note(version))
+  }
+  // The model must be the model of every site the record speaks about: the
+  // whole site set of a universal, both sites of a witness pair, the one site
+  // of a path fact. A site without a resolved declaration has no model.
+  match record.subject() {
+    Some(subject) =>
+      for site in subject.sites() {
+        match site.declaration() {
+          Some(owner) if owner.model_declaration() == declaration => ()
+          Some(_) =>
+            return Err(
+              "foreign_declaration: the record's model belongs to another declaration than one of its sites",
+            )
+          None =>
+            return Err(
+              "unresolved_declaration: a site of the record has no resolved declaration, so no model owns it",
+            )
+        }
+      }
+    None => return Err("the record has no typed subject")
   }
   let stated = record.assumptions()
   let model_assumptions = record.model_assumptions()
