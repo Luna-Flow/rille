@@ -1,0 +1,100 @@
+name: publish-skill
+run-name: publish skill ${{ inputs.release_version }} to mooncakes${{ inputs.dry_run && ' (validation only)' || '' }}
+
+# Publishes the Agent Skill bundle in ./skill with the organisation credential
+# (`LUNA_MOONCAKE`), so the skill belongs to the module's owner.
+#
+# `moonx moonbit-community/skills publish` has neither a dry-run nor an owner
+# option: the owner is taken from the credentials, which makes a local publish
+# land under whoever runs it. This job is therefore the only way to publish the
+# bundle as `Luna-Flow/rille`, and its `dry_run` input validates the bundle and
+# stops before the upload.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Skill version to publish. Must exactly match the version in moon.mod."
+        required: true
+        type: string
+      dry_run:
+        description: "Validate the bundle and stop before publishing."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-skill
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: publish-skill
+    runs-on: ubuntu-latest
+    environment: mooncakes
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: verify release version
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          test -f moon.mod
+          pkg_version="$(sed -n 's/^version = "\(.*\)"$/\1/p' moon.mod)"
+          echo "moon.mod version: $pkg_version"
+          echo "workflow input version: $RELEASE_VERSION"
+          test -n "$pkg_version"
+          test "$pkg_version" = "$RELEASE_VERSION"
+
+      - name: verify skill bundle
+        run: |
+          set -eu
+          test -f skill/SKILL.md
+          head -n 1 skill/SKILL.md | grep -qx -- '---'
+          grep -qx 'name: rille' skill/SKILL.md
+          grep -q '^description: .' skill/SKILL.md
+          for file in \
+            README.md \
+            policy.readonly.example.json \
+            policy.query.example.json \
+            policy.artifact.example.json \
+            references/commands.md \
+            references/workflow.md \
+            references/evidence.md \
+            references/troubleshooting.md; do
+            test -f "skill/$file"
+          done
+          test -z "$(find skill -type l)"
+          test -z "$(find skill -name '.DS_Store')"
+          files="$(find skill -type f | wc -l)"
+          bytes="$(du -sb skill | cut -f1)"
+          echo "skill bundle: $files files, $bytes bytes"
+          test "$files" -ge 9
+          test "$bytes" -lt 1048576
+
+      - name: publish
+        env:
+          SECRET: ${{ secrets.LUNA_MOONCAKE }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          set -eu
+          test -n "$SECRET"
+          mkdir -p "$HOME/.moon"
+          trap 'rm -f "$HOME/.moon/credentials.json"' EXIT
+          printf '%s' "$SECRET" > "$HOME/.moon/credentials.json"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "dry run: bundle verified, publishing nothing"
+            exit 0
+          fi
+          moonx moonbit-community/skills@latest \
+            --moon-home "$HOME/.moon" \
+            publish ./skill --version "$RELEASE_VERSION"
