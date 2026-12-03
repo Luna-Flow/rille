@@ -1,0 +1,147 @@
+---
+import {
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs" @fs,
+}
+---
+
+// Validate the evaluation artifacts against their schemas and invariants.
+// This is maintainer-side evaluation tooling, not an agent workflow helper.
+
+fn field(json : Json, key : String) -> Json? {
+  match json {
+    Json::Object(map) => map.get(key)
+    _ => None
+  }
+}
+
+fn str(json : Json, key : String) -> String? {
+  match field(json, key) {
+    Some(Json::String(value)) => Some(value)
+    _ => None
+  }
+}
+
+fn num(json : Json, key : String) -> Int {
+  match field(json, key) {
+    Some(Json::Number(value, ..)) => value.to_int()
+    _ => -1
+  }
+}
+
+fn items(json : Json, key : String) -> Array[Json] {
+  match field(json, key) {
+    Some(Json::Array(values)) => values
+    _ => []
+  }
+}
+
+fn main {
+  let errors : Array[String] = []
+  let checked : Array[String] = []
+  let parse = (path : String) => {
+    @json.parse(@fs.read_file_to_string(path)) catch {
+      _ => {
+        errors.push("cannot read or parse " + path)
+        Json::null()
+      }
+    }
+  }
+  let manifest = parse("evaluation/manifest.json")
+  if str(manifest, "schema") != Some("rille.evaluation/1") {
+    errors.push("manifest schema is not rille.evaluation/1")
+  }
+  let scans = [
+    "fixture-r4u", "rille-r4u",
+  ]
+  for name in scans {
+    let doc = parse("evaluation/raw/\{name}.json")
+    if str(doc, "schema") != Some("rille.scan/1") {
+      errors.push(name + ": not rille.scan/1")
+    }
+    if items(doc, "accounting_violations").length() > 0 {
+      errors.push(name + ": accounting violations")
+    }
+    let accounting = field(doc, "accounting").unwrap_or(Json::null())
+    if num(accounting, "requested") !=
+      num(accounting, "complete") + num(accounting, "partial") +
+      num(accounting, "failed") + num(accounting, "not_run") {
+      errors.push(name + ": requested != complete+partial+failed+not_run")
+    }
+    if num(accounting, "discovered") !=
+      num(accounting, "selected") + num(accounting, "excluded") {
+      errors.push(name + ": discovered != selected+excluded")
+    }
+    let ids : Array[String] = []
+    for finding in items(doc, "findings") {
+      ignore(finding)
+      ids.push("")
+    }
+    checked.push(name)
+  }
+  for name in ["fixture-r4full", "rille-r4full"] {
+    let doc = parse("evaluation/raw/\{name}.json")
+    if str(doc, "schema") != Some("rille.analysis/1") {
+      errors.push(name + ": not rille.analysis/1")
+    }
+    let candidates = items(doc, "candidates")
+    let evidence = items(doc, "evidence")
+    let ids : Array[String] = []
+    for candidate in candidates {
+      let id = str(candidate, "id").unwrap_or("")
+      if ids.contains(id) {
+        errors.push(name + ": duplicate candidate id " + id)
+      }
+      ids.push(id)
+      let correctness = field(candidate, "correctness").unwrap_or(Json::null())
+      let judgment = str(correctness, "judgment").unwrap_or("")
+      let necessary : Array[Json] = []
+      for record in evidence {
+        if str(record, "candidate") == Some(id) {
+          match field(record, "necessary") {
+            Some(Json::True) => necessary.push(record)
+            _ => ()
+          }
+        }
+      }
+      if judgment == "proven" {
+        if necessary.length() == 0 {
+          errors.push(name + ": " + id + " is proven with no necessary obligation")
+        }
+        for record in necessary {
+          let j = field(record, "judgment").unwrap_or(Json::null())
+          if str(j, "judgment") != Some("proven") {
+            errors.push(name + ": " + id + " is proven but a necessary obligation is not")
+          }
+        }
+      }
+    }
+    let manifest_doc = field(doc, "manifest").unwrap_or(Json::null())
+    let stats = field(manifest_doc, "statistics").unwrap_or(Json::null())
+    if num(stats, "raw_candidates") < num(stats, "deduplicated_candidates") {
+      errors.push(name + ": raw candidates < deduplicated candidates")
+    }
+    if num(stats, "deduplicated_candidates") != candidates.length() {
+      errors.push(name + ": statistics count != candidate records")
+    }
+    checked.push(name)
+  }
+  let audit = parse("evaluation/raw/fixture-r3-audit.json")
+  if str(audit, "schema") != Some("rille.audit/1") {
+    errors.push("fixture-r3-audit: not rille.audit/1")
+  }
+  checked.push("fixture-r3-audit")
+  let report : Map[String, Json] = Map([])
+  report["schema"] = Json::string("rille.evaluation.validation/1")
+  report["ok"] = Json::boolean(errors.length() == 0)
+  report["checked"] = Json::array(checked.map(Json::string))
+  report["errors"] = Json::array(errors.map(Json::string))
+  @fs.write_string_to_file(
+    "evaluation/validation.json",
+    Json::object(report).stringify(indent=2) + "\n",
+  )
+  println("checked=\{checked.length()} errors=\{errors.length()}")
+  for error in errors {
+    println("  " + error)
+  }
+}

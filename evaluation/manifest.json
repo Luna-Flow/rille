@@ -1,0 +1,64 @@
+{
+  "schema": "rille.evaluation/1",
+  "release": "0.0.4",
+  "baseline": {
+    "repository": "Luna-Flow/rille",
+    "commit": "a8d0b0f71c9e38b2ab4b1f99cfdf0540d1f8c6f8",
+    "label": "R3"
+  },
+  "workflows": {
+    "R3": "released v0.0.3: rille audit per package",
+    "R4-U": "rille inventory -> rille scan --profile structural -> bounded findings/inspect",
+    "R4-Full": "same workflow with --profile evidence"
+  },
+  "workloads": [
+    {
+      "id": "acceptance-fixture",
+      "kind": "independent fixture corpus",
+      "root": "testdata/acceptance/repo",
+      "revision": "working tree",
+      "packages": ["alpha", "beta", "targets", "semantics", "broken", "nopkg"]
+    },
+    {
+      "id": "rille-self-inventory",
+      "kind": "self-analysis",
+      "root": ".",
+      "revision": "working tree (baseline a8d0b0f + this release)",
+      "package": "inventory"
+    },
+    {
+      "id": "moonbit-core",
+      "kind": "external workload",
+      "revision": "NOT_RUN",
+      "reason": "no pinned checkout is available in this environment"
+    },
+    {
+      "id": "floating",
+      "kind": "external workload",
+      "revision": "NOT_RUN",
+      "reason": "no pinned checkout is available in this environment"
+    }
+  ],
+  "settings": {
+    "depth": 1,
+    "structural_profile": "same five rules and thresholds as v0.0.3",
+    "evidence_profile": "local semantic models for candidate functions only",
+    "limits": "findings limit 20, inspect max-nodes 80, max-output-bytes unset for raw capture",
+    "model_settings": "not applicable: this is a CLI measurement, not an LLM run",
+    "budgets": "default finite Boolean domain maximum 12; evaluation budget 1000000 assignments"
+  },
+  "adjudication": {
+    "verified_family": "every necessary obligation of the candidate is proven AND an independent source/test check confirms the family",
+    "false_positive_rewrite": "a candidate whose necessary obligation is refuted or unknown is proposed as a proven rewrite",
+    "coverage": "read from the inventory and scan accounting documents; no manual counting",
+    "unknown": "preserved; never counted as verified",
+    "unavailable": "NOT_RUN"
+  },
+  "not_run": [
+    "wall-clock time to first actionable finding",
+    "number of model tool calls and logged tokens",
+    "cost per verified family",
+    "MoonBit Core and Floating workloads",
+    "scan runtime and peak memory"
+  ]
+}

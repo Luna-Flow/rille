@@ -1,0 +1,5149 @@
+{
+  "schema": "rille.analysis/1",
+  "manifest": {
+    "schema": "rille.analysis/1",
+    "producer": {
+      "name": "rille",
+      "version": "0.0.4",
+      "commit": null,
+      "commit_unknown": "not embedded: built from a source checkout",
+      "module_commit": "a8d0b0f71c9e38b2ab4b1f99cfdf0540d1f8c6f8"
+    },
+    "snapshot": {
+      "id": "snapshot--1252999045234276030",
+      "module": "Luna-Flow/rille",
+      "target": "native",
+      "digest": "-1252999045234276030",
+      "module_commit": "a8d0b0f71c9e38b2ab4b1f99cfdf0540d1f8c6f8"
+    },
+    "profile": "evidence",
+    "findings_scope": "selected",
+    "compatibility": [
+      "rille.graph/1",
+      "rille.audit/1"
+    ],
+    "record_counts": {
+      "files": 77,
+      "entries": 99,
+      "candidates": 14,
+      "diagnostics": 0,
+      "evidence_records": 34
+    },
+    "statistics": {
+      "entries_total": 99,
+      "entries_complete": 99,
+      "entries_partial": 0,
+      "entries_failed": 0,
+      "entries_not_run": 0,
+      "raw_candidates": 19,
+      "deduplicated_candidates": 14,
+      "candidates_proven": 0,
+      "candidates_refuted": 0,
+      "candidates_unknown": 14,
+      "evidence_proven": 4,
+      "evidence_refuted": 0,
+      "evidence_unknown": 30,
+      "evidence_necessary": 8,
+      "by_rule": [
+        {
+          "rule": "structural/deep_nesting",
+          "count": 4
+        },
+        {
+          "rule": "structural/decision_density",
+          "count": 3
+        },
+        {
+          "rule": "structural/similar_loop_shape",
+          "count": 3
+        },
+        {
+          "rule": "structural/repeated_condition_text",
+          "count": 4
+        }
+      ],
+      "by_package": [
+        {
+          "package": "inventory",
+          "count": 14
+        }
+      ]
+    }
+  },
+  "candidates": [
+    {
+      "id": "cand-8727785696221524918",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/deep_nesting|inventory:package_status|cand-8727785696221524918",
+      "rule": "structural/deep_nesting",
+      "rule_version": "1;min_depth=2",
+      "summary": "1 tests nested >= 2 deep in package_status",
+      "evidence": "nesting depth counts the test nodes between the body and the test",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "package_status",
+          "path": "body3/else0/else0",
+          "site": "inventory::package_status#body3/else0/else0"
+        }
+      ],
+      "site_packages": [
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "package_status",
+            "depth": 1,
+            "entry": "inventory::package_status"
+          },
+          "node": "Luna-Flow/rille/inventory::package_status/body3/else0/else0",
+          "site": {
+            "package": "inventory",
+            "function": "package_status",
+            "path": "body3/else0/else0",
+            "site": "inventory::package_status#body3/else0/else0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              78,
+              10
+            ],
+            "end": [
+              83,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body7/arm1/body0/call0/body3/else0/else0",
+          "site": {
+            "package": "inventory",
+            "function": "package_status",
+            "path": "body3/else0/else0",
+            "site": "inventory::package_status#body3/else0/else0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              78,
+              10
+            ],
+            "end": [
+              83,
+              4
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no necessary obligation set was checked"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 2
+      }
+    },
+    {
+      "id": "cand-1959144382066211729",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/deep_nesting|inventory:normalize_parts|cand-1959144382066211729",
+      "rule": "structural/deep_nesting",
+      "rule_version": "1;min_depth=2",
+      "summary": "1 tests nested >= 2 deep in normalize_parts",
+      "evidence": "nesting depth counts the test nodes between the body and the test",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "normalize_parts",
+          "path": "body4/body1/then0",
+          "site": "inventory::normalize_parts#body4/body1/then0"
+        }
+      ],
+      "site_packages": [
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_parts",
+            "depth": 1,
+            "entry": "inventory::normalize_parts"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_parts/body4/body1/then0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4/body1/then0",
+            "site": "inventory::normalize_parts#body4/body1/then0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              477,
+              7
+            ],
+            "end": [
+              479,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_source_path",
+            "depth": 1,
+            "entry": "inventory::normalize_source_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_source_path/body0/call0/body4/body1/then0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4/body1/then0",
+            "site": "inventory::normalize_parts#body4/body1/then0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              477,
+              7
+            ],
+            "end": [
+              479,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_package_path",
+            "depth": 1,
+            "entry": "inventory::normalize_package_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_package_path/body0/call0/body4/body1/then0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4/body1/then0",
+            "site": "inventory::normalize_parts#body4/body1/then0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              477,
+              7
+            ],
+            "end": [
+              479,
+              8
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no necessary obligation set was checked"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 3
+      }
+    },
+    {
+      "id": "cand-2545445958928093057",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/deep_nesting|inventory:Inventory::build|cand-2545445958928093057",
+      "rule": "structural/deep_nesting",
+      "rule_version": "1;min_depth=2",
+      "summary": "15 tests nested >= 2 deep in Inventory::build",
+      "evidence": "nesting depth counts the test nodes between the body and the test",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm0/body2",
+          "site": "inventory::Inventory::build#body3/body3/arm0/body2"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm0/body2/body1",
+          "site": "inventory::Inventory::build#body3/body3/arm0/body2/body1"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body0/else0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body0/else0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1/then0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1/then0/arm1/body1",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body1"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1/then0/arm1/body2",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body2"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1/then0/arm1/body3",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1/then0/arm1/body3/body0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body3",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body3"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body4/body0",
+          "site": "inventory::Inventory::build#body3/body4/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body4/body0/body0",
+          "site": "inventory::Inventory::build#body3/body4/body0/body0"
+        }
+      ],
+      "site_packages": [
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body4/body0",
+            "site": "inventory::Inventory::build#body3/body4/body0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              216,
+              7
+            ],
+            "end": [
+              228,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm0/body2",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm0/body2",
+            "site": "inventory::Inventory::build#body3/body3/arm0/body2"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              115,
+              9
+            ],
+            "end": [
+              129,
+              10
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              132,
+              9
+            ],
+            "end": [
+              210,
+              10
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4/body0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body4/body0/body0",
+            "site": "inventory::Inventory::build#body3/body4/body0/body0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              217,
+              9
+            ],
+            "end": [
+              227,
+              10
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm0/body2/body1",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm0/body2/body1",
+            "site": "inventory::Inventory::build#body3/body3/arm0/body2/body1"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              123,
+              21
+            ],
+            "end": [
+              126,
+              14
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              133,
+              45
+            ],
+            "end": [
+              139,
+              12
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              143,
+              11
+            ],
+            "end": [
+              196,
+              12
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body3",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body3",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body3"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              204,
+              21
+            ],
+            "end": [
+              207,
+              14
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body0/else0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body0/else0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body0/else0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              135,
+              18
+            ],
+            "end": [
+              139,
+              12
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1/then0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              144,
+              13
+            ],
+            "end": [
+              195,
+              14
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body1",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1/then0/arm1/body1",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body1"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              157,
+              17
+            ],
+            "end": [
+              167,
+              18
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body2",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1/then0/arm1/body2",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body2"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              168,
+              17
+            ],
+            "end": [
+              178,
+              18
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body3",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1/then0/arm1/body3",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              179,
+              17
+            ],
+            "end": [
+              193,
+              18
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body3/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1/then0/arm1/body3/body0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              180,
+              19
+            ],
+            "end": [
+              192,
+              20
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              182,
+              23
+            ],
+            "end": [
+              190,
+              24
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no necessary obligation set was checked"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 15
+      }
+    },
+    {
+      "id": "cand--979189679579754943",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/deep_nesting|inventory:Inventory::select|cand--979189679579754943",
+      "rule": "structural/deep_nesting",
+      "rule_version": "1;min_depth=2",
+      "summary": "6 tests nested >= 2 deep in Inventory::select",
+      "evidence": "nesting depth counts the test nodes between the body and the test",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body5/body3/arm1/body0",
+          "site": "inventory::Inventory::select#body5/body3/arm1/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body5/body3/arm1/body0/then0/return0",
+          "site": "inventory::Inventory::select#body5/body3/arm1/body0/then0/return0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body6/then0/body0",
+          "site": "inventory::Inventory::select#body6/then0/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body6/else0/body0",
+          "site": "inventory::Inventory::select#body6/else0/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body12/then0/body0",
+          "site": "inventory::Inventory::select#body12/then0/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body12/else0/body2",
+          "site": "inventory::Inventory::select#body12/else0/body2"
+        }
+      ],
+      "site_packages": [
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body6/else0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body6/else0/body0",
+            "site": "inventory::Inventory::select#body6/else0/body0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              244,
+              7
+            ],
+            "end": [
+              246,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body6/then0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body6/then0/body0",
+            "site": "inventory::Inventory::select#body6/then0/body0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              238,
+              7
+            ],
+            "end": [
+              240,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body12/else0/body2",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body12/else0/body2",
+            "site": "inventory::Inventory::select#body12/else0/body2"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              279,
+              7
+            ],
+            "end": [
+              299,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body12/then0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body12/then0/body0",
+            "site": "inventory::Inventory::select#body12/then0/body0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              266,
+              7
+            ],
+            "end": [
+              268,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body5/body3/arm1/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body5/body3/arm1/body0",
+            "site": "inventory::Inventory::select#body5/body3/arm1/body0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              220,
+              9
+            ],
+            "end": [
+              228,
+              10
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body5/body3/arm1/body0/then0/return0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body5/body3/arm1/body0/then0/return0",
+            "site": "inventory::Inventory::select#body5/body3/arm1/body0/then0/return0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              223,
+              20
+            ],
+            "end": [
+              226,
+              14
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no necessary obligation set was checked"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 6
+      }
+    },
+    {
+      "id": "cand--87975912471257910",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/decision_density|inventory:normalize_parts|cand--87975912471257910",
+      "rule": "structural/decision_density",
+      "rule_version": "1;min_decisions=10",
+      "summary": "normalize_parts makes 10 decisions",
+      "evidence": "counts the function's own tests, not expanded callees",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "normalize_parts",
+          "path": "body0",
+          "site": "inventory::normalize_parts#body0"
+        },
+        {
+          "package": "inventory",
+          "function": "normalize_parts",
+          "path": "body0/then0/return0",
+          "site": "inventory::normalize_parts#body0/then0/return0"
+        },
+        {
+          "package": "inventory",
+          "function": "normalize_parts",
+          "path": "body1",
+          "site": "inventory::normalize_parts#body1"
+        },
+        {
+          "package": "inventory",
+          "function": "normalize_parts",
+          "path": "body2",
+          "site": "inventory::normalize_parts#body2"
+        },
+        {
+          "package": "inventory",
+          "function": "normalize_parts",
+          "path": "body3",
+          "site": "inventory::normalize_parts#body3"
+        },
+        {
+          "package": "inventory",
+          "function": "normalize_parts",
+          "path": "body4",
+          "site": "inventory::normalize_parts#body4"
+        },
+        {
+          "package": "inventory",
+          "function": "normalize_parts",
+          "path": "body4/body0",
+          "site": "inventory::normalize_parts#body4/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "normalize_parts",
+          "path": "body4/body1",
+          "site": "inventory::normalize_parts#body4/body1"
+        },
+        {
+          "package": "inventory",
+          "function": "normalize_parts",
+          "path": "body4/body1/then0",
+          "site": "inventory::normalize_parts#body4/body1/then0"
+        },
+        {
+          "package": "inventory",
+          "function": "normalize_parts",
+          "path": "body6",
+          "site": "inventory::normalize_parts#body6"
+        }
+      ],
+      "site_packages": [
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt",
+        "src/inventory/inventory.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_parts",
+            "depth": 1,
+            "entry": "inventory::normalize_parts"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_parts/body0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body0",
+            "site": "inventory::normalize_parts#body0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              459,
+              3
+            ],
+            "end": [
+              461,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_parts",
+            "depth": 1,
+            "entry": "inventory::normalize_parts"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_parts/body1",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body1",
+            "site": "inventory::normalize_parts#body1"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              462,
+              3
+            ],
+            "end": [
+              464,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_parts",
+            "depth": 1,
+            "entry": "inventory::normalize_parts"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_parts/body2",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body2",
+            "site": "inventory::normalize_parts#body2"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              465,
+              3
+            ],
+            "end": [
+              467,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_parts",
+            "depth": 1,
+            "entry": "inventory::normalize_parts"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_parts/body3",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body3",
+            "site": "inventory::normalize_parts#body3"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              468,
+              3
+            ],
+            "end": [
+              470,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_parts",
+            "depth": 1,
+            "entry": "inventory::normalize_parts"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_parts/body4",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4",
+            "site": "inventory::normalize_parts#body4"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              472,
+              3
+            ],
+            "end": [
+              484,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_parts",
+            "depth": 1,
+            "entry": "inventory::normalize_parts"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_parts/body6",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body6",
+            "site": "inventory::normalize_parts#body6"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              486,
+              3
+            ],
+            "end": [
+              490,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_parts",
+            "depth": 1,
+            "entry": "inventory::normalize_parts"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_parts/body4/body0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4/body0",
+            "site": "inventory::normalize_parts#body4/body0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              473,
+              5
+            ],
+            "end": [
+              475,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_parts",
+            "depth": 1,
+            "entry": "inventory::normalize_parts"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_parts/body4/body1",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4/body1",
+            "site": "inventory::normalize_parts#body4/body1"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              476,
+              5
+            ],
+            "end": [
+              482,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_parts",
+            "depth": 1,
+            "entry": "inventory::normalize_parts"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_parts/body4/body1/then0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4/body1/then0",
+            "site": "inventory::normalize_parts#body4/body1/then0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              477,
+              7
+            ],
+            "end": [
+              479,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_parts",
+            "depth": 1,
+            "entry": "inventory::normalize_parts"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_parts/body0/then0/return0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body0/then0/return0",
+            "site": "inventory::normalize_parts#body0/then0/return0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              460,
+              12
+            ],
+            "end": [
+              460,
+              67
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_source_path",
+            "depth": 1,
+            "entry": "inventory::normalize_source_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_source_path/body0/call0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body0",
+            "site": "inventory::normalize_parts#body0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              459,
+              3
+            ],
+            "end": [
+              461,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_source_path",
+            "depth": 1,
+            "entry": "inventory::normalize_source_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_source_path/body0/call0/body1",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body1",
+            "site": "inventory::normalize_parts#body1"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              462,
+              3
+            ],
+            "end": [
+              464,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_source_path",
+            "depth": 1,
+            "entry": "inventory::normalize_source_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_source_path/body0/call0/body2",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body2",
+            "site": "inventory::normalize_parts#body2"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              465,
+              3
+            ],
+            "end": [
+              467,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_source_path",
+            "depth": 1,
+            "entry": "inventory::normalize_source_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_source_path/body0/call0/body3",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body3",
+            "site": "inventory::normalize_parts#body3"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              468,
+              3
+            ],
+            "end": [
+              470,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_source_path",
+            "depth": 1,
+            "entry": "inventory::normalize_source_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_source_path/body0/call0/body4",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4",
+            "site": "inventory::normalize_parts#body4"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              472,
+              3
+            ],
+            "end": [
+              484,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_source_path",
+            "depth": 1,
+            "entry": "inventory::normalize_source_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_source_path/body0/call0/body6",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body6",
+            "site": "inventory::normalize_parts#body6"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              486,
+              3
+            ],
+            "end": [
+              490,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_source_path",
+            "depth": 1,
+            "entry": "inventory::normalize_source_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_source_path/body0/call0/body4/body0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4/body0",
+            "site": "inventory::normalize_parts#body4/body0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              473,
+              5
+            ],
+            "end": [
+              475,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_source_path",
+            "depth": 1,
+            "entry": "inventory::normalize_source_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_source_path/body0/call0/body4/body1",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4/body1",
+            "site": "inventory::normalize_parts#body4/body1"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              476,
+              5
+            ],
+            "end": [
+              482,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_source_path",
+            "depth": 1,
+            "entry": "inventory::normalize_source_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_source_path/body0/call0/body4/body1/then0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4/body1/then0",
+            "site": "inventory::normalize_parts#body4/body1/then0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              477,
+              7
+            ],
+            "end": [
+              479,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_source_path",
+            "depth": 1,
+            "entry": "inventory::normalize_source_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_source_path/body0/call0/body0/then0/return0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body0/then0/return0",
+            "site": "inventory::normalize_parts#body0/then0/return0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              460,
+              12
+            ],
+            "end": [
+              460,
+              67
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_package_path",
+            "depth": 1,
+            "entry": "inventory::normalize_package_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_package_path/body0/call0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body0",
+            "site": "inventory::normalize_parts#body0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              459,
+              3
+            ],
+            "end": [
+              461,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_package_path",
+            "depth": 1,
+            "entry": "inventory::normalize_package_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_package_path/body0/call0/body1",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body1",
+            "site": "inventory::normalize_parts#body1"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              462,
+              3
+            ],
+            "end": [
+              464,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_package_path",
+            "depth": 1,
+            "entry": "inventory::normalize_package_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_package_path/body0/call0/body2",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body2",
+            "site": "inventory::normalize_parts#body2"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              465,
+              3
+            ],
+            "end": [
+              467,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_package_path",
+            "depth": 1,
+            "entry": "inventory::normalize_package_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_package_path/body0/call0/body3",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body3",
+            "site": "inventory::normalize_parts#body3"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              468,
+              3
+            ],
+            "end": [
+              470,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_package_path",
+            "depth": 1,
+            "entry": "inventory::normalize_package_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_package_path/body0/call0/body4",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4",
+            "site": "inventory::normalize_parts#body4"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              472,
+              3
+            ],
+            "end": [
+              484,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_package_path",
+            "depth": 1,
+            "entry": "inventory::normalize_package_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_package_path/body0/call0/body6",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body6",
+            "site": "inventory::normalize_parts#body6"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              486,
+              3
+            ],
+            "end": [
+              490,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_package_path",
+            "depth": 1,
+            "entry": "inventory::normalize_package_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_package_path/body0/call0/body4/body0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4/body0",
+            "site": "inventory::normalize_parts#body4/body0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              473,
+              5
+            ],
+            "end": [
+              475,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_package_path",
+            "depth": 1,
+            "entry": "inventory::normalize_package_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_package_path/body0/call0/body4/body1",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4/body1",
+            "site": "inventory::normalize_parts#body4/body1"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              476,
+              5
+            ],
+            "end": [
+              482,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_package_path",
+            "depth": 1,
+            "entry": "inventory::normalize_package_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_package_path/body0/call0/body4/body1/then0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body4/body1/then0",
+            "site": "inventory::normalize_parts#body4/body1/then0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              477,
+              7
+            ],
+            "end": [
+              479,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "normalize_package_path",
+            "depth": 1,
+            "entry": "inventory::normalize_package_path"
+          },
+          "node": "Luna-Flow/rille/inventory::normalize_package_path/body0/call0/body0/then0/return0",
+          "site": {
+            "package": "inventory",
+            "function": "normalize_parts",
+            "path": "body0/then0/return0",
+            "site": "inventory::normalize_parts#body0/then0/return0"
+          },
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              460,
+              12
+            ],
+            "end": [
+              460,
+              67
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no necessary obligation set was checked"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 30
+      }
+    },
+    {
+      "id": "cand-7948384959960025540",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/decision_density|inventory:Inventory::build|cand-7948384959960025540",
+      "rule": "structural/decision_density",
+      "rule_version": "1;min_decisions=10",
+      "summary": "Inventory::build makes 21 decisions",
+      "evidence": "counts the function's own tests, not expanded callees",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3",
+          "site": "inventory::Inventory::build#body3"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3",
+          "site": "inventory::Inventory::build#body3/body3"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm0/body2",
+          "site": "inventory::Inventory::build#body3/body3/arm0/body2"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm0/body2/body1",
+          "site": "inventory::Inventory::build#body3/body3/arm0/body2/body1"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body0/else0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body0/else0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1/then0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1/then0/arm1/body1",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body1"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1/then0/arm1/body2",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body2"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1/then0/arm1/body3",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1/then0/arm1/body3/body0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body3",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body3"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body4",
+          "site": "inventory::Inventory::build#body3/body4"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body4/body0",
+          "site": "inventory::Inventory::build#body3/body4/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body4/body0/body0",
+          "site": "inventory::Inventory::build#body3/body4/body0/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body7",
+          "site": "inventory::Inventory::build#body3/body7"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body9",
+          "site": "inventory::Inventory::build#body3/body9"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body10",
+          "site": "inventory::Inventory::build#body3/body10"
+        }
+      ],
+      "site_packages": [
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3",
+            "site": "inventory::Inventory::build#body3"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              99,
+              3
+            ],
+            "end": [
+              255,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3",
+            "site": "inventory::Inventory::build#body3/body3"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              104,
+              5
+            ],
+            "end": [
+              212,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body4",
+            "site": "inventory::Inventory::build#body3/body4"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              215,
+              5
+            ],
+            "end": [
+              229,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body7",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body7",
+            "site": "inventory::Inventory::build#body3/body7"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              231,
+              29
+            ],
+            "end": [
+              234,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body9",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body9",
+            "site": "inventory::Inventory::build#body3/body9"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              241,
+              5
+            ],
+            "end": [
+              243,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body10",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body10",
+            "site": "inventory::Inventory::build#body3/body10"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              244,
+              5
+            ],
+            "end": [
+              246,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body4/body0",
+            "site": "inventory::Inventory::build#body3/body4/body0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              216,
+              7
+            ],
+            "end": [
+              228,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm0/body2",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm0/body2",
+            "site": "inventory::Inventory::build#body3/body3/arm0/body2"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              115,
+              9
+            ],
+            "end": [
+              129,
+              10
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              132,
+              9
+            ],
+            "end": [
+              210,
+              10
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4/body0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body4/body0/body0",
+            "site": "inventory::Inventory::build#body3/body4/body0/body0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              217,
+              9
+            ],
+            "end": [
+              227,
+              10
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm0/body2/body1",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm0/body2/body1",
+            "site": "inventory::Inventory::build#body3/body3/arm0/body2/body1"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              123,
+              21
+            ],
+            "end": [
+              126,
+              14
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              133,
+              45
+            ],
+            "end": [
+              139,
+              12
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              143,
+              11
+            ],
+            "end": [
+              196,
+              12
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body3",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body3",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body3"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              204,
+              21
+            ],
+            "end": [
+              207,
+              14
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body0/else0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body0/else0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body0/else0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              135,
+              18
+            ],
+            "end": [
+              139,
+              12
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1/then0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              144,
+              13
+            ],
+            "end": [
+              195,
+              14
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body1",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1/then0/arm1/body1",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body1"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              157,
+              17
+            ],
+            "end": [
+              167,
+              18
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body2",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1/then0/arm1/body2",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body2"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              168,
+              17
+            ],
+            "end": [
+              178,
+              18
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body3",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1/then0/arm1/body3",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              179,
+              17
+            ],
+            "end": [
+              193,
+              18
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body3/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1/then0/arm1/body3/body0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              180,
+              19
+            ],
+            "end": [
+              192,
+              20
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              182,
+              23
+            ],
+            "end": [
+              190,
+              24
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no necessary obligation set was checked"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 21
+      }
+    },
+    {
+      "id": "cand-6186057724894857005",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/decision_density|inventory:Inventory::select|cand-6186057724894857005",
+      "rule": "structural/decision_density",
+      "rule_version": "1;min_decisions=10",
+      "summary": "Inventory::select makes 23 decisions",
+      "evidence": "counts the function's own tests, not expanded callees",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body2",
+          "site": "inventory::Inventory::select#body2"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body2/body0",
+          "site": "inventory::Inventory::select#body2/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body2/body1",
+          "site": "inventory::Inventory::select#body2/body1"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body5",
+          "site": "inventory::Inventory::select#body5"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body5/body0",
+          "site": "inventory::Inventory::select#body5/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body5/body3",
+          "site": "inventory::Inventory::select#body5/body3"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body5/body3/arm1/body0",
+          "site": "inventory::Inventory::select#body5/body3/arm1/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body5/body3/arm1/body0/then0/return0",
+          "site": "inventory::Inventory::select#body5/body3/arm1/body0/then0/return0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body6",
+          "site": "inventory::Inventory::select#body6"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body6/then0",
+          "site": "inventory::Inventory::select#body6/then0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body6/then0/body0",
+          "site": "inventory::Inventory::select#body6/then0/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body6/else0",
+          "site": "inventory::Inventory::select#body6/else0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body6/else0/body0",
+          "site": "inventory::Inventory::select#body6/else0/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body6/else1",
+          "site": "inventory::Inventory::select#body6/else1"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body8",
+          "site": "inventory::Inventory::select#body8"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body8/body0",
+          "site": "inventory::Inventory::select#body8/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body12",
+          "site": "inventory::Inventory::select#body12"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body12/then0",
+          "site": "inventory::Inventory::select#body12/then0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body12/then0/body0",
+          "site": "inventory::Inventory::select#body12/then0/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body12/else0",
+          "site": "inventory::Inventory::select#body12/else0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body12/else0/body2",
+          "site": "inventory::Inventory::select#body12/else0/body2"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body13",
+          "site": "inventory::Inventory::select#body13"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body13/body0",
+          "site": "inventory::Inventory::select#body13/body0"
+        }
+      ],
+      "site_packages": [
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory",
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body2",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body2",
+            "site": "inventory::Inventory::select#body2"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              191,
+              3
+            ],
+            "end": [
+              203,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body5",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body5",
+            "site": "inventory::Inventory::select#body5"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              207,
+              3
+            ],
+            "end": [
+              231,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body6",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body6",
+            "site": "inventory::Inventory::select#body6"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              236,
+              3
+            ],
+            "end": [
+              251,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body8",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body8",
+            "site": "inventory::Inventory::select#body8"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              254,
+              3
+            ],
+            "end": [
+              259,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body12",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body12",
+            "site": "inventory::Inventory::select#body12"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              264,
+              3
+            ],
+            "end": [
+              301,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body13",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body13",
+            "site": "inventory::Inventory::select#body13"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              304,
+              3
+            ],
+            "end": [
+              309,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body2/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body2/body0",
+            "site": "inventory::Inventory::select#body2/body0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              192,
+              16
+            ],
+            "end": [
+              195,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body2/body1",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body2/body1",
+            "site": "inventory::Inventory::select#body2/body1"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              196,
+              5
+            ],
+            "end": [
+              201,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body5/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body5/body0",
+            "site": "inventory::Inventory::select#body5/body0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              208,
+              16
+            ],
+            "end": [
+              211,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body5/body3",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body5/body3",
+            "site": "inventory::Inventory::select#body5/body3"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              213,
+              5
+            ],
+            "end": [
+              229,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body6/else0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body6/else0",
+            "site": "inventory::Inventory::select#body6/else0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              243,
+              5
+            ],
+            "end": [
+              247,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body6/else1",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body6/else1",
+            "site": "inventory::Inventory::select#body6/else1"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              248,
+              5
+            ],
+            "end": [
+              250,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body6/then0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body6/then0",
+            "site": "inventory::Inventory::select#body6/then0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              237,
+              5
+            ],
+            "end": [
+              241,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body8/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body8/body0",
+            "site": "inventory::Inventory::select#body8/body0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              255,
+              5
+            ],
+            "end": [
+              258,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body12/else0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body12/else0",
+            "site": "inventory::Inventory::select#body12/else0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              271,
+              5
+            ],
+            "end": [
+              300,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body12/then0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body12/then0",
+            "site": "inventory::Inventory::select#body12/then0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              265,
+              5
+            ],
+            "end": [
+              269,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body13/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body13/body0",
+            "site": "inventory::Inventory::select#body13/body0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              305,
+              5
+            ],
+            "end": [
+              308,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body6/else0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body6/else0/body0",
+            "site": "inventory::Inventory::select#body6/else0/body0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              244,
+              7
+            ],
+            "end": [
+              246,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body6/then0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body6/then0/body0",
+            "site": "inventory::Inventory::select#body6/then0/body0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              238,
+              7
+            ],
+            "end": [
+              240,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body12/else0/body2",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body12/else0/body2",
+            "site": "inventory::Inventory::select#body12/else0/body2"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              279,
+              7
+            ],
+            "end": [
+              299,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body12/then0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body12/then0/body0",
+            "site": "inventory::Inventory::select#body12/then0/body0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              266,
+              7
+            ],
+            "end": [
+              268,
+              8
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body5/body3/arm1/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body5/body3/arm1/body0",
+            "site": "inventory::Inventory::select#body5/body3/arm1/body0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              220,
+              9
+            ],
+            "end": [
+              228,
+              10
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body5/body3/arm1/body0/then0/return0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body5/body3/arm1/body0/then0/return0",
+            "site": "inventory::Inventory::select#body5/body3/arm1/body0/then0/return0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              223,
+              20
+            ],
+            "end": [
+              226,
+              14
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no necessary obligation set was checked"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 23
+      }
+    },
+    {
+      "id": "cand-5579182002945957804",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/similar_loop_shape|inventory:Inventory::build|cand-5579182002945957804",
+      "rule": "structural/similar_loop_shape",
+      "rule_version": "2",
+      "summary": "2 loops share a body shape",
+      "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body9",
+          "site": "inventory::Inventory::build#body3/body9"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body10",
+          "site": "inventory::Inventory::build#body3/body10"
+        }
+      ],
+      "site_packages": [
+        "inventory",
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body9",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body9",
+            "site": "inventory::Inventory::build#body3/body9"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              241,
+              5
+            ],
+            "end": [
+              243,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body10",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body10",
+            "site": "inventory::Inventory::build#body3/body10"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              244,
+              5
+            ],
+            "end": [
+              246,
+              6
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev-9075522582251724622",
+        "ev--5604372796629446754"
+      ],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no necessary obligation set was checked"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 2
+      }
+    },
+    {
+      "id": "cand-6352615942949851789",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/similar_loop_shape|inventory:Inventory::select|cand-6352615942949851789",
+      "rule": "structural/similar_loop_shape",
+      "rule_version": "2",
+      "summary": "2 loops share a body shape",
+      "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body6/then0",
+          "site": "inventory::Inventory::select#body6/then0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body12/then0",
+          "site": "inventory::Inventory::select#body12/then0"
+        }
+      ],
+      "site_packages": [
+        "inventory",
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body6/then0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body6/then0",
+            "site": "inventory::Inventory::select#body6/then0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              237,
+              5
+            ],
+            "end": [
+              241,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body12/then0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body12/then0",
+            "site": "inventory::Inventory::select#body12/then0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              265,
+              5
+            ],
+            "end": [
+              269,
+              6
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev--3723303700064642849",
+        "ev--9015197714260768121"
+      ],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no necessary obligation set was checked"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 2
+      }
+    },
+    {
+      "id": "cand-3497608860676187155",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/similar_loop_shape|inventory:Inventory::select|cand-3497608860676187155",
+      "rule": "structural/similar_loop_shape",
+      "rule_version": "2",
+      "summary": "2 loops share a body shape",
+      "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body6/else0/body0",
+          "site": "inventory::Inventory::select#body6/else0/body0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body6/else1",
+          "site": "inventory::Inventory::select#body6/else1"
+        }
+      ],
+      "site_packages": [
+        "inventory",
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body6/else1",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body6/else1",
+            "site": "inventory::Inventory::select#body6/else1"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              248,
+              5
+            ],
+            "end": [
+              250,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body6/else0/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body6/else0/body0",
+            "site": "inventory::Inventory::select#body6/else0/body0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              244,
+              7
+            ],
+            "end": [
+              246,
+              8
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev--7346511520171172487",
+        "ev--321352281334526203"
+      ],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no necessary obligation set was checked"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 2
+      }
+    },
+    {
+      "id": "cand-1429448007802290227",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/repeated_condition_text|inventory:Inventory::build|cand-1429448007802290227",
+      "rule": "structural/repeated_condition_text",
+      "rule_version": "1;min_length=8",
+      "summary": "condition `file.text` repeats in Inventory::build",
+      "evidence": "identical normalized condition text, not binding equality",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm0/body2/body1",
+          "site": "inventory::Inventory::build#body3/body3/arm0/body2/body1"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body1/then0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0/body3",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0/body3"
+        }
+      ],
+      "site_packages": [
+        "inventory",
+        "inventory",
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm0/body2/body1",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm0/body2/body1",
+            "site": "inventory::Inventory::build#body3/body3/arm0/body2/body1"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              123,
+              21
+            ],
+            "end": [
+              126,
+              14
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body3",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body3",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body3"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              204,
+              21
+            ],
+            "end": [
+              207,
+              14
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0/body1/then0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0/body1/then0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              144,
+              13
+            ],
+            "end": [
+              195,
+              14
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev-2840759374519511942",
+        "ev--7530644537776238144",
+        "ev-1573126921917246820",
+        "ev-9169460957701316249",
+        "ev--6745298599671986835",
+        "ev--542250666950570183",
+        "ev--3410736602190447530"
+      ],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144; no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 3
+      }
+    },
+    {
+      "id": "cand--4927991890499487608",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/repeated_condition_text|inventory:Inventory::build|cand--4927991890499487608",
+      "rule": "structural/repeated_condition_text",
+      "rule_version": "1;min_length=8",
+      "summary": "condition `file in files` repeats in Inventory::build",
+      "evidence": "identical normalized condition text, not binding equality",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm0/body2",
+          "site": "inventory::Inventory::build#body3/body3/arm0/body2"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3/arm1/body0",
+          "site": "inventory::Inventory::build#body3/body3/arm1/body0"
+        }
+      ],
+      "site_packages": [
+        "inventory",
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm0/body2",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm0/body2",
+            "site": "inventory::Inventory::build#body3/body3/arm0/body2"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              115,
+              9
+            ],
+            "end": [
+              129,
+              10
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3/arm1/body0",
+            "site": "inventory::Inventory::build#body3/body3/arm1/body0"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              132,
+              9
+            ],
+            "end": [
+              210,
+              10
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev--4758561222514590142",
+        "ev-7428451699919881168",
+        "ev--704765197747342538",
+        "ev--3533375851703942269",
+        "ev-3470207291720457129",
+        "ev--6733128476534546855",
+        "ev-3192742106447701898"
+      ],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132; no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 2
+      }
+    },
+    {
+      "id": "cand--5737614860852541033",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/repeated_condition_text|inventory:Inventory::build|cand--5737614860852541033",
+      "rule": "structural/repeated_condition_text",
+      "rule_version": "1;min_length=8",
+      "summary": "condition `pkg.config_error` repeats in Inventory::build",
+      "evidence": "identical normalized condition text, not binding equality",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body3",
+          "site": "inventory::Inventory::build#body3/body3"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::build",
+          "path": "body3/body7",
+          "site": "inventory::Inventory::build#body3/body7"
+        }
+      ],
+      "site_packages": [
+        "inventory",
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/build.mbt",
+        "src/inventory/build.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body3",
+            "site": "inventory::Inventory::build#body3/body3"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              104,
+              5
+            ],
+            "end": [
+              212,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::build",
+            "depth": 1,
+            "entry": "inventory::Inventory::build"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body7",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::build",
+            "path": "body3/body7",
+            "site": "inventory::Inventory::build#body3/body7"
+          },
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              231,
+              29
+            ],
+            "end": [
+              234,
+              6
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev--6515538060097399335",
+        "ev-1257296233071630741",
+        "ev--5836187357769165323",
+        "ev--6571396780796492194",
+        "ev-3647749713911228366",
+        "ev--5492018485729354678",
+        "ev--2480496592330390033"
+      ],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 2
+      }
+    },
+    {
+      "id": "cand-312124040289875716",
+      "snapshot": "snapshot--1252999045234276030",
+      "sort_key": "structural/repeated_condition_text|inventory:Inventory::select|cand-312124040289875716",
+      "rule": "structural/repeated_condition_text",
+      "rule_version": "1;min_length=8",
+      "summary": "condition `file in self.files` repeats in Inventory::select",
+      "evidence": "identical normalized condition text, not binding equality",
+      "sites": [
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body6/then0",
+          "site": "inventory::Inventory::select#body6/then0"
+        },
+        {
+          "package": "inventory",
+          "function": "Inventory::select",
+          "path": "body8",
+          "site": "inventory::Inventory::select#body8"
+        }
+      ],
+      "site_packages": [
+        "inventory",
+        "inventory"
+      ],
+      "site_files": [
+        "src/inventory/selection.mbt",
+        "src/inventory/selection.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body8",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body8",
+            "site": "inventory::Inventory::select#body8"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              254,
+              3
+            ],
+            "end": [
+              259,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "inventory",
+            "name": "Inventory::select",
+            "depth": 1,
+            "entry": "inventory::Inventory::select"
+          },
+          "node": "Luna-Flow/rille/inventory::Inventory::select/body6/then0",
+          "site": {
+            "package": "inventory",
+            "function": "Inventory::select",
+            "path": "body6/then0",
+            "site": "inventory::Inventory::select#body6/then0"
+          },
+          "span": {
+            "file": "src/inventory/selection.mbt",
+            "start": [
+              237,
+              5
+            ],
+            "end": [
+              241,
+              6
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev-7709918161379183302",
+        "ev-1511094364558095934",
+        "ev--6630158646914386156",
+        "ev-1153390880216014685",
+        "ev--514061904294830381",
+        "ev--1442688882959985245",
+        "ev--3977518654447370168"
+      ],
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 2
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-9075522582251724622",
+      "candidate": "cand-5579182002945957804",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in package_files` at src/inventory/build.mbt:241; no semantic condition matching `d in package_diagnostics` at src/inventory/build.mbt:244"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in package_files` at src/inventory/build.mbt:241; no semantic condition matching `d in package_diagnostics` at src/inventory/build.mbt:244"
+    },
+    {
+      "id": "ev--5604372796629446754",
+      "candidate": "cand-5579182002945957804",
+      "proposition": "same_effect_categories",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in package_files` at src/inventory/build.mbt:241; no semantic condition matching `d in package_diagnostics` at src/inventory/build.mbt:244"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in package_files` at src/inventory/build.mbt:241; no semantic condition matching `d in package_diagnostics` at src/inventory/build.mbt:244"
+    },
+    {
+      "id": "ev--3723303700064642849",
+      "candidate": "cand-6352615942949851789",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in package_files` at src/inventory/build.mbt:241; no semantic condition matching `d in package_diagnostics` at src/inventory/build.mbt:244"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in package_files` at src/inventory/build.mbt:241; no semantic condition matching `d in package_diagnostics` at src/inventory/build.mbt:244"
+    },
+    {
+      "id": "ev--9015197714260768121",
+      "candidate": "cand-6352615942949851789",
+      "proposition": "same_effect_categories",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in package_files` at src/inventory/build.mbt:241; no semantic condition matching `d in package_diagnostics` at src/inventory/build.mbt:244"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in package_files` at src/inventory/build.mbt:241; no semantic condition matching `d in package_diagnostics` at src/inventory/build.mbt:244"
+    },
+    {
+      "id": "ev--7346511520171172487",
+      "candidate": "cand-3497608860676187155",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in package_files` at src/inventory/build.mbt:241; no semantic condition matching `d in package_diagnostics` at src/inventory/build.mbt:244"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in package_files` at src/inventory/build.mbt:241; no semantic condition matching `d in package_diagnostics` at src/inventory/build.mbt:244"
+    },
+    {
+      "id": "ev--321352281334526203",
+      "candidate": "cand-3497608860676187155",
+      "proposition": "same_effect_categories",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in package_files` at src/inventory/build.mbt:241; no semantic condition matching `d in package_diagnostics` at src/inventory/build.mbt:244"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in package_files` at src/inventory/build.mbt:241; no semantic condition matching `d in package_diagnostics` at src/inventory/build.mbt:244"
+    },
+    {
+      "id": "ev-2840759374519511942",
+      "candidate": "cand-1429448007802290227",
+      "proposition": "same_condition_text",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "normalized condition text equality"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "normalized_text_equality",
+      "necessary": false,
+      "details": "file.text | file.text | file.text"
+    },
+    {
+      "id": "ev--7530644537776238144",
+      "candidate": "cand-1429448007802290227",
+      "proposition": "same_lexical_bindings",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144"
+    },
+    {
+      "id": "ev-1573126921917246820",
+      "candidate": "cand-1429448007802290227",
+      "proposition": "same_reaching_definition",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144"
+    },
+    {
+      "id": "ev-9169460957701316249",
+      "candidate": "cand-1429448007802290227",
+      "proposition": "value_stability",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144"
+    },
+    {
+      "id": "ev--6745298599671986835",
+      "candidate": "cand-1429448007802290227",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144"
+    },
+    {
+      "id": "ev--542250666950570183",
+      "candidate": "cand-1429448007802290227",
+      "proposition": "same_runtime_value",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": true,
+      "details": "no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144"
+    },
+    {
+      "id": "ev--3410736602190447530",
+      "candidate": "cand-1429448007802290227",
+      "proposition": "predicate_equivalence",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": true,
+      "details": "no semantic condition matching `file.text` at src/inventory/build.mbt:123; no semantic condition matching `file.text` at src/inventory/build.mbt:204; no semantic condition matching `file.text` at src/inventory/build.mbt:144"
+    },
+    {
+      "id": "ev--4758561222514590142",
+      "candidate": "cand--4927991890499487608",
+      "proposition": "same_condition_text",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "normalized condition text equality"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "normalized_text_equality",
+      "necessary": false,
+      "details": "file in files | file in files"
+    },
+    {
+      "id": "ev-7428451699919881168",
+      "candidate": "cand--4927991890499487608",
+      "proposition": "same_lexical_bindings",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132"
+    },
+    {
+      "id": "ev--704765197747342538",
+      "candidate": "cand--4927991890499487608",
+      "proposition": "same_reaching_definition",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132"
+    },
+    {
+      "id": "ev--3533375851703942269",
+      "candidate": "cand--4927991890499487608",
+      "proposition": "value_stability",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132"
+    },
+    {
+      "id": "ev-3470207291720457129",
+      "candidate": "cand--4927991890499487608",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132"
+    },
+    {
+      "id": "ev--6733128476534546855",
+      "candidate": "cand--4927991890499487608",
+      "proposition": "same_runtime_value",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": true,
+      "details": "no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132"
+    },
+    {
+      "id": "ev-3192742106447701898",
+      "candidate": "cand--4927991890499487608",
+      "proposition": "predicate_equivalence",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": true,
+      "details": "no semantic condition matching `file in files` at src/inventory/build.mbt:115; no semantic condition matching `file in files` at src/inventory/build.mbt:132"
+    },
+    {
+      "id": "ev--6515538060097399335",
+      "candidate": "cand--5737614860852541033",
+      "proposition": "same_condition_text",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "normalized condition text equality"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "normalized_text_equality",
+      "necessary": false,
+      "details": "pkg.config_error | pkg.config_error"
+    },
+    {
+      "id": "ev-1257296233071630741",
+      "candidate": "cand--5737614860852541033",
+      "proposition": "same_lexical_bindings",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231"
+    },
+    {
+      "id": "ev--5836187357769165323",
+      "candidate": "cand--5737614860852541033",
+      "proposition": "same_reaching_definition",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231"
+    },
+    {
+      "id": "ev--6571396780796492194",
+      "candidate": "cand--5737614860852541033",
+      "proposition": "value_stability",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231"
+    },
+    {
+      "id": "ev-3647749713911228366",
+      "candidate": "cand--5737614860852541033",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231"
+    },
+    {
+      "id": "ev--5492018485729354678",
+      "candidate": "cand--5737614860852541033",
+      "proposition": "same_runtime_value",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": true,
+      "details": "no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231"
+    },
+    {
+      "id": "ev--2480496592330390033",
+      "candidate": "cand--5737614860852541033",
+      "proposition": "predicate_equivalence",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231"
+      },
+      "model": {
+        "id": "inventory::Inventory::build#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": true,
+      "details": "no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:104; no semantic condition matching `pkg.config_error` at src/inventory/build.mbt:231"
+    },
+    {
+      "id": "ev-7709918161379183302",
+      "candidate": "cand-312124040289875716",
+      "proposition": "same_condition_text",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "normalized condition text equality"
+      },
+      "model": {
+        "id": "inventory::Inventory::select#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "normalized_text_equality",
+      "necessary": false,
+      "details": "file in self.files | file in self.files"
+    },
+    {
+      "id": "ev-1511094364558095934",
+      "candidate": "cand-312124040289875716",
+      "proposition": "same_lexical_bindings",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237"
+      },
+      "model": {
+        "id": "inventory::Inventory::select#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237"
+    },
+    {
+      "id": "ev--6630158646914386156",
+      "candidate": "cand-312124040289875716",
+      "proposition": "same_reaching_definition",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237"
+      },
+      "model": {
+        "id": "inventory::Inventory::select#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237"
+    },
+    {
+      "id": "ev-1153390880216014685",
+      "candidate": "cand-312124040289875716",
+      "proposition": "value_stability",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237"
+      },
+      "model": {
+        "id": "inventory::Inventory::select#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237"
+    },
+    {
+      "id": "ev--514061904294830381",
+      "candidate": "cand-312124040289875716",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237"
+      },
+      "model": {
+        "id": "inventory::Inventory::select#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": false,
+      "details": "no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237"
+    },
+    {
+      "id": "ev--1442688882959985245",
+      "candidate": "cand-312124040289875716",
+      "proposition": "same_runtime_value",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237"
+      },
+      "model": {
+        "id": "inventory::Inventory::select#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": true,
+      "details": "no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237"
+    },
+    {
+      "id": "ev--3977518654447370168",
+      "candidate": "cand-312124040289875716",
+      "proposition": "predicate_equivalence",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237"
+      },
+      "model": {
+        "id": "inventory::Inventory::select#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_run",
+      "necessary": true,
+      "details": "no semantic condition matching `file in self.files` at src/inventory/selection.mbt:254; no semantic condition matching `file in self.files` at src/inventory/selection.mbt:237"
+    }
+  ]
+}

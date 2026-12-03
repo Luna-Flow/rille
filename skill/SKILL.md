@@ -1,220 +1,247 @@
 ---
 name: rille
-description: "Draw the decision graph of a MoonBit function (every test, early exit and call in the order the flow meets them, with condition text and file:line), and run a batch structural audit with five rules. Use it before reviewing, rewriting or testing a function's branches."
+description: "Inventory a MoonBit module, scan a repository/package/file/function scope, query bounded structural candidates, inspect semantic evidence, and repair with independent verification. Use it before reviewing, rewriting or testing a function's branches."
 ---
 
 # rille
 
-Use this skill when you need to know which tests a MoonBit function makes and
-in what order (reviewing a route, planning a rewrite, choosing test cases per
-branch), or when you want a batch structural audit of several entries to find
-repeated conditions, deep nesting, decision density or similar branch/loop
-shapes before you read them. rille reads the source only (no types, no
-running): what it cannot resolve from the source it marks `unresolved` instead
-of guessing.
+`rille` is a repository and evidence analyzer for MoonBit. It answers three
+different questions, and never confuses them:
 
-Do not use it to evaluate code, to find what a value is at run time, or for
-calls whose meaning depends on inferred types or traits: those stay
-`unresolved` by design. A structural finding is a hypothesis to read, not a
-proof of a bug, a semantic equivalence or a safe rewrite.
+1. **What exists?** A target-aware inventory of packages, files,
+   declarations, exclusions and diagnostics.
+2. **What is structurally suspicious?** The five existing structural rules
+   over a selected scope (repository, package, file or function).
+3. **What can be established locally?** Parser-free semantic facts —
+   bindings, conservative reaching definitions, execution regions, effects,
+   and finite Boolean judgments — attached to a structural candidate as
+   separate evidence.
+
+A structural candidate is a hypothesis to read. It is not a verified defect,
+a semantic equivalence or a safe rewrite. Only a candidate whose necessary
+obligations are all `proven`, under the recorded model and assumptions, has a
+proven correctness claim; `unknown` never becomes proven.
+
+## When to use it
+
+Use it when you need:
+
+- the packages, files and declarations of a module for one target;
+- one function's decision graph, or the tests of every entry in a scope;
+- a bounded list of structural candidates, with semantic evidence for the
+  ones worth reading;
+- a deterministic, resumable query over a stored analysis dataset.
+
+Do not use it for run-time values, inferred types, traits, aliasing across
+functions, or general SMT. Those are outside the supported subset and stay
+`unknown` or `unresolved` by design.
+
+## Workflow
+
+Follow this order. Each step is bounded.
+
+```text
+inventory
+  -> scoped scan
+  -> bounded candidate query
+  -> inspect evidence
+  -> inspect local graph and source
+  -> formulate atomic claims
+  -> independently validate
+  -> rewrite
+  -> rescan affected scopes
+```
+
+1. **Inventory** the module once for the target. Check the accounting: every
+   discovered file is selected or excluded, and every requested entry is
+   complete, partial, failed or not run.
+2. **Scan a scope**, not the whole repository by default. Start with the
+   package or file you are reviewing. Add an entry selector when you know the
+   function.
+3. **Query candidates** with `--limit` and `--max-output-bytes`. Page with
+   the returned `--cursor`; do not increase the limit to "see everything".
+4. **Inspect evidence** for one candidate id. Read its propositions,
+   judgments, model, assumptions and method.
+5. **Inspect the local graph** (`--view graph --max-nodes N`) and then the
+   source at the reported `file:line`. The graph is a map, not the program.
+6. **Formulate atomic claims** yourself: "the condition text is identical",
+   "the referenced binding is the same", "the value is stable", "the
+   predicates are equivalent". Do not merge them into one vague claim.
+7. **Validate independently** against the source or a test. rille's semantic
+   evidence is local and finite; it does not replace your check.
+8. **Rewrite only after** every necessary obligation is proven. A refuted
+   necessary obligation blocks the rewrite. An unknown one prevents claiming
+   it proven.
+9. **Rescan the affected scope** and compare candidate ids and evidence.
 
 ## Run
 
-The executable runs on the linear-memory wasm backend under a sandbox
-policy that allows reading the module and nothing else. Copy
-`policy.example.json`, put the absolute path of the module root (the
-directory with `moon.mod`) in `fs.read`, then:
+Build the linear-memory wasm executable and run it under a policy that allows
+only what the command needs. From a checkout:
 
 ```sh
-# once rille is published (versions are the maintainer's):
-moonx --experimental-policy policy.json Luna-Flow/rille/cmd/rille@<version> \
-  graph --module <root> --package <path> --entry <name> --depth 1 --format tests
-
-# until then, from a checkout of Luna-Flow/rille:
 moon build --target wasm --release src/cmd/rille
-moonrun --policy policy.json _build/wasm/release/build/cmd/rille/rille.wasm \
-  graph --module <root> --package <path> --entry <name> --depth 1 --format tests
+moonrun --policy skill/policy.readonly.example.json \
+  _build/wasm/release/build/cmd/rille/rille.wasm inventory --module <root>
 ```
+
+Once published, the same commands run through `moonx` with the same policy.
+The policy examples are:
+
+- `skill/policy.readonly.example.json` — read the module only; no writes.
+- `skill/policy.artifact.example.json` — read the module and write one
+  explicit analysis directory.
+
+Put absolute paths in the policy. A scan writes persistent artifacts only
+with an explicit `--out <dir>` and a policy that allows that write. Without
+`--out`, every command is stdout-only.
 
 ## Commands
 
 ```text
+rille inventory --module <root> [--target T]
+
+rille scan --module <root>
+            [--package <path>...] [--file <path>...] [--entry <name>...]
+            [--depth N] [--target T]
+            [--profile structural|evidence]
+            [--findings selected|reachable]
+            [--out <dir>]
+
+rille findings --db <dir> [--rule R] [--package P] [--file F]
+               [--limit N] [--cursor C] [--max-output-bytes B]
+
+rille inspect --db <dir> --id <candidate> [--view summary|evidence|graph]
+              [--max-nodes N] [--max-output-bytes B]
+
 rille graph --module <root> --package <path> --entry <name>
             [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
-            [--width N | --no-truncate] [--fold] [--hide NAMES]
+
 rille audit --module <root> --package <path> --entry <name> [--entry <name>...]
-             [--depth N] [--target T]
 rille parse <dir>...
 rille version
 rille help
 ```
 
-- `--module`: the module root. `--package`: the package path below the
-  module's source directory (`interval` for `src/interval` when `moon.mod`
-  says `source = "src"`; `""` or omitted for the root package).
-- `--entry`: a function `name` or a method `Type::name`. A bare name that
-  only methods have fails and names them (`did you mean `Binary::add_ctx`?`).
-- `--depth`: how many call levels below the entry to expand (default 1).
-  Start with 0 or 1; depth 2 of a large function has hundreds of nodes.
-- `--format`: `tests` (one line per test, best first read), `text` (indented
-  tree with every call), `json` (the full graph, below), `mermaid`, `dot`.
-- `--target`: which target-specific files to read (default `native`).
-- `--width N`, `--no-truncate`: the human formats cut texts at 80
-  characters; `--no-truncate` keeps them whole (use it to diff a list
-  against a hand graph). JSON is never cut.
-- `--fold` (tests format only): collapse a repeated expansion — a call whose
-  callee subtree has the same sites and resolutions as an earlier one — to
-  one "same as" line.
-- `--hide NAMES` (tests format only): a comma-separated list of function
-  names whose tests are not listed, ending with a `hidden:` summary; numbers
-  stay the numbers of the full graph.
-- `audit`: run the five structural rules over every `--entry` (repeatable) of
-  the package and print one `rille.audit/1` JSON document; see below.
-- `parse`: checks that every `.mbt` file below the directories parses.
-- `version` (or `--version`): rille's version and the commit it was built
-  from.
+### Selector composition
 
-## Structural audit
+- `--package` and `--file` are repeatable. They contribute the selected
+  scopes by union. `--package` is a module-relative package identity
+  (`""` is the source-root package); `--file` is a module-root-relative
+  source path.
+- `--entry` is repeatable and refines the selected scope. `name` matches a
+  free function; `Type::name` matches a method. A bare name that only methods
+  have lists them in the error.
+- No selector means every eligible entry of every selected package.
+- An entry that matches two or more declarations is an error with the
+  candidates. rille never silently chooses one; add `--package` or `--file`.
+- File-level and function-level scans still resolve definitions from other
+  files of the package and other packages in the module. The selection only
+  changes what is reported and which entries are requested.
+- `--findings selected` reports only findings whose occurrences are in the
+  selected source scope; `--findings reachable` reports findings from every
+  entry the selected entries reach. Resolution is identical in both modes.
 
-`rille audit` runs five structural rules over every `--entry` (repeatable) of
-one package and prints one `rille.audit/1` document; one resolver is reused
-for the batch, and a failed entry is recorded with its reason while the rest
-still run. The rules, with their defaults:
+Examples:
 
-| Rule | Finds |
-| --- | --- |
-| `structural/repeated_condition_text` | a function's tests whose normalized condition text repeats (min length 8) |
-| `structural/deep_nesting` | tests nested at least 2 decisions deep |
-| `structural/decision_density` | functions with at least 10 of their own tests |
-| `structural/similar_branch_shape` | an `if` whose then and else project to the same shape |
-| `structural/similar_loop_shape` | loops whose bodies project to the same shape |
+```sh
+# repository
+rille scan --module . --out analysis/
 
-A finding is a structural hypothesis: its summary and evidence point at
-anchors and sites, never a proof of a bug, a semantic equivalence or a safe
-rewrite. Each finding belongs to the exact snapshot it was made from; a
-foreign finding is dropped and diagnosed.
+# package
+rille scan --module . --package interval --profile evidence
 
-Recommended workflow:
+# file, still resolving the rest of the package
+rille scan --module . --file src/interval/mul.mbt --entry mul_interval_impl
 
-1. Run a **batch structural audit** over the candidate entries.
-2. **Prioritize** findings by rule and by the function they point at.
-3. **Inspect the decision graph** of the interesting functions
-   (`rille graph --format tests`), and follow `depth_limit`/`unresolved`
-   calls as needed.
-4. **Read the source** at the reported `file:line`.
-5. **Validate** any rewrite obligation independently: rille proves nothing
-   about equivalence.
-
-The CLI audits one package at a time; it does not scan a whole repository.
-Every audit document names its producer and the module's commit; the worktree
-is reported as unverified, never claimed clean.
-
-## Reading the output
-
-Every output starts by naming its producer, so a graph document can cite
-it: in JSON the `producer` object, in the other formats one comment line
-(`#` in `tests` and `text`, `%%` in `mermaid`, `//` in `dot`):
-
-```text
-# rille 0.0.3 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
+# function
+rille scan --module . --package interval --entry Binary::div_ctx --depth 1
 ```
 
-Paste that line as it is into any document that uses the graph: the same
-rille version, module commit, package, entry, depth and target give the
-same output. A commit that cannot be known says why (`commit unknown:
-...`):
+### Profiles
 
-- rille's own commit is unknown in a build from a source checkout; a
-  published version names it.
-- The module's commit is read from the checkout's `.git`; under a policy
-  that allows only the module root it is `unknown`. To get it, add the
-  checkout's `.git` to `fs.read` (for a git worktree: the worktree's `.git`
-  file and the main repository's `.git` directory). For a `git archive`,
-  cite the archived commit yourself.
-- It is `HEAD`'s commit: uncommitted changes are not seen. Draw from a clean
-  tree when the graph is to be cited.
+- `--profile structural` preserves the v0.0.3 analysis capability and runs
+  the five structural rules. It computes no semantic facts.
+- `--profile evidence` runs the same rules over the same inventory and
+  accounting, then computes local semantic facts only for the functions named
+  by candidates. Prefer this when you will inspect candidates.
 
-`--format tests` prints one line per test after that line, tab-separated:
+### Bounded queries
 
-```text
-T3	if	src/interval/interval.mbt:762	a_nonnegative && b_nonnegative	multiplication_bounds
-```
+`findings` defaults to `--limit 20` (maximum 1000). The response always says
+`total`, `returned`, `offset`, `limit`, `truncated`, and `next_cursor` when
+more records remain. Pass `next_cursor` back as `--cursor`. A cursor is valid
+only for the dataset snapshot and filters that produced it; using it against
+another snapshot or filter set is an error.
 
-number in flow order, kind (`if`, `guard`, `match`, `arm_guard`, `while`,
-`for`, `for_in`, `try`), `file:line`, condition as written, and the function it is
-in (an expanded callee shows its own name). An `arm_guard` is the guard of a
-`match` or `catch` arm (`p if g => ...`): a test made after the pattern
-matched; an arm without a guard is not a test. Conditions are cut at 80
-characters; `--no-truncate` keeps them whole (use it to diff against a hand
-graph), and the JSON form never cuts.
+`inspect --view graph` returns a local excerpt rooted at the candidate's
+occurrence, bounded by `--max-nodes` (default 80). `--max-output-bytes` drops
+records and sets `truncated` and `omitted_for_bytes`; it never emits invalid
+JSON. A single record that cannot fit returns an explicit error document.
 
-A callee called from two places is expanded at each call, so its tests
-appear twice with different numbers. The JSON `site` of a node names the
-function and the place in it independently of the call: two runs of tests
-with the same sites are the same tests of the same function. Pure accessors
-(such as one `match self.0`) are listed like any test; nothing is filtered.
+## Reading evidence
 
-`--format json` prints one document of schema `rille.graph/1`:
+A candidate carries a `correctness` judgment and separate evidence records.
+Each record names:
 
-```text
-{ "schema": "rille.graph/1",
-  "producer": { "name", "version", "commit" | null, "commit_unknown",
-                "module", "module_commit" | null, "module_commit_unknown" },
-  "module", "package", "entry", "depth", "target", "root",
-  "nodes": [                                  pre-order: the order the flow meets them
-    { "id",                                   path of edges from the root
-      "site",                                 function and path inside it: stable across callers
-      "kind": fn | if | guard | match | arm | arm_guard | while | for | for_in
-            | try | return | raise | abort | panic | call | closure,
-      kind texts: function | cond | scrutinee | pattern | binders, iterable
-                  | value | args | callee, resolution, target_unknown | text,
-      "span": { "file", "start": [line, col], "end": [line, col] },
-      "edges": [ { "kind": body | cond | then | else | arm | guard | call | return,
-                   "to": <id> } ] } ] }
-```
+- the `proposition` (`same_condition_text`, `same_lexical_bindings`,
+  `same_reaching_definition`, `value_stability`, `region_compatibility`,
+  `same_runtime_value`, `predicate_equivalence`, `same_effect_categories`,
+  `behavior_equivalence`, ...);
+- the `judgment`: `proven`, `refuted` or `unknown`, never a number;
+- the `model` and `assumptions` under which it was made;
+- the `verification_method`;
+- whether it is a `necessary` obligation of a rewrite.
 
-A call's `resolution`:
+Rules of interpretation:
 
-| `status` | Meaning | What to do |
-| --- | --- | --- |
-| `expanded` | the callee (`target`) is followed; its body is the child under the `call` edge | read it as part of the flow |
-| `depth_limit` | resolved to `target`, not followed | raise `--depth`, or draw `target` as its own entry |
-| `back_edge` | `target` is already on the path (recursion) | read the earlier expansion |
-| `local` | a local function or closure | its body is not walked |
-| `unresolved` | not resolved; `reason`, `message`, maybe `candidates` | see below |
+- `proven` means proven **under the recorded model and assumptions**, within
+  the supported finite domain. It is not a claim about the whole program.
+- `refuted` names a counterexample or a reason. A refuted necessary
+  obligation blocks the rewrite proposal.
+- `unknown` says what was not established. The candidate stays a hypothesis.
+- Equal effect categories do not imply equal behavior. Equal shapes do not
+  imply equivalent branches or loops.
+- An empty or incomplete obligation set is never a proof.
+- `UNKNOWN` candidates are preserved and ranked by evidence completeness and
+  deterministic order, not by a fake confidence score.
 
-`unresolved` reasons: `untyped_receiver` (a method on a value whose type is
-not written; `candidates` lists the package's methods of that name, none
-chosen: decide from the code which one, or draw it as its own entry),
-`missing_method` (a trait method or a type outside the module, such as
-`Int::max`), `no_definition`, `not_imported`, `outside_module` (a package
-that is outside the module or cannot be read), `ambiguous` (two or more
-definitions for the target), `expression_callee`, `extern_stub`. Operators
-(`a * b`) are not calls, and `&&` / `||` stay inside a test's text.
+`structural/repeated_condition_text` is the priority rule. Its evidence
+separates text equality, lexical binding correspondence, reaching-definition
+correspondence, value stability, execution-region compatibility and predicate
+equivalence. A changed mutable value between the two occurrences refutes the
+rewrite; the RACB-002 anti-rewrite examples are expected to stay refuted or
+unknown.
 
-`target_unknown: <file>` on a call: the callee's file has a target condition
-in `moon.pkg` that rille does not understand, so the file was read for every
-target and the resolution may be wrong or ambiguous because of it. Check the
-file's condition by hand.
+## What not to do
+
+The skill explicitly discourages:
+
+- reimplementing inventory or batch scheduling in a helper script;
+- reading all complete graphs by default;
+- investigating the same duplicate occurrence repeatedly;
+- treating structural candidates as verified defects;
+- manually inventing statistics that the `statistics` document already
+  derives;
+- consuming unbounded output (`--limit`, `--max-nodes`,
+  `--max-output-bytes` exist for this);
+- claiming a successful rewrite without independent evidence.
+
+Do not write a script to count files, candidates or findings. The inventory
+and statistics documents already contain derived counters and an
+`accounting_violations` array.
 
 ## Exit status
 
 | Status | Meaning |
 | --- | --- |
-| 0 | success |
-| 1 | a defect of rille |
-| 2 | usage error |
-| 3 | a needed file cannot be read: missing, or the policy does not allow reading it (widen `fs.read`) |
-| 4 | a broken `moon.mod` or `moon.pkg`, or `rille parse` found files that do not parse |
-| 5 | the entry cannot be drawn: no definition (a bare name that only methods have names them: `did you mean `Binary::add_ctx`?`), two or more, an `extern` stub |
+| 0 | success (also help and version) |
+| 1 | a defect of rille itself |
+| 2 | usage error: bad option, ambiguous or unknown selector, stale cursor |
+| 3 | a required file or directory cannot be read (missing or denied) |
+| 4 | broken `moon.mod`/`moon.pkg`, parser reports, invalid dataset |
+| 5 | an entry cannot be drawn, or a candidate id is not found |
 
-Failures print `rille: <message>` on standard output.
-
-## After the work
-
-When rille served a task, record in the task's notes what the
-[README](../README.md#measuring-the-benefit) lists: time with rille against
-time by hand, agent tokens where known, decisions rille found that a
-reading by hand missed, results of rille that were wrong or incomplete
-(file each as an issue of Luna-Flow/rille with a minimal source), what
-followed, and the producer lines of the graphs used.
+A package other than the entry's that cannot be read does not fail the run:
+calls into it stay `unresolved` (`outside_module`). The inventory records the
+loss; it is never silent.

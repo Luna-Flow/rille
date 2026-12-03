@@ -1,0 +1,12 @@
+{
+  "schema": "rille.evaluation.validation/1",
+  "ok": true,
+  "checked": [
+    "fixture-r4u",
+    "rille-r4u",
+    "fixture-r4full",
+    "rille-r4full",
+    "fixture-r3-audit"
+  ],
+  "errors": []
+}

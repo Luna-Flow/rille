@@ -11,6 +11,8 @@ research/
 _coverage/
 _build/
 coverage_summary.txt
+probe.json
+scratch/
 
 # AI agent / assistant local state (never track)
 .claude/
