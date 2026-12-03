@@ -320,7 +320,7 @@ fn parse_cursor(
       if cursor_digest != query_digest(query) {
         raise InvalidLedger(message="the cursor was made with other filters")
       }
-      match parse_offset(offset) {
+      match @frame.parse_cursor_offset(offset) {
         Some(value) if value >= 0 => value
         _ => raise InvalidLedger(message="bad cursor offset \{offset}")
       }
@@ -330,25 +330,6 @@ fn parse_cursor(
         message="expected v1:<head>:<dataset>:<filter>:<offset>",
       )
   }
-}
-
-///|
-fn parse_offset(text : StringView) -> Int32? {
-  if text.length() == 0 || text.length() > 10 {
-    return None
-  }
-  let mut value = 0
-  for c in text {
-    if c < '0' || c > '9' {
-      return None
-    }
-    let digit = c.to_int() - '0'.to_int()
-    if value > (2147483647 - digit) / 10 {
-      return None
-    }
-    value = value * 10 + digit
-  }
-  Some(value)
 }
 
 ///|

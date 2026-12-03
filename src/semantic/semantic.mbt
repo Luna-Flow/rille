@@ -1200,10 +1200,6 @@ priv struct Analyzer {
 }
 
 ///|
-
-///|
-
-///|
 fn Analyzer::add_definition(
   self : Analyzer,
   binding : @syntax.BindingId,

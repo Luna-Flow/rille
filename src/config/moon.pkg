@@ -1,4 +1,4 @@
 import {
   "moonbitlang/moon_config",
-  "moonbitlang/core/encoding/utf8",
+  "Luna-Flow/rille/internal/frame",
 }

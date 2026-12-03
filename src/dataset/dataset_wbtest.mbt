@@ -116,10 +116,10 @@ test "bounded findings paginate with a snapshot-bound cursor" {
     cursor=None,
     max_output_bytes=None,
   )
-  assert_eq(field(first, "total"), Some(Json::number(2)))
-  assert_eq(field(first, "returned"), Some(Json::number(1)))
-  assert_eq(field(first, "truncated"), Some(Json::boolean(true)))
-  let next = match field(first, "next_cursor") {
+  assert_eq(json_field(first, "total"), Some(Json::number(2)))
+  assert_eq(json_field(first, "returned"), Some(Json::number(1)))
+  assert_eq(json_field(first, "truncated"), Some(Json::boolean(true)))
+  let next = match json_field(first, "next_cursor") {
     Some(Json::String(cursor)) => cursor
     _ => fail("expected a next cursor")
   }
@@ -129,8 +129,8 @@ test "bounded findings paginate with a snapshot-bound cursor" {
     cursor=Some(next),
     max_output_bytes=None,
   )
-  assert_eq(field(second, "offset"), Some(Json::number(1)))
-  assert_eq(field(second, "returned"), Some(Json::number(1)))
+  assert_eq(json_field(second, "offset"), Some(Json::number(1)))
+  assert_eq(json_field(second, "returned"), Some(Json::number(1)))
   let stale = try
     view.findings(
       filter=FindingFilter::none(),
@@ -192,18 +192,21 @@ test "inspect returns a bounded local graph" {
     max_nodes=80,
     max_output_bytes=None,
   )
-  assert_eq(field(summary, "schema"), Some(Json::string("rille.inspect/1")))
+  assert_eq(
+    json_field(summary, "schema"),
+    Some(Json::string("rille.inspect/1")),
+  )
   let graph = view.inspect(
     id~,
     view="graph",
     max_nodes=1,
     max_output_bytes=None,
   )
-  let excerpt = field(graph, "graphs")
+  let excerpt = json_field(graph, "graphs")
   match excerpt {
     Some(Json::Array(items)) =>
       if items.length() > 0 {
-        assert_true(field(items[0], "graph") is Some(Json::Object(_)))
+        assert_true(json_field(items[0], "graph") is Some(Json::Object(_)))
       }
     _ => fail("expected graph excerpts")
   }
@@ -239,8 +242,8 @@ test "byte-limited cursors reconstruct the ordered candidate set" {
     cursor=None,
     max_output_bytes=None,
   )
-  let all = array_field(full, "candidates").map(c => {
-    string_field(c, "id").unwrap_or("")
+  let all = json_array_field(full, "candidates").map(c => {
+    json_string_field(c, "id").unwrap_or("")
   })
   let seen : Array[String] = []
   let mut cursor : String? = None
@@ -251,10 +254,10 @@ test "byte-limited cursors reconstruct the ordered candidate set" {
       cursor~,
       max_output_bytes=Some(2500),
     )
-    for candidate in array_field(page, "candidates") {
-      seen.push(string_field(candidate, "id").unwrap_or(""))
+    for candidate in json_array_field(page, "candidates") {
+      seen.push(json_string_field(candidate, "id").unwrap_or(""))
     }
-    cursor = match field(page, "next_cursor") {
+    cursor = match json_field(page, "next_cursor") {
       Some(Json::String(next)) => Some(next)
       _ => None
     }
@@ -310,14 +313,14 @@ test "inspect applies a global node budget" {
     max_output_bytes=None,
   )
   let mut total = 0
-  for excerpt in array_field(graph, "graphs") {
-    total += array_field(
-      field(excerpt, "graph").unwrap_or(Json::null()),
+  for excerpt in json_array_field(graph, "graphs") {
+    total += json_array_field(
+      json_field(excerpt, "graph").unwrap_or(Json::null()),
       "nodes",
     ).length()
   }
   assert_true(total <= 1)
-  assert_eq(field(graph, "truncated"), Some(Json::boolean(true)))
+  assert_eq(json_field(graph, "truncated"), Some(Json::boolean(true)))
 }
 
 ///|

@@ -81,8 +81,6 @@ fn finding_json(finding : ScanFinding) -> Json {
 }
 
 ///|
-
-///|
 /// The exact declaration identity of an entry, structurally. Display text is
 /// reported separately and is never parsed back.
 fn declaration_json(id : @inventory.DeclarationId) -> Json {

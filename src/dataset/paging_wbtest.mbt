@@ -60,7 +60,7 @@ fn pg_dataset() -> Dataset raise {
 
 ///|
 fn pg_id(candidate : Json) -> String {
-  match field(candidate, "id") {
+  match json_field(candidate, "id") {
     Some(Json::String(value)) => value
     _ => ""
   }
@@ -68,7 +68,7 @@ fn pg_id(candidate : Json) -> String {
 
 ///|
 fn pg_cursor(document : Json) -> String? {
-  match field(document, "next_cursor") {
+  match json_field(document, "next_cursor") {
     Some(Json::String(value)) => Some(value)
     _ => None
   }
@@ -99,7 +99,7 @@ fn pg_collect(
     if serialized_length(page) > budget {
       fail("a page exceeded max_output_bytes")
     }
-    for candidate in array_field(page, "candidates") {
+    for candidate in json_array_field(page, "candidates") {
       out.push(pg_id(candidate))
     }
     match pg_cursor(page) {
@@ -122,7 +122,7 @@ test "every budget enumerates the same ordered candidates" {
     max_output_bytes=None,
   )
   let all : Array[String] = []
-  for candidate in array_field(reference, "candidates") {
+  for candidate in json_array_field(reference, "candidates") {
     all.push(pg_id(candidate))
   }
   assert_true(all.length() >= 5)

@@ -574,22 +574,17 @@ pub fn EvidenceSubject::path(self : EvidenceSubject) -> PathSubject? {
 }
 
 ///|
-fn subject_atom(text : String) -> String {
-  @utf8.encode(text).length().to_string() + ":" + text
-}
-
-///|
 /// The exact identity of one subject site, framed: every field of the site
 /// and of its declaration is a length-prefixed atom, so no delimiter inside a
 /// path or a name can make two different sites encode the same.
 pub fn subject_site_key(site : SiteRef) -> String {
   let out = StringBuilder()
   for field in [site.function_package, site.function_name, site.path] {
-    out.write_string(subject_atom(field))
+    out.write_string(identity_atom(field))
   }
   match site.declaration {
     Some(d) => {
-      out.write_string(subject_atom("declaration"))
+      out.write_string(identity_atom("declaration"))
       for
         field in [
           d.package_path(),
@@ -600,10 +595,10 @@ pub fn subject_site_key(site : SiteRef) -> String {
           d.start_line().to_string(),
           d.start_col().to_string(),
         ] {
-        out.write_string(subject_atom(field))
+        out.write_string(identity_atom(field))
       }
     }
-    None => out.write_string(subject_atom("no_declaration"))
+    None => out.write_string(identity_atom("no_declaration"))
   }
   out.to_string()
 }

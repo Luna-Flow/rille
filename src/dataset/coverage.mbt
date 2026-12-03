@@ -15,12 +15,12 @@ let coverage_example_limit : Int32 = 20
 
 ///|
 fn entry_status_of(entry : Json) -> String {
-  string_field(entry, "status").unwrap_or("")
+  json_string_field(entry, "status").unwrap_or("")
 }
 
 ///|
 fn entry_declaration_of(entry : Json) -> @inventory.DeclarationId? {
-  match field(at(entry, "entry"), "declaration") {
+  match json_field(at(entry, "entry"), "declaration") {
     Some(json) => decode_declaration_id(json)
     None => None
   }
@@ -28,7 +28,7 @@ fn entry_declaration_of(entry : Json) -> @inventory.DeclarationId? {
 
 ///|
 fn coverage_entry_id(entry : Json) -> String {
-  string_field(at(entry, "entry"), "entry_id").unwrap_or("")
+  json_string_field(at(entry, "entry"), "entry_id").unwrap_or("")
 }
 
 ///|
@@ -52,14 +52,14 @@ fn entry_trace(entry : Json, source_snapshot : String, target : String) -> Json 
     }
     None => m["declaration"] = Json::null()
   }
-  m["file"] = Json::string(string_field(entry, "file").unwrap_or(""))
+  m["file"] = Json::string(json_string_field(entry, "file").unwrap_or(""))
   m["target"] = Json::string(target)
   m["status"] = Json::string(entry_status_of(entry))
-  m["reasons"] = match field(entry, "reasons") {
+  m["reasons"] = match json_field(entry, "reasons") {
     Some(Json::Array(_) as reasons) => reasons
     _ => Json::array([])
   }
-  m["stages"] = match field(entry, "stages") {
+  m["stages"] = match json_field(entry, "stages") {
     Some(Json::Object(_) as stages) => stages
     _ => Json::string("not_available")
   }
@@ -146,7 +146,7 @@ fn coverage_accounting(
       }
       None => undecodable += 1
     }
-    match field(entry, "reasons") {
+    match json_field(entry, "reasons") {
       Some(Json::Array(values)) =>
         for value in values {
           match value {
@@ -158,7 +158,11 @@ fn coverage_accounting(
       _ => ()
     }
     if status != "complete" {
-      bump(incomplete_files, string_field(entry, "file").unwrap_or(""), status)
+      bump(
+        incomplete_files,
+        json_string_field(entry, "file").unwrap_or(""),
+        status,
+      )
       if !examples || failures.length() >= coverage_example_limit {
         failures_omitted += 1
       } else {
@@ -377,7 +381,8 @@ pub fn Dataset::coverage_summary(self : Dataset) -> Json {
 ///|
 /// The recorded selection of a stored dataset, or `None` when it has none.
 fn view_selection(view : DatasetView) -> Array[@inventory.DeclarationId]? {
-  match field(at(view.manifest, "analysis_configuration"), "declarations") {
+  match
+    json_field(at(view.manifest, "analysis_configuration"), "declarations") {
     Some(Json::Array(values)) => {
       let out : Array[@inventory.DeclarationId] = []
       for value in values {
@@ -395,12 +400,12 @@ fn view_selection(view : DatasetView) -> Array[@inventory.DeclarationId]? {
 ///|
 fn view_discovery(view : DatasetView) -> (Bool?, Array[Json]) {
   let inputs = at(view.manifest, "source_inputs")
-  let complete = match field(inputs, "discovery_complete") {
+  let complete = match json_field(inputs, "discovery_complete") {
     Some(Json::True) => Some(true)
     Some(Json::False) => Some(false)
     _ => None
   }
-  let failures = match field(inputs, "discovery_failures") {
+  let failures = match json_field(inputs, "discovery_failures") {
     Some(Json::Array(values)) => values.copy()
     _ => []
   }
@@ -414,16 +419,16 @@ pub fn DatasetView::coverage_summary(
 ) -> Json raise DatasetError {
   let (complete, failures) = view_discovery(self)
   let configs : Array[(String, String)] = []
-  match field(at(self.manifest, "source_inputs"), "inputs") {
+  match json_field(at(self.manifest, "source_inputs"), "inputs") {
     Some(Json::Array(inputs)) =>
       for input in inputs {
-        match string_field(input, "kind") {
+        match json_string_field(input, "kind") {
           Some("source") | None => ()
           Some(_) =>
             configs.push(
               (
-                string_field(input, "path").unwrap_or(""),
-                string_field(at(input, "read"), "state").unwrap_or(""),
+                json_string_field(input, "path").unwrap_or(""),
+                json_string_field(at(input, "read"), "state").unwrap_or(""),
               ),
             )
         }
@@ -433,11 +438,11 @@ pub fn DatasetView::coverage_summary(
   let gaps = declaration_gaps_of(
     self.diagnostics.map(d => {
       (
-        string_field(d, "kind").unwrap_or(""),
-        string_field(d, "file").unwrap_or(
-          string_field(d, "package").unwrap_or(""),
+        json_string_field(d, "kind").unwrap_or(""),
+        json_string_field(d, "file").unwrap_or(
+          json_string_field(d, "package").unwrap_or(""),
         ),
-        string_field(d, "message").unwrap_or(""),
+        json_string_field(d, "message").unwrap_or(""),
       )
     }),
     configs,
@@ -474,7 +479,7 @@ fn parse_coverage_cursor(
       if cursor_status != status.unwrap_or("*") {
         raise StaleCursor(message="the cursor was made with another --status")
       }
-      match parse_offset_checked(offset) {
+      match @frame.parse_cursor_offset(offset) {
         Some(value) => value
         None => raise InvalidCursor(message="bad offset \{offset}")
       }

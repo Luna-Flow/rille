@@ -128,7 +128,7 @@ fn lq_query(
 
 ///|
 fn lq_records(page : Json) -> Array[Json] {
-  match field_of(page, "records") {
+  match json_field(page, "records") {
     Some(Json::Array(items)) => items
     _ => []
   }
@@ -136,7 +136,7 @@ fn lq_records(page : Json) -> Array[Json] {
 
 ///|
 fn lq_string(json : Json, key : String) -> String {
-  match field_of(json, key) {
+  match json_field(json, key) {
     Some(Json::String(text)) => text
     _ => ""
   }
@@ -144,7 +144,7 @@ fn lq_string(json : Json, key : String) -> String {
 
 ///|
 fn lq_number(json : Json, key : String) -> Int32 {
-  match field_of(json, key) {
+  match json_field(json, key) {
     Some(Json::Number(value, ..)) => value.to_int()
     _ => -1
   }
@@ -154,7 +154,7 @@ fn lq_number(json : Json, key : String) -> Int32 {
 /// The claim ids a candidate record shows.
 fn lq_claim_ids(record : Json) -> Array[String] {
   let out : Array[String] = []
-  match field_of(record, "claims") {
+  match json_field(record, "claims") {
     Some(Json::Array(items)) =>
       for item in items {
         out.push(lq_string(item, "claim_id"))
@@ -310,25 +310,29 @@ test "ledger query: two claim judgments never become candidate correctness" {
   )
   let record = records[0]
   // The candidate carries the latest claim-level decision, named by claim.
-  match field_of(record, "latest_claim_decision") {
+  match json_field(record, "latest_claim_decision") {
     Some(latest) => {
       assert_eq(lq_string(latest, "claim_id"), "claim-two")
-      let decision = field_of(latest, "decision").unwrap_or(Json::null())
+      let decision = json_field(latest, "decision").unwrap_or(Json::null())
       assert_eq(lq_string(decision, "judgment"), "refuted")
       assert_eq(lq_number(decision, "seq"), 5)
-      assert_true(field_of(decision, "reviewed_claim_judgment") is Some(_))
+      assert_true(json_field(decision, "reviewed_claim_judgment") is Some(_))
     }
     _ => fail("no latest claim decision")
   }
   // There is no aggregate judgment field on the candidate.
-  assert_true(field_of(record, "judgment") is None)
-  match field_of(record, "claims") {
+  assert_true(json_field(record, "judgment") is None)
+  match json_field(record, "claims") {
     Some(Json::Array(items)) => {
       assert_eq(items.length(), 2)
       assert_eq(lq_string(items[0], "claim_id"), "claim-one")
-      let first = field_of(items[0], "latest_decision").unwrap_or(Json::null())
+      let first = json_field(items[0], "latest_decision").unwrap_or(
+        Json::null(),
+      )
       assert_eq(lq_string(first, "judgment"), "proven")
-      let second = field_of(items[1], "latest_decision").unwrap_or(Json::null())
+      let second = json_field(items[1], "latest_decision").unwrap_or(
+        Json::null(),
+      )
       assert_eq(lq_string(second, "judgment"), "refuted")
     }
     _ => fail("no claims")
@@ -511,7 +515,7 @@ test "ledger query: a thousand candidates are paged without losing records" {
     for item in lq_records(chunk) {
       seen.push(lq_string(item, "id"))
     }
-    match field_of(chunk, "next_cursor") {
+    match json_field(chunk, "next_cursor") {
       Some(Json::String(value)) => cursor = Some(value)
       _ => break
     }

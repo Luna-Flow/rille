@@ -3,6 +3,9 @@
 // pure; the executable reads the files and hands them over.
 
 ///|
+using @frame {json_array_field, json_field, json_string_field}
+
+///|
 pub(all) suberror DatasetError {
   InvalidJson(message~ : String)
   InvalidManifest(message~ : String)
@@ -52,34 +55,6 @@ pub fn parse_jsonl(text : String) -> Array[Json] raise DatasetError {
     out.push(parse_json(trimmed.to_owned()))
   }
   out
-}
-
-///|
-fn field(json : Json, key : String) -> Json? {
-  match json {
-    Json::Object(map) => map.get(key)
-    _ => None
-  }
-}
-
-///|
-fn string_field(json : Json, key : String) -> String? {
-  match field(json, key) {
-    Some(Json::String(value)) => Some(value)
-    _ => None
-  }
-}
-
-///|
-
-///|
-
-///|
-fn array_field(json : Json, key : String) -> Array[Json] {
-  match field(json, key) {
-    Some(Json::Array(items)) => items
-    _ => []
-  }
 }
 
 ///|
@@ -146,11 +121,11 @@ pub fn DatasetView::statistics(self : DatasetView) -> Json {
 pub fn DatasetView::snapshot_id(
   self : DatasetView,
 ) -> String raise DatasetError {
-  let snapshot = match field(self.manifest, "snapshot") {
+  let snapshot = match json_field(self.manifest, "snapshot") {
     Some(snapshot) => snapshot
     None => raise InvalidManifest(message="missing snapshot")
   }
-  match string_field(snapshot, "id") {
+  match json_string_field(snapshot, "id") {
     Some(id) => id
     None => raise InvalidManifest(message="snapshot has no id")
   }
@@ -159,7 +134,7 @@ pub fn DatasetView::snapshot_id(
 ///|
 /// The dataset identity a cursor is bound to.
 pub fn DatasetView::dataset_id(self : DatasetView) -> String raise DatasetError {
-  match string_field(self.manifest, "dataset_id") {
+  match json_string_field(self.manifest, "dataset_id") {
     Some(id) => id
     None => raise InvalidManifest(message="manifest has no dataset_id")
   }
@@ -208,19 +183,19 @@ fn filter_digest(filter : FindingFilter) -> String {
 fn candidate_matches(candidate : Json, filter : FindingFilter) -> Bool {
   match filter.rule {
     Some(rule) =>
-      if string_field(candidate, "rule") != Some(rule) {
+      if json_string_field(candidate, "rule") != Some(rule) {
         return false
       }
     None => ()
   }
   if filter.package_path is Some(pkg) {
-    let packages = array_field(candidate, "site_packages")
+    let packages = json_array_field(candidate, "site_packages")
     if !packages.iter().any(p => p is Json::String(value) && value == pkg) {
       return false
     }
   }
   if filter.file is Some(file) {
-    let files = array_field(candidate, "site_files")
+    let files = json_array_field(candidate, "site_files")
     if !files.iter().any(f => f is Json::String(value) && value == file) {
       return false
     }
@@ -230,12 +205,12 @@ fn candidate_matches(candidate : Json, filter : FindingFilter) -> Bool {
 
 ///|
 fn candidate_id(candidate : Json) -> String {
-  string_field(candidate, "id").unwrap_or("")
+  json_string_field(candidate, "id").unwrap_or("")
 }
 
 ///|
 fn candidate_sort_key(candidate : Json) -> String {
-  string_field(candidate, "sort_key").unwrap_or("")
+  json_string_field(candidate, "sort_key").unwrap_or("")
 }
 
 ///|
@@ -258,7 +233,7 @@ fn parse_cursor(
       if cursor_filter != filter_digest(filter) {
         raise StaleCursor(message="the cursor was made with different filters")
       }
-      match parse_offset(offset) {
+      match @frame.parse_cursor_offset(offset) {
         Some(value) if value >= 0 => value
         _ => raise InvalidCursor(message="bad offset \{offset}")
       }
@@ -275,8 +250,6 @@ fn make_cursor(
 ) -> String {
   "v1:\{snapshot}:\{filter_digest(filter)}:\{offset}"
 }
-
-///|
 
 ///|
 /// The final byte check of an inspect response. A successful response never
@@ -399,17 +372,17 @@ fn make_page(
 fn candidate_summary(candidate : Json) -> Json {
   let m : Map[String, Json] = Map([])
   m["id"] = Json::string(candidate_id(candidate))
-  m["rule"] = field(candidate, "rule").unwrap_or(Json::null())
-  m["summary"] = field(candidate, "summary").unwrap_or(Json::null())
-  m["obligation_status"] = field(candidate, "obligation_status").unwrap_or(
+  m["rule"] = json_field(candidate, "rule").unwrap_or(Json::null())
+  m["summary"] = json_field(candidate, "summary").unwrap_or(Json::null())
+  m["obligation_status"] = json_field(candidate, "obligation_status").unwrap_or(
     Json::null(),
   )
   m["sort_key"] = Json::string(candidate_sort_key(candidate))
   m["occurrences"] = Json::number(
-    array_field(candidate, "occurrences").length().to_double(),
+    json_array_field(candidate, "occurrences").length().to_double(),
   )
-  m["packages"] = Json::array(array_field(candidate, "site_packages"))
-  m["files"] = Json::array(array_field(candidate, "site_files"))
+  m["packages"] = Json::array(json_array_field(candidate, "site_packages"))
+  m["files"] = Json::array(json_array_field(candidate, "site_files"))
   Json::object(m)
 }
 
@@ -436,9 +409,9 @@ pub fn DatasetView::inspect_plan(
     "graph" => {
       let entry_paths = self.entry_graph_paths()
       let seen : Map[String, Unit] = Map([])
-      for occurrence in array_field(candidate, "occurrences") {
+      for occurrence in json_array_field(candidate, "occurrences") {
         let entry_id = entry_id_of(
-          field(occurrence, "entry").unwrap_or(Json::null()),
+          json_field(occurrence, "entry").unwrap_or(Json::null()),
         )
         match entry_paths.get(entry_id) {
           Some(path) =>
@@ -520,10 +493,10 @@ fn DatasetView::entry_graph_paths(
 
 ///|
 fn graph_excerpt(graph : Json, node_id : String, max_nodes : Int32) -> Json {
-  let nodes = array_field(graph, "nodes")
+  let nodes = json_array_field(graph, "nodes")
   let by_id : Map[String, Json] = Map([])
   for node in nodes {
-    match string_field(node, "id") {
+    match json_string_field(node, "id") {
       Some(id) => by_id[id] = node
       None => ()
     }
@@ -548,8 +521,8 @@ fn graph_excerpt(graph : Json, node_id : String, max_nodes : Int32) -> Json {
       None => ()
       Some(node) => {
         included.push(node)
-        for edge in array_field(node, "edges") {
-          match string_field(edge, "to") {
+        for edge in json_array_field(node, "edges") {
+          match json_string_field(edge, "to") {
             Some(to) => queue.push(to)
             None => ()
           }
@@ -559,7 +532,7 @@ fn graph_excerpt(graph : Json, node_id : String, max_nodes : Int32) -> Json {
   }
   let included_ids : Map[String, Unit] = Map([])
   for node in included {
-    match string_field(node, "id") {
+    match json_string_field(node, "id") {
       Some(id) => included_ids[id] = ()
       None => ()
     }
@@ -575,8 +548,8 @@ fn graph_excerpt(graph : Json, node_id : String, max_nodes : Int32) -> Json {
         for pair in map {
           copy[pair.0] = pair.1
         }
-        let edges = array_field(node, "edges").filter(edge => {
-          match string_field(edge, "to") {
+        let edges = json_array_field(node, "edges").filter(edge => {
+          match json_string_field(edge, "to") {
             Some(to) => included_ids.contains(to)
             None => false
           }
@@ -630,13 +603,13 @@ pub fn DatasetView::inspect(
     }
     "graph" => {
       let excerpts : Array[Json] = []
-      let occurrences = array_field(candidate, "occurrences")
+      let occurrences = json_array_field(candidate, "occurrences")
       let entry_graphs = self.entry_graph_paths()
       let mut remaining = max_nodes
       let mut truncated = false
       for occurrence in occurrences {
-        let node = string_field(occurrence, "node").unwrap_or("")
-        let entry = field(occurrence, "entry").unwrap_or(Json::null())
+        let node = json_string_field(occurrence, "node").unwrap_or("")
+        let entry = json_field(occurrence, "entry").unwrap_or(Json::null())
         let entry_text = entry_id_of(entry)
         let mut excerpt : Json = Json::null()
         if remaining <= 0 {
@@ -655,9 +628,10 @@ pub fn DatasetView::inspect(
                 Some(text) => {
                   let graph = parse_json(text)
                   excerpt = graph_excerpt(graph, node, remaining)
-                  let used = array_field(excerpt, "nodes").length()
+                  let used = json_array_field(excerpt, "nodes").length()
                   remaining -= used
-                  if field(excerpt, "truncated") == Some(Json::boolean(true)) {
+                  if json_field(excerpt, "truncated") ==
+                    Some(Json::boolean(true)) {
                     truncated = true
                   }
                 }
@@ -702,19 +676,4 @@ pub fn DatasetView::inspect(
       )
   }
   check_inspect_budget(Json::object(m), max_output_bytes, id)
-}
-
-///|
-fn parse_offset(text : StringView) -> Int32? {
-  if text.length() == 0 {
-    return None
-  }
-  let mut value = 0
-  for c in text {
-    if c < '0' || c > '9' {
-      return None
-    }
-    value = value * 10 + (c.to_int() - '0'.to_int())
-  }
-  Some(value)
 }

@@ -30,7 +30,7 @@ pub fn QueryIo::none() -> QueryIo {
 ///|
 /// The value at `key`, or JSON null when it is absent.
 fn at(json : Json, key : String) -> Json {
-  field(json, key).unwrap_or(Json::null())
+  json_field(json, key).unwrap_or(Json::null())
 }
 
 ///|
@@ -62,7 +62,7 @@ fn require_string(
   key : String,
   what : String,
 ) -> String raise DatasetError {
-  match field(json, key) {
+  match json_field(json, key) {
     Some(Json::String(text)) => text
     Some(_) => raise InvalidJson(message="\{what}: \{key} is not a string")
     None => raise InvalidJson(message="\{what}: \{key} is missing")
@@ -77,7 +77,7 @@ fn require_array(
   key : String,
   what : String,
 ) -> Array[Json] raise DatasetError {
-  match field(json, key) {
+  match json_field(json, key) {
     Some(Json::Array(items)) => items
     Some(Json::Null) =>
       raise InvalidJson(message="\{what}: \{key} is null, not an array")
@@ -106,7 +106,7 @@ fn require_bool(
   key : String,
   what : String,
 ) -> Bool raise DatasetError {
-  match field(json, key) {
+  match json_field(json, key) {
     Some(Json::True) => true
     Some(Json::False) => false
     Some(_) => raise InvalidJson(message="\{what}: \{key} is not a boolean")
@@ -259,14 +259,14 @@ fn compact_of(
   let mut first : Occurrence? = None
   for occurrence in occurrences {
     let span = span_of(at(occurrence, "span"), what + " occurrence span")
-    let site_json = field(occurrence, "site").unwrap_or(Json::null())
+    let site_json = json_field(occurrence, "site").unwrap_or(Json::null())
     let site = require_string(site_json, "site", what + " occurrence site")
     if !declared.contains(site) {
       raise InvalidJson(
         message="\{what}: occurrence site \{site} is not a declared site",
       )
     }
-    let entry = field(occurrence, "entry").unwrap_or(Json::null())
+    let entry = json_field(occurrence, "entry").unwrap_or(Json::null())
     let entry_id = require_string(entry, "entry_id", what + " occurrence entry")
     let node = require_string(occurrence, "node", what + " occurrence")
     let item : Occurrence = {
@@ -323,14 +323,14 @@ fn require_string_of(json : Json, what : String) -> String raise DatasetError {
 /// judgment carries its verification as the reason; no judgment is renamed
 /// and no confidence is invented.
 fn judgment_reason(json : Json) -> Json raise DatasetError {
-  let judgment = match field(json, "judgment") {
+  let judgment = match json_field(json, "judgment") {
     Some(Json::String(text)) => text
     _ => raise InvalidJson(message="a judgment has no judgment field")
   }
-  let reason = match field(json, "reason") {
+  let reason = match json_field(json, "reason") {
     Some(Json::String(text)) => text
     _ =>
-      match field(json, "verification") {
+      match json_field(json, "verification") {
         Some(Json::String(text)) => text
         _ => ""
       }
@@ -409,13 +409,13 @@ fn compact_json(compact : Compact, evidence_summary : Json?) -> Json {
 /// over a dataset that holds no evidence — could ever fire. `configuration` is
 /// kept last for a manifest that predates that layout.
 pub fn DatasetView::profile(self : DatasetView) -> String {
-  match field(self.manifest, "profile") {
+  match json_field(self.manifest, "profile") {
     Some(Json::String(text)) if !text.is_empty() => text
     _ =>
-      match field(at(self.manifest, "analysis_configuration"), "profile") {
+      match json_field(at(self.manifest, "analysis_configuration"), "profile") {
         Some(Json::String(text)) if !text.is_empty() => text
         _ =>
-          match field(at(self.manifest, "configuration"), "profile") {
+          match json_field(at(self.manifest, "configuration"), "profile") {
             Some(Json::String(text)) => text
             _ => ""
           }
@@ -430,7 +430,7 @@ pub fn DatasetView::profile(self : DatasetView) -> String {
 pub fn DatasetView::semantic_model_version(self : DatasetView) -> String {
   // The manifest writes it as `analysis_configuration.semantic_model.version`.
   match
-    field(
+    json_field(
       at(at(self.manifest, "analysis_configuration"), "semantic_model"),
       "version",
     ) {
@@ -442,7 +442,7 @@ pub fn DatasetView::semantic_model_version(self : DatasetView) -> String {
 ///|
 /// The module name of the source snapshot.
 pub fn DatasetView::module_name(self : DatasetView) -> String {
-  match field(at(self.manifest, "snapshot"), "module") {
+  match json_field(at(self.manifest, "snapshot"), "module") {
     Some(Json::String(text)) => text
     _ => ""
   }
@@ -453,7 +453,7 @@ pub fn DatasetView::module_name(self : DatasetView) -> String {
 /// necessary unknown, other refuted, other unknown, proven.
 fn excerpt_rank(record : Json) -> Int32 {
   let necessary = at(record, "necessary").stringify() == "true"
-  let judgment = match field(at(record, "judgment"), "judgment") {
+  let judgment = match json_field(at(record, "judgment"), "judgment") {
     Some(Json::String(text)) => text
     _ => ""
   }
@@ -472,7 +472,7 @@ fn excerpt_rank(record : Json) -> Int32 {
 
 ///|
 fn evidence_reason(record : Json) -> String {
-  match field(at(record, "judgment"), "reason") {
+  match json_field(at(record, "judgment"), "reason") {
     Some(Json::String(text)) => text
     _ => ""
   }
@@ -480,9 +480,9 @@ fn evidence_reason(record : Json) -> String {
 
 ///|
 fn evidence_model_id(record : Json) -> Json {
-  match field(record, "model") {
+  match json_field(record, "model") {
     Some(model) =>
-      match field(model, "id") {
+      match json_field(model, "id") {
         Some(Json::String(text)) => Json::string(text)
         _ => Json::null()
       }
@@ -492,7 +492,7 @@ fn evidence_model_id(record : Json) -> Json {
 
 ///|
 fn evidence_judgment(record : Json) -> String {
-  match field(at(record, "judgment"), "judgment") {
+  match json_field(at(record, "judgment"), "judgment") {
     Some(Json::String(text)) => text
     _ => ""
   }
@@ -500,7 +500,7 @@ fn evidence_judgment(record : Json) -> String {
 
 ///|
 fn evidence_string(record : Json, key : String) -> String {
-  match field(record, key) {
+  match json_field(record, key) {
     Some(Json::String(text)) => text
     _ => ""
   }
@@ -525,7 +525,7 @@ fn expected_evidence_dataset(
         )
     }
   }
-  match field(view.manifest(), "analysis_key") {
+  match json_field(view.manifest(), "analysis_key") {
     Some(Json::String(text)) => if text != "" { text } else { dataset_id() }
     _ => dataset_id()
   }
@@ -687,7 +687,7 @@ fn parse_compact_cursor(
       if cursor_filter != filter_digest(filter) {
         raise StaleCursor(message="the cursor was made with different filters")
       }
-      match parse_offset_checked(offset) {
+      match @frame.parse_cursor_offset(offset) {
         Some(value) if value >= 0 => value
         _ => raise InvalidCursor(message="bad offset \{offset}")
       }
@@ -708,27 +708,6 @@ fn make_compact_cursor(
 ) -> String {
   let evidence = if with_evidence { "1" } else { "0" }
   "v2:\{dataset}:\{filter_digest(filter)}:compact:\{evidence}:\{offset}"
-}
-
-///|
-/// Digit accumulation that refuses to wrap: a cursor offset too large for
-/// `Int32` is invalid, not a negative position.
-fn parse_offset_checked(text : StringView) -> Int32? {
-  if text.length() == 0 || text.length() > 10 {
-    return None
-  }
-  let mut value = 0
-  for c in text {
-    if c < '0' || c > '9' {
-      return None
-    }
-    let digit = c.to_int() - '0'.to_int()
-    if value > (2147483647 - digit) / 10 {
-      return None
-    }
-    value = value * 10 + digit
-  }
-  Some(value)
 }
 
 ///|
@@ -876,7 +855,7 @@ pub fn DatasetView::finding_groups(
         fresh
       }
     }
-    for site in array_field(candidate, "sites") {
+    for site in json_array_field(candidate, "sites") {
       let text = require_string(site, "site", "candidate \{compact.id} site")
       group.sites[text] = ()
     }
@@ -978,8 +957,8 @@ fn inspect_loaded(
 ///|
 fn excerpt_node_count(result : Json) -> Int32 {
   let mut total = 0
-  for excerpt in array_field(result, "graphs") {
-    total += array_field(at(excerpt, "graph"), "nodes").length()
+  for excerpt in json_array_field(result, "graphs") {
+    total += json_array_field(at(excerpt, "graph"), "nodes").length()
   }
   total
 }

@@ -13,27 +13,6 @@ fn smoke_status(args : Array[String]) -> (Int32, String) {
 }
 
 ///|
-fn smoke_remove_tree(path : String) -> Unit {
-  if !@fs.path_exists(path) {
-    return
-  }
-  let is_dir = @fs.is_dir(path) catch { _ => return }
-  if is_dir {
-    let entries = @fs.read_dir(path) catch { _ => return }
-    for name in entries {
-      smoke_remove_tree(path + "/" + name)
-    }
-    @fs.remove_dir(path) catch {
-      _ => ()
-    }
-  } else {
-    @fs.remove_file(path) catch {
-      _ => ()
-    }
-  }
-}
-
-///|
 fn smoke_object(json : Json) -> Map[String, Json] {
   match json {
     Json::Object(map) => map
@@ -68,7 +47,7 @@ fn smoke_array(json : Json, key : String) -> Array[Json] {
 ///|
 fn smoke_dataset_dir() -> String raise {
   let dir = "_build/smoke/analysis"
-  smoke_remove_tree(dir)
+  test_remove_tree(dir)
   let (status, _) = smoke_status([
     "scan", "--module", "testdata/acceptance/repo", "--package", "semantics", "--profile",
     "evidence", "--out", dir,

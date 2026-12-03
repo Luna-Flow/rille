@@ -38,8 +38,6 @@ fn condition_text(kind : @graph.NodeKind) -> String {
 }
 
 ///|
-
-///|
 priv struct Context {
   anchor : @scan.SiteAnchor
   normalized : String
@@ -636,8 +634,6 @@ fn judgement_proven(details : String) -> @dataset.Judgment {
 fn judgement_refuted(reason : String) -> @dataset.Judgment {
   Refuted(counterexample=[], reason~)
 }
-
-///|
 
 ///|
 /// Where the subjects of one candidate's records live: the analysis snapshot

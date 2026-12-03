@@ -7,20 +7,7 @@
 // encoded structurally, never by their display reference.
 
 ///|
-fn identity_atom(text : String) -> String {
-  @utf8.encode(text).length().to_string() + ":" + text
-}
-
-///|
-fn identity_list(tag : String, items : Array[String]) -> String {
-  let body = StringBuilder()
-  for item in items {
-    body.write_string(item)
-  }
-  identity_atom(tag) +
-  identity_atom(items.length().to_string()) +
-  body.to_string()
-}
+using @frame {identity_atom, identity_list}
 
 ///|
 /// A commit is provenance, not content: a known hash is encoded, an unknown

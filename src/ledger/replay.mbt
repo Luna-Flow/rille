@@ -3,8 +3,6 @@
 // refused, never repaired.
 
 ///|
-
-///|
 fn require_unique(
   items : Array[String],
   what : String,
@@ -378,7 +376,7 @@ pub fn replay(
       "evidence" => append_evidence(state, event.payload)
       "decision" => {
         append_decision(state, event.payload)
-        match field_of(event.payload, "claim_id") {
+        match json_field(event.payload, "claim_id") {
           Some(Json::String(claim_id)) =>
             state.decision_seq[claim_id] = event.seq
           _ => ()

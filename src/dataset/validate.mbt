@@ -90,31 +90,6 @@ fn cfg_int(
 }
 
 ///|
-fn cfg_int32(
-  map : Map[String, Json],
-  key : String,
-  errors : Array[String],
-) -> Int32 {
-  match map.get(key) {
-    Some(Json::Number(value, ..)) =>
-      if value < 0.0 {
-        note(errors, "`" + key + "` is negative")
-        0
-      } else {
-        value.to_int()
-      }
-    Some(_) => {
-      note(errors, "`" + key + "` is not a number")
-      0
-    }
-    None => {
-      note(errors, "missing `" + key + "`")
-      0
-    }
-  }
-}
-
-///|
 fn cfg_array(
   map : Map[String, Json],
   key : String,
@@ -265,11 +240,11 @@ pub fn configuration_of_json(
     target=cfg_string(map, "target", errors),
     profile=cfg_string(map, "profile", errors),
     finding_scope=cfg_string(map, "finding_scope", errors),
-    depth=cfg_int32(map, "depth", errors),
+    depth=cfg_int(map, "depth", errors),
     rules~,
     semantic_model_version=cfg_string(semantic, "version", errors),
-    semantic_max_variables=cfg_int32(semantic, "max_variables", errors),
-    semantic_evaluation_budget=cfg_int32(semantic, "evaluation_budget", errors),
+    semantic_max_variables=cfg_int(semantic, "max_variables", errors),
+    semantic_evaluation_budget=cfg_int(semantic, "evaluation_budget", errors),
     scope_packages=string_array(
       cfg_array(scope, "packages", errors),
       "a package selector",
@@ -741,7 +716,7 @@ pub fn validate_full(
       entry_object.get("declaration").unwrap_or(Json::null()),
       errors,
     )
-    let depth = cfg_int32(entry_object, "depth", errors)
+    let depth = cfg_int(entry_object, "depth", errors)
     // The serialized entry id is derived from the exact declaration and depth.
     let recomputed = EntryRef::new(
       entry=@scan.EntryId::new(declaration~, depth~),
@@ -870,12 +845,13 @@ pub fn validate_full(
   let graph_records : Map[String, ValidatedGraph] = Map([])
   let candidate_json : Map[String, Json] = Map([])
   for candidate in view.candidates() {
-    match field(candidate, "id") {
+    match json_field(candidate, "id") {
       Some(Json::String(id)) => candidate_json[id] = candidate
       _ => ()
     }
   }
-  let subject_snapshot = match field(at(view.manifest(), "snapshot"), "id") {
+  let subject_snapshot = match
+    json_field(at(view.manifest(), "snapshot"), "id") {
     Some(Json::String(text)) => text
     _ => ""
   }
@@ -957,7 +933,7 @@ pub fn validate_full(
       let owner = item.owner.unwrap_or("")
       let package_path = cfg_string(map, "package", errors)
       let target = cfg_string(map, "target", errors)
-      let depth = cfg_int32(map, "depth", errors)
+      let depth = cfg_int(map, "depth", errors)
       let root = cfg_string(map, "root", errors)
       match entry_records.get(owner) {
         Some(entry) => {
@@ -1075,7 +1051,7 @@ pub fn validate_full(
               "` has an occurrence whose declaration does not match its entry",
             )
           }
-          let occ_depth = cfg_int32(emap, "depth", errors)
+          let occ_depth = cfg_int(emap, "depth", errors)
           if occ_depth != entry.depth {
             errors.push(
               "candidate `" +

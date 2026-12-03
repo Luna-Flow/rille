@@ -11,6 +11,9 @@
 // display-only: two identities are equal only when every component is.
 
 ///|
+using @frame {identity_atom, identity_list}
+
+///|
 /// One binding of a model's finite domain. The ordinals are part of the
 /// identity: two bindings with one name are different bindings.
 #derive(Eq, Debug)
@@ -70,22 +73,6 @@ pub(all) enum ModelIdentity {
 ///|
 /// The maximum number of Boolean variables any model may have.
 pub let max_supported_variables : Int32 = 12
-
-///|
-fn identity_atom(text : String) -> String {
-  @utf8.encode(text).length().to_string() + ":" + text
-}
-
-///|
-fn identity_list(tag : String, items : Array[String]) -> String {
-  let body = StringBuilder()
-  for item in items {
-    body.write_string(item)
-  }
-  identity_atom(tag) +
-  identity_atom(items.length().to_string()) +
-  body.to_string()
-}
 
 ///|
 fn encode_binding(binding : BindingDescriptor) -> String {

@@ -153,17 +153,17 @@ fn cw_loader(
 
 ///|
 fn cw_component(page : Json, key : String) -> Json {
-  field(page, key).unwrap_or(Json::null())
+  json_field(page, key).unwrap_or(Json::null())
 }
 
 ///|
 fn cw_items(page : Json) -> Array[Json] {
-  array_field(page, "candidates")
+  json_array_field(page, "candidates")
 }
 
 ///|
 fn cw_string(json : Json, key : String) -> String {
-  match field(json, key) {
+  match json_field(json, key) {
     Some(Json::String(text)) => text
     _ => ""
   }
@@ -171,7 +171,7 @@ fn cw_string(json : Json, key : String) -> String {
 
 ///|
 fn cw_number(json : Json, key : String) -> Int32 {
-  match field(json, key) {
+  match json_field(json, key) {
     Some(Json::Number(value, ..)) => value.to_int()
     _ => -1
   }
@@ -179,7 +179,7 @@ fn cw_number(json : Json, key : String) -> Int32 {
 
 ///|
 fn cw_strings(json : Json, key : String) -> Array[String] {
-  array_field(json, key).map(item => {
+  json_array_field(json, key).map(item => {
     match item {
       Json::String(text) => text
       _ => ""
@@ -255,7 +255,7 @@ test "compact: a numeric line order puts 2 before 10" {
   let io = QueryIo::new(loader=cw_no_reads)
   let page = cw_compact_page(view, 10, None, false, io)
   let first = cw_component(cw_items(page)[0], "first_site")
-  match field(first, "start") {
+  match json_field(first, "start") {
     Some(Json::Array(pair)) =>
       match pair[0] {
         Json::Number(value, ..) => assert_eq(value.to_int(), 2)
@@ -295,7 +295,7 @@ test "compact: a candidate with no occurrence reports no location" {
   )
   let io = QueryIo::new(loader=cw_no_reads)
   let item = cw_items(cw_compact_page(view, 10, None, false, io))[0]
-  assert_true(field(item, "first_site") is Some(Json::Null))
+  assert_true(json_field(item, "first_site") is Some(Json::Null))
   assert_eq(cw_number(item, "distinct_site_count"), 0)
   assert_eq(cw_number(item, "occurrence_count"), 0)
   assert_eq(cw_string(item, "next_action"), "resolve_location")
@@ -494,7 +494,7 @@ test "groups: the aggregation equals an independent reference" {
   )
   assert_eq(cw_string(groups, "schema"), "rille.finding-groups/1")
   assert_eq(cw_number(groups, "selected_total"), 3)
-  let items = array_field(groups, "groups")
+  let items = json_array_field(groups, "groups")
   assert_eq(items.length(), 2)
   assert_eq(cw_string(items[0], "rule"), "rule-a")
   assert_eq(cw_number(items[0], "candidate_count"), 2)
@@ -516,7 +516,7 @@ test "groups: an empty selection is a zero total, not an error" {
     max_output_bytes=None,
   )
   assert_eq(cw_number(groups, "selected_total"), 0)
-  assert_eq(array_field(groups, "groups").length(), 0)
+  assert_eq(json_array_field(groups, "groups").length(), 0)
 }
 
 ///|
@@ -678,7 +678,7 @@ test "compact: a structural dataset reports evidence as not requested" {
   let page = cw_compact_page(view, 10, None, true, io)
   let summary = cw_component(cw_items(page)[0], "evidence_summary")
   assert_eq(cw_string(summary, "status"), "not_requested")
-  assert_true(field(summary, "proven") is Some(Json::Null))
+  assert_true(json_field(summary, "proven") is Some(Json::Null))
   assert_eq(io.reads(), 0)
 }
 
@@ -960,4 +960,25 @@ test "compact: an evidence record from another dataset is an error" {
   assert_true(
     cw_refused(() => ignore(cw_compact_page(view, 10, None, true, io))),
   )
+}
+
+///|
+// oracle: A
+test "query: a findings cursor offset past Int32 is invalid, never wrapped" {
+  let filter = FindingFilter::none()
+  let cursor = (offset : String) => {
+    "v1:dataset-x:" + filter_digest(filter) + ":" + offset
+  }
+  assert_eq(parse_cursor(cursor("2147483647"), "dataset-x", filter), 2147483647)
+  // 4294967296 wrapped to 0 before the offset was overflow-checked.
+  for offset in ["2147483648", "4294967296", "99999999999999999999"] {
+    let refused = try {
+      ignore(parse_cursor(cursor(offset), "dataset-x", filter))
+      false
+    } catch {
+      InvalidCursor(..) => true
+      _ => false
+    }
+    assert_true(refused)
+  }
 }

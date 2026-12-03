@@ -147,7 +147,7 @@ test "the negative corpus proves no rewrite" {
 /// Writes a fresh evidence dataset for `semantics` and returns its directory.
 fn compact_fixture(name : String) -> String raise {
   let dir = "_build/compact-cli/" + name
-  integrity_remove_tree(dir)
+  test_remove_tree(dir)
   ignore(
     run(
       [
@@ -163,7 +163,7 @@ fn compact_fixture(name : String) -> String raise {
 // oracle: A
 test "scan summary is one bounded object without the manifest" {
   let dir = "_build/compact-cli/summary"
-  integrity_remove_tree(dir)
+  test_remove_tree(dir)
   let (status, output) = acceptance_status([
     "scan", "--module", "testdata/acceptance/repo", "--package", "semantics", "--profile",
     "evidence", "--out", dir, "--format", "summary",
@@ -520,7 +520,7 @@ test "inspect budgets: an invalid budget is refused" {
 // oracle: A
 test "scan: a declaration id selects exactly one entry" {
   let dir = "_build/compact-cli/declaration-id"
-  integrity_remove_tree(dir)
+  test_remove_tree(dir)
   let (status, output) = acceptance_status([
     "scan", "--module", "testdata/acceptance/repo", "--declaration-id", "semantics:src/semantics/semantics.mbt:11:1 changed_state kind=fn",
     "--profile", "evidence", "--out", dir, "--format", "summary",
@@ -547,7 +547,7 @@ test "scan: a malformed or unknown declaration id is refused" {
   assert_true(malformed != 0)
   assert_true(malformed_message.contains("kind="))
   let dir = "_build/compact-cli/declaration-missing"
-  integrity_remove_tree(dir)
+  test_remove_tree(dir)
   let (missing, missing_message) = acceptance_status([
     "scan", "--module", "testdata/acceptance/repo", "--declaration-id", "semantics:src/semantics/semantics.mbt:99:1 absent kind=fn",
     "--profile", "evidence", "--out", dir, "--format", "summary",
@@ -562,7 +562,7 @@ test "scan: a malformed or unknown declaration id is refused" {
 // oracle: A
 test "scan: partial and failed entries are accounted for, not hidden" {
   let dir = "_build/compact-cli/coverage"
-  integrity_remove_tree(dir)
+  test_remove_tree(dir)
   let (status, output) = acceptance_status([
     "scan", "--module", "testdata/acceptance/repo", "--profile", "evidence", "--out",
     dir, "--format", "summary",
@@ -586,8 +586,8 @@ test "scan: partial and failed entries are accounted for, not hidden" {
 test "scan: an entry name and its declaration id select the same entry" {
   let by_name = "_build/compact-cli/select-name"
   let by_id = "_build/compact-cli/select-id"
-  integrity_remove_tree(by_name)
-  integrity_remove_tree(by_id)
+  test_remove_tree(by_name)
+  test_remove_tree(by_id)
   let (name_status, name_page) = acceptance_status([
     "scan", "--module", "testdata/acceptance/repo", "--entry", "changed_state", "--profile",
     "evidence", "--out", by_name, "--format", "summary",
@@ -610,7 +610,7 @@ test "scan: an entry name and its declaration id select the same entry" {
 /// its one candidate.
 fn obligation_fixture(name : String, entry : String) -> (String, String) raise {
   let dir = "_build/compact-cli/" + name
-  integrity_remove_tree(dir)
+  test_remove_tree(dir)
   ignore(
     run(
       [
@@ -749,7 +749,7 @@ test "obligations: a kind, an id, a profile and a budget are refused" {
   // A dataset that holds no evidence is refused with the command that fixes
   // it, instead of six `missing` obligations that read like a verdict.
   let structural = "_build/compact-cli/obligations-structural"
-  integrity_remove_tree(structural)
+  test_remove_tree(structural)
   ignore(
     run(
       [
@@ -799,7 +799,7 @@ test "obligations: a kind, an id, a profile and a budget are refused" {
 // oracle: B
 test "a structural dataset reports no evidence rather than a zero" {
   let dir = "_build/compact-cli/structural-evidence"
-  integrity_remove_tree(dir)
+  test_remove_tree(dir)
   ignore(
     run(
       [
@@ -824,7 +824,7 @@ test "a structural dataset reports no evidence rather than a zero" {
 /// can assert on that candidate's own propositions instead of a concatenation.
 fn boolean_pair_evidence(name : String, entry : String) -> String raise {
   let dir = "_build/compact-cli/" + name
-  integrity_remove_tree(dir)
+  test_remove_tree(dir)
   ignore(
     run(
       [
@@ -922,7 +922,7 @@ test "boolean evidence: equivalence is global, not path-conditioned" {
 // records about one exact site each, and no transformation is certified.
 test "boolean evidence: stored subjects are typed, scoped and validated" {
   let dir = "_build/compact-cli/boolean-subjects"
-  integrity_remove_tree(dir)
+  test_remove_tree(dir)
   ignore(
     run(
       [

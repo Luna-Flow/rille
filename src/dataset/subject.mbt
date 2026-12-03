@@ -17,11 +17,11 @@ fn stored_candidate_sites(
   candidate : Json,
 ) -> Array[(String, String, String, String, String)] {
   let out : Array[(String, String, String, String, String)] = []
-  match field(candidate, "sites") {
+  match json_field(candidate, "sites") {
     Some(Json::Array(items)) =>
       for item in items {
         let text = (key : String) => {
-          match field(item, key) {
+          match json_field(item, key) {
             Some(Json::String(value)) => value
             _ => ""
           }
@@ -97,7 +97,7 @@ fn decode_declaration_id(json : Json) -> @inventory.DeclarationId? {
 ///|
 /// The manifest's analysis target, from the snapshot it records.
 fn manifest_target(manifest : Json) -> String {
-  match field(at(manifest, "snapshot"), "target") {
+  match json_field(at(manifest, "snapshot"), "target") {
     Some(Json::String(text)) => text
     _ => ""
   }
@@ -113,19 +113,19 @@ pub fn decode_evidence_subject(
   target~ : String,
   what~ : String,
 ) -> Result[EvidenceSubject?, String] {
-  let subject = match field(record, "subject") {
+  let subject = match json_field(record, "subject") {
     None => return Ok(None)
     Some(Json::Object(_) as value) => value
     Some(_) => return Err(subject_error(what, "is not an object"))
   }
-  match field(subject, "schema") {
+  match json_field(subject, "schema") {
     Some(Json::String(text)) if text == evidence_subject_schema => ()
     _ =>
       return Err(
         subject_error(what, "does not name schema \{evidence_subject_schema}"),
       )
   }
-  let scope = match field(subject, "scope") {
+  let scope = match json_field(subject, "scope") {
     Some(Json::String(text)) =>
       match SubjectScope::parse(text) {
         Some(scope) => scope
@@ -134,23 +134,23 @@ pub fn decode_evidence_subject(
       }
     _ => return Err(subject_error(what, "has no scope"))
   }
-  match field(subject, "source_snapshot") {
+  match json_field(subject, "source_snapshot") {
     Some(Json::String(text)) if text == source_snapshot => ()
     _ => return Err(subject_error(what, "names another source snapshot"))
   }
-  match field(subject, "target") {
+  match json_field(subject, "target") {
     Some(Json::String(text)) if text == target => ()
     _ => return Err(subject_error(what, "names another target"))
   }
   let owned = stored_candidate_sites(candidate)
   let sites : Array[SiteRef] = []
-  let items = match field(subject, "sites") {
+  let items = match json_field(subject, "sites") {
     Some(Json::Array(items)) => items
     _ => return Err(subject_error(what, "has no site array"))
   }
   for item in items {
     let text = (key : String) => {
-      match field(item, key) {
+      match json_field(item, key) {
         Some(Json::String(value)) => Some(value)
         _ => None
       }
@@ -160,7 +160,7 @@ pub fn decode_evidence_subject(
       (Some(a), Some(b), Some(c), Some(d)) => (a, b, c, d)
       _ => return Err(subject_error(what, "has a malformed site"))
     }
-    let declaration = match field(item, "declaration") {
+    let declaration = match json_field(item, "declaration") {
       Some(Json::Object(_) as value) =>
         match decode_declaration_id(value) {
           Some(id) => Some(id)
@@ -208,16 +208,16 @@ pub fn decode_evidence_subject(
         return Err(subject_error(what, "is exact_site but names not one site"))
       }
   }
-  let path = match field(subject, "path") {
+  let path = match json_field(subject, "path") {
     None => None
     Some(Json::Object(_) as value) => {
-      let formula = match field(value, "formula") {
+      let formula = match json_field(value, "formula") {
         Some(Json::String(text)) => Some(text)
         Some(Json::Null) => None
         _ => return Err(subject_error(what, "has a malformed path formula"))
       }
       let provenance : Array[String] = []
-      match field(value, "provenance") {
+      match json_field(value, "provenance") {
         Some(Json::Array(steps)) =>
           for step in steps {
             match step {

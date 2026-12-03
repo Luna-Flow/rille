@@ -269,7 +269,7 @@ test "discovery: failures round-trip through the stored manifest and are checked
 /// partial entries, more than one summary's worth of examples.
 fn cw_many_module() -> String raise {
   let root = "_build/coverage-many/module"
-  integrity_remove_tree("_build/coverage-many")
+  test_remove_tree("_build/coverage-many")
   @fs.create_dir("_build/coverage-many")
   @fs.create_dir(root)
   @fs.create_dir(root + "/src")
@@ -401,7 +401,7 @@ test "coverage: more than 20 non-complete entries are all reachable by page" {
 test "coverage: a failed entry is rerun from its printed selector in a fresh dataset" {
   let db = "_build/coverage-rerun/db"
   let fresh = "_build/coverage-rerun/fresh"
-  integrity_remove_tree("_build/coverage-rerun")
+  test_remove_tree("_build/coverage-rerun")
   ignore(
     run(
       [
@@ -453,7 +453,7 @@ test "coverage: a failed entry is rerun from its printed selector in a fresh dat
 // oracle: A
 test "coverage: a dataset without a recorded selection or stages claims nothing" {
   let db = "_build/coverage-rerun-old/db"
-  integrity_remove_tree("_build/coverage-rerun-old")
+  test_remove_tree("_build/coverage-rerun-old")
   ignore(
     run(
       [

@@ -114,7 +114,7 @@ fn record_model(
   record : Json,
   what : String,
 ) -> (String, String, Array[String])? raise DatasetError {
-  match field(record, "model") {
+  match json_field(record, "model") {
     None | Some(Json::Null) => None
     Some(Json::Object(_) as model) => {
       let id = require_string(model, "id", what + ": model")
@@ -143,7 +143,7 @@ fn record_counterexample(
   let out : Array[(String, Bool)] = []
   for item in require_array(judgment, "counterexample", what) {
     let variable = require_string(item, "variable", what + ": counterexample")
-    match field(item, "value") {
+    match json_field(item, "value") {
       Some(Json::True) => out.push((variable, true))
       Some(Json::False) => out.push((variable, false))
       _ =>
@@ -430,10 +430,10 @@ pub fn DatasetView::evidence_set(
   let candidate = self.candidate(id~)
   let records = self.candidate_evidence(id~, io~)
   let sites : Array[String] = []
-  match field(candidate, "sites") {
+  match json_field(candidate, "sites") {
     Some(Json::Array(items)) =>
       for item in items {
-        match field(item, "site") {
+        match json_field(item, "site") {
           Some(Json::String(text)) => sites.push(text)
           _ => raise InvalidJson(message="candidate \{id}: a site has no text")
         }

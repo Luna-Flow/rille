@@ -2,28 +2,7 @@
 // dataset stays read-only; every write goes to the ledger.
 
 ///|
-fn json_field(json : Json, key : String) -> Json? {
-  match json {
-    Json::Object(map) => map.get(key)
-    _ => None
-  }
-}
-
-///|
-fn json_array_field(json : Json, key : String) -> Array[Json] {
-  match json_field(json, key) {
-    Some(Json::Array(items)) => items
-    _ => []
-  }
-}
-
-///|
-fn json_string_field(json : Json, key : String) -> String? {
-  match json_field(json, key) {
-    Some(Json::String(text)) => Some(text)
-    _ => None
-  }
-}
+using @frame {json_array_field, json_field, json_string_field}
 
 ///|
 /// A path this tool accepts: absolute or relative, forward slashes only, no

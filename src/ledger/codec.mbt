@@ -2,6 +2,9 @@
 // and canonical bytes for event identity. Nothing here touches the filesystem.
 
 ///|
+using @frame {json_field}
+
+///|
 /// The schema of `ledger.json` and of every event file.
 pub let ledger_schema : String = "rille.ledger/1"
 
@@ -46,16 +49,8 @@ pub fn digest(text : String) -> String {
 }
 
 ///|
-fn field_of(json : Json, key : String) -> Json? {
-  match json {
-    Json::Object(map) => map.get(key)
-    _ => None
-  }
-}
-
-///|
 fn require_string(json : Json, key : String) -> String raise LedgerError {
-  match field_of(json, key) {
+  match json_field(json, key) {
     Some(Json::String(text)) => text
     Some(_) => raise InvalidLedger(message="\{key} is not a string")
     None => raise InvalidLedger(message="\{key} is missing")
@@ -64,7 +59,7 @@ fn require_string(json : Json, key : String) -> String raise LedgerError {
 
 ///|
 fn optional_string(json : Json, key : String) -> String? raise LedgerError {
-  match field_of(json, key) {
+  match json_field(json, key) {
     Some(Json::String(text)) => Some(text)
     Some(Json::Null) => None
     Some(_) => raise InvalidLedger(message="\{key} is not a string or null")
@@ -74,7 +69,7 @@ fn optional_string(json : Json, key : String) -> String? raise LedgerError {
 
 ///|
 fn require_int(json : Json, key : String) -> Int32 raise LedgerError {
-  match field_of(json, key) {
+  match json_field(json, key) {
     Some(Json::Number(value, ..)) => {
       let rounded = value.to_int()
       if rounded.to_double() != value || rounded < 0 {
@@ -88,7 +83,7 @@ fn require_int(json : Json, key : String) -> Int32 raise LedgerError {
 
 ///|
 fn string_array(json : Json, key : String) -> Array[String] raise LedgerError {
-  match field_of(json, key) {
+  match json_field(json, key) {
     Some(Json::Array(items)) => {
       let out : Array[String] = []
       for item in items {
@@ -113,7 +108,7 @@ fn required_string_array(
   json : Json,
   key : String,
 ) -> Array[String] raise LedgerError {
-  match field_of(json, key) {
+  match json_field(json, key) {
     Some(Json::Array(_)) => string_array(json, key)
     Some(Json::Null) =>
       raise InvalidLedger(message="\{key} is null, not an array")
@@ -127,7 +122,7 @@ fn required_json_array(
   json : Json,
   key : String,
 ) -> Array[Json] raise LedgerError {
-  match field_of(json, key) {
+  match json_field(json, key) {
     Some(Json::Array(items)) => items
     Some(Json::Null) =>
       raise InvalidLedger(message="\{key} is null, not an array")
@@ -185,7 +180,7 @@ pub fn location_of_json(json : Json) -> LedgerLocation raise LedgerError {
 
 ///|
 fn pair_of(json : Json, key : String) -> (Int32, Int32) raise LedgerError {
-  match field_of(json, key) {
+  match json_field(json, key) {
     Some(Json::Array(items)) =>
       if items.length() != 2 {
         raise InvalidLedger(message="\{key} is not a [line, column] pair")
@@ -402,7 +397,7 @@ pub fn evidence_of_json(json : Json) -> LedgerEvidence raise LedgerError {
   for item in required_json_array(json, "source_refs") {
     source_refs.push(location_of_json(item))
   }
-  let counterexample = match field_of(json, "counterexample") {
+  let counterexample = match json_field(json, "counterexample") {
     Some(Json::Null) => None
     Some(value) => Some(counterexample_of_json(value))
     None =>
@@ -535,7 +530,7 @@ pub fn event_of_json(json : Json) -> LedgerEvent raise LedgerError {
   let prev = optional_string(json, "prev")
   let dataset_id = require_string(json, "dataset_id")
   let kind = require_string(json, "type")
-  let payload = field_of(json, "payload").unwrap_or(Json::null())
+  let payload = json_field(json, "payload").unwrap_or(Json::null())
   let event_id = require_string(json, "event_id")
   let expected = event_id_of(seq, prev, dataset_id, kind, payload)
   if expected != event_id {

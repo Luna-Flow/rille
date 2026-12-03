@@ -10,6 +10,9 @@
 // that was performed and checked.
 
 ///|
+using @frame {json_field, json_string_field}
+
+///|
 /// A named rewrite. Each kind names the structural rules that can produce it
 /// and one static obligation table: the conditions a proof of that rewrite
 /// would have to establish. The table depends on the kind alone, never on what
@@ -716,24 +719,8 @@ pub impl Show for ObligationError with fn output(self, logger) {
 }
 
 ///|
-fn field(json : Json, key : String) -> Json? {
-  match json {
-    Json::Object(map) => map.get(key)
-    _ => None
-  }
-}
-
-///|
-fn string_field(json : Json, key : String) -> String? {
-  match field(json, key) {
-    Some(Json::String(text)) => Some(text)
-    _ => None
-  }
-}
-
-///|
 fn require(candidate : Json, key : String) -> String raise ObligationError {
-  match string_field(candidate, key) {
+  match json_string_field(candidate, key) {
     Some(text) => text
     None =>
       raise MalformedCandidate(
@@ -996,10 +983,10 @@ fn discharge(
 /// talk about one site.
 fn site_refs(candidate : Json) -> Array[String] {
   let out : Array[String] = []
-  match field(candidate, "sites") {
+  match json_field(candidate, "sites") {
     Some(Json::Array(items)) =>
       for item in items {
-        match string_field(item, "site") {
+        match json_string_field(item, "site") {
           Some(text) => out.push(text)
           None => ()
         }
@@ -1152,7 +1139,7 @@ fn plan_records(
 ) -> Json raise ObligationError {
   let id = require(candidate, "id")
   let rule = require(candidate, "rule")
-  let summary = match string_field(candidate, "summary") {
+  let summary = match json_string_field(candidate, "summary") {
     Some(text) => text
     None => ""
   }

@@ -11,31 +11,10 @@ fn ledger_status(args : Array[String]) -> (Int32, String) {
 }
 
 ///|
-fn ledger_remove_tree(path : String) -> Unit {
-  if !@fs.path_exists(path) {
-    return
-  }
-  let is_dir = @fs.is_dir(path) catch { _ => return }
-  if is_dir {
-    let entries = @fs.read_dir(path) catch { _ => return }
-    for name in entries {
-      ledger_remove_tree(path + "/" + name)
-    }
-    @fs.remove_dir(path) catch {
-      _ => ()
-    }
-  } else {
-    @fs.remove_file(path) catch {
-      _ => ()
-    }
-  }
-}
-
-///|
 /// A fresh dataset and an initialized ledger for it.
 fn ledger_setup(name : String) -> (String, String) raise {
   let root = "_build/ledger-tests/" + name
-  ledger_remove_tree(root)
+  test_remove_tree(root)
   let db = root + "/db"
   let ledger = root + "/ledger"
   let (status, _) = ledger_status([
@@ -826,7 +805,7 @@ fn ledger_artifact_evidence(
 // oracle: A
 test "ledger: every path alias and overlap is refused before writing" {
   let root = "_build/ledger-tests/r1c-paths"
-  ledger_remove_tree(root)
+  test_remove_tree(root)
   let (db, ledger) = ledger_setup("r1c-paths")
   let cases : Array[(String, String, String)] = [
     (db, db + "/ledger", "may not live inside the dataset"),

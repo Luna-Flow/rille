@@ -6,20 +6,7 @@
 // trees are equal, and no encoding depends on `Show` or on a map order.
 
 ///|
-fn identity_atom(text : String) -> String {
-  @utf8.encode(text).length().to_string() + ":" + text
-}
-
-///|
-fn identity_list(tag : String, items : Array[String]) -> String {
-  let body = StringBuilder()
-  for item in items {
-    body.write_string(item)
-  }
-  identity_atom(tag) +
-  identity_atom(items.length().to_string()) +
-  body.to_string()
-}
+using @frame {identity_atom, identity_list}
 
 ///|
 /// The canonical encoding of a target condition, used by source identity.
