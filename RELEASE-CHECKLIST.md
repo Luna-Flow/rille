@@ -44,10 +44,23 @@ mbtx evaluation/release-0.0.4/wasm-smoke.mbtx
 
 ## 2. Publish the module
 
+The module owner is `Luna-Flow`, so the upload must use the organisation
+credential. A local `moon publish` runs as the logged-in account and the server
+rejects it with `403 User mismatch`; `publish.yml` writes `LUNA_MOONCAKE` into
+`~/.moon/credentials.json` for the duration of the job.
+
 ```bash
-moon publish
+# validate first: build, check, tests, then `moon publish --dry-run`
+gh workflow run publish.yml -f release_version=0.0.4 -f dry_run=true
+
+# publish
+gh workflow run publish.yml -f release_version=0.0.4 -f dry_run=false
 ```
 
+- [ ] The dry run ends with `Server status: 202 Accepted` and
+      `dry run: stopping before moon publish`.
+- [ ] The publish run ends with `Server status: 200 OK`; `moon search rille`
+      then lists `Luna-Flow/rille@0.0.4`.
 - [ ] Record the published `Luna-Flow/rille@0.0.4` coordinate.
 
 ## 3. Verify the published executable from a clean environment
@@ -63,13 +76,19 @@ moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 version
 
 ## 4. Publish the Skill
 
+`moonx moonbit-community/skills publish` has no `--owner` and no dry run: the
+owner is read from the credentials, so a local run publishes `KCN-judu/rille`.
+Use `publish-skill.yml`, which uses the same organisation credential and
+validates the bundle before the upload.
+
 ```bash
-moonx moonbit-community/skills \
-  --moon-home "${MOON_HOME:-$HOME/.moon}" \
-  publish ./skill --version 0.0.4
+gh workflow run publish-skill.yml -f release_version=0.0.4 -f dry_run=true
+gh workflow run publish-skill.yml -f release_version=0.0.4 -f dry_run=false
 ```
 
-- [ ] Output is `Published OWNER/NAME@VERSION`; keep the returned coordinate.
+- [ ] The validation run prints `dry run: bundle verified, publishing nothing`.
+- [ ] The publish run prints `Published Luna-Flow/rille@0.0.4`; keep the
+      returned coordinate.
 
 ## 5. Verify the published Skill
 
