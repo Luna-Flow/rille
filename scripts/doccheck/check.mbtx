@@ -1,0 +1,2322 @@
+---
+// Checks the documentation facts registered in facts.json against the code
+// that is their authority: the `rille help` text, the generated interfaces,
+// the rewrite-kind tables in src/obligation, the rule ids in src/audit, the
+// runner's classes and the CLI's exit statuses. From the repository root:
+//
+//   moon run scripts/doccheck/check.mbtx
+//   moon run scripts/doccheck/check.mbtx -- --help-file <file>
+//   moon run scripts/doccheck/check.mbtx -- --mutations scripts/doccheck/mutations.json
+//
+// Without --help-file the help text is taken from `moon run src/cmd/rille --
+// help`. Prints one PASS or FAIL line per fact, each failure with its
+// location, and exits 1 if a fact fails. With --mutations it first requires a
+// clean baseline, then applies each mutation to an in-memory copy of the
+// files and requires the fact the mutation names to fail; a mutation that
+// survives, or whose text no longer occurs exactly once, exits 1.
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+---
+
+///|
+const HELP : String = "<help>"
+
+///|
+struct Failure {
+  fact : String
+  location : String
+  message : String
+}
+
+///|
+/// The repository as the checks see it: the text of every file they may
+/// read, and every path that exists (files and directories).
+struct Repo {
+  files : Map[String, String]
+  paths : Map[String, Bool]
+}
+
+///|
+fn Repo::copy(self : Repo) -> Repo {
+  let files : Map[String, String] = Map([])
+  for k, v in self.files {
+    files[k] = v
+  }
+  let paths : Map[String, Bool] = Map([])
+  for k, v in self.paths {
+    paths[k] = v
+  }
+  { files, paths }
+}
+
+///|
+fn Repo::text(self : Repo, path : String) -> String? {
+  self.files.get(path)
+}
+
+// ---------------------------------------------------------------- strings
+
+///|
+fn chars(s : String) -> Array[Char] {
+  s.iter().to_array()
+}
+
+///|
+fn slice(cs : Array[Char], from : Int32, to : Int32) -> String {
+  let b = StringBuilder()
+  for k in from..<to {
+    b.write_char(cs[k])
+  }
+  b.to_string()
+}
+
+///|
+fn trim(s : String) -> String {
+  s.trim().to_owned()
+}
+
+///|
+fn lines(s : String) -> Array[String] {
+  s.split("\n").map(v => v.to_owned()).to_array()
+}
+
+///|
+fn collapse(s : String) -> String {
+  let out : Array[String] = []
+  for w in words(s) {
+    out.push(w)
+  }
+  out.join(" ")
+}
+
+///|
+fn words(s : String) -> Array[String] {
+  let out : Array[String] = []
+  let b = StringBuilder()
+  for c in s {
+    if c == ' ' || c == '\t' || c == '\n' || c == '\r' {
+      let w = b.to_string()
+      if w != "" {
+        out.push(w)
+      }
+      b.reset()
+    } else {
+      b.write_char(c)
+    }
+  }
+  let w = b.to_string()
+  if w != "" {
+    out.push(w)
+  }
+  out
+}
+
+///|
+/// Every "..." literal of a line, in order.
+fn string_literals(line : String) -> Array[String] {
+  let out : Array[String] = []
+  let cs = chars(line)
+  let mut i = 0
+  while i < cs.length() {
+    if cs[i] == '"' {
+      let mut j = i + 1
+      while j < cs.length() && cs[j] != '"' {
+        j = j + 1
+      }
+      if j < cs.length() {
+        out.push(slice(cs, i + 1, j))
+      }
+      i = j + 1
+    } else {
+      i = i + 1
+    }
+  }
+  out
+}
+
+///|
+/// Every `...` span of a line, skipping ``...`` spans.
+fn code_spans(line : String) -> Array[String] {
+  let out : Array[String] = []
+  let cs = chars(line)
+  let mut i = 0
+  while i < cs.length() {
+    if cs[i] == '`' {
+      if i + 1 < cs.length() && cs[i + 1] == '`' {
+        // a double-backtick span: skip to its closing pair
+        let mut j = i + 2
+        while j + 1 < cs.length() && !(cs[j] == '`' && cs[j + 1] == '`') {
+          j = j + 1
+        }
+        i = j + 2
+        continue
+      }
+      let mut j = i + 1
+      while j < cs.length() && cs[j] != '`' {
+        j = j + 1
+      }
+      if j < cs.length() {
+        out.push(slice(cs, i + 1, j))
+      }
+      i = j + 1
+    } else {
+      i = i + 1
+    }
+  }
+  out
+}
+
+///|
+fn is_ident(s : String, allow_dash~ : Bool) -> Bool {
+  if s == "" {
+    return false
+  }
+  for c in s {
+    if !((c >= 'a' && c <= 'z') || c == '_' || (allow_dash && c == '-')) {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn is_ctor(s : String) -> Bool {
+  let cs = chars(s)
+  if cs.length() == 0 || !(cs[0] >= 'A' && cs[0] <= 'Z') {
+    return false
+  }
+  for c in cs {
+    if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn strip_ticks(s : String) -> String {
+  trim(s).trim(chars="`").to_owned()
+}
+
+///|
+/// The text of a function from its signature to the next `///|` marker.
+fn region(text : String, marker : String) -> String? {
+  match text.find(marker) {
+    None => None
+    Some(start) => {
+      let rest = text.clamped_view(start=start).to_owned()
+      match rest.clamped_view(start=1).find("\n///|") {
+        Some(end) => Some(rest.clamped_view(end=end + 1).to_owned())
+        None => Some(rest)
+      }
+    }
+  }
+}
+
+///|
+/// The cells of a markdown table row.
+fn cells(row : String) -> Array[String] {
+  let t = trim(row)
+  let inner = t.trim(chars="|").to_owned()
+  inner.split("|").map(c => trim(c.to_owned())).to_array()
+}
+
+///|
+/// The rows (after the separator) of the first table whose header line
+/// starts with `header`, with their line numbers.
+fn table(text : String, header : String) -> Array[(Int32, Array[String])]? {
+  let ls = lines(text)
+  for i in 0..<ls.length() {
+    if trim(ls[i]).has_prefix(header) {
+      let rows : Array[(Int32, Array[String])] = []
+      let mut j = i + 2
+      while j < ls.length() && trim(ls[j]).has_prefix("|") {
+        rows.push((j + 1, cells(ls[j])))
+        j = j + 1
+      }
+      return Some(rows)
+    }
+  }
+  None
+}
+
+///|
+fn backticked(cell : String) -> Array[String] {
+  code_spans(cell)
+}
+
+// --------------------------------------------------------- code authority
+
+///|
+/// Kind constructors to the strings each arm of `marker`'s match lists.
+/// `first_of_row` keeps only the first literal after each `row(`.
+fn arms(
+  text : String,
+  marker : String,
+  first_of_row~ : Bool,
+) -> Map[String, Array[String]] {
+  let out : Map[String, Array[String]] = Map([])
+  let body = match region(text, marker) {
+    Some(b) => b
+    None => return out
+  }
+  let mut current : Array[String] = []
+  let mut want = false
+  for line in lines(body) {
+    let mut rest = line
+    match line.find("=>") {
+      Some(at) => {
+        let left = line.clamped_view(end=at).to_owned()
+        let ctors = left
+          .split("|")
+          .map(v => trim(v.to_owned()))
+          .filter(v => is_ctor(v))
+          .to_array()
+        if ctors.length() > 0 {
+          current = ctors
+          for c in ctors {
+            if !out.contains(c) {
+              out[c] = []
+            }
+          }
+          rest = line.clamped_view(start=at + 2).to_owned()
+        }
+      }
+      None => ()
+    }
+    if first_of_row && rest.contains("row(") {
+      want = true
+      rest = match rest.find("row(") {
+        Some(at) => rest.clamped_view(start=at + 4).to_owned()
+        None => rest
+      }
+    }
+    for lit in string_literals(rest) {
+      if first_of_row {
+        if want {
+          for c in current {
+            out[c].push(lit)
+          }
+          want = false
+        }
+      } else {
+        for c in current {
+          out[c].push(lit)
+        }
+      }
+    }
+  }
+  out
+}
+
+///|
+struct Kinds {
+  /// canonical names, in `rewrite_kinds()` order
+  names : Array[String]
+  aliases : Array[String]
+  /// kind name -> rule ids
+  rules : Map[String, Array[String]]
+  /// kind name -> obligation rows in plan order
+  rows : Map[String, Array[String]]
+}
+
+///|
+fn kinds_of(text : String) -> Kinds {
+  let name_of = arms(text, "pub fn RewriteKind::name(", first_of_row=false)
+  let order : Array[String] = []
+  match region(text, "pub fn rewrite_kinds()") {
+    Some(body) =>
+      for line in lines(body) {
+        let t = trim(line).trim(chars=",").to_owned()
+        if is_ctor(t) {
+          order.push(t)
+        }
+      }
+    None => ()
+  }
+  let names : Array[String] = []
+  let ctor_name : Map[String, String] = Map([])
+  for c in order {
+    match name_of.get(c) {
+      Some([n, ..]) => {
+        names.push(n)
+        ctor_name[c] = n
+      }
+      _ => ()
+    }
+  }
+  let aliases : Array[String] = []
+  match region(text, "pub fn RewriteKind::alias_of(") {
+    Some(body) =>
+      for line in lines(body) {
+        if line.contains("=> Some(") {
+          for lit in string_literals(line) {
+            aliases.push(lit)
+          }
+        }
+      }
+    None => ()
+  }
+  let rules : Map[String, Array[String]] = Map([])
+  for c, rs in arms(text, "pub fn RewriteKind::rules(", first_of_row=false) {
+    match ctor_name.get(c) {
+      Some(n) => rules[n] = rs
+      None => ()
+    }
+  }
+  let rows : Map[String, Array[String]] = Map([])
+  for c, rs in arms(text, "pub fn RewriteKind::obligations(", first_of_row=true) {
+    match ctor_name.get(c) {
+      Some(n) => rows[n] = rs
+      None => ()
+    }
+  }
+  { names, aliases, rules, rows }
+}
+
+///|
+fn rule_ids(text : String) -> Array[String] {
+  let out : Array[String] = []
+  for line in lines(text) {
+    for lit in string_literals(line) {
+      if lit.has_prefix("structural/") && !out.contains(lit) {
+        out.push(lit)
+      }
+    }
+  }
+  out
+}
+
+///|
+/// The operation classes the runner accepts, from its `case` line.
+fn runner_classes(text : String) -> Array[String] {
+  for line in lines(text) {
+    let t = trim(line)
+    if t.has_prefix("readonly") && t.has_suffix(") ;;") {
+      let inner = t.clamped_view(end=t.length() - 4).to_owned()
+      return inner.split("|").map(v => trim(v.to_owned())).to_array()
+    }
+  }
+  []
+}
+
+///|
+/// The status the runner returns for its own refusals.
+fn runner_refusal(text : String) -> String? {
+  for line in lines(text) {
+    let t = trim(line)
+    if t.has_prefix("return ") {
+      return Some(trim(t.clamped_view(start=7).to_owned()))
+    }
+  }
+  None
+}
+
+///|
+/// The exit statuses of `CliError::exit_status`.
+fn exit_statuses(text : String) -> Array[String] {
+  let out : Array[String] = []
+  match region(text, "fn CliError::exit_status(") {
+    Some(body) =>
+      for line in lines(body) {
+        match line.find("=>") {
+          Some(at) => {
+            let n = trim(line.clamped_view(start=at + 2).to_owned())
+            if n != "" && n.iter().all(c => c >= '0' && c <= '9') && !out.contains(n) {
+              out.push(n)
+            }
+          }
+          None => ()
+        }
+      }
+    None => ()
+  }
+  out
+}
+
+// ------------------------------------------------------------- the CLI
+
+///|
+/// Command -> flag -> whether it takes a value, from the help usage block.
+fn usage_of(help : String) -> Map[String, Map[String, Bool]] {
+  let out : Map[String, Map[String, Bool]] = Map([])
+  let commands : Array[String] = []
+  let mut started = false
+  for line in lines(help) {
+    let t = trim(line)
+    if !started {
+      if t == "usage:" {
+        started = true
+      }
+      continue
+    }
+    if t == "" {
+      break
+    }
+    if t.has_prefix("rille ") {
+      commands.push(t)
+    } else if commands.length() > 0 {
+      commands[commands.length() - 1] = commands[commands.length() - 1] +
+        " " +
+        t
+    }
+  }
+  for c in commands {
+    let toks = words(c.replace_all(old="[", new=" ").replace_all(old="]", new=" "))
+    if toks.length() < 2 {
+      continue
+    }
+    let (key, start) = if toks[1] == "ledger" && toks.length() > 2 {
+      ("ledger " + toks[2], 3)
+    } else {
+      (toks[1], 2)
+    }
+    let flags : Map[String, Bool] = Map([])
+    for i in start..<toks.length() {
+      let t = toks[i]
+      if t.has_prefix("--") {
+        let takes = i + 1 < toks.length() &&
+          !toks[i + 1].has_prefix("--") &&
+          toks[i + 1] != "|"
+        flags[t] = takes
+      }
+    }
+    out[key] = flags
+  }
+  out
+}
+
+///|
+/// The usage block of the help text, whitespace-collapsed.
+fn usage_block(help : String) -> String {
+  let out : Array[String] = []
+  let mut started = false
+  for line in lines(help) {
+    let t = trim(line)
+    if !started {
+      started = t == "usage:"
+      continue
+    }
+    if t == "" {
+      break
+    }
+    out.push(t)
+  }
+  collapse(out.join(" "))
+}
+
+///|
+/// Shell-like words of a command line: quotes group, brackets are spaces, an
+/// unquoted `#` at a word start ends the line.
+fn shell_words(text : String) -> Array[String] {
+  let out : Array[String] = []
+  let b = StringBuilder()
+  let mut quote : Char? = None
+  let mut started = false
+  for c in text {
+    match quote {
+      Some(q) =>
+        if c == q {
+          quote = None
+        } else {
+          b.write_char(c)
+        }
+      None =>
+        if c == '\'' || c == '"' {
+          quote = Some(c)
+          started = true
+        } else if c == ' ' || c == '\t' || c == '[' || c == ']' {
+          if started {
+            out.push(b.to_string())
+          }
+          b.reset()
+          started = false
+        } else if c == '#' && !started {
+          break
+        } else {
+          b.write_char(c)
+          started = true
+        }
+    }
+  }
+  if started {
+    out.push(b.to_string())
+  }
+  out
+}
+
+///|
+enum Mode {
+  Fenced
+  Inline
+}
+
+///|
+struct Invocation {
+  location : String
+  /// the rille_run class, if the command goes through the runner
+  class : String?
+  args : Array[String]
+  mode : Mode
+}
+
+///|
+fn ends_command(tok : String, next : String?) -> Bool {
+  match tok {
+    ">" | ">>" | "2>" | "2>&1" | "&&" | "||" | ";" | "<" | "&" => true
+    "|" =>
+      match next {
+        Some(n) => !n.has_prefix("--")
+        None => true
+      }
+    _ => tok.has_prefix(">") || tok.has_prefix("2>")
+  }
+}
+
+///|
+/// The invocation a command text makes, if it is one.
+fn invocation(
+  text : String,
+  location : String,
+  mode : Mode,
+  commands : Map[String, Map[String, Bool]],
+) -> Invocation? {
+  let raw = shell_words(text)
+  let toks : Array[String] = []
+  for i in 0..<raw.length() {
+    let next = if i + 1 < raw.length() { Some(raw[i + 1]) } else { None }
+    if ends_command(raw[i], next) {
+      break
+    }
+    if raw[i] != "\\" && raw[i] != "|" {
+      toks.push(raw[i])
+    }
+  }
+  if toks.length() == 0 {
+    return None
+  }
+  let mut class : String? = None
+  let mut start = 0
+  if toks[0] == "rille_run" {
+    if toks.length() < 2 {
+      return None
+    }
+    class = Some(toks[1])
+    start = 2
+  } else if toks[0] == "rille" {
+    start = 1
+  } else if toks.length() >= 4 &&
+    toks[0] == "moon" &&
+    toks[1] == "run" &&
+    toks[2] == "src/cmd/rille" &&
+    toks[3] == "--" {
+    start = 4
+  } else if mode is Inline {
+    // `scan --out <dir>`: an inline span naming a command and a flag
+    let first = toks[0]
+    let known = commands.contains(first) ||
+      (first == "ledger" &&
+      toks.length() > 1 &&
+      commands.contains("ledger " + toks[1]))
+    if !known || !toks.iter().any(t => t.has_prefix("--")) {
+      return None
+    }
+    start = 0
+  } else {
+    return None
+  }
+  let args = toks[start:].to_owned()
+  if args.length() == 0 {
+    return None
+  }
+  if !is_ident(args[0], allow_dash=true) {
+    return None
+  }
+  Some({ location, class, args, mode })
+}
+
+///|
+/// Every rille invocation of a markdown file: fenced command lines (joined
+/// over continuations) and inline code spans.
+fn invocations(
+  path : String,
+  text : String,
+  commands : Map[String, Map[String, Bool]],
+) -> Array[Invocation] {
+  let out : Array[Invocation] = []
+  let ls = lines(text)
+  let mut fence : String? = None
+  let mut pending : (Int32, String)? = None
+  let mut continued = false
+  fn flush(p : (Int32, String)?) {
+    match p {
+      Some((n, t)) =>
+        match invocation(t, "\{path}:\{n}", Fenced, commands) {
+          Some(inv) => out.push(inv)
+          None => ()
+        }
+      None => ()
+    }
+  }
+  for i in 0..<ls.length() {
+    let t = trim(ls[i])
+    if t.has_prefix("```") || t.has_prefix("~~~") {
+      match fence {
+        None => fence = Some(trim(t.clamped_view(start=3).to_owned()))
+        Some(_) => {
+          flush(pending)
+          pending = None
+          continued = false
+          fence = None
+        }
+      }
+      continue
+    }
+    match fence {
+      Some(lang) => {
+        if lang.has_prefix("moonbit") ||
+          lang.has_prefix("mbti") ||
+          lang.has_prefix("json") ||
+          lang == "mermaid" ||
+          lang == "dot" {
+          continue
+        }
+        let body = if t.has_prefix("$ ") {
+          t.clamped_view(start=2).to_owned()
+        } else {
+          t
+        }
+        let starts = body.has_prefix("rille ") ||
+          body.has_prefix("rille_run ") ||
+          body.has_prefix("moon run src/cmd/rille -- ")
+        match pending {
+          Some((n, acc)) if !starts &&
+            (continued || body.has_prefix("[") || body.has_prefix("--")) =>
+            pending = Some((n, acc + " " + body))
+          _ => {
+            flush(pending)
+            pending = if starts { Some((i + 1, body)) } else { None }
+          }
+        }
+        continued = body.has_suffix("\\")
+      }
+      None =>
+        for span in code_spans(ls[i]) {
+          match invocation(span, "\{path}:\{i + 1}", Inline, commands) {
+            Some(inv) => out.push(inv)
+            None => ()
+          }
+        }
+    }
+  }
+  flush(pending)
+  out
+}
+
+///|
+/// The class an invocation needs, or None when any class may run it.
+fn required_class(args : Array[String]) -> String? {
+  match args[0] {
+    "help" | "version" => None
+    "inventory" | "graph" | "audit" | "parse" => Some("readonly")
+    "scan" => Some(if args.contains("--out") { "artifact" } else { "readonly" })
+    "findings" | "inspect" | "validate" | "obligations" | "coverage" =>
+      Some("query")
+    "ledger" =>
+      Some(
+        if args.length() > 1 && args[1] == "validate" && args.contains("--module") {
+          "ledger-module"
+        } else {
+          "ledger"
+        },
+      )
+    _ => None
+  }
+}
+
+///|
+fn is_placeholder(v : String) -> Bool {
+  v.has_prefix("<") ||
+  v.has_prefix("$") ||
+  v.has_prefix("\"$") ||
+  v.contains("...") ||
+  v.contains("…") ||
+  v.iter().all(c => (c >= 'A' && c <= 'Z') || c == '_')
+}
+
+// ---------------------------------------------------------------- facts
+
+///|
+struct Fact {
+  id : String
+  location : Array[String]
+  authority : Array[String]
+  verify : String
+  params : Map[String, Json]
+}
+
+///|
+fn param(f : Fact, key : String) -> String {
+  match f.params.get(key) {
+    Some(String(s)) => s
+    _ => ""
+  }
+}
+
+///|
+fn str_list(j : Json?) -> Array[String] {
+  match j {
+    Some(Array(items)) =>
+      items.filter_map(v => match v { String(s) => Some(s); _ => None })
+    Some(String(s)) => [s]
+    _ => []
+  }
+}
+
+///|
+/// The markdown files a fact covers: its documentation_location entries,
+/// each a file or a directory prefix ending in `/`.
+fn docs(repo : Repo, f : Fact) -> Array[String] {
+  let out : Array[String] = []
+  for loc in f.location {
+    if loc.has_suffix("/") {
+      for path, _ in repo.files {
+        if path.has_prefix(loc) && path.has_suffix(".md") {
+          out.push(path)
+        }
+      }
+    } else if repo.files.contains(loc) {
+      out.push(loc)
+    }
+  }
+  out.sort()
+  out
+}
+
+///|
+struct Checker {
+  fact : Fact
+  repo : Repo
+  failures : Array[Failure]
+}
+
+///|
+fn Checker::fail(self : Checker, location : String, message : String) -> Unit {
+  self.failures.push({ fact: self.fact.id, location, message })
+}
+
+///|
+fn Checker::need(self : Checker, path : String) -> String? {
+  match self.repo.text(path) {
+    Some(t) => Some(t)
+    None => {
+      self.fail(path, "file not found")
+      None
+    }
+  }
+}
+
+///|
+fn Checker::help(self : Checker) -> Map[String, Map[String, Bool]] {
+  match self.repo.text(HELP) {
+    Some(h) => usage_of(h)
+    None => Map([])
+  }
+}
+
+///|
+fn Checker::kinds(self : Checker) -> Kinds? {
+  match self.need("src/obligation/obligation.mbt") {
+    Some(t) => Some(kinds_of(t))
+    None => None
+  }
+}
+
+///|
+fn Checker::rules(self : Checker) -> Array[String] {
+  match self.need("src/audit/structural/structural.mbt") {
+    Some(t) => rule_ids(t)
+    None => []
+  }
+}
+
+///|
+fn Checker::classes(self : Checker) -> Array[String] {
+  match self.need("skill/scripts/rille-run.sh") {
+    Some(t) => runner_classes(t)
+    None => []
+  }
+}
+
+///|
+fn Checker::all_invocations(self : Checker) -> Array[Invocation] {
+  let commands = self.help()
+  let out : Array[Invocation] = []
+  for path in docs(self.repo, self.fact) {
+    match self.repo.text(path) {
+      Some(text) =>
+        for inv in invocations(path, text, commands) {
+          out.push(inv)
+        }
+      None => ()
+    }
+  }
+  out
+}
+
+///|
+/// Commands and flags exist; value-taking flags have a value.
+fn Checker::cli(self : Checker, aspect : String) -> Unit {
+  let commands = self.help()
+  if commands.length() == 0 {
+    self.fail(HELP, "the help text has no usage block")
+    return
+  }
+  let classes = self.classes()
+  let kinds = self.kinds()
+  let rules = self.rules()
+  for inv in self.all_invocations() {
+    let args = inv.args
+    let (key, start) = if args[0] == "ledger" && args.length() > 1 {
+      ("ledger " + args[1], 2)
+    } else {
+      (args[0], 1)
+    }
+    let flags = match commands.get(key) {
+      Some(f) => f
+      None => {
+        if aspect == "commands" {
+          self.fail(inv.location, "unknown command `\{key}`")
+        }
+        continue
+      }
+    }
+    if aspect == "classes" {
+      match inv.class {
+        Some(c) if !is_placeholder(c) => {
+          if !classes.contains(c) {
+            self.fail(inv.location, "unknown rille_run class `\{c}`")
+          } else {
+            match required_class(args) {
+              Some(need) if need != c =>
+                self.fail(
+                  inv.location,
+                  "`\{key}` needs class `\{need}`, not `\{c}`",
+                )
+              _ => ()
+            }
+          }
+        }
+        _ => ()
+      }
+    }
+    let mut i = start
+    while i < args.length() {
+      let tok = args[i]
+      if !tok.has_prefix("--") {
+        i = i + 1
+        continue
+      }
+      let (name, inline_value) = match tok.find("=") {
+        Some(at) =>
+          (
+            tok.clamped_view(end=at).to_owned(),
+            Some(tok.clamped_view(start=at + 1).to_owned()),
+          )
+        None => (tok, None)
+      }
+      match flags.get(name) {
+        None => {
+          if aspect == "commands" {
+            self.fail(inv.location, "`\{key}` has no flag `\{name}`")
+          }
+          i = i + 1
+        }
+        Some(false) => i = i + 1
+        Some(true) => {
+          let value = match inline_value {
+            Some(v) => Some(v)
+            None =>
+              if i + 1 < args.length() && !args[i + 1].has_prefix("--") {
+                Some(args[i + 1])
+              } else {
+                None
+              }
+          }
+          match value {
+            None => {
+              let at_end = i + 1 >= args.length()
+              if aspect == "arguments" && (inv.mode is Fenced || !at_end) {
+                self.fail(inv.location, "`\{key} \{name}` needs a value")
+              }
+              i = i + 1
+            }
+            Some(v) => {
+              if aspect == "kinds" &&
+                key == "obligations" &&
+                name == "--kind" &&
+                !is_placeholder(v) {
+                match kinds {
+                  Some(k) =>
+                    if k.aliases.contains(v) {
+                      self.fail(
+                        inv.location,
+                        "`--kind \{v}` is a deprecated alias; use the canonical kind",
+                      )
+                    } else if !k.names.contains(v) {
+                      self.fail(inv.location, "`--kind \{v}` is not a kind")
+                    }
+                  None => ()
+                }
+              }
+              if aspect == "rules" && name == "--rule" && !is_placeholder(v) {
+                if !rules.contains(v) {
+                  self.fail(
+                    inv.location,
+                    "`--rule \{v}` is not a rule id (ids carry `structural/`)",
+                  )
+                }
+              }
+              i = i + (if inline_value is Some(_) { 1 } else { 2 })
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
+/// A list of names in prose, between two markers, equals the code's list in
+/// the same order.
+fn Checker::ordered_list(self : Checker) -> Unit {
+  let file = param(self.fact, "file")
+  let after = param(self.fact, "after")
+  let before = param(self.fact, "before")
+  let text = match self.need(file) {
+    Some(t) => collapse(t)
+    None => return
+  }
+  let expected = match self.kinds() {
+    Some(k) =>
+      match param(self.fact, "authority") {
+        "kinds" => k.names
+        "aliases" => k.aliases
+        other => {
+          self.fail(file, "unknown authority \{other}")
+          return
+        }
+      }
+    None => return
+  }
+  let found = match text.find(after) {
+    None => {
+      self.fail(file, "marker not found: \{after}")
+      return
+    }
+    Some(at) => {
+      let rest = text.clamped_view(start=at + after.length()).to_owned()
+      match rest.find(before) {
+        None => {
+          self.fail(file, "end marker not found: \{before}")
+          return
+        }
+        Some(end) => rest.clamped_view(end=end).to_owned()
+      }
+    }
+  }
+  let items = found
+    .replace_all(old=" and ", new=",")
+    .split(",")
+    .map(v => strip_ticks(v.to_owned()))
+    .filter(v => v != "")
+    .to_array()
+  if items != expected {
+    self.fail(
+      file,
+      "lists [\{items.join(", ")}] after \"\{after}\"; the code has [\{expected.join(", ")}]",
+    )
+  }
+}
+
+///|
+/// The kind table: each kind's rules and plan rows match the code.
+fn Checker::kind_table(self : Checker) -> Unit {
+  let file = param(self.fact, "file")
+  let text = match self.need(file) {
+    Some(t) => t
+    None => return
+  }
+  let k = match self.kinds() {
+    Some(k) => k
+    None => return
+  }
+  let rows = match table(text, param(self.fact, "header")) {
+    Some(r) => r
+    None => {
+      self.fail(file, "table not found")
+      return
+    }
+  }
+  let seen : Array[String] = []
+  for row in rows {
+    let (n, cs) = row
+    let loc = "\{file}:\{n}"
+    if cs.length() < 3 {
+      self.fail(loc, "row has fewer than three cells")
+      continue
+    }
+    let kind = strip_ticks(cs[0])
+    seen.push(kind)
+    if !k.names.contains(kind) {
+      self.fail(loc, "`\{kind}` is not a kind")
+      continue
+    }
+    let doc_rules = backticked(cs[1]).map(r => "structural/" + r)
+    let code_rules = k.rules.get(kind).unwrap_or([])
+    if doc_rules != code_rules {
+      self.fail(
+        loc,
+        "`\{kind}` rules [\{doc_rules.join(", ")}]; the code has [\{code_rules.join(", ")}]",
+      )
+    }
+    let doc_rows = backticked(cs[2])
+    let code_rows = k.rows.get(kind).unwrap_or([])
+    if doc_rows != code_rows {
+      self.fail(
+        loc,
+        "`\{kind}` rows [\{doc_rows.join(", ")}]; the code has [\{code_rows.join(", ")}]",
+      )
+    }
+  }
+  if seen != k.names {
+    self.fail(
+      file,
+      "table kinds [\{seen.join(", ")}]; the code has [\{k.names.join(", ")}] in that order",
+    )
+  }
+}
+
+///|
+/// The rule table: each rule's admitted kinds match the code, and every rule
+/// id is listed.
+fn Checker::rule_table(self : Checker) -> Unit {
+  let file = param(self.fact, "file")
+  let text = match self.need(file) {
+    Some(t) => t
+    None => return
+  }
+  let k = match self.kinds() {
+    Some(k) => k
+    None => return
+  }
+  let rules = self.rules()
+  let rows = match table(text, param(self.fact, "header")) {
+    Some(r) => r
+    None => {
+      self.fail(file, "table not found")
+      return
+    }
+  }
+  let seen : Array[String] = []
+  for row in rows {
+    let (n, cs) = row
+    let loc = "\{file}:\{n}"
+    if cs.length() < 3 {
+      self.fail(loc, "row has fewer than three cells")
+      continue
+    }
+    let rule = strip_ticks(cs[0])
+    seen.push(rule)
+    if !rules.contains(rule) {
+      self.fail(loc, "`\{rule}` is not a rule id")
+      continue
+    }
+    let doc_kinds = backticked(cs[2])
+    let code_kinds = k.names.filter(name => k.rules
+      .get(name)
+      .unwrap_or([])
+      .contains(rule))
+    if doc_kinds != code_kinds {
+      self.fail(
+        loc,
+        "`\{rule}` admits [\{doc_kinds.join(", ")}]; the code has [\{code_kinds.join(", ")}]",
+      )
+    }
+  }
+  for r in rules {
+    if !seen.contains(r) {
+      self.fail(file, "rule `\{r}` is missing from the table")
+    }
+  }
+}
+
+///|
+fn normalize(path : String) -> String {
+  let out : Array[String] = []
+  for part in path.split("/") {
+    let p = part.to_owned()
+    if p == "" || p == "." {
+      continue
+    }
+    if p == ".." {
+      if out.length() > 0 {
+        ignore(out.pop())
+      } else {
+        out.push("..")
+      }
+    } else {
+      out.push(p)
+    }
+  }
+  out.join("/")
+}
+
+///|
+fn dir_of(path : String) -> String {
+  match path.rev_find("/") {
+    Some(at) => path.clamped_view(end=at).to_owned()
+    None => ""
+  }
+}
+
+///|
+/// Every relative link target of a markdown file outside code, with its line.
+fn link_targets(text : String) -> Array[(Int32, String)] {
+  let out : Array[(Int32, String)] = []
+  let ls = lines(text)
+  let mut fenced = false
+  for i in 0..<ls.length() {
+    let line = ls[i]
+    let t = trim(line)
+    if t.has_prefix("```") || t.has_prefix("~~~") {
+      fenced = !fenced
+      continue
+    }
+    if fenced {
+      continue
+    }
+    // reference definitions: [label]: target
+    if t.has_prefix("[") && t.contains("]: ") {
+      match t.find("]: ") {
+        Some(at) => {
+          let target = words(t.clamped_view(start=at + 3).to_owned())
+          if target.length() > 0 {
+            out.push((i + 1, target[0]))
+          }
+        }
+        None => ()
+      }
+    }
+    // inline links: ](target)
+    let cs = chars(line)
+    let mut j = 0
+    let mut in_code = false
+    while j + 1 < cs.length() {
+      if cs[j] == '`' {
+        in_code = !in_code
+      }
+      if !in_code && cs[j] == ']' && cs[j + 1] == '(' {
+        let mut k = j + 2
+        while k < cs.length() && cs[k] != ')' && cs[k] != ' ' {
+          k = k + 1
+        }
+        out.push((i + 1, slice(cs, j + 2, k)))
+        j = k
+      }
+      j = j + 1
+    }
+  }
+  out
+}
+
+///|
+fn Checker::links(self : Checker) -> Unit {
+  for path in docs(self.repo, self.fact) {
+    let text = match self.repo.text(path) {
+      Some(t) => t
+      None => continue
+    }
+    for link in link_targets(text) {
+      let (n, raw) = link
+      if raw == "" ||
+        raw.has_prefix("#") ||
+        raw.has_prefix("http://") ||
+        raw.has_prefix("https://") ||
+        raw.has_prefix("mailto:") {
+        continue
+      }
+      let target = match raw.find("#") {
+        Some(at) => raw.clamped_view(end=at).to_owned()
+        None => raw
+      }
+      let resolved = normalize(dir_of(path) + "/" + target)
+      if resolved.has_prefix("..") || !self.repo.paths.contains(resolved) {
+        self.fail("\{path}:\{n}", "broken link `\{raw}`")
+      }
+    }
+  }
+}
+
+///|
+/// Every procedure the index names has its file; every procedure file links
+/// the gates and has a worked trace.
+fn Checker::procedures(self : Checker) -> Unit {
+  let index = param(self.fact, "index")
+  let dir = param(self.fact, "dir")
+  let traces_path = param(self.fact, "traces")
+  let gates_link = param(self.fact, "gates_link")
+  let index_text = match self.need(index) {
+    Some(t) => t
+    None => return
+  }
+  let traces = self.need(traces_path).unwrap_or("")
+  let files : Map[String, String] = Map([])
+  for path, _ in self.repo.files {
+    if path.has_prefix(dir) && path.has_suffix(".md") {
+      let name = path.clamped_view(start=dir.length()).to_owned()
+      files[name.clamped_view(end=3).to_owned()] = path
+    }
+  }
+  // procedure ids in the index: P followed by two digits
+  let named : Array[String] = []
+  let ls = lines(index_text)
+  for i in 0..<ls.length() {
+    let cs = chars(ls[i])
+    for j in 0..<cs.length() {
+      if cs[j] == 'P' &&
+        j + 2 < cs.length() &&
+        cs[j + 1] >= '0' &&
+        cs[j + 1] <= '9' &&
+        cs[j + 2] >= '0' &&
+        cs[j + 2] <= '9' &&
+        (j == 0 || !(cs[j - 1] >= 'A' && cs[j - 1] <= 'Z')) &&
+        (j + 3 >= cs.length() || !(cs[j + 3] >= '0' && cs[j + 3] <= '9')) {
+        let id = slice(cs, j, j + 3)
+        let heading = ls[i].has_prefix("#")
+        if !named.contains(id) && !heading {
+          named.push(id)
+        }
+        if !files.contains(id) && !index_text.contains("(\{id})") {
+          self.fail(
+            "\{index}:\{i + 1}",
+            "procedure \{id} has no file in \{dir} and no section in the index",
+          )
+        }
+      }
+    }
+  }
+  for id, path in files {
+    if !named.contains(id) {
+      self.fail(path, "procedure \{id} is not named in \{index}")
+    }
+    let text = self.repo.text(path).unwrap_or("")
+    if !text.contains(gates_link) {
+      self.fail(path, "procedure \{id} does not link \{gates_link}")
+    }
+    if !traces.contains("\n## \{id}\n") {
+      self.fail(traces_path, "procedure \{id} has no trace section `## \{id}`")
+    }
+  }
+}
+
+///|
+/// The version (`0.0.N`) a label names, reading from `at` in `cs`, within
+/// `window` characters.
+fn version_after(cs : Array[Char], at : Int32, window : Int32) -> String? {
+  let limit = if at + window < cs.length() { at + window } else { cs.length() }
+  for i in at..<limit {
+    if cs[i] == '0' &&
+      i + 4 < cs.length() &&
+      cs[i + 1] == '.' &&
+      cs[i + 2] == '0' &&
+      cs[i + 3] == '.' &&
+      cs[i + 4] >= '0' &&
+      cs[i + 4] <= '9' {
+      return Some(slice(cs, i, i + 5))
+    }
+    if cs[i] == '.' && i + 1 < cs.length() && cs[i + 1] == ' ' {
+      return None
+    }
+  }
+  None
+}
+
+///|
+fn module_version(text : String) -> String? {
+  for line in lines(text) {
+    let t = trim(line)
+    if t.has_prefix("version") {
+      match string_literals(t) {
+        [v, ..] => return Some(v)
+        _ => ()
+      }
+    }
+  }
+  None
+}
+
+///|
+/// Labels that call a version published, released or current agree with
+/// moon.mod; labels that call one unreleased do not name it.
+fn Checker::versions(self : Checker) -> Unit {
+  let current = match self.need("moon.mod") {
+    Some(t) =>
+      match module_version(t) {
+        Some(v) => v
+        None => {
+          self.fail("moon.mod", "no version field")
+          return
+        }
+      }
+    None => return
+  }
+  let same = ["published ", "released ", "This manual documents the ", "rille "]
+  for path in docs(self.repo, self.fact) {
+    // labels and versions may be split over lines: scan the whole text
+    let text = self.repo.text(path).unwrap_or("")
+    let flat = text.replace_all(old="\n", new=" ")
+    let cs = chars(flat)
+    fn line_of(at : Int32) -> Int32 {
+      let tc = chars(text)
+      let mut n = 1
+      for k in 0..<at {
+        if tc[k] == '\n' {
+          n = n + 1
+        }
+      }
+      n
+    }
+    for label in same + ["unreleased "] {
+      let mut from = 0
+      while true {
+        let rest = flat.clamped_view(start=from).to_owned()
+        match rest.find(label) {
+          None => break
+          Some(at) => {
+            let start = from + at
+            from = start + label.length()
+            // "unreleased " also contains "released "
+            if label == "released " &&
+              start >= 2 &&
+              flat.clamped_view(start=start - 2, end=start).to_owned() == "un" {
+              continue
+            }
+            if label == "unreleased " {
+              match version_after(cs, from, 4) {
+                Some(v) if v == current =>
+                  self.fail(
+                    "\{path}:\{line_of(start)}",
+                    "\"unreleased \{v}\" names the moon.mod version",
+                  )
+                _ => ()
+              }
+              continue
+            }
+            // `rille 0.0.N (commit …`: the producer line rille prints
+            let window = if label == "rille " { 1 } else { 50 }
+            let printed = label != "rille " ||
+              flat.clamped_view(start=from + 5).has_prefix(" (commit")
+            match version_after(cs, from, window) {
+              Some(v) if printed && v != current =>
+                self.fail(
+                  "\{path}:\{line_of(start)}",
+                  "\"\{trim(label)} … \{v}\" contradicts moon.mod version \{current}",
+                )
+              _ => ()
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
+/// The policy table lists exactly the runner's classes, each with its
+/// example policy, and every example policy belongs to a class.
+fn Checker::policy_table(self : Checker) -> Unit {
+  let file = param(self.fact, "file")
+  let dir = param(self.fact, "policy_dir")
+  let text = match self.need(file) {
+    Some(t) => t
+    None => return
+  }
+  let classes = self.classes()
+  if classes.length() == 0 {
+    self.fail("skill/scripts/rille-run.sh", "no class list found")
+    return
+  }
+  let rows = match table(text, param(self.fact, "header")) {
+    Some(r) => r
+    None => {
+      self.fail(file, "table not found")
+      return
+    }
+  }
+  let seen : Array[String] = []
+  for row in rows {
+    let (n, cs) = row
+    let loc = "\{file}:\{n}"
+    let class = strip_ticks(cs[0])
+    seen.push(class)
+    if !classes.contains(class) {
+      self.fail(loc, "`\{class}` is not a rille_run class")
+    }
+    let policy = if cs.length() > 1 { strip_ticks(cs[1]) } else { "" }
+    if policy != "policy.\{class}.example.json" {
+      self.fail(loc, "class `\{class}` names policy `\{policy}`")
+    }
+    if !self.repo.paths.contains(dir + policy) {
+      self.fail(loc, "policy file \{dir}\{policy} does not exist")
+    }
+    // the commands the row is for, up to any "except"
+    if cs.length() > 4 {
+      let cell = match cs[4].find("except") {
+        Some(at) => cs[4].clamped_view(end=at).to_owned()
+        None => cs[4]
+      }
+      for span in backticked(cell) {
+        let args = shell_words(span)
+        if args.length() == 0 {
+          continue
+        }
+        let args = if cell.contains("stdout `\{span}`") {
+          args
+        } else {
+          args
+        }
+        match required_class(args) {
+          Some(need) if need != class &&
+            !cell.contains("stdout `\{span}`") =>
+            self.fail(loc, "`\{span}` needs class `\{need}`, not `\{class}`")
+          _ => ()
+        }
+      }
+    }
+  }
+  let sorted_seen = seen.copy()
+  let sorted_classes = classes.copy()
+  sorted_seen.sort()
+  sorted_classes.sort()
+  if sorted_seen != sorted_classes {
+    self.fail(
+      file,
+      "table classes [\{seen.join(", ")}]; the runner has [\{classes.join(", ")}]",
+    )
+  }
+
+  for path, _ in self.repo.paths {
+    if path.has_prefix(dir + "policy.") &&
+      path.has_suffix(".example.json") &&
+      !path.clamped_view(start=dir.length()).contains("/") {
+      let class = path
+        .clamped_view(start=dir.length() + 7, end=path.length() - 13)
+        .to_owned()
+      if !classes.contains(class) {
+        self.fail(path, "example policy for unknown class `\{class}`")
+      }
+    }
+  }
+}
+
+///|
+/// The gate a cell starts with (`G3 …`), or the disposition it names
+/// (`` `deferred` ``), or `end`.
+fn gate_token(cell : String) -> String? {
+  let t = trim(cell)
+  let cs = chars(t)
+  if cs.length() >= 2 && cs[0] == 'G' && cs[1] >= '0' && cs[1] <= '9' {
+    return Some(slice(cs, 0, 2))
+  }
+  if t.has_prefix("start") {
+    return Some("start")
+  }
+  if t.has_prefix("end") {
+    return Some("end")
+  }
+  match code_spans(t) {
+    [d, ..] if t.has_prefix("`") => Some(d)
+    _ => None
+  }
+}
+
+///|
+/// Every transition of a trace is a transition of the gate table.
+fn Checker::traces(self : Checker) -> Unit {
+  let gates_path = param(self.fact, "gates")
+  let traces_path = param(self.fact, "traces")
+  let gates = match self.need(gates_path) {
+    Some(t) => t
+    None => return
+  }
+  let traces = match self.need(traces_path) {
+    Some(t) => t
+    None => return
+  }
+  let allowed : Map[String, Array[String]] = Map([])
+  let rows = match table(gates, "| From | Condition") {
+    Some(r) => r
+    None => {
+      self.fail(gates_path, "transition table not found")
+      return
+    }
+  }
+  let dispositions = match table(gates, "| Disposition |") {
+    Some(r) => r.map(row => strip_ticks(row.1[0]))
+    None => []
+  }
+  for row in rows {
+    let (_, cs) = row
+    if cs.length() < 3 {
+      continue
+    }
+    let from = match gate_token(cs[0]) {
+      Some(f) => f
+      None => continue
+    }
+    let tos : Array[String] = []
+    let to_cell = cs[2]
+    for w in words(to_cell.replace_all(old="(", new=" ").replace_all(old=",", new=" ")) {
+      let token = strip_ticks(w)
+      let cs2 = chars(token)
+      if cs2.length() == 2 && cs2[0] == 'G' && cs2[1] >= '0' && cs2[1] <= '9' {
+        tos.push(token)
+      } else if dispositions.contains(token) || token == "end" {
+        tos.push(token)
+      }
+    }
+    if !allowed.contains(from) {
+      allowed[from] = []
+    }
+    for t in tos {
+      allowed[from].push(t)
+    }
+  }
+  let ls = lines(traces)
+  for i in 0..<ls.length() {
+    let t = trim(ls[i])
+    if !t.has_prefix("| G") {
+      continue
+    }
+    let cs = cells(t)
+    if cs.length() < 6 {
+      continue
+    }
+    let from = match gate_token(cs[0]) {
+      Some(f) => f
+      None => continue
+    }
+    let to = match gate_token(cs[4]) {
+      Some(x) => x
+      None => {
+        self.fail(
+          "\{traces_path}:\{i + 1}",
+          "next `\{cs[4]}` is not a gate or disposition",
+        )
+        continue
+      }
+    }
+    if !allowed.get(from).unwrap_or([]).contains(to) {
+      self.fail(
+        "\{traces_path}:\{i + 1}",
+        "transition \{from} -> \{to} is not in \{gates_path}",
+      )
+    }
+  }
+}
+
+///|
+/// Every line of an `mbti` block in an API page is a line of the package's
+/// generated interface.
+fn Checker::api(self : Checker) -> Unit {
+  let dir = param(self.fact, "dir")
+  for path in docs(self.repo, self.fact) {
+    let pkg = path
+      .clamped_view(start=dir.length(), end=path.length() - 3)
+      .to_owned()
+    // the package and its subpackages: a page may document both
+    let prefix = "src/\{pkg}/"
+    let ifaces : Array[String] = []
+    for p, _ in self.repo.files {
+      if p.has_prefix(prefix) && p.has_suffix("/pkg.generated.mbti") {
+        ifaces.push(p)
+      }
+    }
+    if ifaces.length() == 0 {
+      self.fail(path, "no generated interface under \{prefix}")
+      continue
+    }
+    let iface : Iface = { lines: Map([]), headers: Map([]) }
+    for p in ifaces {
+      iface.add(self.repo.text(p).unwrap_or(""))
+    }
+    let ls = lines(self.repo.text(path).unwrap_or(""))
+    let mut in_mbti = false
+    for i in 0..<ls.length() {
+      let t = trim(ls[i])
+      if t.has_prefix("```") {
+        in_mbti = t == "```mbti"
+        continue
+      }
+      if !in_mbti {
+        continue
+      }
+      let c = signature(collapse(t))
+      if c == "" || c == "}" || c == "{" || c.has_prefix("//") || c == "..." {
+        continue
+      }
+      match iface.explain(c) {
+        Some(why) =>
+          self.fail("\{path}:\{i + 1}", "\{why} in \{prefix}**/pkg.generated.mbti: \{c}")
+        None => ()
+      }
+    }
+  }
+}
+
+///|
+/// A generated interface as declarations: every normalized line, and every
+/// top-level declaration header with the members of its body.
+struct Iface {
+  lines : Map[String, Bool]
+  headers : Map[String, Array[String]]
+}
+
+///|
+fn Iface::add(self : Iface, text : String) -> Unit {
+  let ls = lines(text)
+  let mut i = 0
+  while i < ls.length() {
+    let line = ls[i]
+    let c = signature(collapse(line))
+    self.lines[c] = true
+    if line.has_prefix("pub") {
+      if c.has_suffix(" {") {
+        let header = c.clamped_view(end=c.length() - 2).to_owned()
+        let members : Array[String] = []
+        let mut j = i + 1
+        while j < ls.length() && ls[j] != "}" {
+          let m = signature(collapse(ls[j]))
+          if m != "" && !m.has_prefix("//") {
+            members.push(m)
+            self.lines[m] = true
+          }
+          j = j + 1
+        }
+        self.headers[header] = members
+        i = j + 1
+        continue
+      }
+      self.headers[c] = []
+    }
+    i = i + 1
+  }
+}
+
+///|
+/// Why a documented line is not in the interface, or None if it is.
+fn Iface::explain(self : Iface, c : String) -> String? {
+  // a one-line body: `pub suberror E { A; B }`
+  if c.has_suffix("}") && c.contains(" { ") {
+    let at = c.find(" { ").unwrap()
+    let header = c.clamped_view(end=at).to_owned()
+    let doc = c
+      .clamped_view(start=at + 3, end=c.length() - 1)
+      .split(";")
+      .map(v => trim(v.to_owned()))
+      .filter(v => v != "")
+      .to_array()
+    match self.headers.get(header) {
+      None => return Some("no declaration `\{header}`")
+      Some(code) => {
+        let a = doc.copy()
+        let b = code.copy()
+        a.sort()
+        b.sort()
+        if a != b {
+          return Some("members differ from [\{code.join("; ")}]")
+        }
+        return None
+      }
+    }
+  }
+  if self.headers.contains(c) || self.lines.contains(c) {
+    return None
+  }
+  Some("not found")
+}
+
+///|
+/// A line in a comparable form: `Int` is spelled `Int32`, and a method's
+/// `Self` is spelled with its owner, so both spellings compare equal.
+fn signature(c : String) -> String {
+  let owner = if c.has_prefix("pub fn ") || c.has_prefix("pub fn[") {
+    match c.find("::") {
+      Some(at) => {
+        let head = c.clamped_view(end=at).to_owned()
+        match head.rev_find(" ") {
+          Some(sp) => {
+            let name = head.clamped_view(start=sp + 1).to_owned()
+            match name.rev_find("]") {
+              Some(b) => name.clamped_view(start=b + 1).to_owned()
+              None => name
+            }
+          }
+          None => ""
+        }
+      }
+      None => ""
+    }
+  } else {
+    ""
+  }
+  let out = StringBuilder()
+  let word = StringBuilder()
+  fn flush() {
+    let w = word.to_string()
+    if w == "Int" {
+      out.write_string("Int32")
+    } else if w == "Self" && owner != "" {
+      out.write_string(owner)
+    } else {
+      out.write_string(w)
+    }
+    word.reset()
+  }
+  for ch in c {
+    if (ch >= 'a' && ch <= 'z') ||
+      (ch >= 'A' && ch <= 'Z') ||
+      (ch >= '0' && ch <= '9') ||
+      ch == '_' {
+      word.write_char(ch)
+    } else {
+      flush()
+      out.write_char(ch)
+    }
+  }
+  flush()
+  out.to_string()
+}
+
+///|
+/// The fenced usage block of the CLI page equals the help's usage block.
+fn Checker::synopsis(self : Checker) -> Unit {
+  let file = param(self.fact, "file")
+  let help = match self.repo.text(HELP) {
+    Some(h) => usage_block(h)
+    None => return
+  }
+  let text = match self.need(file) {
+    Some(t) => t
+    None => return
+  }
+  let ls = lines(text)
+  let block : Array[String] = []
+  let mut fenced = false
+  let mut found = false
+  for line in ls {
+    let t = trim(line)
+    if t.has_prefix("```") {
+      if fenced && found {
+        break
+      }
+      fenced = !fenced
+      block.clear()
+      continue
+    }
+    if fenced {
+      if t.has_prefix("rille graph --module") {
+        found = true
+      }
+      block.push(t)
+    }
+  }
+  if !found {
+    self.fail(file, "no usage block starting `rille graph --module`")
+    return
+  }
+  let doc = collapse(block.join(" "))
+  if doc != help {
+    let a = words(doc)
+    let b = words(help)
+    let mut k = 0
+    while k < a.length() && k < b.length() && a[k] == b[k] {
+      k = k + 1
+    }
+    let near = b[if k > 4 { k - 4 } else { 0 }:if k + 4 < b.length() {
+        k + 4
+      } else {
+        b.length()
+      }].to_owned().join(" ")
+    self.fail(
+      file,
+      "usage block differs from `rille help` at word \{k + 1}; help reads: … \{near} …",
+    )
+  }
+}
+
+///|
+/// The exit-status table lists exactly the statuses the CLI and the runner
+/// return.
+fn Checker::exits(self : Checker) -> Unit {
+  let file = param(self.fact, "file")
+  let text = match self.need(file) {
+    Some(t) => t
+    None => return
+  }
+  let mut expected = ["0"]
+  match self.need("src/cmd/rille/errors.mbt") {
+    Some(t) => expected = expected + exit_statuses(t)
+    None => return
+  }
+  match self.need("skill/scripts/rille-run.sh") {
+    Some(t) =>
+      match runner_refusal(t) {
+        Some(s) => expected.push(s)
+        None => ()
+      }
+    None => return
+  }
+  expected.sort()
+  let rows = match table(text, param(self.fact, "header")) {
+    Some(r) => r
+    None => {
+      self.fail(file, "table not found")
+      return
+    }
+  }
+  let seen = rows.map(r => strip_ticks(r.1[0]))
+  seen.sort()
+  if seen != expected {
+    self.fail(
+      file,
+      "statuses [\{seen.join(", ")}]; the CLI and runner return [\{expected.join(", ")}]",
+    )
+  }
+}
+
+///|
+/// The publish workflow's bundle check lists every file the skill index
+/// links and every example policy, and nothing that does not exist.
+fn Checker::bundle(self : Checker) -> Unit {
+  let workflow = param(self.fact, "workflow")
+  let index = param(self.fact, "index")
+  let bundle = param(self.fact, "bundle")
+  let text = match self.need(workflow) {
+    Some(t) => t
+    None => return
+  }
+  let index_text = match self.need(index) {
+    Some(t) => t
+    None => return
+  }
+  let listed : Array[String] = []
+  let mut inside = false
+  for line in lines(text) {
+    let t = trim(line)
+    if t.has_prefix("for file in") {
+      inside = true
+      continue
+    }
+    if inside {
+      let done = t.has_suffix("; do")
+      let entry = trim(
+        t.replace(old="; do", new="").replace(old="\\", new=""),
+      )
+      if entry != "" {
+        listed.push(entry)
+      }
+      if done {
+        break
+      }
+    }
+  }
+  if listed.length() == 0 {
+    self.fail(workflow, "no `for file in` bundle list")
+    return
+  }
+  for f in listed {
+    if !self.repo.paths.contains(bundle + f) {
+      self.fail(workflow, "lists \{f}, which is not in \{bundle}")
+    }
+  }
+  let required : Array[String] = []
+  for link in link_targets(index_text) {
+    let (_, raw) = link
+    if raw.has_prefix("http") || raw.has_prefix("#") || raw == "" {
+      continue
+    }
+    let target = match raw.find("#") {
+      Some(at) => raw.clamped_view(end=at).to_owned()
+      None => raw
+    }
+    let rel = normalize(dir_of(index) + "/" + target)
+    if rel.has_prefix(bundle) && self.repo.files.contains(rel) {
+      let inner = rel.clamped_view(start=bundle.length()).to_owned()
+      if !required.contains(inner) {
+        required.push(inner)
+      }
+    }
+  }
+  for path, _ in self.repo.paths {
+    if path.has_prefix(bundle + "policy.") && path.has_suffix(".example.json") {
+      required.push(path.clamped_view(start=bundle.length()).to_owned())
+    }
+  }
+  for r in required {
+    if !listed.contains(r) {
+      self.fail(workflow, "the bundle check does not list \{r}, which the skill needs")
+    }
+  }
+}
+
+///|
+fn run_fact(repo : Repo, f : Fact) -> Array[Failure] {
+  let c : Checker = { fact: f, repo, failures: [] }
+  match f.verify {
+    "cli_commands" => c.cli("commands")
+    "cli_arguments" => c.cli("arguments")
+    "cli_classes" => c.cli("classes")
+    "cli_kinds" => c.cli("kinds")
+    "cli_rules" => c.cli("rules")
+    "ordered_list" => c.ordered_list()
+    "kind_table" => c.kind_table()
+    "rule_table" => c.rule_table()
+    "links" => c.links()
+    "procedures" => c.procedures()
+    "version_labels" => c.versions()
+    "policy_table" => c.policy_table()
+    "trace_transitions" => c.traces()
+    "api_interfaces" => c.api()
+    "cli_synopsis" => c.synopsis()
+    "exit_table" => c.exits()
+    "bundle_catalog" => c.bundle()
+    other => c.fail("scripts/doccheck/facts.json", "unknown verify \{other}")
+  }
+  // registered exceptions: each names a file, a text its failure message
+  // contains, and a reason; one that excuses nothing is itself a failure
+  let excused : Array[Bool] = c.failures.map(_ => false)
+  match f.params.get("exceptions") {
+    Some(Array(items)) =>
+      for item in items {
+        match item {
+          { "file": String(file), "contains": String(text), "reason": String(_), .. } => {
+            let mut used = false
+            for k in 0..<c.failures.length() {
+              let x = c.failures[k]
+              if (x.location == file || x.location.has_prefix(file + ":")) &&
+                x.message.contains(text) {
+                excused[k] = true
+                used = true
+              }
+            }
+            if !used {
+              c.failures.push({
+                fact: f.id,
+                location: file,
+                message: "exception for `\{text}` excuses no failure: remove it",
+              })
+              excused.push(false)
+            }
+          }
+          _ =>
+            c.failures.push({
+              fact: f.id,
+              location: "scripts/doccheck/facts.json",
+              message: "an exception needs file, contains and reason",
+            })
+        }
+      }
+    _ => ()
+  }
+  let kept : Array[Failure] = []
+  for k in 0..<c.failures.length() {
+    if !excused[k] {
+      kept.push(c.failures[k])
+    }
+  }
+  kept
+}
+
+///|
+fn run_all(repo : Repo, facts : Array[Fact]) -> Array[Failure] {
+  let out : Array[Failure] = []
+  for f in facts {
+    for x in run_fact(repo, f) {
+      out.push(x)
+    }
+  }
+  out
+}
+
+///|
+fn facts_of(text : String) -> Array[Fact] raise {
+  let out : Array[Fact] = []
+  let items = match @json.parse(text) {
+    Array(items) => items
+    _ => fail("facts.json: not an array")
+  }
+  for item in items {
+    match item {
+      {
+        "fact_id": String(id),
+        "documentation_location": loc,
+        "code_authority": auth,
+        "expected_fact": String(_),
+        "verification_method": String(verify),
+        ..
+      } => {
+        let params = match item {
+          { "params": Object(p), .. } => p
+          _ => Map([])
+        }
+        if out.iter().any(f => f.id == id) {
+          fail("facts.json: duplicate fact_id \{id}")
+        }
+        out.push({
+          id,
+          location: str_list(Some(loc)),
+          authority: str_list(Some(auth)),
+          verify,
+          params,
+        })
+      }
+      _ => fail("facts.json: a fact lacks a required field: \{item.stringify()}")
+    }
+  }
+  out
+}
+
+// ---------------------------------------------------------------- loading
+
+///|
+let skipped : Array[String] = [
+  ".git", "_build", ".mooncakes", "target", "node_modules", "_coverage", ".claude",
+  "research", "scratch",
+]
+
+///|
+fn wanted_text(path : String) -> Bool {
+  path.has_suffix(".md") ||
+  path.has_suffix(".mbti") ||
+  path.has_suffix(".sh") ||
+  path == "moon.mod"
+}
+
+///|
+async fn load(root : String, extra : Array[String]) -> Repo {
+  let files : Map[String, String] = Map([])
+  let paths : Map[String, Bool] = Map([])
+  let queue : Array[String] = [""]
+  while queue.length() > 0 {
+    let rel = queue.pop().unwrap()
+    let abs = if rel == "" { root } else { "\{root}/\{rel}" }
+    for name in @fs.readdir(abs, include_hidden=true) {
+      if skipped.contains(name) {
+        continue
+      }
+      let child = if rel == "" { name } else { "\{rel}/\{name}" }
+      let kind = @fs.kind("\{root}/\{child}")
+      paths[child] = true
+      if kind == Directory {
+        queue.push(child)
+      } else if kind == Regular &&
+        (wanted_text(child) || extra.contains(child)) &&
+        !child.has_prefix("evaluation/") {
+        files[child] = @fs.read_text("\{root}/\{child}")
+      }
+    }
+  }
+  for e in extra {
+    if !files.contains(e) && paths.contains(e) {
+      files[e] = @fs.read_text("\{root}/\{e}")
+    }
+  }
+  { files, paths }
+}
+
+///|
+fn report(facts : Array[Fact], failures : Array[Failure]) -> Unit {
+  for f in facts {
+    let mine = failures.filter(x => x.fact == f.id)
+    if mine.length() == 0 {
+      println("PASS \{f.id}")
+    } else {
+      println("FAIL \{f.id} (\{mine.length()})")
+      for x in mine {
+        println("  \{x.location}: \{x.message}")
+      }
+    }
+  }
+}
+
+///|
+/// Applies one mutation to a copy of the repository.
+fn mutate(repo : Repo, m : Map[String, Json]) -> Result[Repo, String] {
+  let copy = repo.copy()
+  match m.get("remove") {
+    Some(String(path)) => {
+      if !copy.paths.contains(path) {
+        return Err("path \{path} does not exist")
+      }
+      copy.paths.remove(path)
+      copy.files.remove(path)
+      return Ok(copy)
+    }
+    _ => ()
+  }
+  let file = match m.get("file") {
+    Some(String(f)) => f
+    _ => return Err("no file")
+  }
+  let find = match m.get("find") {
+    Some(String(f)) => f
+    _ => return Err("no find")
+  }
+  let replace = match m.get("replace") {
+    Some(String(r)) => r
+    _ => return Err("no replace")
+  }
+  let text = match copy.files.get(file) {
+    Some(t) => t
+    None => return Err("file \{file} is not loaded")
+  }
+  let count = text.split(find).count() - 1
+  if count != 1 {
+    return Err("`\{find}` occurs \{count} times in \{file}, not once")
+  }
+  copy.files[file] = text.replace(old=find, new=replace)
+  Ok(copy)
+}
+
+///|
+fn main {
+  let args = @env.args()
+  let mut help_file : String? = None
+  let mut mutations : String? = None
+  let mut root = "."
+  let mut i = 1
+  while i < args.length() {
+    match args[i] {
+      "--help-file" if i + 1 < args.length() => {
+        help_file = Some(args[i + 1])
+        i = i + 2
+      }
+      "--mutations" if i + 1 < args.length() => {
+        mutations = Some(args[i + 1])
+        i = i + 2
+      }
+      "--root" if i + 1 < args.length() => {
+        root = args[i + 1]
+        i = i + 2
+      }
+      other => {
+        println("doccheck: unknown argument \{other}")
+        @env.exit(2)
+      }
+    }
+  }
+  let register = @fs.read_text("\{root}/scripts/doccheck/facts.json")
+  let facts = facts_of(register) catch {
+    e => {
+      println("doccheck: \{e}")
+      @env.exit(2)
+    }
+  }
+  let extra : Array[String] = []
+  for f in facts {
+    for a in f.authority + f.location {
+      if !a.has_prefix("<") && !a.has_suffix("/") {
+        extra.push(a)
+      }
+    }
+  }
+  let repo = load(root, extra)
+  let help = match help_file {
+    Some(p) => @fs.read_text(p)
+    None => {
+      let proc = @process.run(
+        "moon",
+        ["run", "src/cmd/rille", "--", "help"],
+        cwd=root,
+        stdin=Empty,
+        stdout=Collect,
+        stderr=Collect,
+      )
+      if proc.exit_code != 0 {
+        println("doccheck: `moon run src/cmd/rille -- help` failed")
+        println(proc.stderr_text())
+        @env.exit(2)
+      }
+      proc.stdout_text()
+    }
+  }
+  repo.files[HELP] = help
+  let baseline = run_all(repo, facts)
+  report(facts, baseline)
+  match mutations {
+    None => {
+      if baseline.length() > 0 {
+        println("\{baseline.length()} documentation fact failure(s)")
+        @env.exit(1)
+      }
+      println("all \{facts.length()} documentation facts hold")
+    }
+    Some(path) => {
+      if baseline.length() > 0 {
+        println("the baseline must hold before mutations run")
+        @env.exit(1)
+      }
+      let parsed : Json? = try Some(@json.parse(@fs.read_text(path))) catch { _ => None }
+      let list = match parsed {
+        Some(Array(items)) => items
+        _ => {
+          println("doccheck: \{path} is not a JSON array")
+          @env.exit(2)
+        }
+      }
+      let mut survived = 0
+      for item in list {
+        let m = match item {
+          Object(m) => m
+          _ => continue
+        }
+        let id = match m.get("id") {
+          Some(String(s)) => s
+          _ => "?"
+        }
+        let expect = match m.get("expect") {
+          Some(String(s)) => s
+          _ => "?"
+        }
+        match mutate(repo, m) {
+          Err(why) => {
+            println("STALE \{id}: \{why}")
+            survived = survived + 1
+          }
+          Ok(mutant) => {
+            let failures = run_all(mutant, facts)
+            let hit = failures.filter(x => x.fact == expect)
+            if hit.length() > 0 {
+              println("KILLED \{id} by \{expect}: \{hit[0].location}: \{hit[0].message}")
+            } else {
+              let others = failures.map(x => x.fact)
+              println("SURVIVED \{id}: \{expect} held (other failures: \{others.join(", ")})")
+              survived = survived + 1
+            }
+          }
+        }
+      }
+      if survived > 0 {
+        println("\{survived} of \{list.length()} mutation(s) not killed")
+        @env.exit(1)
+      }
+      println("all \{list.length()} mutations killed")
+    }
+  }
+}

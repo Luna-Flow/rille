@@ -1,0 +1,300 @@
+[
+  {
+    "id": "unknown-flag",
+    "expect": "cli-commands-and-flags",
+    "fault": "a misspelled flag in a fenced command",
+    "file": "skill/references/commands.md",
+    "find": "--format compact --limit 10 --max-output-bytes 12000",
+    "replace": "--format compact --limits 10 --max-output-bytes 12000"
+  },
+  {
+    "id": "unknown-command",
+    "expect": "cli-commands-and-flags",
+    "fault": "a ledger subcommand that does not exist",
+    "file": "skill/examples/ledger-session.md",
+    "find": "rille_run ledger ledger init --db \"$DB\" --out \"$L\"",
+    "replace": "rille_run ledger ledger start --db \"$DB\" --out \"$L\""
+  },
+  {
+    "id": "flag-removed-from-cli",
+    "expect": "cli-commands-and-flags",
+    "fault": "the CLI drops a flag the documentation still uses",
+    "file": "<help>",
+    "find": "[--fold] [--hide NAMES]",
+    "replace": "[--hide NAMES]"
+  },
+  {
+    "id": "missing-argument",
+    "expect": "cli-flag-arguments",
+    "fault": "a value-taking flag without its value",
+    "file": "skill/references/commands.md",
+    "find": "rille_run artifact scan --module \"$ROOT\" --target \"$T\" --out \"$DB\" --format summary",
+    "replace": "rille_run artifact scan --module \"$ROOT\" --target \"$T\" --out --format summary"
+  },
+  {
+    "id": "wrong-class",
+    "expect": "runner-class-fits-command",
+    "fault": "a command run under a policy that denies it",
+    "file": "skill/references/commands.md",
+    "find": "rille_run readonly inventory --module \"$ROOT\"",
+    "replace": "rille_run query inventory --module \"$ROOT\""
+  },
+  {
+    "id": "unknown-class",
+    "expect": "runner-class-fits-command",
+    "fault": "a class the runner refuses",
+    "file": "skill/examples/ledger-session.md",
+    "find": "rille_run ledger ledger init --db \"$DB\" --out \"$L\"",
+    "replace": "rille_run ledgers ledger init --db \"$DB\" --out \"$L\""
+  },
+  {
+    "id": "bad-kind",
+    "expect": "obligation-kind-arguments",
+    "fault": "a kind name that does not exist",
+    "file": "skill/references/procedures/P60-loops.md",
+    "find": "--kind fuse_loops",
+    "replace": "--kind fuse_loop"
+  },
+  {
+    "id": "deprecated-kind",
+    "expect": "obligation-kind-arguments",
+    "fault": "a deprecated alias used as the kind",
+    "file": "skill/references/procedures/P60-loops.md",
+    "find": "--kind fuse_loops",
+    "replace": "--kind merge_similar_loops"
+  },
+  {
+    "id": "rule-without-prefix",
+    "expect": "rule-id-arguments",
+    "fault": "a rule id without its prefix",
+    "file": "doc/manual/tutorial/workflow.md",
+    "find": "--rule structural/repeated_condition_text",
+    "replace": "--rule repeated_condition_text"
+  },
+  {
+    "id": "help-kind-order",
+    "expect": "help-kind-order",
+    "fault": "the help reorders the kinds",
+    "file": "<help>",
+    "find": "extract_function, fuse_loops, cache_value and",
+    "replace": "extract_function, cache_value, fuse_loops and"
+  },
+  {
+    "id": "alias-removed-from-code",
+    "expect": "help-kind-aliases",
+    "fault": "the code drops an alias the help still names",
+    "file": "src/obligation/obligation.mbt",
+    "find": "    \"merge_similar_loops\" => Some(FuseLoops)\n",
+    "replace": ""
+  },
+  {
+    "id": "commands-kind-order",
+    "expect": "commands-kind-order",
+    "fault": "the reference reorders the kinds",
+    "file": "skill/references/commands.md",
+    "find": "`extract_function`, `fuse_loops`, `cache_value` and",
+    "replace": "`extract_function`, `cache_value`, `fuse_loops` and"
+  },
+  {
+    "id": "commands-alias-dropped",
+    "expect": "commands-kind-aliases",
+    "fault": "the reference omits an alias",
+    "file": "skill/references/commands.md",
+    "find": "`merge_repeated_condition`,\n`merge_similar_branches` and `merge_similar_loops` are deprecated",
+    "replace": "`merge_repeated_condition` and\n`merge_similar_branches` are deprecated"
+  },
+  {
+    "id": "kind-rule-pair-doc",
+    "expect": "kind-rule-plan-table",
+    "fault": "an invalid rule/kind pair in the kind table",
+    "file": "skill/references/transformations.md",
+    "find": "| `fuse_loops` | `similar_loop_shape` |",
+    "replace": "| `fuse_loops` | `similar_branch_shape` |"
+  },
+  {
+    "id": "kind-rule-pair-code",
+    "expect": "kind-rule-plan-table",
+    "fault": "the code admits a rule the table does not list",
+    "file": "src/obligation/obligation.mbt",
+    "find": "FuseLoops => [\"structural/similar_loop_shape\"]",
+    "replace": "FuseLoops => [\"structural/similar_loop_shape\", \"structural/deep_nesting\"]"
+  },
+  {
+    "id": "plan-row-order",
+    "expect": "kind-rule-plan-table",
+    "fault": "the table reorders a kind's plan rows",
+    "file": "skill/references/transformations.md",
+    "find": "`iteration_domain_equivalence`, `dependency_alias_freedom`",
+    "replace": "`dependency_alias_freedom`, `iteration_domain_equivalence`"
+  },
+  {
+    "id": "triage-rule-kind",
+    "expect": "rule-kind-triage-table",
+    "fault": "the triage table admits a kind the rule does not take",
+    "file": "skill/references/triage.md",
+    "find": "| `structural/deep_nesting` | P50 | `remove_unreachable_branch` |",
+    "replace": "| `structural/deep_nesting` | P50 | `remove_unreachable_branch`, `merge_branches` |"
+  },
+  {
+    "id": "broken-link",
+    "expect": "relative-links",
+    "fault": "a link to a file that does not exist",
+    "file": "skill/references/commands.md",
+    "find": "(../scripts/rille-run.sh)",
+    "replace": "(../scripts/rille-runner.sh)"
+  },
+  {
+    "id": "link-target-removed",
+    "expect": "relative-links",
+    "fault": "a linked file is deleted",
+    "remove": "skill/references/claims.md"
+  },
+  {
+    "id": "procedure-file-removed",
+    "expect": "procedure-files",
+    "fault": "a procedure SKILL.md names has no file",
+    "remove": "skill/references/procedures/P60-loops.md"
+  },
+  {
+    "id": "procedure-trace-missing",
+    "expect": "procedure-files",
+    "fault": "a procedure loses its worked trace",
+    "file": "skill/examples/traces.md",
+    "find": "\n## P60\n",
+    "replace": "\n## Loops\n"
+  },
+  {
+    "id": "published-version",
+    "expect": "version-labels",
+    "fault": "the documentation calls an unpublished version published",
+    "file": "README.md",
+    "find": "the published release is v0.0.4",
+    "replace": "the published release is v0.0.5"
+  },
+  {
+    "id": "unreleased-version",
+    "expect": "version-labels",
+    "fault": "the released version called unreleased",
+    "file": "doc/manual/index.md",
+    "find": "the unreleased v0.0.5",
+    "replace": "the unreleased v0.0.4"
+  },
+  {
+    "id": "module-bumped",
+    "expect": "version-labels",
+    "fault": "the module version moves and the labels do not",
+    "file": "moon.mod",
+    "find": "version = \"0.0.4\"",
+    "replace": "version = \"0.0.5\""
+  },
+  {
+    "id": "policy-name",
+    "expect": "policy-class-table",
+    "fault": "a class names another class's policy",
+    "file": "skill/references/commands.md",
+    "find": "| `ledger-module` | `policy.ledger-module.example.json` |",
+    "replace": "| `ledger-module` | `policy.ledger.example.json` |"
+  },
+  {
+    "id": "policy-file-removed",
+    "expect": "policy-class-table",
+    "fault": "a class's example policy is deleted",
+    "remove": "skill/policy.query.example.json"
+  },
+  {
+    "id": "runner-class-added",
+    "expect": "policy-class-table",
+    "fault": "the runner gains a class the table does not list",
+    "file": "skill/scripts/rille-run.sh",
+    "find": "readonly | query | artifact | ledger | ledger-module) ;;",
+    "replace": "readonly | query | artifact | ledger | ledger-module | admin) ;;"
+  },
+  {
+    "id": "trace-illegal-transition",
+    "expect": "trace-transitions",
+    "fault": "a trace skips G5",
+    "file": "skill/examples/traces.md",
+    "find": "| G4 | the correction `last_index` | one condition changed | pass | G5 |",
+    "replace": "| G4 | the correction `last_index` | one condition changed | pass | `accepted` |"
+  },
+  {
+    "id": "gate-transition-removed",
+    "expect": "trace-transitions",
+    "fault": "the gate table drops a transition a trace uses",
+    "file": "skill/references/gates.md",
+    "find": "| G3 | a counterexample to the claim as stated | G6 `rejected`, or G2 once with a narrowed claim (below) |",
+    "replace": "| G3 | a counterexample to the claim as stated | G2 once with a narrowed claim (below) |"
+  },
+  {
+    "id": "api-doc-stale",
+    "expect": "api-interfaces",
+    "fault": "an API page documents a parameter that does not exist",
+    "file": "doc/manual/api/walk.md",
+    "find": "pub fn draw(@resolve.Workspace, package_path~ : String, entry~ : String, depth~ : Int) -> @graph.Graph raise DrawError",
+    "replace": "pub fn draw(@resolve.Workspace, package_path~ : String, entry~ : String, depth~ : Int, width~ : Int) -> @graph.Graph raise DrawError"
+  },
+  {
+    "id": "api-code-renamed",
+    "expect": "api-interfaces",
+    "fault": "the code renames a documented function",
+    "file": "src/resolve/pkg.generated.mbti",
+    "find": "pub fn WrittenType::new(",
+    "replace": "pub fn WrittenType::make("
+  },
+  {
+    "id": "api-enum-member",
+    "expect": "api-interfaces",
+    "fault": "a one-line enum loses a variant",
+    "file": "doc/manual/api/audit.md",
+    "find": "pub(all) enum RuleStatus { Complete; Partial; Skipped }",
+    "replace": "pub(all) enum RuleStatus { Complete; Partial }"
+  },
+  {
+    "id": "synopsis-drift",
+    "expect": "cli-synopsis",
+    "fault": "the CLI page's usage block drifts from the help",
+    "file": "doc/manual/api/cmd/rille.md",
+    "find": "            [--fold] [--hide NAMES]",
+    "replace": "            [--hide NAMES]"
+  },
+  {
+    "id": "exit-status-doc",
+    "expect": "exit-status-table",
+    "fault": "the table names a status the CLI never returns",
+    "file": "skill/references/troubleshooting.md",
+    "find": "| 5 | an entry cannot be drawn",
+    "replace": "| 6 | an entry cannot be drawn"
+  },
+  {
+    "id": "exit-status-code",
+    "expect": "exit-status-table",
+    "fault": "the CLI changes a status the table documents",
+    "file": "src/cmd/rille/errors.mbt",
+    "find": "    Entry(_) => 5",
+    "replace": "    Entry(_) => 6"
+  },
+  {
+    "id": "exception-unused",
+    "expect": "obligation-kind-arguments",
+    "fault": "a registered exception that no longer excuses anything",
+    "file": "skill/references/procedures/P40-abstraction.md",
+    "find": "Do not invent a `rille obligations --kind abstraction_design` command.",
+    "replace": "Do not invent an abstraction-design rewrite kind."
+  },
+  {
+    "id": "bundle-file-unlisted",
+    "expect": "skill-bundle-catalog",
+    "fault": "the publish check stops listing a file the skill links",
+    "file": ".github/workflows/publish-skill.yml",
+    "find": "            references/gates.md \\\n",
+    "replace": ""
+  },
+  {
+    "id": "bundle-file-missing",
+    "expect": "skill-bundle-catalog",
+    "fault": "the publish check lists a file the bundle lacks",
+    "file": ".github/workflows/publish-skill.yml",
+    "find": "            references/workflow.md \\\n",
+    "replace": "            references/workflow.md \\\n            references/scope.md \\\n"
+  }
+]

@@ -91,7 +91,7 @@ pub fn BatchEntry::new(package_path~ : String, entry~ : String, depth~ : Int32) 
 pub fn EntryAudit::new(entry~ : BatchEntry, outcome~ : EntryOutcome) -> Self
 pub fn AuditBatch::new(producer~ : @graph.Producer, provenance~ : SourceProvenance, module_name~ : String, target~ : String, entries~ : Array[EntryAudit]) -> Self
 pub fn AuditBatch::entries(Self) -> Iter[EntryAudit]
-pub fn AuditBatch::to_json(Self) -> Json
+pub fn AuditBatch::to_json(Self) -> @json.Json
 ```
 
 `AuditBatch::to_json` is the deterministic `rille.audit/1` document, separate

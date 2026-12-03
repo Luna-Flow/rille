@@ -1,0 +1,316 @@
+[
+  {
+    "fact_id": "cli-commands-and-flags",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "<help>",
+      "src/cmd/rille/main.mbt"
+    ],
+    "expected_fact": "Every rille invocation the documentation shows, fenced or inline, names a command and flags that `rille help` lists for that command.",
+    "verification_method": "cli_commands"
+  },
+  {
+    "fact_id": "cli-flag-arguments",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "<help>"
+    ],
+    "expected_fact": "Every flag that takes a value in `rille help` is given one in a documented command line; an inline mention may end at the flag.",
+    "verification_method": "cli_arguments"
+  },
+  {
+    "fact_id": "runner-class-fits-command",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "skill/scripts/rille-run.sh"
+    ],
+    "expected_fact": "Every `rille_run <class>` names a class the runner accepts, and the class whose policy the command needs: inventory/graph/audit/parse and stdout scan readonly, scan --out artifact, queries query, ledger validate --module ledger-module, other ledger commands ledger.",
+    "verification_method": "cli_classes"
+  },
+  {
+    "fact_id": "obligation-kind-arguments",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "Every literal `obligations --kind` value is a canonical rewrite kind, not a deprecated alias or an unknown name.",
+    "verification_method": "cli_kinds",
+    "params": {
+      "exceptions": [
+        {
+          "file": "skill/references/procedures/P40-abstraction.md",
+          "contains": "`--kind abstraction_design` is not a kind",
+          "reason": "P40 names this command only to forbid inventing it: abstraction design has no rewrite kind."
+        }
+      ]
+    }
+  },
+  {
+    "fact_id": "rule-id-arguments",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/audit/structural/structural.mbt"
+    ],
+    "expected_fact": "Every literal `--rule` value is a structural rule id, with its `structural/` prefix.",
+    "verification_method": "cli_rules"
+  },
+  {
+    "fact_id": "help-kind-order",
+    "documentation_location": [
+      "<help>"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "`rille help` lists the rewrite kinds in the order of `rewrite_kinds()`.",
+    "verification_method": "ordered_list",
+    "params": {
+      "file": "<help>",
+      "after": "Kinds, in order:",
+      "before": ";",
+      "authority": "kinds"
+    }
+  },
+  {
+    "fact_id": "help-kind-aliases",
+    "documentation_location": [
+      "<help>"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "`rille help` names exactly the deprecated aliases of `RewriteKind::alias_of`.",
+    "verification_method": "ordered_list",
+    "params": {
+      "file": "<help>",
+      "after": "The earlier working-tree strings",
+      "before": "are accepted",
+      "authority": "aliases"
+    }
+  },
+  {
+    "fact_id": "commands-kind-order",
+    "documentation_location": [
+      "skill/references/commands.md"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "The command reference lists the seven kinds in code order.",
+    "verification_method": "ordered_list",
+    "params": {
+      "file": "skill/references/commands.md",
+      "after": "fixed names, in this order:",
+      "before": ";",
+      "authority": "kinds"
+    }
+  },
+  {
+    "fact_id": "commands-kind-aliases",
+    "documentation_location": [
+      "skill/references/commands.md"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "The command reference names exactly the deprecated aliases the code accepts.",
+    "verification_method": "ordered_list",
+    "params": {
+      "file": "skill/references/commands.md",
+      "after": "`remove_unreachable_branch`;",
+      "before": "are deprecated aliases",
+      "authority": "aliases"
+    }
+  },
+  {
+    "fact_id": "kind-rule-plan-table",
+    "documentation_location": [
+      "skill/references/transformations.md"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "The kind table has one row per kind in code order; each row's rules are `RewriteKind::rules` and its rows are `RewriteKind::obligations` in plan order.",
+    "verification_method": "kind_table",
+    "params": {
+      "file": "skill/references/transformations.md",
+      "header": "| Kind | Rule(s) |"
+    }
+  },
+  {
+    "fact_id": "rule-kind-triage-table",
+    "documentation_location": [
+      "skill/references/triage.md"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt",
+      "src/audit/structural/structural.mbt"
+    ],
+    "expected_fact": "The triage table lists every rule id, and each rule admits exactly the kinds `RewriteKind::for_rule` returns, in kind order.",
+    "verification_method": "rule_table",
+    "params": {
+      "file": "skill/references/triage.md",
+      "header": "| Rule | Procedures |"
+    }
+  },
+  {
+    "fact_id": "relative-links",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/",
+      "doc/release/v0.0.5/",
+      "scripts/doccheck/README.md"
+    ],
+    "code_authority": [
+      "<repository tree>"
+    ],
+    "expected_fact": "Every relative markdown link resolves to a file or directory of the repository.",
+    "verification_method": "links"
+  },
+  {
+    "fact_id": "procedure-files",
+    "documentation_location": [
+      "skill/SKILL.md",
+      "skill/references/procedures/",
+      "skill/examples/traces.md"
+    ],
+    "code_authority": [
+      "skill/references/procedures/"
+    ],
+    "expected_fact": "Every procedure SKILL.md names has a file (or, like P00, its section in SKILL.md); every procedure file is named in SKILL.md, links the gate table and has a worked trace.",
+    "verification_method": "procedures",
+    "params": {
+      "index": "skill/SKILL.md",
+      "dir": "skill/references/procedures/",
+      "traces": "skill/examples/traces.md",
+      "gates_link": "../gates.md"
+    }
+  },
+  {
+    "fact_id": "version-labels",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "moon.mod"
+    ],
+    "expected_fact": "A version called published or released, the version this manual documents, and the version in a printed producer line (`rille 0.0.N (commit …`) is the moon.mod version; a version called unreleased is not.",
+    "verification_method": "version_labels"
+  },
+  {
+    "fact_id": "policy-class-table",
+    "documentation_location": [
+      "skill/references/commands.md"
+    ],
+    "code_authority": [
+      "skill/scripts/rille-run.sh",
+      "skill/"
+    ],
+    "expected_fact": "The policy table has one row per runner class, each naming its existing example policy and only commands that class may run; no example policy exists for another class.",
+    "verification_method": "policy_table",
+    "params": {
+      "file": "skill/references/commands.md",
+      "header": "| Class | Policy |",
+      "policy_dir": "skill/"
+    }
+  },
+  {
+    "fact_id": "trace-transitions",
+    "documentation_location": [
+      "skill/examples/traces.md"
+    ],
+    "code_authority": [
+      "skill/references/gates.md"
+    ],
+    "expected_fact": "Every row of a worked trace moves from its gate to a state or disposition the transition table allows.",
+    "verification_method": "trace_transitions",
+    "params": {
+      "gates": "skill/references/gates.md",
+      "traces": "skill/examples/traces.md"
+    }
+  },
+  {
+    "fact_id": "api-interfaces",
+    "documentation_location": [
+      "doc/manual/api/"
+    ],
+    "code_authority": [
+      "src/"
+    ],
+    "expected_fact": "Every declaration in an `mbti` block of an API page is a declaration of that package (or a subpackage) in pkg.generated.mbti: a header, a line of a body, or a one-line body with the same members. `Int` and `Int32`, and a method's `Self` and its owner, compare equal.",
+    "verification_method": "api_interfaces",
+    "params": {
+      "dir": "doc/manual/api/"
+    }
+  },
+  {
+    "fact_id": "cli-synopsis",
+    "documentation_location": [
+      "doc/manual/api/cmd/rille.md"
+    ],
+    "code_authority": [
+      "<help>"
+    ],
+    "expected_fact": "The usage block of the CLI API page is the usage block of `rille help`, word for word.",
+    "verification_method": "cli_synopsis",
+    "params": {
+      "file": "doc/manual/api/cmd/rille.md"
+    }
+  },
+  {
+    "fact_id": "exit-status-table",
+    "documentation_location": [
+      "skill/references/troubleshooting.md"
+    ],
+    "code_authority": [
+      "src/cmd/rille/errors.mbt",
+      "skill/scripts/rille-run.sh"
+    ],
+    "expected_fact": "The exit-status table lists exactly 0, the statuses of `CliError::exit_status` and the runner's refusal status.",
+    "verification_method": "exit_table",
+    "params": {
+      "file": "skill/references/troubleshooting.md",
+      "header": "| Status | Meaning |"
+    }
+  },
+  {
+    "fact_id": "skill-bundle-catalog",
+    "documentation_location": [
+      ".github/workflows/publish-skill.yml"
+    ],
+    "code_authority": [
+      "skill/SKILL.md",
+      "skill/"
+    ],
+    "expected_fact": "The publish workflow's bundle check lists every file of the skill that SKILL.md links, the runner and every example policy, and lists no file that does not exist.",
+    "verification_method": "bundle_catalog",
+    "params": {
+      "workflow": ".github/workflows/publish-skill.yml",
+      "index": "skill/SKILL.md",
+      "bundle": "skill/"
+    }
+  }
+]

@@ -41,3 +41,9 @@ jobs:
 
       - name: public interface
         run: moon info
+
+      - name: documentation facts
+        run: moon run scripts/doccheck/check.mbtx
+
+      - name: documentation checker mutations
+        run: moon run scripts/doccheck/check.mbtx -- --mutations scripts/doccheck/mutations.json
