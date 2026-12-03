@@ -229,7 +229,7 @@ fn sorted_unique(values : Array[String]) -> Array[String] {
 ///|
 /// The exact identity of a serialized site: its text and its owning
 /// declaration (or none), each length-prefixed so the encoding is injective.
-fn exact_site_key(site : Json, text : String) -> String {
+fn exact_site_key(site : Json, text : String) -> String raise DatasetError {
   let declaration = match json_field(site, "declaration") {
     Some(Json::String(reference)) => "some:" + frame_atom(reference)
     _ => "none"
@@ -238,7 +238,8 @@ fn exact_site_key(site : Json, text : String) -> String {
   let unresolved = match decode_unresolved(site) {
     Ok(Some((entry, node))) =>
       "unresolved:" + frame_atom(entry) + frame_atom(node)
-    _ => ""
+    Ok(None) => ""
+    Err(_) => raise InvalidJson(message="malformed unresolved occurrence")
   }
   frame_atom(text) + declaration + unresolved
 }

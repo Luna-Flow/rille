@@ -192,3 +192,149 @@ test "a malformed unresolved occurrence is rejected" {
     mv_contains(mv_errors(files), "has a malformed unresolved occurrence"),
   )
 }
+
+///|
+/// The validation fixture with one evidence record, carrying a typed subject
+/// over every site, attached to its first candidate.
+fn us_dataset_with_subject() -> (Dataset, String) raise {
+  let dataset = mv_dataset()
+  let candidate = dataset.candidates().collect()[0]
+  let subject = EvidenceSubject::new(
+    scope=AllSites,
+    sites=candidate.sites().collect(),
+    source_snapshot=dataset.snapshot().id(),
+    target="native",
+  )
+  let record = EvidenceRecord::new(
+    id=EvidenceId::new(candidate=candidate.id().text(), digest="unresolved"),
+    candidate=candidate.id(),
+    proposition="same_condition_text",
+    judgment=Unknown(reason="r"),
+    model=None,
+    assumptions=[],
+    verification_method="m",
+    necessary=false,
+    details="r",
+    subject=Some(subject),
+  )
+  dataset.attach_evidence(candidate.id(), [record])
+  (dataset, candidate.id().text())
+}
+
+///|
+/// Gives every site of the first candidate a present but malformed
+/// `unresolved_occurrence`, then re-seals the manifest, so only the field's
+/// own decoding can reject it.
+fn us_malformed(files : Map[String, String]) -> Unit raise {
+  mv_change_sites(files, sites => {
+    sites.map(site => {
+      let m : Map[String, Json] = Map([])
+      for key, value in mv_object(site) {
+        m[key] = value
+      }
+      m["unresolved_occurrence"] = Json::object(
+        Map([("entry_id", Json::number(1.0)), ("node", Json::string("n"))]),
+      )
+      Json::object(m)
+    })
+  })
+}
+
+///|
+fn us_io(files : Map[String, String]) -> QueryIo {
+  QueryIo::new(loader=path => {
+    match files.get(path) {
+      Some(text) => text
+      None => raise InvalidJson(message="no file \{path}")
+    }
+  })
+}
+
+///|
+fn us_refusal(f : () -> Unit raise DatasetError) -> String {
+  try f() catch {
+    e => "\{e}"
+  } noraise {
+    _ => "accepted"
+  }
+}
+
+///|
+test "a re-sealed dataset with a malformed unresolved occurrence is refused" {
+  let (dataset, id) = us_dataset_with_subject()
+  let files = mv_files(dataset)
+  // The well-formed dataset is readable by every consumer below.
+  let view = mv_view(files)
+  assert_eq(
+    us_refusal(() => ignore(view.candidate_evidence(id~, io=us_io(files)))),
+    "accepted",
+  )
+  us_malformed(files)
+  let view = mv_view(files)
+  // Full validation.
+  assert_true(
+    mv_contains(mv_errors(files), "has a malformed unresolved occurrence"),
+  )
+  // Compact findings.
+  let compact = us_refusal(() => {
+    ignore(
+      view.findings_compact(
+        filter=FindingFilter::none(),
+        limit=10,
+        cursor=None,
+        max_output_bytes=None,
+        with_evidence=false,
+        io=us_io(files),
+      ),
+    )
+  })
+  assert_true(compact.contains("malformed unresolved occurrence"), msg=compact)
+  // Grouped findings.
+  let groups = us_refusal(() => {
+    ignore(
+      view.finding_groups(filter=FindingFilter::none(), max_output_bytes=None),
+    )
+  })
+  assert_true(groups.contains("malformed unresolved occurrence"), msg=groups)
+  // Evidence reading: the subject is checked against the candidate's sites.
+  let evidence = us_refusal(() => {
+    ignore(view.candidate_evidence(id~, io=us_io(files)))
+  })
+  assert_true(
+    evidence.contains("malformed unresolved occurrence"),
+    msg=evidence,
+  )
+}
+
+///|
+test "a historical site without the field stays readable everywhere" {
+  // The fixture's sites are all owned and carry no field, as every dataset
+  // before the field did: validation, compact, groups and evidence read it.
+  let (dataset, id) = us_dataset_with_subject()
+  let files = mv_files(dataset)
+  assert_false(
+    files
+    .get("candidates.jsonl")
+    .unwrap_or("")
+    .contains("unresolved_occurrence"),
+  )
+  let view = mv_view(files)
+  assert_false(mv_contains(mv_errors(files), "unresolved"))
+  let read = us_refusal(() => {
+    ignore(
+      view.findings_compact(
+        filter=FindingFilter::none(),
+        limit=10,
+        cursor=None,
+        max_output_bytes=None,
+        with_evidence=true,
+        io=us_io(files),
+      ),
+    )
+    ignore(
+      view.finding_groups(filter=FindingFilter::none(), max_output_bytes=None),
+    )
+    ignore(view.candidate_evidence(id~, io=us_io(files)))
+  })
+  assert_eq(read, "accepted")
+}

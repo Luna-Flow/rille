@@ -15,7 +15,10 @@ fn subject_error(what : String, message : String) -> String {
 /// declaration reference or empty, unresolved occurrence or `None`).
 fn stored_candidate_sites(
   candidate : Json,
-) -> Array[(String, String, String, String, String, (String, String)?)] {
+) -> Result[
+  Array[(String, String, String, String, String, (String, String)?)],
+  Unit,
+] {
   let out : Array[(String, String, String, String, String, (String, String)?)] = []
   match json_field(candidate, "sites") {
     Some(Json::Array(items)) =>
@@ -32,7 +35,10 @@ fn stored_candidate_sites(
           text("function"),
           text("path"),
           text("declaration"),
-          decode_unresolved(item).unwrap_or(None),
+          match decode_unresolved(item) {
+            Ok(value) => value
+            Err(_) => return Err(())
+          },
         )
         if !out.contains(entry) {
           out.push(entry)
@@ -40,7 +46,7 @@ fn stored_candidate_sites(
       }
     _ => ()
   }
-  out
+  Ok(out)
 }
 
 ///|
@@ -143,7 +149,15 @@ pub fn decode_evidence_subject(
     Some(Json::String(text)) if text == target => ()
     _ => return Err(subject_error(what, "names another target"))
   }
-  let owned = stored_candidate_sites(candidate)
+  let owned = match stored_candidate_sites(candidate) {
+    Ok(sites) => sites
+    Err(_) =>
+      return Err(
+        subject_error(
+          what, "belongs to a candidate with a malformed unresolved occurrence",
+        ),
+      )
+  }
   let sites : Array[SiteRef] = []
   let items = match json_field(subject, "sites") {
     Some(Json::Array(items)) => items
