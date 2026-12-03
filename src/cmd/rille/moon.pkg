@@ -12,6 +12,7 @@ import {
   "Luna-Flow/rille/scan",
   "Luna-Flow/rille/dataset",
   "Luna-Flow/rille/evidence",
+  "Luna-Flow/rille/ledger",
   "moonbitlang/core/env",
   "moonbitlang/x/fs",
 }

@@ -119,6 +119,25 @@ fn run(args : ArrayView[String]) -> String raise CliError {
     Ok(Validate(db~)) => run_validate(db)
     Ok(Audit(module_root~, package_path~, entries~, depth~, target~)) =>
       run_audit(module_root, package_path, entries, depth, target)
+    Ok(
+      Ledger(
+        action~,
+        db~,
+        out~,
+        ledger~,
+        id~,
+        state~,
+        note~,
+        input~,
+        kind~,
+        limit~,
+        cursor~,
+        max_output_bytes~,
+      ),
+    ) =>
+      run_ledger(
+        action, db, out, ledger, id, state, note, input, kind, limit, cursor, max_output_bytes,
+      )
     Err(message) => raise Usage("\{message}\n\{usage}")
   }
 }

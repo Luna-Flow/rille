@@ -89,6 +89,23 @@ priv enum Command {
   )
   /// `rille validate --db <dir>`
   Validate(db~ : String)
+  /// `rille ledger <action> --db <dir> [--ledger <dir>] [--out <dir>]
+  /// [--id <id>] [--state <state>] [--note <text>] [--input <file>]
+  /// [--kind <kind>] [--limit N] [--cursor C] [--max-output-bytes B]`
+  Ledger(
+    action~ : String,
+    db~ : String,
+    out~ : String?,
+    ledger~ : String?,
+    id~ : String?,
+    state~ : String?,
+    note~ : String?,
+    input~ : String?,
+    kind~ : String?,
+    limit~ : Int32,
+    cursor~ : String?,
+    max_output_bytes~ : Int32?,
+  )
   /// `rille help`
   Help
   /// `rille version`, `rille --version`
@@ -118,6 +135,17 @@ let usage : String =
   #|  rille inspect --db <dir> --id <id> [--id <id>...]
   #|                [--view summary|evidence|graph]
   #|                [--max-nodes N] [--max-output-bytes B]
+  #|  rille ledger init --db <dir> --out <ledger>
+  #|  rille ledger annotate --db <dir> --ledger <dir> --id <id>
+  #|                        --state unexamined|investigating|deferred|examined
+  #|                        [--note <text>]
+  #|  rille ledger claim --db <dir> --ledger <dir> --input <file>
+  #|  rille ledger record --db <dir> --ledger <dir> --input <file>
+  #|  rille ledger decide --db <dir> --ledger <dir> --input <file>
+  #|  rille ledger query --db <dir> --ledger <dir> [--state S] [--kind K]
+  #|                     [--id I] [--limit N] [--cursor C]
+  #|                     [--max-output-bytes B]
+  #|  rille ledger validate --db <dir> --ledger <dir>
   #|  rille parse <dir>...
   #|  rille audit --module <root> --package <path> --entry <name>
   #|              [--entry <name>...] [--depth N] [--target T]
@@ -187,6 +215,14 @@ let usage : String =
   #|        Repeat --id (up to 32) to read several: the result is one
   #|        `rille.inspect-batch/1` envelope in request order, --max-nodes is
   #|        the total node budget, and an unknown id fails the request.
+  #|ledger  the investigation ledger next to a dataset: an append-only chain
+  #|        of annotations, claims, evidence and decisions. `init` records the
+  #|        dataset identity and never overwrites an existing ledger;
+  #|        `claim`, `record` and `decide` read one JSON object from --input;
+  #|        `query` pages candidates joined with their investigation state and
+  #|        claims; `validate` replays the chain and checks every reference
+  #|        and artifact digest. `unknown` is never promoted, and the dataset
+  #|        is never written.
   #|version the version of rille and the commit it was built from (also
   #|        --version).
 
@@ -618,6 +654,80 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
           )
         (None, _) => Err("audit: --module is required")
         _ => Err("audit: --entry is required")
+      }
+    }
+    ["ledger", action, .. rest] => {
+      match action {
+        "init"
+        | "annotate"
+        | "claim"
+        | "record"
+        | "decide"
+        | "query"
+        | "validate" => ()
+        other => return Err("ledger: unknown action \{other}")
+      }
+      let mut db : String? = None
+      let mut out : String? = None
+      let mut ledger : String? = None
+      let mut id : String? = None
+      let mut state : String? = None
+      let mut note : String? = None
+      let mut input : String? = None
+      let mut kind : String? = None
+      let mut limit = 20
+      let mut cursor : String? = None
+      let mut max_output_bytes : Int32? = None
+      let mut i = 0
+      while i < rest.length() {
+        let flag = rest[i]
+        if i + 1 >= rest.length() {
+          return Err("ledger: \{flag} needs a value")
+        }
+        let value = rest[i + 1]
+        match flag {
+          "--db" => db = Some(value)
+          "--out" => out = Some(value)
+          "--ledger" => ledger = Some(value)
+          "--id" => id = Some(value)
+          "--state" => state = Some(value)
+          "--note" => note = Some(value)
+          "--input" => input = Some(value)
+          "--kind" => kind = Some(value)
+          "--cursor" => cursor = Some(value)
+          "--limit" =>
+            limit = match parse_natural(value) {
+              Some(n) if n > 0 && n <= 1000 => n
+              _ => return Err("ledger: --limit needs a number in 1..1000")
+            }
+          "--max-output-bytes" =>
+            max_output_bytes = match parse_natural(value) {
+              Some(n) if n > 0 => Some(n)
+              _ => return Err("ledger: --max-output-bytes needs a number > 0")
+            }
+          _ => return Err("ledger: unknown option \{flag}")
+        }
+        i += 2
+      }
+      match db {
+        Some(db) =>
+          Ok(
+            Ledger(
+              action~,
+              db~,
+              out~,
+              ledger~,
+              id~,
+              state~,
+              note~,
+              input~,
+              kind~,
+              limit~,
+              cursor~,
+              max_output_bytes~,
+            ),
+          )
+        None => Err("ledger: --db is required")
       }
     }
     [other, ..] => Err("unknown command \{other}")

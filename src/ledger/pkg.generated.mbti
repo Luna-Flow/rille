@@ -1,0 +1,268 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/ledger"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn annotation_event(LedgerState, Annotation) -> LedgerEvent raise LedgerError
+
+pub fn annotation_json(Annotation) -> @json.Json
+
+pub fn annotation_of_json(@json.Json) -> Annotation raise LedgerError
+
+pub fn artifact_json(SubmittedArtifact) -> @json.Json
+
+pub fn artifact_of_json(@json.Json) -> SubmittedArtifact raise LedgerError
+
+pub fn canonical_json(@json.Json) -> String
+
+pub fn claim_event(LedgerState, Claim) -> LedgerEvent raise LedgerError
+
+pub fn claim_json(Claim) -> @json.Json
+
+pub fn claim_of_json(@json.Json) -> Claim raise LedgerError
+
+pub fn contract_ref_json(ContractRef) -> @json.Json
+
+pub fn contract_ref_of_json(@json.Json) -> ContractRef raise LedgerError
+
+pub fn decision_event(LedgerState, LedgerDecision) -> LedgerEvent raise LedgerError
+
+pub fn decision_json(LedgerDecision) -> @json.Json
+
+pub fn decision_of_json(@json.Json) -> LedgerDecision raise LedgerError
+
+pub fn digest(String) -> String
+
+pub fn document_bytes(@json.Json) -> Int32
+
+pub fn event_id_of(Int32, String?, String, String, @json.Json) -> String
+
+pub fn event_json(LedgerEvent) -> @json.Json
+
+pub fn event_of_json(@json.Json) -> LedgerEvent raise LedgerError
+
+pub fn event_path(Int32) -> String
+
+pub let event_schema : String
+
+pub fn evidence_event(LedgerState, LedgerEvidence) -> LedgerEvent raise LedgerError
+
+pub fn evidence_json(LedgerEvidence) -> @json.Json
+
+pub fn evidence_of_json(@json.Json) -> LedgerEvidence raise LedgerError
+
+pub fn is_safe_artifact_path(String) -> Bool
+
+pub fn ledger_meta_json(LedgerMeta) -> @json.Json
+
+pub fn ledger_meta_of_json(@json.Json) -> LedgerMeta raise LedgerError
+
+pub let ledger_schema : String
+
+pub fn location_json(LedgerLocation) -> @json.Json
+
+pub fn location_of_json(@json.Json) -> LedgerLocation raise LedgerError
+
+pub fn next_event(LedgerState, String, @json.Json) -> LedgerEvent
+
+pub fn query_ledger(LedgerState, Array[String], LedgerQuery, String) -> @json.Json raise LedgerError
+
+pub fn replay(LedgerMeta, Array[@json.Json]) -> LedgerState raise LedgerError
+
+pub fn validate_ledger(LedgerState, ValidatorInputs) -> Array[String]
+
+// Errors
+pub(all) suberror LedgerError {
+  InvalidLedger(message~ : String)
+  SchemaMismatch(message~ : String)
+  StaleDataset(message~ : String)
+  ChainBroken(message~ : String, seq~ : Int32)
+  UnknownReference(message~ : String)
+  ExistingDestination(path~ : String)
+  UnsafePath(message~ : String)
+  BudgetTooSmall(message~ : String)
+  IncompleteWrite(path~ : String)
+}
+pub impl Show for LedgerError
+
+// Types and methods
+pub struct Annotation {
+  candidate : String
+  state : InvestigationState
+  note : String
+}
+pub fn Annotation::new(candidate~ : String, state~ : InvestigationState, note~ : String) -> Self
+
+pub struct Claim {
+  claim_id : String
+  candidate_ids : Array[String]
+  root_cause_key : String
+  kind : ClaimKind
+  proposition : String
+  locations : Array[LedgerLocation]
+  assumptions : Array[String]
+  target_restrictions : Array[String]
+  contract_refs : Array[ContractRef]
+  would_change_my_mind : String
+  proposed_remedy : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ClaimJudgment {
+  Unknown
+  Proven
+  Refuted
+}
+pub fn ClaimJudgment::parse(String) -> Self?
+pub fn ClaimJudgment::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ClaimKind {
+  Correctness
+  Duplication
+  ApiGap
+  Performance
+  Documentation
+  Consistency
+}
+pub fn ClaimKind::parse(String) -> Self?
+pub fn ClaimKind::text(Self) -> String
+
+pub struct ContractRef {
+  file : String
+  line : Int32
+  description : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Disposition {
+  Unresolved
+  Actionable
+  NoChange
+  NeedsBenchmark
+  NeedsContract
+}
+pub fn Disposition::parse(String) -> Self?
+pub fn Disposition::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EvidenceMethod {
+  SourceRead
+  Contract
+  CompileCheck
+  DifferentialTest
+  Benchmark
+  AnalyzerFact
+  Proof
+}
+pub fn EvidenceMethod::parse(String) -> Self?
+pub fn EvidenceMethod::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InvestigationState {
+  Unexamined
+  Investigating
+  Deferred
+  Examined
+}
+pub fn InvestigationState::parse(String) -> Self?
+pub fn InvestigationState::text(Self) -> String
+
+pub struct LedgerDecision {
+  claim_id : String
+  judgment : ClaimJudgment
+  disposition : Disposition
+  evidence_ids : Array[String]
+  reason : String
+  reviewer : String
+}
+
+pub struct LedgerEvent {
+  schema : String
+  seq : Int32
+  prev : String?
+  event_id : String
+  dataset_id : String
+  kind : String
+  payload : @json.Json
+}
+
+pub struct LedgerEvidence {
+  claim_id : String
+  evidence_id : String
+  evidence_method : EvidenceMethod
+  statement : String
+  artifacts : Array[SubmittedArtifact]
+  analyzer_evidence_ids : Array[String]
+  limitations : Array[String]
+  counterexample : @json.Json?
+}
+
+pub struct LedgerLocation {
+  file : String
+  start_line : Int32
+  start_col : Int32
+  end_line : Int32
+  end_col : Int32
+}
+
+pub struct LedgerMeta {
+  schema : String
+  dataset_id : String
+  source_snapshot_id : String
+  analysis_key : String
+}
+pub fn LedgerMeta::new(schema~ : String, dataset_id~ : String, source_snapshot_id~ : String, analysis_key~ : String) -> Self
+
+pub struct LedgerQuery {
+  state : InvestigationState?
+  kind : ClaimKind?
+  id : String?
+  limit : Int32
+  cursor : String?
+  max_output_bytes : Int32?
+}
+pub fn LedgerQuery::new(state~ : InvestigationState?, kind~ : ClaimKind?, id~ : String?, limit~ : Int32, cursor~ : String?, max_output_bytes~ : Int32?) -> Self
+
+pub struct LedgerState {
+  meta : LedgerMeta
+  events : Array[LedgerEvent]
+  annotations : Map[String, Annotation]
+  claims : Map[String, Claim]
+  claim_order : Array[String]
+  evidence : Map[String, LedgerEvidence]
+  evidence_order : Array[String]
+  decisions : Map[String, Array[LedgerDecision]]
+  decision_seq : Map[String, Int32]
+}
+pub fn LedgerState::annotation_of(Self, String) -> Annotation?
+pub fn LedgerState::claims_for(Self, String) -> Array[Claim]
+pub fn LedgerState::head(Self) -> String?
+pub fn LedgerState::latest_decision(Self, String) -> LedgerDecision?
+pub fn LedgerState::next_seq(Self) -> Int32
+pub fn LedgerState::state_of(Self, String) -> InvestigationState
+
+pub struct SubmittedArtifact {
+  path : String
+  sha256 : String
+}
+
+pub struct ValidatorInputs {
+  dataset_id : String
+  source_snapshot_id : String
+  analysis_key : String
+  candidate_evidence : Map[String, Array[String]]
+  evidence_candidate : Map[String, String]
+  source_paths : Map[String, Unit]
+  source_text : Map[String, String]
+  artifacts : Map[String, String]
+}
+pub fn ValidatorInputs::new(dataset_id~ : String, source_snapshot_id~ : String, analysis_key~ : String, candidate_evidence~ : Map[String, Array[String]], evidence_candidate~ : Map[String, String], source_paths~ : Map[String, Unit], artifacts~ : Map[String, String]) -> Self
+
+// Type aliases
+
+// Traits

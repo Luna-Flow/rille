@@ -8,7 +8,8 @@ unresolved issue and the next action. A target that could not run is
 | --- | --- | --- | --- | --- |
 | D0 | `49f36f0` | PASS | `zh_CN` catalog: `manual/index.md`, `tutorial/workflow.md`, `tutorial/cmd/rille.md`, `design/evidence.md` translated (117 msgstr); only `msgstr` lines changed | review the Chinese pages on the docs site |
 | S0 | `5f4aa3a` | PASS | `evaluation/release-0.0.5/baseline/`: release worktree `ec895ad`, `moon check --target all` exit 0, 255/255 tests on native, wasm-gc, js and wasm; scan 16,321 B, findings 2,024 B with 2 repeated package and 2 repeated file strings, 3/3 findings without a span, inspect evidence 15,653 B; `moonbitlang/core` workload NOT_RUN | S1 |
-| S1 | this commit | PASS | `scan --format summary` 1,151 B (was 15,908 B), `inventory --format summary` 576 B (was 16,962 B), `findings --format compact` 2,949 B with 3 exact first sites instead of 3 x 3,391 B inspects, `--group-by rule` 415 B, `--with-evidence` 10,182 B for 3 candidates instead of 46,959 B of inspects; 283/283 tests on wasm-gc, native, js, wasm | S2 |
+| S1 | `5b6b623` | PASS | `scan --format summary` 1,151 B (was 15,908 B), `inventory --format summary` 576 B (was 16,962 B), `findings --format compact` 2,949 B with 3 exact first sites instead of 3 x 3,391 B inspects, `--group-by rule` 415 B, `--with-evidence` 10,182 B for 3 candidates instead of 46,959 B of inspects; 283/283 tests on wasm-gc, native, js, wasm | S2 |
+| S2 | this commit | PASS | `src/ledger` (model, codec, replay, validate, query) and `rille ledger init/annotate/claim/record/decide/query/validate`; tests cover init refusals, tampering, a missing sequence, an interrupted write, unknown references, duplicate claim ids, a copied ledger, redecision history, stale cursors, path escape, source-only claims, byte budgets and an unchanged dataset; 294/294 tests | S3 |
 | S2 | | not started | | |
 | S3 | | not started | | |
 | S4 | | not started | | |
