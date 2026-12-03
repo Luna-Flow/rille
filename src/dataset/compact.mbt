@@ -1,0 +1,965 @@
+// Compact, grouped and batched views over a stored dataset (v0.0.5).
+//
+// The persisted `rille.analysis/2` records are unchanged: everything here is a
+// projection derived from the candidate and evidence records a query selects.
+// IO stays outside: a caller hands in a `QueryIo` whose loader reads exactly
+// the artifacts the query plans, and every read is cached for the invocation.
+
+///|
+/// The one IO a query may perform, with a per-invocation cache. A test loader
+/// counts the reads; the executable's loader reads one verified artifact.
+pub struct QueryIo {
+  loader : (String) -> String raise DatasetError
+  cache : Map[String, String]
+  mut reads : Int32
+}
+
+///|
+pub fn QueryIo::new(loader~ : (String) -> String raise DatasetError) -> QueryIo {
+  { loader, cache: Map([]), reads: 0, }
+}
+
+///|
+/// A loader that reads nothing: the metadata-only path.
+pub fn QueryIo::none() -> QueryIo {
+  QueryIo::new(loader=path => {
+    raise InvalidJson(message="no artifact may be read while planning \{path}")
+  })
+}
+
+///|
+/// The value at `key`, or JSON null when it is absent.
+fn at(json : Json, key : String) -> Json {
+  field(json, key).unwrap_or(Json::null())
+}
+
+///|
+/// Reads one artifact through the loader, once per invocation.
+pub fn QueryIo::read(
+  self : QueryIo,
+  path : String,
+) -> String raise DatasetError {
+  match self.cache.get(path) {
+    Some(text) => text
+    None => {
+      let text = (self.loader)(path)
+      self.reads = self.reads + 1
+      self.cache[path] = text
+      text
+    }
+  }
+}
+
+///|
+/// How many artifacts this invocation read from the loader.
+pub fn QueryIo::reads(self : QueryIo) -> Int32 {
+  self.reads
+}
+
+///|
+fn require_string(
+  json : Json,
+  key : String,
+  what : String,
+) -> String raise DatasetError {
+  match field(json, key) {
+    Some(Json::String(text)) => text
+    Some(_) => raise InvalidJson(message="\{what}: \{key} is not a string")
+    None => raise InvalidJson(message="\{what}: \{key} is missing")
+  }
+}
+
+///|
+fn require_int(json : Json, what : String) -> Int32 raise DatasetError {
+  match json {
+    Json::Number(value, ..) => {
+      let rounded = value.to_int()
+      if rounded.to_double() != value || rounded < 0 {
+        raise InvalidJson(message="\{what} is not a non-negative integer")
+      }
+      rounded
+    }
+    _ => raise InvalidJson(message="\{what} is not a number")
+  }
+}
+
+///|
+fn require_bool(
+  json : Json,
+  key : String,
+  what : String,
+) -> Bool raise DatasetError {
+  match field(json, key) {
+    Some(Json::True) => true
+    Some(Json::False) => false
+    Some(_) => raise InvalidJson(message="\{what}: \{key} is not a boolean")
+    None => raise InvalidJson(message="\{what}: \{key} is missing")
+  }
+}
+
+///|
+/// The `[line, column]` pair of a span endpoint.
+fn coords(json : Json, what : String) -> (Int32, Int32) raise DatasetError {
+  match json {
+    Json::Array(items) =>
+      if items.length() != 2 {
+        raise InvalidJson(message="\{what} is not a [line, column] pair")
+      } else {
+        (require_int(items[0], what), require_int(items[1], what))
+      }
+    _ => raise InvalidJson(message="\{what} is not a [line, column] pair")
+  }
+}
+
+///|
+/// A span, parsed strictly: a missing or mistyped coordinate is a dataset
+/// error, never a guessed zero.
+priv struct Span {
+  file : String
+  start_line : Int32
+  start_col : Int32
+  end_line : Int32
+  end_col : Int32
+}
+
+///|
+fn span_of(json : Json, what : String) -> Span raise DatasetError {
+  let file = require_string(json, "file", what)
+  let (start_line, start_col) = coords(at(json, "start"), what + " start")
+  let (end_line, end_col) = coords(at(json, "end"), what + " end")
+  { file, start_line, start_col, end_line, end_col, }
+}
+
+///|
+/// One occurrence, projected: its first-site ordering key and the exact
+/// location a reader needs.
+priv struct Occurrence {
+  file : String
+  start_line : Int32
+  start_col : Int32
+  end_line : Int32
+  end_col : Int32
+  site : String
+  entry_id : String
+  node : String
+}
+
+///|
+/// Whether occurrence `a` sorts before `b` by the deterministic numeric tuple
+/// (file, start line, start column, end line, end column, site, entry, node).
+fn occurrence_less(a : Occurrence, b : Occurrence) -> Bool {
+  let by_file = a.file.compare(b.file)
+  if by_file != 0 {
+    return by_file < 0
+  }
+  if a.start_line != b.start_line {
+    return a.start_line < b.start_line
+  }
+  if a.start_col != b.start_col {
+    return a.start_col < b.start_col
+  }
+  if a.end_line != b.end_line {
+    return a.end_line < b.end_line
+  }
+  if a.end_col != b.end_col {
+    return a.end_col < b.end_col
+  }
+  let by_site = a.site.compare(b.site)
+  if by_site != 0 {
+    return by_site < 0
+  }
+  let by_entry = a.entry_id.compare(b.entry_id)
+  if by_entry != 0 {
+    return by_entry < 0
+  }
+  a.node.compare(b.node) < 0
+}
+
+///|
+/// The projection of one candidate record. Nothing here is confidence: the
+/// counts and the work hint are derived from what the record declares.
+priv struct Compact {
+  id : String
+  rule : String
+  summary : String
+  first_site : Occurrence?
+  distinct_sites : Int32
+  occurrence_count : Int32
+  packages : Array[String]
+  files : Array[String]
+  evidence_ids : Array[String]
+  obligation : Json
+  transformation : Json
+}
+
+///|
+fn sorted_unique(values : Array[String]) -> Array[String] {
+  let seen : Map[String, Unit] = Map([])
+  let out : Array[String] = []
+  for value in values {
+    if !seen.contains(value) {
+      seen[value] = ()
+      out.push(value)
+    }
+  }
+  out.sort()
+  out
+}
+
+///|
+fn compact_of(
+  view : DatasetView,
+  candidate : Json,
+) -> Compact raise DatasetError {
+  let id = require_string(candidate, "id", "a candidate")
+  let what = "candidate \{id}"
+  let rule = require_string(candidate, "rule", what)
+  let summary = require_string(candidate, "summary", what)
+  let module_name = view.module_name()
+  // The declared sites, by canonical site text. Two sites never share one.
+  let declared : Map[String, Unit] = Map([])
+  let packages : Array[String] = []
+  for site in array_field(candidate, "sites") {
+    let text = require_string(site, "site", what + " site")
+    if declared.contains(text) {
+      raise InvalidJson(message="\{what}: duplicate site \{text}")
+    }
+    declared[text] = ()
+    let package_path = require_string(site, "package", what + " site")
+    packages.push(
+      if package_path == "" {
+        module_name
+      } else {
+        module_name + "/" + package_path
+      },
+    )
+  }
+  let occurrences = array_field(candidate, "occurrences")
+  let files : Array[String] = []
+  let mut first : Occurrence? = None
+  for occurrence in occurrences {
+    let span = span_of(at(occurrence, "span"), what + " occurrence span")
+    let site_json = field(occurrence, "site").unwrap_or(Json::null())
+    let site = require_string(site_json, "site", what + " occurrence site")
+    if !declared.contains(site) {
+      raise InvalidJson(
+        message="\{what}: occurrence site \{site} is not a declared site",
+      )
+    }
+    let entry = field(occurrence, "entry").unwrap_or(Json::null())
+    let entry_id = require_string(entry, "entry_id", what + " occurrence entry")
+    let node = require_string(occurrence, "node", what + " occurrence")
+    let item : Occurrence = {
+      file: span.file,
+      start_line: span.start_line,
+      start_col: span.start_col,
+      end_line: span.end_line,
+      end_col: span.end_col,
+      site,
+      entry_id,
+      node,
+    }
+    files.push(span.file)
+    match first {
+      None => first = Some(item)
+      Some(current) => if occurrence_less(item, current) { first = Some(item) }
+    }
+  }
+  let evidence_ids : Array[String] = []
+  for value in array_field(candidate, "evidence_ids") {
+    evidence_ids.push(require_string_of(value, what + " evidence id"))
+  }
+  let result : Compact = {
+    id,
+    rule,
+    summary,
+    first_site: first,
+    distinct_sites: declared.length(),
+    occurrence_count: occurrences.length(),
+    packages: sorted_unique(packages),
+    files: sorted_unique(files),
+    evidence_ids: sorted_unique(evidence_ids),
+    obligation: judgment_reason(at(candidate, "obligation_status")),
+    transformation: judgment_reason(at(candidate, "transformation_correctness")),
+  }
+  result
+}
+
+///|
+fn require_string_of(json : Json, what : String) -> String raise DatasetError {
+  match json {
+    Json::String(text) =>
+      if text == "" {
+        raise InvalidJson(message="\{what} is empty")
+      } else {
+        text
+      }
+    _ => raise InvalidJson(message="\{what} is not a string")
+  }
+}
+
+///|
+/// `{judgment, reason}`: the two fields a compact page reports. A proven
+/// judgment carries its verification as the reason; no judgment is renamed
+/// and no confidence is invented.
+fn judgment_reason(json : Json) -> Json raise DatasetError {
+  let judgment = match field(json, "judgment") {
+    Some(Json::String(text)) => text
+    _ => raise InvalidJson(message="a judgment has no judgment field")
+  }
+  let reason = match field(json, "reason") {
+    Some(Json::String(text)) => text
+    _ =>
+      match field(json, "verification") {
+        Some(Json::String(text)) => text
+        _ => ""
+      }
+  }
+  let m : Map[String, Json] = Map([])
+  m["judgment"] = Json::string(judgment)
+  m["reason"] = Json::string(reason)
+  Json::object(m)
+}
+
+///|
+/// The work hint of a compact record: a deterministic pointer, never a
+/// confidence score.
+fn next_action(compact : Compact) -> String {
+  if compact.evidence_ids.length() > 0 {
+    "inspect_evidence"
+  } else if compact.first_site is Some(_) {
+    "read_sites"
+  } else {
+    "resolve_location"
+  }
+}
+
+///|
+fn first_site_json(first : Occurrence) -> Json {
+  let m : Map[String, Json] = Map([])
+  m["site"] = Json::string(first.site)
+  m["file"] = Json::string(first.file)
+  m["start"] = Json::array([
+    Json::number(first.start_line.to_double()),
+    Json::number(first.start_col.to_double()),
+  ])
+  m["end"] = Json::array([
+    Json::number(first.end_line.to_double()),
+    Json::number(first.end_col.to_double()),
+  ])
+  m["entry_id"] = Json::string(first.entry_id)
+  m["node"] = Json::string(first.node)
+  Json::object(m)
+}
+
+///|
+/// One compact candidate object, with the evidence summary the caller asked
+/// for (`None` leaves it null).
+fn compact_json(compact : Compact, evidence_summary : Json?) -> Json {
+  let m : Map[String, Json] = Map([])
+  m["id"] = Json::string(compact.id)
+  m["rule"] = Json::string(compact.rule)
+  m["summary"] = Json::string(compact.summary)
+  match compact.first_site {
+    Some(first) => m["first_site"] = first_site_json(first)
+    None => m["first_site"] = Json::null()
+  }
+  m["distinct_site_count"] = Json::number(compact.distinct_sites.to_double())
+  m["occurrence_count"] = Json::number(compact.occurrence_count.to_double())
+  m["packages"] = Json::array(compact.packages.map(Json::string))
+  m["files"] = Json::array(compact.files.map(Json::string))
+  m["evidence_count"] = Json::number(compact.evidence_ids.length().to_double())
+  m["obligation_status"] = compact.obligation
+  m["transformation_correctness"] = compact.transformation
+  match evidence_summary {
+    Some(summary) => m["evidence_summary"] = summary
+    None => m["evidence_summary"] = Json::null()
+  }
+  m["next_action"] = Json::string(next_action(compact))
+  Json::object(m)
+}
+
+///|
+/// The profile the dataset was produced with, from the manifest.
+pub fn DatasetView::profile(self : DatasetView) -> String {
+  match field(at(self.manifest, "configuration"), "profile") {
+    Some(Json::String(text)) => text
+    _ => ""
+  }
+}
+
+///|
+/// The module name of the source snapshot.
+pub fn DatasetView::module_name(self : DatasetView) -> String {
+  match field(at(self.manifest, "snapshot"), "module") {
+    Some(Json::String(text)) => text
+    _ => ""
+  }
+}
+
+///|
+/// The rank of an evidence record for the excerpt: necessary refuted,
+/// necessary unknown, other refuted, other unknown, proven.
+fn excerpt_rank(record : Json) -> Int32 {
+  let necessary = at(record, "necessary").stringify() == "true"
+  let judgment = match field(at(record, "judgment"), "judgment") {
+    Some(Json::String(text)) => text
+    _ => ""
+  }
+  if necessary && judgment == "refuted" {
+    0
+  } else if necessary && judgment == "unknown" {
+    1
+  } else if judgment == "refuted" {
+    2
+  } else if judgment == "unknown" {
+    3
+  } else {
+    4
+  }
+}
+
+///|
+fn evidence_reason(record : Json) -> String {
+  match field(at(record, "judgment"), "reason") {
+    Some(Json::String(text)) => text
+    _ => ""
+  }
+}
+
+///|
+fn evidence_model_id(record : Json) -> Json {
+  match field(record, "model") {
+    Some(model) =>
+      match field(model, "id") {
+        Some(Json::String(text)) => Json::string(text)
+        _ => Json::null()
+      }
+    _ => Json::null()
+  }
+}
+
+///|
+fn evidence_judgment(record : Json) -> String {
+  match field(at(record, "judgment"), "judgment") {
+    Some(Json::String(text)) => text
+    _ => ""
+  }
+}
+
+///|
+fn evidence_string(record : Json, key : String) -> String {
+  match field(record, key) {
+    Some(Json::String(text)) => text
+    _ => ""
+  }
+}
+
+///|
+/// The bounded evidence summary of one candidate: counts over every record in
+/// its file plus at most three exact excerpts. A missing or invalid record is
+/// an error, never a zero.
+fn evidence_summary_of(
+  view : DatasetView,
+  compact : Compact,
+  io : QueryIo,
+) -> Json raise DatasetError {
+  let m : Map[String, Json] = Map([])
+  if view.profile() == "structural" {
+    m["status"] = Json::string("not_requested")
+    m["proven"] = Json::null()
+    m["refuted"] = Json::null()
+    m["unknown"] = Json::null()
+    m["propositions"] = Json::array([])
+    m["omitted_propositions"] = Json::number(0)
+    return Json::object(m)
+  }
+  let digest = strip_candidate_prefix(compact.id)
+  let path = "evidence/" + digest + ".jsonl"
+  let records : Array[Json] = if compact.evidence_ids.length() == 0 {
+    []
+  } else {
+    parse_jsonl(io.read(path))
+  }
+  // Every record must be this candidate's, and the declared ids must match
+  // the stored ones exactly.
+  let stored : Map[String, Unit] = Map([])
+  let mut proven = 0
+  let mut refuted = 0
+  let mut unknown = 0
+  for record in records {
+    let context = "evidence of \{compact.id}"
+    let id = require_string(record, "id", context)
+    if stored.contains(id) {
+      raise InvalidJson(message="\{context}: duplicate evidence id \{id}")
+    }
+    stored[id] = ()
+    let candidate = require_string(record, "candidate", context)
+    if candidate != compact.id {
+      raise InvalidJson(
+        message="\{context}: a record belongs to candidate \{candidate}",
+      )
+    }
+    ignore(require_string(record, "proposition", context))
+    ignore(require_bool(record, "necessary", context))
+    ignore(require_string(record, "verification_method", context))
+    match evidence_judgment(record) {
+      "proven" => proven += 1
+      "refuted" => refuted += 1
+      "unknown" => unknown += 1
+      other =>
+        raise InvalidJson(message="\{context}: unknown judgment \{other}")
+    }
+  }
+  for id in compact.evidence_ids {
+    if !stored.contains(id) {
+      raise InvalidJson(
+        message="evidence of \{compact.id}: declared \{id} has no record",
+      )
+    }
+  }
+  if stored.length() != compact.evidence_ids.length() {
+    raise InvalidJson(
+      message="evidence of \{compact.id}: \{stored.length()} records for \{compact.evidence_ids.length()} declared ids",
+    )
+  }
+  let ordered = records.copy()
+  ordered.sort_by((a, b) => {
+    let rank = excerpt_rank(a).compare(excerpt_rank(b))
+    if rank != 0 {
+      return rank
+    }
+    evidence_string(a, "id").compare(evidence_string(b, "id"))
+  })
+  let excerpts : Array[Json] = []
+  let mut i = 0
+  while i < ordered.length() && i < 3 {
+    let record = ordered[i]
+    let item : Map[String, Json] = Map([])
+    item["id"] = Json::string(evidence_string(record, "id"))
+    item["proposition"] = Json::string(evidence_string(record, "proposition"))
+    item["judgment"] = Json::string(evidence_judgment(record))
+    item["necessary"] = Json::boolean(
+      at(record, "necessary").stringify() == "true",
+    )
+    item["model_id"] = evidence_model_id(record)
+    item["verification_method"] = Json::string(
+      evidence_string(record, "verification_method"),
+    )
+    item["reason"] = Json::string(evidence_reason(record))
+    excerpts.push(Json::object(item))
+    i += 1
+  }
+  m["status"] = Json::string("available")
+  m["proven"] = Json::number(proven.to_double())
+  m["refuted"] = Json::number(refuted.to_double())
+  m["unknown"] = Json::number(unknown.to_double())
+  m["propositions"] = Json::array(excerpts)
+  m["omitted_propositions"] = Json::number(
+    (ordered.length() - excerpts.length()).to_double(),
+  )
+  Json::object(m)
+}
+
+///|
+/// v2 cursors: bound to the dataset, the canonical filter digest, the format
+/// and the presence of evidence, so a compact cursor is never read as a legacy
+/// one and vice versa.
+fn parse_compact_cursor(
+  cursor : String,
+  dataset : String,
+  filter : FindingFilter,
+  with_evidence : Bool,
+) -> Int32 raise DatasetError {
+  let parts = cursor.split(":").collect()
+  match parts {
+    [
+      version,
+      cursor_dataset,
+      cursor_filter,
+      cursor_format,
+      cursor_evidence,
+      offset,
+    ] => {
+      if version != "v2" {
+        raise InvalidCursor(message="unknown cursor version \{version}")
+      }
+      if cursor_format != "compact" {
+        raise StaleCursor(message="the cursor was made for another format")
+      }
+      if cursor_evidence != (if with_evidence { "1" } else { "0" }) {
+        raise StaleCursor(
+          message="the cursor was made with a different evidence setting",
+        )
+      }
+      if cursor_dataset != dataset {
+        raise StaleCursor(
+          message="the cursor was made from \{cursor_dataset}, the dataset is \{dataset}",
+        )
+      }
+      if cursor_filter != filter_digest(filter) {
+        raise StaleCursor(message="the cursor was made with different filters")
+      }
+      match parse_offset_checked(offset) {
+        Some(value) if value >= 0 => value
+        _ => raise InvalidCursor(message="bad offset \{offset}")
+      }
+    }
+    _ =>
+      raise InvalidCursor(
+        message="expected v2:<dataset>:<filter>:compact:<evidence>:<offset>",
+      )
+  }
+}
+
+///|
+fn make_compact_cursor(
+  dataset : String,
+  filter : FindingFilter,
+  with_evidence : Bool,
+  offset : Int32,
+) -> String {
+  let evidence = if with_evidence { "1" } else { "0" }
+  "v2:\{dataset}:\{filter_digest(filter)}:compact:\{evidence}:\{offset}"
+}
+
+///|
+/// Digit accumulation that refuses to wrap: a cursor offset too large for
+/// `Int32` is invalid, not a negative position.
+fn parse_offset_checked(text : StringView) -> Int32? {
+  if text.length() == 0 || text.length() > 10 {
+    return None
+  }
+  let mut value = 0
+  for c in text {
+    if c < '0' || c > '9' {
+      return None
+    }
+    let digit = c.to_int() - '0'.to_int()
+    if value > (2147483647 - digit) / 10 {
+      return None
+    }
+    value = value * 10 + digit
+  }
+  Some(value)
+}
+
+///|
+/// One compact findings page, bounded by `max_output_bytes` over the exact
+/// serialized UTF-8 plus the trailing newline. Evidence is read only for the
+/// candidates a page attempt includes.
+pub fn DatasetView::findings_compact(
+  self : DatasetView,
+  filter~ : FindingFilter,
+  limit~ : Int32,
+  cursor~ : String?,
+  max_output_bytes~ : Int32?,
+  with_evidence~ : Bool,
+  io~ : QueryIo,
+) -> Json raise DatasetError {
+  if limit <= 0 {
+    raise InvalidCursor(message="--limit must be at least 1")
+  }
+  match max_output_bytes {
+    Some(budget) if budget <= 0 =>
+      raise BudgetTooSmall(
+        message="--max-output-bytes must be positive",
+        blocked=None,
+      )
+    _ => ()
+  }
+  let dataset = self.dataset_id()
+  let offset = match cursor {
+    Some(value) => parse_compact_cursor(value, dataset, filter, with_evidence)
+    None => 0
+  }
+  let selected = self.candidates.filter(c => candidate_matches(c, filter))
+  selected.sort_by((a, b) => {
+    let c = candidate_sort_key(a).compare(candidate_sort_key(b))
+    if c != 0 {
+      return c
+    }
+    candidate_id(a).compare(candidate_id(b))
+  })
+  // Project once: the page loop reads this list.
+  let projected = selected.map(c => compact_of(self, c))
+  let total = projected.length()
+  let start = if offset > total { total } else { offset }
+  let mut n = limit
+  let remaining = total - start
+  if n > remaining {
+    n = remaining
+  }
+  while n >= 0 {
+    let items : Array[Json] = []
+    let mut i = start
+    while i < start + n && i < total {
+      let compact = projected[i]
+      let summary = if with_evidence {
+        Some(evidence_summary_of(self, compact, io))
+      } else {
+        None
+      }
+      items.push(compact_json(compact, summary))
+      i += 1
+    }
+    let next = start + n
+    let page : Map[String, Json] = Map([])
+    page["schema"] = Json::string("rille.findings/2")
+    page["dataset"] = Json::string(dataset)
+    page["total"] = Json::number(total.to_double())
+    page["returned"] = Json::number(items.length().to_double())
+    page["offset"] = Json::number(start.to_double())
+    page["limit"] = Json::number(n.to_double())
+    page["truncated"] = Json::boolean(next < total)
+    if next < total {
+      page["next_cursor"] = Json::string(
+        make_compact_cursor(dataset, filter, with_evidence, next),
+      )
+    }
+    page["candidates"] = Json::array(items)
+    page["detail"] = Json::string(
+      "inspect --id <id> for occurrences and evidence",
+    )
+    let document = Json::object(page)
+    match max_output_bytes {
+      None => return document
+      Some(budget) =>
+        if serialized_length(document) <= budget {
+          if n == 0 && start < total {
+            raise BudgetTooSmall(
+              message="the next candidate does not fit max_output_bytes=" +
+                budget.to_string(),
+              blocked=Some(projected[start].id),
+            )
+          }
+          return document
+        }
+    }
+    n -= 1
+  }
+  raise BudgetTooSmall(
+    message="no compact findings page fits max_output_bytes=" +
+      max_output_bytes.unwrap_or(0).to_string(),
+    blocked=None,
+  )
+}
+
+///|
+/// One group's accumulator.
+priv struct Group {
+  mut candidates : Int32
+  mut occurrences : Int32
+  sites : Map[String, Unit]
+  evidence : Map[String, Unit]
+}
+
+///|
+/// Groups by rule: one projection per candidate, one aggregation pass, and no
+/// grouping by severity or invented confidence. `limit`, `cursor` and evidence
+/// are not accepted here.
+pub fn DatasetView::finding_groups(
+  self : DatasetView,
+  filter~ : FindingFilter,
+  max_output_bytes~ : Int32?,
+) -> Json raise DatasetError {
+  let dataset = self.dataset_id()
+  let selected = self.candidates.filter(c => candidate_matches(c, filter))
+  selected.sort_by((a, b) => {
+    let c = candidate_sort_key(a).compare(candidate_sort_key(b))
+    if c != 0 {
+      return c
+    }
+    candidate_id(a).compare(candidate_id(b))
+  })
+  let groups : Map[String, Group] = Map([])
+  let names : Array[String] = []
+  for candidate in selected {
+    let compact = compact_of(self, candidate)
+    let group = match groups.get(compact.rule) {
+      Some(existing) => existing
+      None => {
+        let fresh : Group = {
+          candidates: 0,
+          occurrences: 0,
+          sites: Map([]),
+          evidence: Map([]),
+        }
+        names.push(compact.rule)
+        fresh
+      }
+    }
+    for site in array_field(candidate, "sites") {
+      let text = require_string(site, "site", "candidate \{compact.id} site")
+      group.sites[text] = ()
+    }
+    for id in compact.evidence_ids {
+      group.evidence[id] = ()
+    }
+    group.candidates = group.candidates + 1
+    group.occurrences = group.occurrences + compact.occurrence_count
+    groups[compact.rule] = group
+  }
+  names.sort()
+  let items : Array[Json] = []
+  for name in names {
+    let group = match groups.get(name) {
+      Some(value) => value
+      None => {
+        let empty : Group = {
+          candidates: 0,
+          occurrences: 0,
+          sites: Map([]),
+          evidence: Map([]),
+        }
+        empty
+      }
+    }
+    let m : Map[String, Json] = Map([])
+    m["rule"] = Json::string(name)
+    m["candidate_count"] = Json::number(group.candidates.to_double())
+    m["occurrence_count"] = Json::number(group.occurrences.to_double())
+    m["distinct_site_count"] = Json::number(group.sites.length().to_double())
+    m["evidence_id_count"] = Json::number(group.evidence.length().to_double())
+    items.push(Json::object(m))
+  }
+  let document : Map[String, Json] = Map([])
+  document["schema"] = Json::string("rille.finding-groups/1")
+  document["dataset"] = Json::string(dataset)
+  document["selected_total"] = Json::number(selected.length().to_double())
+  document["groups"] = Json::array(items)
+  let result = Json::object(document)
+  match max_output_bytes {
+    None => result
+    Some(budget) =>
+      if serialized_length(result) <= budget {
+        result
+      } else {
+        raise BudgetTooSmall(
+          message="the grouped response does not fit max_output_bytes=" +
+            budget.to_string(),
+          blocked=None,
+        )
+      }
+  }
+}
+
+///|
+/// One inspect result, with the planned artifacts already loaded into `view`.
+fn inspect_loaded(
+  view : DatasetView,
+  id : String,
+  view_name : String,
+  max_nodes : Int32,
+) -> Json raise DatasetError {
+  view.inspect(id~, view=view_name, max_nodes~, max_output_bytes=None)
+}
+
+///|
+fn excerpt_node_count(result : Json) -> Int32 {
+  let mut total = 0
+  for excerpt in array_field(result, "graphs") {
+    total += array_field(at(excerpt, "graph"), "nodes").length()
+  }
+  total
+}
+
+///|
+/// `inspect` for 1..32 ids. One id keeps the legacy `rille.inspect/1` shape;
+/// several share one `rille.inspect-batch/1` envelope in request order. An
+/// unknown id fails the whole request. Every planned artifact is read once, and
+/// `max_nodes` is the total node budget of the batch.
+pub fn DatasetView::inspect_batch(
+  self : DatasetView,
+  ids~ : Array[String],
+  view~ : String,
+  max_nodes~ : Int32,
+  max_output_bytes~ : Int32?,
+  io~ : QueryIo,
+) -> Json raise DatasetError {
+  if ids.length() == 0 {
+    raise InvalidJson(message="give at least one --id")
+  }
+  let seen : Map[String, Unit] = Map([])
+  for id in ids {
+    if seen.contains(id) {
+      raise InvalidJson(message="duplicate --id \{id}")
+    }
+    seen[id] = ()
+  }
+  // Plan every id before reading anything: an unknown id fails the request.
+  let plans : Array[Array[String]] = []
+  for id in ids {
+    plans.push(self.inspect_plan(id~, view~))
+  }
+  let paths : Array[String] = []
+  let planned : Map[String, Unit] = Map([])
+  for plan in plans {
+    for path in plan {
+      if !planned.contains(path) {
+        planned[path] = ()
+        paths.push(path)
+      }
+    }
+  }
+  let evidence : Map[String, String] = Map([])
+  let graphs : Map[String, String] = Map([])
+  for path in paths {
+    let text = io.read(path)
+    if path.has_prefix("evidence/") {
+      evidence[path] = text
+    } else {
+      graphs[path] = text
+    }
+  }
+  let loaded = DatasetView::new(
+    manifest=self.manifest,
+    entries=self.entries,
+    candidates=self.candidates,
+    diagnostics=self.diagnostics,
+    statistics=self.statistics,
+    evidence~,
+    graphs~,
+  )
+  if ids.length() == 1 {
+    return inspect_loaded(loaded, ids[0], view, max_nodes)
+  }
+  let results : Array[Json] = []
+  let mut remaining = max_nodes
+  for id in ids {
+    if view == "graph" && remaining <= 0 {
+      raise BudgetTooSmall(
+        message="the batch node budget is exhausted before \{id}",
+        blocked=Some(id),
+      )
+    }
+    let result = inspect_loaded(loaded, id, view, remaining)
+    if view == "graph" {
+      remaining -= excerpt_node_count(result)
+    }
+    let item : Map[String, Json] = Map([])
+    item["id"] = Json::string(id)
+    item["result"] = result
+    results.push(Json::object(item))
+  }
+  let envelope : Map[String, Json] = Map([])
+  envelope["schema"] = Json::string("rille.inspect-batch/1")
+  envelope["dataset"] = Json::string(self.dataset_id())
+  envelope["view"] = Json::string(view)
+  envelope["results"] = Json::array(results)
+  envelope["returned"] = Json::number(results.length().to_double())
+  let document = Json::object(envelope)
+  match max_output_bytes {
+    None => document
+    Some(budget) =>
+      if serialized_length(document) <= budget {
+        document
+      } else {
+        raise BudgetTooSmall(
+          message="the batch response does not fit max_output_bytes=" +
+            budget.to_string(),
+          blocked=None,
+        )
+      }
+  }
+}

@@ -3,7 +3,7 @@
 // pure; the executable reads the files and hands them over.
 
 ///|
-pub suberror DatasetError {
+pub(all) suberror DatasetError {
   InvalidJson(message~ : String)
   InvalidManifest(message~ : String)
   NotFound(id~ : String)

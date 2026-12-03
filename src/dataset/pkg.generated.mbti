@@ -42,7 +42,7 @@ pub fn validate_full(DatasetView, Map[String, String]) -> Array[String]
 pub fn validate_metadata(DatasetView) -> Array[String]
 
 // Errors
-pub suberror DatasetError {
+pub(all) suberror DatasetError {
   InvalidJson(message~ : String)
   InvalidManifest(message~ : String)
   NotFound(id~ : String)
@@ -178,6 +178,7 @@ pub fn Dataset::candidates(Self) -> Iter[Candidate]
 pub fn Dataset::configuration(Self) -> AnalysisConfiguration
 pub fn Dataset::configuration_json(Self) -> @json.Json
 pub fn Dataset::dataset_id(Self) -> String
+pub fn Dataset::diagnostic_counts(Self) -> @json.Json
 pub fn Dataset::diagnostics(Self) -> Iter[DiagnosticRecord]
 pub fn Dataset::document(Self) -> @json.Json
 pub fn Dataset::entries(Self) -> Iter[EntryRecord]
@@ -191,6 +192,7 @@ pub fn Dataset::producer(Self) -> @graph.Producer
 pub fn Dataset::profile(Self) -> String
 pub fn Dataset::raw_candidates(Self) -> Int32
 pub fn Dataset::refresh_statistics(Self) -> Unit
+pub fn Dataset::scan_summary(Self, String) -> @json.Json
 pub fn Dataset::set_benefit(Self, CandidateId, Benefit) -> Unit
 pub fn Dataset::set_correctness(Self, CandidateId, Judgment) -> Unit
 pub fn Dataset::set_transformation(Self, CandidateId, transformation~ : String, judgment~ : Judgment) -> Unit
@@ -210,11 +212,16 @@ pub fn DatasetView::candidates(Self) -> Array[@json.Json]
 pub fn DatasetView::dataset_id(Self) -> String raise DatasetError
 pub fn DatasetView::diagnostics(Self) -> Array[@json.Json]
 pub fn DatasetView::entries(Self) -> Array[@json.Json]
+pub fn DatasetView::finding_groups(Self, filter~ : FindingFilter, max_output_bytes~ : Int32?) -> @json.Json raise DatasetError
 pub fn DatasetView::findings(Self, filter~ : FindingFilter, limit~ : Int32, cursor~ : String?, max_output_bytes~ : Int32?) -> @json.Json raise DatasetError
+pub fn DatasetView::findings_compact(Self, filter~ : FindingFilter, limit~ : Int32, cursor~ : String?, max_output_bytes~ : Int32?, with_evidence~ : Bool, io~ : QueryIo) -> @json.Json raise DatasetError
 pub fn DatasetView::inspect(Self, id~ : String, view~ : String, max_nodes~ : Int32, max_output_bytes~ : Int32?) -> @json.Json raise DatasetError
+pub fn DatasetView::inspect_batch(Self, ids~ : Array[String], view~ : String, max_nodes~ : Int32, max_output_bytes~ : Int32?, io~ : QueryIo) -> @json.Json raise DatasetError
 pub fn DatasetView::inspect_plan(Self, id~ : String, view~ : String) -> Array[String] raise DatasetError
 pub fn DatasetView::manifest(Self) -> @json.Json
+pub fn DatasetView::module_name(Self) -> String
 pub fn DatasetView::new(manifest~ : @json.Json, entries~ : Array[@json.Json], candidates~ : Array[@json.Json], diagnostics~ : Array[@json.Json], statistics~ : @json.Json, evidence~ : Map[String, String], graphs~ : Map[String, String]) -> Self
+pub fn DatasetView::profile(Self) -> String
 pub fn DatasetView::snapshot_id(Self) -> String raise DatasetError
 pub fn DatasetView::statistics(Self) -> @json.Json
 
@@ -332,6 +339,16 @@ pub fn OccurrenceRef::new(entry~ : EntryRef, node~ : String, site~ : SiteRef, sp
 pub fn OccurrenceRef::node(Self) -> String
 pub fn OccurrenceRef::site(Self) -> SiteRef
 pub fn OccurrenceRef::span(Self) -> @source.Span
+
+pub struct QueryIo {
+  loader : (String) -> String raise DatasetError
+  cache : Map[String, String]
+  mut reads : Int32
+}
+pub fn QueryIo::new(loader~ : (String) -> String raise DatasetError) -> Self
+pub fn QueryIo::none() -> Self
+pub fn QueryIo::read(Self, String) -> String raise DatasetError
+pub fn QueryIo::reads(Self) -> Int32
 
 #derive(Eq, Hash, @debug.Debug)
 pub struct RuleConfig {

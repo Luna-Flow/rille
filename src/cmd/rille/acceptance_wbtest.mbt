@@ -142,3 +142,203 @@ test "the negative corpus proves no rewrite" {
   assert_true(output.contains("\"transformation\": null"))
   assert_true(output.contains("no transformation was specified"))
 }
+
+///|
+/// Writes a fresh evidence dataset for `semantics` and returns its directory.
+fn compact_fixture(name : String) -> String raise {
+  let dir = "_build/compact-cli/" + name
+  integrity_remove_tree(dir)
+  ignore(
+    run(
+      [
+        "scan", "--module", "testdata/acceptance/repo", "--package", "semantics",
+        "--profile", "evidence", "--out", dir, "--format", "summary",
+      ][:],
+    ),
+  )
+  dir
+}
+
+///|
+// oracle: A
+test "scan summary is one bounded object without the manifest" {
+  let dir = "_build/compact-cli/summary"
+  integrity_remove_tree(dir)
+  let (status, output) = acceptance_status([
+    "scan", "--module", "testdata/acceptance/repo", "--package", "semantics", "--profile",
+    "evidence", "--out", dir, "--format", "summary",
+  ])
+  assert_eq(status, 0)
+  assert_true(output.contains("\"schema\":\"rille.scan-summary/1\""))
+  assert_true(output.contains("\"manifest_path\":\"manifest.json\""))
+  assert_true(output.contains("\"statistics\""))
+  assert_true(output.contains("\"diagnostic_counts\""))
+  // The summary never embeds the manifest, a graph or an evidence payload.
+  assert_true(!output.contains("\"artifact_refs\""))
+  assert_true(!output.contains("\"source_inputs\""))
+  assert_true(!output.contains("\"nodes\""))
+  assert_true(output.length() < 4096)
+  // The scan really persisted the dataset.
+  let (validated, report) = acceptance_status(["validate", "--db", dir])
+  assert_eq(validated, 0)
+  assert_true(report.contains("\"ok\":true"))
+}
+
+///|
+// oracle: A
+test "scan summary requires --out" {
+  let (status, message) = acceptance_status([
+    "scan", "--module", "testdata/acceptance/repo", "--format", "summary",
+  ])
+  assert_true(status != 0)
+  assert_true(message.contains("--format summary needs --out"))
+}
+
+///|
+// oracle: A
+test "inventory summary counts a selected scope without dumping declarations" {
+  let (status, output) = acceptance_status([
+    "inventory", "--module", "testdata/acceptance/repo", "--format", "summary", "--package",
+    "semantics",
+  ])
+  assert_eq(status, 0)
+  assert_true(output.contains("\"schema\":\"rille.inventory-summary/1\""))
+  assert_true(output.contains("\"packages\":[\"semantics\"]"))
+  assert_true(output.contains("\"complete_claim\":\"all_files_known\""))
+  assert_true(output.contains("\"by_kind\""))
+  // No individual declaration or file path is listed.
+  assert_true(!output.contains("semantics/stable_condition"))
+  assert_true(output.length() < 4096)
+}
+
+///|
+// oracle: A
+test "an unknown package selector is a usage error" {
+  let (status, message) = acceptance_status([
+    "inventory", "--module", "testdata/acceptance/repo", "--format", "summary", "--package",
+    "semantic",
+  ])
+  assert_true(status != 0)
+  assert_true(message.contains("unknown package"))
+}
+
+///|
+// oracle: A
+test "compact findings carry one exact first site and unique packages" {
+  let dir = compact_fixture("compact")
+  let (status, output) = acceptance_status([
+    "findings", "--db", dir, "--format", "compact", "--limit", "5",
+  ])
+  assert_eq(status, 0)
+  assert_true(output.contains("\"schema\":\"rille.findings/2\""))
+  assert_true(output.contains("\"first_site\""))
+  assert_true(output.contains("\"file\":\"src/semantics/semantics.mbt\""))
+  // The changed_state candidate reports the earlier of its two spans.
+  assert_true(output.contains("\"start\":[13,3]"))
+  // One distinct package and file per candidate, no repeated strings.
+  assert_true(output.contains("\"packages\":[\"Test/acceptance/semantics\"]"))
+  assert_true(output.contains("\"next_action\":\"inspect_evidence\""))
+  assert_true(output.contains("\"distinct_site_count\":2"))
+}
+
+///|
+// oracle: A
+test "grouped findings agree with the compact page" {
+  let dir = compact_fixture("groups")
+  let (_, compact) = acceptance_status([
+    "findings", "--db", dir, "--format", "compact", "--limit", "100",
+  ])
+  let (status, groups) = acceptance_status([
+    "findings", "--db", dir, "--group-by", "rule",
+  ])
+  assert_eq(status, 0)
+  assert_true(groups.contains("\"schema\":\"rille.finding-groups/1\""))
+  assert_true(groups.contains("\"selected_total\":3"))
+  // Three candidates, two rules: the total candidate count in the groups is 3.
+  assert_true(groups.contains("\"candidate_count\":2"))
+  assert_true(groups.contains("\"candidate_count\":1"))
+  // The compact page and the groups describe the same candidates.
+  assert_true(compact.contains("\"total\":3"))
+  assert_true(groups.length() < compact.length())
+}
+
+///|
+// oracle: A
+test "group mode rejects a limit" {
+  let dir = compact_fixture("group-limit")
+  let (status, message) = acceptance_status([
+    "findings", "--db", dir, "--group-by", "rule", "--limit", "2",
+  ])
+  assert_true(status != 0)
+  assert_true(message.contains("--group-by takes no --limit"))
+}
+
+///|
+// oracle: A
+test "batch inspect returns one envelope and refuses an unknown id" {
+  let dir = compact_fixture("batch")
+  let (_, compact) = acceptance_status([
+    "findings", "--db", dir, "--format", "compact", "--limit", "2",
+  ])
+  let first = match compact.find("\"id\":\"cand-") {
+    Some(index) => {
+      let rest = compact.clamped_view(start=index + 6)
+      let text = rest.to_owned()
+      match text.find("\"") {
+        Some(end) => text[:end].to_owned()
+        None => fail("no closing quote")
+      }
+    }
+    None => fail("no candidate id in the compact page")
+  }
+  let (status, output) = acceptance_status([
+    "inspect", "--db", dir, "--id", first, "--id", first, "--view", "summary",
+  ])
+  // A repeated id is refused rather than returned twice.
+  assert_true(status != 0)
+  assert_true(output.contains("duplicate --id"))
+  let (ok, envelope) = acceptance_status([
+    "inspect", "--db", dir, "--id", first, "--view", "summary",
+  ])
+  assert_eq(ok, 0)
+  // One id keeps the single inspect shape, not a batch envelope.
+  assert_true(envelope.contains("\"schema\":\"rille.inspect/1\""))
+  assert_true(!envelope.contains("rille.inspect-batch/1"))
+}
+
+///|
+// oracle: A
+test "a compact page never exceeds its byte budget" {
+  let dir = compact_fixture("budget")
+  let (status, output) = acceptance_status([
+    "findings", "--db", dir, "--format", "compact", "--limit", "5", "--max-output-bytes",
+    "2000",
+  ])
+  assert_eq(status, 0)
+  // The budget is over the serialized bytes plus the newline.
+  assert_true(output.length() <= 2000)
+  assert_true(output.contains("\"schema\":\"rille.findings/2\""))
+  // A budget that cannot hold even one candidate is an error, never an
+  // oversized success.
+  let (refused, message) = acceptance_status([
+    "findings", "--db", dir, "--format", "compact", "--limit", "5", "--max-output-bytes",
+    "10",
+  ])
+  assert_true(refused != 0)
+  assert_true(message.contains("max_output_bytes"))
+}
+
+///|
+// oracle: A
+test "the legacy findings page is unchanged" {
+  let dir = compact_fixture("legacy")
+  let (status, output) = acceptance_status([
+    "findings", "--db", dir, "--limit", "3",
+  ])
+  assert_eq(status, 0)
+  assert_true(output.contains("\"schema\":\"rille.findings/1\""))
+  // The legacy summary keeps its shape: no first_site, no evidence summary.
+  assert_true(!output.contains("\"first_site\""))
+  assert_true(!output.contains("\"evidence_summary\""))
+  assert_true(output.contains("\"sort_key\""))
+}

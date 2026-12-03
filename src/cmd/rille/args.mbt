@@ -30,8 +30,14 @@ priv enum Command {
   )
   /// `rille parse <dir>...`: parse every `.mbt` file below the directories.
   Parse(dirs~ : Array[String])
-  /// `rille inventory --module <root> --target <target>`
-  Inventory(module_root~ : String, target~ : String)
+  /// `rille inventory --module <root> --target <target>
+  /// [--format full|summary] [--package <path>...]`
+  Inventory(
+    module_root~ : String,
+    target~ : String,
+    packages~ : Array[String],
+    format~ : String,
+  )
   /// `rille scan --module <root> [--package <path>...] [--file <path>...]
   /// [--entry <name>...] [--depth N] [--target T] [--profile P]
   /// [--findings selected|reachable]`
@@ -45,23 +51,29 @@ priv enum Command {
     profile~ : @scan.Profile,
     findings~ : @scan.FindingScope,
     out~ : String?,
+    format~ : String,
   )
   /// `rille findings --db <dir> [--rule R] [--package P] [--file F]
-  /// [--limit N] [--cursor C] [--max-output-bytes B]`
+  /// [--limit N] [--cursor C] [--max-output-bytes B]
+  /// [--format full|compact] [--with-evidence] [--group-by rule]`
   Findings(
     db~ : String,
     rule~ : String?,
     package_path~ : String?,
     file~ : String?,
     limit~ : Int32,
+    limit_given~ : Bool,
     cursor~ : String?,
     max_output_bytes~ : Int32?,
+    format~ : String,
+    with_evidence~ : Bool,
+    group_by~ : String?,
   )
-  /// `rille inspect --db <dir> --id <candidate> [--view summary|evidence|graph]
-  /// [--max-nodes N] [--max-output-bytes B]`
+  /// `rille inspect --db <dir> --id <candidate> [--id <candidate>...]
+  /// [--view summary|evidence|graph] [--max-nodes N] [--max-output-bytes B]`
   Inspect(
     db~ : String,
-    id~ : String,
+    ids~ : Array[String],
     view~ : String,
     max_nodes~ : Int32,
     max_output_bytes~ : Int32?,
@@ -92,14 +104,19 @@ let usage : String =
   #|              [--target T] [--width N | --no-truncate]
   #|              [--fold] [--hide NAMES]
   #|  rille inventory --module <root> [--target T]
+  #|                  [--format full|summary] [--package <path>...]
   #|  rille scan --module <root> [--package <path>...] [--file <path>...]
   #|             [--entry <name>...] [--depth N] [--target T]
   #|             [--profile structural|evidence]
   #|             [--findings selected|reachable] [--out <dir>]
+  #|             [--format full|summary]
   #|  rille findings --db <dir> [--rule R] [--package P] [--file F]
   #|                  [--limit N] [--cursor C] [--max-output-bytes B]
+  #|                  [--format full|compact] [--with-evidence]
+  #|                  [--group-by rule]
   #|  rille validate --db <dir>
-  #|  rille inspect --db <dir> --id <id> [--view summary|evidence|graph]
+  #|  rille inspect --db <dir> --id <id> [--id <id>...]
+  #|                [--view summary|evidence|graph]
   #|                [--max-nodes N] [--max-output-bytes B]
   #|  rille parse <dir>...
   #|  rille audit --module <root> --package <path> --entry <name>
@@ -138,13 +155,17 @@ let usage : String =
   #|inventory
   #|        list every package, file and declaration of the module for a
   #|        target, with test/target exclusions and all diagnostics; print
-  #|        one `rille.inventory/1` JSON document.
+  #|        one `rille.inventory/1` JSON document. `--format summary` prints
+  #|        one bounded `rille.inventory-summary/1` object of counts for the
+  #|        selected packages instead (`--package` needs this format).
   #|scan    run the structural rules over the selected entries. Package and
   #|        file selectors choose the reported scope; entry selectors refine
   #|        it. No selector means every eligible entry. Ambiguous selectors
   #|        are errors with their candidates. `--profile structural` keeps
   #|        the v0.0.3 analysis; `--findings selected` restricts reported
-  #|        findings without restricting resolution.
+  #|        findings without restricting resolution. `--format summary`
+  #|        writes the same dataset and prints one bounded
+  #|        `rille.scan-summary/1` object (it needs --out).
   #|validate
   #|        check every stored artifact of the dataset <dir> against the
   #|        manifest, recompute its identities and statistics, and exit
@@ -153,10 +174,19 @@ let usage : String =
   #|findings
   #|        query a stored dataset with bounded, deterministic results; the
   #|        cursor is tied to the dataset snapshot. Filters: --rule, --package,
-  #|        --file. Default --limit 20.
+  #|        --file. Default --limit 20. `--format compact` prints
+  #|        `rille.findings/2`: one first site with its span, distinct site
+  #|        and occurrence counts, unique packages and files, the evidence
+  #|        count and a next_action, and reads no artifact. --with-evidence
+  #|        adds a bounded evidence summary per listed candidate.
+  #|        --group-by rule prints `rille.finding-groups/1` and takes no
+  #|        cursor, no --limit and no evidence.
   #|inspect
   #|        read one candidate: summary, its evidence records, or a bounded
   #|        local graph excerpt (default --view summary, --max-nodes 80).
+  #|        Repeat --id (up to 32) to read several: the result is one
+  #|        `rille.inspect-batch/1` envelope in request order, --max-nodes is
+  #|        the total node budget, and an unknown id fails the request.
   #|version the version of rille and the commit it was built from (also
   #|        --version).
 
@@ -283,6 +313,8 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
     ["inventory", .. rest] => {
       let mut module_root : String? = None
       let mut target = "native"
+      let packages : Array[String] = []
+      let mut format = "full"
       let mut i = 0
       while i < rest.length() {
         let flag = rest[i]
@@ -293,12 +325,24 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
         match flag {
           "--module" => module_root = Some(value)
           "--target" => target = value
+          "--package" => packages.push(value)
+          "--format" =>
+            match value {
+              "full" | "summary" => format = value
+              _ => return Err("inventory: unknown format \{value}")
+            }
           _ => return Err("inventory: unknown option \{flag}")
         }
         i += 2
       }
+      if format == "full" && packages.length() > 0 {
+        return Err(
+          "inventory: --package needs --format summary; the full inventory has no scoped schema",
+        )
+      }
       match module_root {
-        Some(module_root) => Ok(Inventory(module_root~, target~))
+        Some(module_root) =>
+          Ok(Inventory(module_root~, target~, packages~, format~))
         None => Err("inventory: --module is required")
       }
     }
@@ -312,6 +356,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let mut profile = @scan.Profile::Structural
       let mut findings = @scan.FindingScope::Selected
       let mut out : String? = None
+      let mut format = "full"
       let mut i = 0
       while i < rest.length() {
         let flag = rest[i]
@@ -343,9 +388,17 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
               _ => return Err("scan: unknown findings scope \{value}")
             }
           "--out" => out = Some(value)
+          "--format" =>
+            match value {
+              "full" | "summary" => format = value
+              _ => return Err("scan: unknown format \{value}")
+            }
           _ => return Err("scan: unknown option \{flag}")
         }
         i += 2
+      }
+      if format == "summary" && out is None {
+        return Err("scan: --format summary needs --out")
       }
       match module_root {
         Some(module_root) =>
@@ -360,6 +413,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
               profile~,
               findings~,
               out~,
+              format~,
             ),
           )
         None => Err("scan: --module is required")
@@ -371,11 +425,20 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let mut package_path : String? = None
       let mut file : String? = None
       let mut limit = 20
+      let mut limit_given = false
+      let mut format = "full"
+      let mut with_evidence = false
+      let mut group_by : String? = None
       let mut cursor : String? = None
       let mut max_output_bytes : Int32? = None
       let mut i = 0
       while i < rest.length() {
         let flag = rest[i]
+        if flag == "--with-evidence" {
+          with_evidence = true
+          i += 1
+          continue
+        }
         if i + 1 >= rest.length() {
           return Err("findings: \{flag} needs a value")
         }
@@ -386,11 +449,23 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
           "--package" => package_path = Some(value)
           "--file" => file = Some(value)
           "--cursor" => cursor = Some(value)
-          "--limit" =>
+          "--format" =>
+            match value {
+              "full" | "compact" => format = value
+              _ => return Err("findings: unknown format \{value}")
+            }
+          "--group-by" =>
+            match value {
+              "rule" => group_by = Some(value)
+              _ => return Err("findings: unknown --group-by \{value}")
+            }
+          "--limit" => {
+            limit_given = true
             limit = match parse_natural(value) {
               Some(n) if n > 0 && n <= 1000 => n
               _ => return Err("findings: --limit needs a number in 1..1000")
             }
+          }
           "--max-output-bytes" =>
             max_output_bytes = match parse_natural(value) {
               Some(n) if n > 0 => Some(n)
@@ -399,6 +474,20 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
           _ => return Err("findings: unknown option \{flag}")
         }
         i += 2
+      }
+      if with_evidence && format != "compact" {
+        return Err("findings: --with-evidence needs --format compact")
+      }
+      if group_by is Some(_) {
+        if with_evidence {
+          return Err("findings: --group-by takes no evidence")
+        }
+        if cursor is Some(_) {
+          return Err("findings: --group-by takes no cursor")
+        }
+        if limit_given {
+          return Err("findings: --group-by takes no --limit")
+        }
       }
       match db {
         Some(db) =>
@@ -409,8 +498,12 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
               package_path~,
               file~,
               limit~,
+              limit_given~,
               cursor~,
               max_output_bytes~,
+              format~,
+              with_evidence~,
+              group_by~,
             ),
           )
         None => Err("findings: --db is required")
@@ -418,7 +511,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
     }
     ["inspect", .. rest] => {
       let mut db : String? = None
-      let mut id : String? = None
+      let ids : Array[String] = []
       let mut view = "summary"
       let mut max_nodes = 80
       let mut max_output_bytes : Int32? = None
@@ -431,7 +524,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
         let value = rest[i + 1]
         match flag {
           "--db" => db = Some(value)
-          "--id" => id = Some(value)
+          "--id" => ids.push(value)
           "--view" => view = value
           "--max-nodes" =>
             max_nodes = match parse_natural(value) {
@@ -447,11 +540,22 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
         }
         i += 2
       }
-      match (db, id) {
-        (Some(db), Some(id)) =>
-          Ok(Inspect(db~, id~, view~, max_nodes~, max_output_bytes~))
-        (None, _) => Err("inspect: --db is required")
-        (_, None) => Err("inspect: --id is required")
+      if ids.length() == 0 {
+        return Err("inspect: --id is required")
+      }
+      if ids.length() > 32 {
+        return Err("inspect: at most 32 --id values per request")
+      }
+      let seen : Map[String, Unit] = Map([])
+      for id in ids {
+        if seen.contains(id) {
+          return Err("inspect: duplicate --id \{id}")
+        }
+        seen[id] = ()
+      }
+      match db {
+        Some(db) => Ok(Inspect(db~, ids~, view~, max_nodes~, max_output_bytes~))
+        None => Err("inspect: --db is required")
       }
     }
     ["validate", .. rest] => {
