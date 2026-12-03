@@ -275,3 +275,61 @@ test "an unsupported scrutinee is recorded, never proven" {
   assert_eq(dataset.candidates().collect().length(), 0)
   assert_eq(dataset.entries().collect().length(), 1)
 }
+
+///|
+// Regression: the universal claim must cover all sites, not just the subset
+// of sites the analyzer happened to understand. Use the real scan pipeline.
+test "global predicate with an opaque third alias is unknown" {
+  let source =
+    #|fn opaque_value(x : Bool) -> Bool { !x }
+    #|pub fn f(alpha_flag : Bool, branch_one : Bool, branch_two : Bool) -> Int {
+    #|  let mut total = 0
+    #|  if branch_one {
+    #|    let local_value = alpha_flag
+    #|    if local_value { total += 1 }
+    #|  }
+    #|  if branch_two {
+    #|    let local_value = alpha_flag
+    #|    if local_value { total += 2 }
+    #|  }
+    #|  let local_value = opaque_value(alpha_flag)
+    #|  if local_value { total += 4 }
+    #|  total
+    #|}
+  let (dataset, _) = prop_dataset(source)
+  let candidate = prop_by_rule(dataset, "structural/repeated_condition_text")
+  assert_eq(candidate.sites().collect().length(), 3)
+  assert_eq(prop_judgment(candidate, "predicate_equivalence").text(), "unknown")
+}
+
+///|
+test "a supported unequal pair refutes despite an unsupported third alias" {
+  let source =
+    #|fn opaque_value(x : Bool) -> Bool { !x }
+    #|pub fn f(alpha_flag : Bool, branch_one : Bool, branch_two : Bool) -> Int {
+    #|  let mut total = 0
+    #|  if branch_one {
+    #|    let local_value = alpha_flag
+    #|    if local_value { total += 1 }
+    #|  }
+    #|  if branch_two {
+    #|    let local_value = !alpha_flag
+    #|    if local_value { total += 2 }
+    #|  }
+    #|  let local_value = opaque_value(alpha_flag)
+    #|  if local_value { total += 4 }
+    #|  total
+    #|}
+  let (dataset, _) = prop_dataset(source)
+  let candidate = prop_by_rule(dataset, "structural/repeated_condition_text")
+  assert_eq(candidate.sites().collect().length(), 3)
+  let judgment = prop_judgment(candidate, "predicate_equivalence")
+  assert_eq(judgment.text(), "refuted")
+  match judgment {
+    Refuted(counterexample~, reason~) => {
+      assert_true(counterexample.length() > 0)
+      assert_true(reason.contains("site="))
+    }
+    _ => fail("expected an actual counterexample")
+  }
+}
