@@ -61,7 +61,20 @@ A query shows a decision as `reviewed_claim_judgment` with
 - The latest decision by sequence is effective; earlier ones stay in the chain.
 - A cursor from before an append is stale, and the query says so.
 - `rille ledger validate --db <db> --ledger <ledger>` checks the dataset and
-  source-snapshot identity, candidate and analyzer-evidence references, source
-  locations against the stored input manifest, artifact digests and the
-  refutation rule. It cannot decide whether the natural-language proposition is
-  true.
+  source-snapshot identity, candidate and analyzer-evidence references, every
+  annotation ever appended, artifact digests and the refutation rule. Without
+  `--module` a source location is checked only for a path the input manifest
+  names and a valid coordinate shape (lines and columns start at 1, the end is
+  not before the start); the report says `"source_bounds_verified": false`
+  and `"source_reference_validation":
+  "manifest_paths_and_coordinate_shape_only"`. With `--module <root>` it reads
+  `moon.mod` and each cited source file read-only, refuses any whose bytes
+  differ from the dataset's stored digest or are not UTF-8, and checks line
+  and column bounds (columns count code points; the end is exclusive, so
+  `[l, 1]..[l, 1]` is a valid empty range); it then reports
+  `"source_text_bounds_against_stored_digests"`. It cannot decide whether the
+  natural-language proposition is true.
+- An `analyzer_fact` record cites the machine judgment exactly: `supports`
+  needs a `proven` record and `contradicts` a `refuted` one; an `unknown`
+  record can only be cited as `inconclusive`. The cited records are read
+  through the same validated reader as `obligations`.

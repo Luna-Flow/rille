@@ -76,7 +76,7 @@ rille ledger decide --db <dir> --ledger <dir> --input <file>
 rille ledger query --db <dir> --ledger <dir>
                    [--state S] [--kind K] [--id I]
                    [--limit N] [--cursor C] [--max-output-bytes B]
-rille ledger validate --db <dir> --ledger <dir>
+rille ledger validate --db <dir> --ledger <dir> [--module <root>]
 ```
 
 What they add, in one line each:
