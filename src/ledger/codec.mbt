@@ -106,12 +106,33 @@ fn string_array(json : Json, key : String) -> Array[String] raise LedgerError {
 }
 
 ///|
-fn json_array(json : Json, key : String) -> Array[Json] raise LedgerError {
+/// A required array: a missing key or `null` is refused, never read as empty.
+/// Every array of a claim, evidence, decision or witness is required; the
+/// ledger has no optional arrays.
+fn required_string_array(
+  json : Json,
+  key : String,
+) -> Array[String] raise LedgerError {
+  match field_of(json, key) {
+    Some(Json::Array(_)) => string_array(json, key)
+    Some(Json::Null) =>
+      raise InvalidLedger(message="\{key} is null, not an array")
+    Some(_) => raise InvalidLedger(message="\{key} is not an array")
+    None => raise InvalidLedger(message="\{key} is missing")
+  }
+}
+
+///|
+fn required_json_array(
+  json : Json,
+  key : String,
+) -> Array[Json] raise LedgerError {
   match field_of(json, key) {
     Some(Json::Array(items)) => items
-    Some(Json::Null) => []
+    Some(Json::Null) =>
+      raise InvalidLedger(message="\{key} is null, not an array")
     Some(_) => raise InvalidLedger(message="\{key} is not an array")
-    None => []
+    None => raise InvalidLedger(message="\{key} is missing")
   }
 }
 
@@ -235,22 +256,22 @@ pub fn claim_of_json(json : Json) -> Claim raise LedgerError {
     None => raise InvalidLedger(message="unknown claim kind \{kind_text}")
   }
   let locations : Array[LedgerLocation] = []
-  for item in json_array(json, "locations") {
+  for item in required_json_array(json, "locations") {
     locations.push(location_of_json(item))
   }
   let contract_refs : Array[ContractRef] = []
-  for item in json_array(json, "contract_refs") {
+  for item in required_json_array(json, "contract_refs") {
     contract_refs.push(contract_ref_of_json(item))
   }
   {
     claim_id: require_string(json, "claim_id"),
-    candidate_ids: string_array(json, "candidate_ids"),
+    candidate_ids: required_string_array(json, "candidate_ids"),
     root_cause_key: require_string(json, "root_cause_key"),
     kind,
     proposition: require_string(json, "proposition"),
     locations,
-    assumptions: string_array(json, "assumptions"),
-    target_restrictions: string_array(json, "target_restrictions"),
+    assumptions: required_string_array(json, "assumptions"),
+    target_restrictions: required_string_array(json, "target_restrictions"),
     contract_refs,
     would_change_my_mind: require_string(json, "would_change_my_mind"),
     proposed_remedy: optional_string(json, "proposed_remedy"),
@@ -336,7 +357,7 @@ pub fn counterexample_of_json(json : Json) -> Counterexample raise LedgerError {
     expected,
     observed,
     target,
-    assumptions: string_array(json, "assumptions"),
+    assumptions: required_string_array(json, "assumptions"),
   }
 }
 
@@ -374,11 +395,11 @@ pub fn evidence_of_json(json : Json) -> LedgerEvidence raise LedgerError {
       raise InvalidLedger(message="unknown evidence relation \{relation_text}")
   }
   let artifacts : Array[SubmittedArtifact] = []
-  for item in json_array(json, "artifact_refs") {
+  for item in required_json_array(json, "artifact_refs") {
     artifacts.push(artifact_of_json(item))
   }
   let source_refs : Array[LedgerLocation] = []
-  for item in json_array(json, "source_refs") {
+  for item in required_json_array(json, "source_refs") {
     source_refs.push(location_of_json(item))
   }
   let counterexample = match field_of(json, "counterexample") {
@@ -396,9 +417,9 @@ pub fn evidence_of_json(json : Json) -> LedgerEvidence raise LedgerError {
     relation,
     statement: require_string(json, "statement"),
     artifacts,
-    analyzer_evidence_ids: string_array(json, "analyzer_evidence_ids"),
+    analyzer_evidence_ids: required_string_array(json, "analyzer_evidence_ids"),
     source_refs,
-    limitations: string_array(json, "limitations"),
+    limitations: required_string_array(json, "limitations"),
     counterexample,
   }
 }
@@ -432,7 +453,7 @@ pub fn decision_of_json(json : Json) -> LedgerDecision raise LedgerError {
     claim_id: require_string(json, "claim_id"),
     judgment,
     disposition,
-    evidence_ids: string_array(json, "evidence_ids"),
+    evidence_ids: required_string_array(json, "evidence_ids"),
     reason: require_string(json, "reason"),
     reviewer: require_string(json, "reviewer"),
   }

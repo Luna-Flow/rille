@@ -13,6 +13,7 @@ fn lq_state() -> LedgerState {
     ),
     events: [],
     annotations: Map([]),
+    annotation_history: [],
     claims: Map([]),
     claim_order: [],
     evidence: Map([]),

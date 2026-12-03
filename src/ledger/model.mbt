@@ -381,6 +381,9 @@ pub struct LedgerState {
   meta : LedgerMeta
   events : Array[LedgerEvent]
   annotations : Map[String, Annotation]
+  /// Every annotation event in sequence, so a validator checks each one, not
+  /// only the latest per candidate.
+  annotation_history : Array[Annotation]
   claims : Map[String, Claim]
   claim_order : Array[String]
   evidence : Map[String, LedgerEvidence]

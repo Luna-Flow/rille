@@ -5,6 +5,21 @@
 ///|
 
 ///|
+fn require_unique(
+  items : Array[String],
+  what : String,
+  owner : String,
+) -> Unit raise LedgerError {
+  let seen : Map[String, Unit] = Map([])
+  for item in items {
+    if seen.contains(item) {
+      raise InvalidLedger(message="\{owner} names the \{what} \{item} twice")
+    }
+    seen[item] = ()
+  }
+}
+
+///|
 fn require_non_blank(text : String, what : String) -> Unit raise LedgerError {
   if text.trim().is_empty() {
     raise InvalidLedger(message="\{what} is blank")
@@ -55,11 +70,19 @@ fn append_annotation(
   let annotation = annotation_of_json(payload)
   check_annotation(state, annotation)
   state.annotations[annotation.candidate] = annotation
+  state.annotation_history.push(annotation)
 }
 
 ///|
 fn check_claim(state : LedgerState, claim : Claim) -> Unit raise LedgerError {
   require_non_blank(claim.claim_id, "the claim id")
+  // The key groups claims an agent judged to share a root cause; it is kept
+  // as written and never used for automatic semantic deduplication.
+  require_non_blank(
+    claim.root_cause_key,
+    "the root_cause_key of \{claim.claim_id}",
+  )
+  require_unique(claim.candidate_ids, "candidate id", claim.claim_id)
   require_non_blank(claim.proposition, "the proposition of \{claim.claim_id}")
   require_non_blank(
     claim.would_change_my_mind,
@@ -124,6 +147,11 @@ fn check_evidence(
       )
     }
   }
+  require_unique(
+    evidence.analyzer_evidence_ids,
+    "analyzer evidence id",
+    evidence.evidence_id,
+  )
   let analyzer_fact = evidence.evidence_method is AnalyzerFact
   if evidence.analyzer_evidence_ids.length() > 0 && !analyzer_fact {
     raise InvalidLedger(
@@ -226,6 +254,7 @@ fn check_decision(
     )
   }
   require_non_blank(decision.reason, "the reason of a decision")
+  require_unique(decision.evidence_ids, "evidence id", "a decision")
   require_non_blank(decision.reviewer, "the reviewer of a decision")
   if decision.evidence_ids.length() == 0 && !(decision.judgment is Unknown) {
     raise InvalidLedger(
@@ -256,6 +285,22 @@ fn check_decision(
         raise UnknownReference(
           message="the decision names unknown evidence \{id}",
         )
+    }
+  }
+  // A decision that cites a contradicting record cannot be `proven`: the
+  // conflict is not resolved by a label. A `refuted` one may cite supporting
+  // records next to its concrete contradiction; the query marks the conflict.
+  if decision.judgment is Proven {
+    for id in decision.evidence_ids {
+      match state.evidence.get(id) {
+        Some(record) =>
+          if record.relation is Contradicts {
+            raise InvalidLedger(
+              message="a proven decision cites the contradicting record \{id}; decide unknown or refuted",
+            )
+          }
+        None => ()
+      }
     }
   }
   match decision.judgment {
@@ -298,6 +343,7 @@ pub fn replay(
     meta,
     events: [],
     annotations: Map([]),
+    annotation_history: [],
     claims: Map([]),
     claim_order: [],
     evidence: Map([]),

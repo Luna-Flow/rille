@@ -59,12 +59,32 @@ fn query_digest(query : LedgerQuery) -> String {
 /// A decision as a query shows it. The judgment is an agent-submitted review
 /// record, so it carries that provenance explicitly; it is never a machine
 /// proof of the claim.
-fn decision_json_value(decision : LedgerDecision, seq : Int32?) -> Json {
+fn decision_json_value(
+  decision : LedgerDecision,
+  seq : Int32?,
+  state : LedgerState,
+) -> Json {
+  let mut supports = false
+  let mut contradicts = false
+  for id in decision.evidence_ids {
+    match state.evidence.get(id) {
+      Some(record) =>
+        match record.relation {
+          Supports => supports = true
+          Contradicts => contradicts = true
+          Inconclusive => ()
+        }
+      None => ()
+    }
+  }
   {
     "judgment": decision.judgment.text(),
     "reviewed_claim_judgment": {
       "judgment": decision.judgment.text(),
       "provenance": "agent_submitted",
+      // Supporting and contradicting records were both cited: the judgment is
+      // the reviewer's, not a machine conclusion.
+      "cited_evidence_conflict": supports && contradicts,
     },
     "disposition": decision.disposition.text(),
     "reason": decision.reason,
@@ -84,7 +104,7 @@ fn claim_projection(claim : Claim, state : LedgerState) -> Json {
   let decision = state.latest_decision(claim.claim_id)
   let latest : Json = match decision {
     Some(value) =>
-      decision_json_value(value, state.decision_seq.get(claim.claim_id))
+      decision_json_value(value, state.decision_seq.get(claim.claim_id), state)
     None => Json::null()
   }
   let locations : Array[Json] = []
@@ -220,7 +240,7 @@ fn latest_claim_decision(
     Some(decision) => {
       let m : Map[String, Json] = Map([])
       m["claim_id"] = Json::string(best_claim)
-      m["decision"] = decision_json_value(decision, Some(best_seq))
+      m["decision"] = decision_json_value(decision, Some(best_seq), state)
       Json::object(m)
     }
     None => Json::null()

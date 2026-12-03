@@ -19,6 +19,8 @@ pub fn artifact_of_json(@json.Json) -> SubmittedArtifact raise LedgerError
 
 pub fn canonical_json(@json.Json) -> String
 
+pub fn cited_source_paths(LedgerState) -> Array[String]
+
 pub fn claim_event(LedgerState, Claim) -> LedgerEvent raise LedgerError
 
 pub fn claim_json(Claim) -> @json.Json
@@ -256,6 +258,7 @@ pub struct LedgerState {
   meta : LedgerMeta
   events : Array[LedgerEvent]
   annotations : Map[String, Annotation]
+  annotation_history : Array[Annotation]
   claims : Map[String, Claim]
   claim_order : Array[String]
   evidence : Map[String, LedgerEvidence]
@@ -283,9 +286,13 @@ pub struct ValidatorInputs {
   evidence_candidate : Map[String, String]
   source_paths : Map[String, Unit]
   source_text : Map[String, String]
+  source_bounds_verified : Bool
   artifacts : Map[String, String]
+  evidence_judgment : Map[String, String]
 }
-pub fn ValidatorInputs::new(dataset_id~ : String, source_snapshot_id~ : String, analysis_key~ : String, candidate_evidence~ : Map[String, Array[String]], evidence_candidate~ : Map[String, String], source_paths~ : Map[String, Unit], artifacts~ : Map[String, String]) -> Self
+pub fn ValidatorInputs::new(dataset_id~ : String, source_snapshot_id~ : String, analysis_key~ : String, candidate_evidence~ : Map[String, Array[String]], evidence_candidate~ : Map[String, String], source_paths~ : Map[String, Unit], artifacts~ : Map[String, String], evidence_judgment? : Map[String, String]) -> Self
+pub fn ValidatorInputs::source_bounds_verified(Self) -> Bool
+pub fn ValidatorInputs::with_source_text(Self, Map[String, String], covers_every_cited_file~ : Bool) -> Self
 
 // Type aliases
 

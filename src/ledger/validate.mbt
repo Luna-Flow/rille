@@ -20,9 +20,16 @@ pub struct ValidatorInputs {
   /// module-relative source path -> unit, for every source input of the dataset
   source_paths : Map[String, Unit]
   /// module-relative source path -> its text, when the caller read the module
+  /// and checked the bytes against the dataset's stored input digest
   source_text : Map[String, String]
+  /// Whether every cited source file's text is in `source_text`, so line and
+  /// column bounds were checked, not only the path and coordinate shape.
+  source_bounds_verified : Bool
   /// ledger-relative artifact path -> its content
   artifacts : Map[String, String]
+  /// analyzer evidence id -> its machine judgment (`proven`, `refuted` or
+  /// `unknown`), from the validated reader
+  evidence_judgment : Map[String, String]
 }
 
 ///|
@@ -35,6 +42,7 @@ pub fn ValidatorInputs::new(
   evidence_candidate~ : Map[String, String],
   source_paths~ : Map[String, Unit],
   artifacts~ : Map[String, String],
+  evidence_judgment~ : Map[String, String] = Map([]),
 ) -> ValidatorInputs {
   {
     dataset_id,
@@ -44,13 +52,85 @@ pub fn ValidatorInputs::new(
     evidence_candidate,
     source_paths,
     source_text: Map([]),
+    source_bounds_verified: false,
     artifacts,
+    evidence_judgment,
   }
+}
+
+///|
+/// The same inputs with the text of the cited source files. The caller must
+/// have checked each text's bytes against the dataset's input digest; a file
+/// the ledger cites but `texts` lacks leaves bounds unverified.
+pub fn ValidatorInputs::with_source_text(
+  self : ValidatorInputs,
+  texts : Map[String, String],
+  covers_every_cited_file~ : Bool,
+) -> ValidatorInputs {
+  {
+    ..self,
+    source_text: texts,
+    source_bounds_verified: covers_every_cited_file,
+  }
+}
+
+///|
+pub fn ValidatorInputs::source_bounds_verified(self : ValidatorInputs) -> Bool {
+  self.source_bounds_verified
+}
+
+///|
+/// Every source path a ledger cites (claim locations, contract references and
+/// evidence source references), sorted and unique.
+pub fn cited_source_paths(state : LedgerState) -> Array[String] {
+  let seen : Map[String, Unit] = Map([])
+  for claim_id in state.claim_order {
+    match state.claims.get(claim_id) {
+      Some(claim) => {
+        for location in claim.locations {
+          seen[location.file] = ()
+        }
+        for reference in claim.contract_refs {
+          seen[reference.file] = ()
+        }
+      }
+      None => ()
+    }
+  }
+  for evidence_id in state.evidence_order {
+    match state.evidence.get(evidence_id) {
+      Some(evidence) =>
+        for location in evidence.source_refs {
+          seen[location.file] = ()
+        }
+      None => ()
+    }
+  }
+  let out : Array[String] = seen.keys().collect()
+  out.sort()
+  out
 }
 
 ///|
 fn line_count(text : String) -> Int32 {
   text.split("\n").count()
+}
+
+///|
+/// The number of code points on a 1-based line, or `None` past the end.
+fn line_width(text : String, line : Int32) -> Int32? {
+  let mut index = 1
+  for part in text.split("\n") {
+    if index == line {
+      let mut width = 0
+      for _ in part {
+        width += 1
+      }
+      return Some(width)
+    }
+    index += 1
+  }
+  None
 }
 
 ///|
@@ -61,10 +141,15 @@ fn location_problem(
   if !inputs.source_paths.contains(location.file) {
     return Some("the location file \{location.file} is not a source input")
   }
+  // `@source.Span`: lines and columns start at 1, columns count code points,
+  // and the end is the position after the last character, so a zero-length
+  // range on an empty line is `[l, 1]..[l, 1]`.
   let (start_line, start_col) = (location.start_line, location.start_col)
   let (end_line, end_col) = (location.end_line, location.end_col)
-  if start_line < 1 || start_col < 0 || end_line < 1 || end_col < 0 {
-    return Some("the location of \{location.file} has a negative coordinate")
+  if start_line < 1 || start_col < 1 || end_line < 1 || end_col < 1 {
+    return Some(
+      "the location of \{location.file} has a coordinate below 1 (lines and columns start at 1)",
+    )
   }
   if start_line > end_line || (start_line == end_line && start_col > end_col) {
     return Some("the location of \{location.file} is reversed")
@@ -74,12 +159,27 @@ fn location_problem(
     Some(text) => {
       let lines = line_count(text)
       if end_line > lines {
-        Some(
+        return Some(
           "the location of \{location.file} ends at line \{end_line}, the file has \{lines}",
         )
-      } else {
-        None
       }
+      for
+        pair in [(start_line, start_col, "starts"), (end_line, end_col, "ends")] {
+        let (line, col, what) = pair
+        match line_width(text, line) {
+          Some(width) =>
+            if col > width + 1 {
+              return Some(
+                "the location of \{location.file} \{what} at column \{col} of line \{line}, which has \{width} characters",
+              )
+            }
+          None =>
+            return Some(
+              "the location of \{location.file} \{what} past the end of the file",
+            )
+        }
+      }
+      None
     }
   }
 }
@@ -126,12 +226,17 @@ pub fn validate_ledger(
             problems.push(
               "the claim \{claim_id} cites a contract in \{reference.file}, which is not a source input",
             )
+          } else if reference.line < 1 {
+            // Checked whether or not the source text is known.
+            problems.push(
+              "the claim \{claim_id} cites line \{reference.line} of \{reference.file} (lines start at 1)",
+            )
           } else {
             match inputs.source_text.get(reference.file) {
               Some(text) =>
-                if reference.line < 1 || reference.line > line_count(text) {
+                if reference.line > line_count(text) {
                   problems.push(
-                    "the claim \{claim_id} cites line \{reference.line} of \{reference.file}",
+                    "the claim \{claim_id} cites line \{reference.line} of \{reference.file}, which has \{line_count(text)}",
                   )
                 }
               None => ()
@@ -166,6 +271,29 @@ pub fn validate_ledger(
               }
           }
         }
+        // An analyzer fact cites the machine judgment exactly: it supports
+        // only what the analyzer proved and contradicts only what it refuted.
+        // An `unknown` record can be cited only as inconclusive, so it never
+        // becomes a proof through a ledger relation.
+        if evidence.evidence_method is AnalyzerFact {
+          for analyzer_id in evidence.analyzer_evidence_ids {
+            match inputs.evidence_judgment.get(analyzer_id) {
+              Some(judgment) => {
+                let agrees = match evidence.relation {
+                  Supports => judgment == "proven"
+                  Contradicts => judgment == "refuted"
+                  Inconclusive => true
+                }
+                if !agrees {
+                  problems.push(
+                    "the evidence \{evidence_id} \{evidence.relation.text()} its claim by citing analyzer evidence \{analyzer_id}, whose machine judgment is \{judgment}",
+                  )
+                }
+              }
+              None => ()
+            }
+          }
+        }
         for analyzer_id in evidence.analyzer_evidence_ids {
           match inputs.evidence_candidate.get(analyzer_id) {
             None =>
@@ -188,11 +316,13 @@ pub fn validate_ledger(
       }
     }
   }
-  // Every annotation must name a candidate of this dataset, and a deferral
-  // must say why.
-  for candidate, annotation in state.annotations {
+  // Every annotation ever appended must name a candidate of this dataset, and
+  // a deferral must say why: a later annotation of the same candidate does not
+  // hide an invalid earlier one.
+  for annotation in state.annotation_history {
+    let candidate = annotation.candidate
     if !inputs.candidate_evidence.contains(candidate) {
-      problems.push("the annotation names unknown candidate \{candidate}")
+      problems.push("an annotation names unknown candidate \{candidate}")
     }
     if annotation.state is Deferred && annotation.note.trim().is_empty() {
       problems.push("the deferred candidate \{candidate} has no reason")
