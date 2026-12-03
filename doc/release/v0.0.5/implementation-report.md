@@ -14,7 +14,7 @@ and the measurements in
 | --- | --- |
 | `moon fmt` | no source file changed |
 | `moon check --target all` | exit 0 |
-| `moon test --target native`, `wasm-gc`, `js`, `wasm` | 455/455 on each, no target substituted |
+| `moon test --target native`, `wasm-gc`, `js`, `wasm` | 458/458 on each, no target substituted |
 | `moon info` | exit 0, no `.mbti` change |
 | release build (`native`) | exit 0 |
 | `transformation_correctness` over every plan of four fixtures (all seven kinds) | `unknown` in all 50 plans, none certifies a transformation, none reaches `obligations_met`; 48 kind/rule pairs refused |
@@ -78,9 +78,13 @@ equals the previous exhaustive algorithm for every byte budget.
   compact summary all ask it. A Boolean semantic record (`predicate_equivalence`
   and the three path facts) is current only in a `semantic-local/4` dataset, in
   a finite Boolean program model owned by every site of its subject, with the
-  model's exact assumptions; anything else keeps its raw judgment but has the
+  model's exact assumptions, and over the subject its judgment takes: a proof
+  of `predicate_equivalence` over all sites (at least two), its refutation over
+  a site pair, a path fact over one exact site whose premise is available;
+  anything else keeps its raw judgment but has the
   effective judgment `unknown`, with a stable reason
-  (`withdrawn_semantic_model`, `foreign_declaration`, `invalid_witness`, …).
+  (`withdrawn_semantic_model`, `incompatible_proposition_subject`,
+  `foreign_declaration`, `invalid_witness`, …).
   Structural observations keep their own judgment and are never a semantic
   proof. Records of `semantic-local/2` and `semantic-local/3` datasets stay
   readable as historical observations.
@@ -219,7 +223,7 @@ oversized offset to a valid position.
 ```bash
 moon fmt
 moon check --target all
-moon test --target wasm-gc   # and native, js, wasm: 455/455 each
+moon test --target wasm-gc   # and native, js, wasm: 458/458 each
 moon run evaluation/release-0.0.5/v0.0.5/run_validation.mbtx   # measurements.json
 moon run evaluation/release-0.0.5/baseline/run_baseline.mbtx   # 0.0.4 baseline
 ```

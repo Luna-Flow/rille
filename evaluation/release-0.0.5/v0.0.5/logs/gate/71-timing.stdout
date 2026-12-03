@@ -3,17 +3,17 @@
   "runs": {
     "scan-self-evidence": [
       {
-        "seconds": 0.716,
+        "seconds": 0.718,
         "exit": 0,
         "stdout_bytes": 3206
       },
       {
-        "seconds": 0.721,
+        "seconds": 0.705,
         "exit": 0,
         "stdout_bytes": 3206
       },
       {
-        "seconds": 0.711,
+        "seconds": 0.732,
         "exit": 0,
         "stdout_bytes": 3206
       }
@@ -22,17 +22,17 @@
       {
         "seconds": 0.047,
         "exit": 0,
-        "stdout_bytes": 59988
-      },
-      {
-        "seconds": 0.046,
-        "exit": 0,
-        "stdout_bytes": 59988
+        "stdout_bytes": 60659
       },
       {
         "seconds": 0.047,
         "exit": 0,
-        "stdout_bytes": 59988
+        "stdout_bytes": 60659
+      },
+      {
+        "seconds": 0.046,
+        "exit": 0,
+        "stdout_bytes": 60659
       }
     ],
     "findings-compact-evidence-limit-50-budget-20000": [
@@ -47,7 +47,7 @@
         "stdout_bytes": 19825
       },
       {
-        "seconds": 0.045,
+        "seconds": 0.046,
         "exit": 0,
         "stdout_bytes": 19825
       }
@@ -59,7 +59,7 @@
         "stdout_bytes": 46456
       },
       {
-        "seconds": 0.046,
+        "seconds": 0.047,
         "exit": 0,
         "stdout_bytes": 46456
       },
@@ -88,12 +88,12 @@
     ],
     "validate": [
       {
-        "seconds": 0.269,
+        "seconds": 0.267,
         "exit": 0,
         "stdout_bytes": 139
       },
       {
-        "seconds": 0.268,
+        "seconds": 0.269,
         "exit": 0,
         "stdout_bytes": 139
       },

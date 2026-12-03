@@ -236,6 +236,37 @@ pub fn interpret_evidence(
         "the record has no typed subject, so it is an observation, not a scoped judgment",
       )
   }
+  // Each judgment is stated over one kind of subject: an equivalence proof
+  // over every site, its refutation over the pair that differs, a path fact
+  // over one exact site whose premise is available.
+  let valid_scope = match (record.proposition, record.judgment) {
+    ("predicate_equivalence", "proven") =>
+      subject.scope() == AllSites && subject.sites().length() >= 2
+    ("predicate_equivalence", "refuted") =>
+      subject.scope() == SitePair && subject.sites().length() == 2
+    (
+      "path_unsatisfiable"
+      | "path_implies_condition"
+      | "path_implies_negation",
+      "proven"
+      | "refuted",
+    ) =>
+      subject.scope() == ExactSite &&
+      subject.sites().length() == 1 &&
+      (match subject.path() {
+        Some(path) => path.formula() is Some(_)
+        None => false
+      })
+    _ => false
+  }
+  if !valid_scope {
+    return not_decisive(
+      record,
+      Rejected,
+      "incompatible_proposition_subject",
+      "the evidence proposition and judgment require a different subject scope",
+    )
+  }
   for site in subject.sites() {
     match site.declaration() {
       Some(owner) if owner.model_declaration() == declaration => ()

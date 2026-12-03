@@ -285,3 +285,112 @@ test "cross-consumer: an invalid witness is readable but not a current refutatio
   ])
   assert_eq(adm_row(plan, "predicate_equivalence"), "unknown")
 }
+
+///|
+test "cross-consumer: a proof over a subject its proposition does not take is readable and never decisive" {
+  let db = mi_setup("cc-scope-mismatch")
+  let first = mi_candidate(db, "first")
+  let before = cc_summary(db, first)
+  let proof = adm_record(db, first, "predicate_equivalence", "proven")
+  // The candidate has exactly two sites, so a pair of them is a well-formed
+  // subject; a proof of equivalence over a pair is not a proof over all sites.
+  mi_tamper(db, first, mi_proposition("predicate_equivalence"), record => {
+    guard record.get("subject") is Some(Json::Object(subject)) else {
+      fail("no subject")
+    }
+    subject["scope"] = Json::string("site_pair")
+  })
+  // Readable: the record is well formed.
+  let (valid, message) = ledger_status(["validate", "--db", db])
+  assert_eq(valid, 0, msg=message)
+  // The planner does not discharge the row with it.
+  let (planned, plan) = ledger_status([
+    "obligations", "--db", db, "--id", first, "--kind", "remove_repeated_condition",
+  ])
+  assert_eq(planned, 0, msg=plan)
+  assert_eq(adm_row(plan, "predicate_equivalence"), "unknown")
+  // A ledger cannot cite it as support, and the refusal changes nothing.
+  let ledger = adm_ledger(db, first, "cc-scope-mismatch")
+  let unchanged = ledger_digest_of_tree(ledger)
+  let (supported, support_message) = src_record(
+    db,
+    ledger,
+    "cc-scope-mismatch-supports.json",
+    adm_fact("ev-scope-mismatch", "supports", proof),
+  )
+  assert_true(supported != 0, msg=support_message)
+  assert_true(
+    support_message.contains("incompatible_proposition_subject"),
+    msg=support_message,
+  )
+  assert_eq(ledger_digest_of_tree(ledger), unchanged)
+  // The compact summary keeps the raw judgment and reports why it is unknown.
+  let after = cc_summary(db, first)
+  assert_eq(
+    @frame.json_field(after, "raw_judgment_counts"),
+    @frame.json_field(before, "raw_judgment_counts"),
+  )
+  assert_eq(
+    cc_count(after, "effective_judgment_counts", "proven"),
+    cc_count(before, "effective_judgment_counts", "proven") - 1,
+  )
+  assert_eq(
+    cc_number(after, "rejected_count"),
+    cc_number(before, "rejected_count") + 1,
+  )
+}
+
+///|
+test "cross-consumer: a refutation over a subject its proposition does not take is reported in the compact excerpts" {
+  let db = mi_setup("cc-scope-mismatch-refuted")
+  let empty = mi_candidate(db, "empty_domain")
+  let refutation = adm_record(db, empty, "predicate_equivalence", "refuted")
+  // Both sites of the candidate as all_sites: well formed, but a refutation
+  // names the pair that differs, not a universal.
+  mi_tamper(db, empty, mi_proposition("predicate_equivalence"), record => {
+    guard record.get("subject") is Some(Json::Object(subject)) else {
+      fail("no subject")
+    }
+    subject["scope"] = Json::string("all_sites")
+  })
+  let (valid, message) = ledger_status(["validate", "--db", db])
+  assert_eq(valid, 0, msg=message)
+  let (_, plan) = ledger_status([
+    "obligations", "--db", db, "--id", empty, "--kind", "remove_repeated_condition",
+  ])
+  assert_eq(adm_row(plan, "predicate_equivalence"), "unknown")
+  // It cannot contradict a claim of its candidate either.
+  let ledger = adm_ledger(db, empty, "cc-scope-mismatch-refuted")
+  let unchanged = ledger_digest_of_tree(ledger)
+  let (contradicted, contradict_message) = src_record(
+    db,
+    ledger,
+    "cc-scope-mismatch-contradicts.json",
+    adm_fact(
+      "ev-scope-mismatch-refuted",
+      "contradicts",
+      refutation,
+      source_refs="{\"file\": \"src/models/models.mbt\", \"start\": [6, 1], \"end\": [14, 2]}",
+    ),
+  )
+  assert_true(contradicted != 0, msg=contradict_message)
+  assert_true(
+    contradict_message.contains("incompatible_proposition_subject"),
+    msg=contradict_message,
+  )
+  assert_eq(ledger_digest_of_tree(ledger), unchanged)
+  let summary = cc_summary(db, empty)
+  let excerpts = @frame.json_array_field(summary, "propositions").filter(e => {
+    @frame.json_string_field(e, "proposition") == Some("predicate_equivalence")
+  })
+  assert_eq(excerpts.length(), 1, msg=summary.stringify())
+  assert_eq(@frame.json_string_field(excerpts[0], "judgment"), Some("refuted"))
+  assert_eq(
+    @frame.json_string_field(excerpts[0], "effective_judgment"),
+    Some("unknown"),
+  )
+  assert_eq(
+    @frame.json_string_field(excerpts[0], "admission_reason"),
+    Some("incompatible_proposition_subject"),
+  )
+}

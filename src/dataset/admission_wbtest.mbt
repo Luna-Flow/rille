@@ -63,7 +63,33 @@ fn adm_evidence(
   } else {
     None
   },
+  scope? : SubjectScope,
+  path? : PathSubject?,
 ) -> CandidateEvidence {
+  // The subject each judgment is stated over: a proof of equivalence over all
+  // sites, its refutation over the pair that differs, a path fact over one
+  // exact site with its premise.
+  let path_fact = proposition != "predicate_equivalence"
+  let scope = match scope {
+    Some(scope) => scope
+    None =>
+      if path_fact {
+        ExactSite
+      } else if judgment == "refuted" {
+        SitePair
+      } else {
+        AllSites
+      }
+  }
+  let path = match path {
+    Some(path) => path
+    None =>
+      if scope == ExactSite {
+        Some(PathSubject::new(formula=Some("a#0"), provenance=["root"]))
+      } else {
+        None
+      }
+  }
   CandidateEvidence::new(
     id="ev",
     proposition~,
@@ -76,11 +102,11 @@ fn adm_evidence(
     subject=if subject {
       Some(
         EvidenceSubject::new(
-          scope=AllSites,
+          scope~,
           sites~,
           source_snapshot="snap",
           target="native",
-          path=None,
+          path~,
         ),
       )
     } else {
@@ -304,4 +330,69 @@ test "a refutation without a complete witness is not admitted" {
   let i = interpret_evidence(record, semantic_version="semantic-local/4")
   assert_eq(i.admission(), CurrentSemantic)
   assert_eq(i.effective_judgment(), "refuted")
+}
+
+///|
+test "a judgment is admitted only over the subject its proposition takes" {
+  let premise = Some(PathSubject::new(formula=Some("a#0"), provenance=["root"]))
+  let rejected = [
+    ("proven equivalence over a pair", adm_evidence(scope=SitePair)),
+    (
+      "refuted equivalence over all sites",
+      adm_evidence(judgment="refuted", scope=AllSites),
+    ),
+    ("proven equivalence over one site", adm_evidence(sites=[adm_site("if0")])),
+    (
+      "path fact over all sites",
+      adm_evidence(
+        proposition="path_implies_condition",
+        scope=AllSites,
+        path=None,
+      ),
+    ),
+    (
+      "path fact without an available premise",
+      adm_evidence(
+        proposition="path_unsatisfiable",
+        sites=[adm_site("if0")],
+        path=Some(PathSubject::new(formula=None, provenance=[])),
+      ),
+    ),
+  ]
+  for case in rejected {
+    let (what, record) = case
+    let i = adm_interpret(record)
+    assert_eq(i.admission(), Rejected, msg=what)
+    assert_eq(i.reason(), "incompatible_proposition_subject", msg=what)
+    assert_eq(i.raw_judgment(), record.judgment, msg=what)
+    assert_eq(i.effective_judgment(), "unknown", msg=what)
+    assert_false(i.admissible(), msg=what)
+  }
+  let accepted = [
+    ("proof over all sites", adm_evidence()),
+    ("refutation over a pair", adm_evidence(judgment="refuted")),
+    (
+      "path fact over one exact site",
+      adm_evidence(
+        proposition="path_implies_negation",
+        judgment="refuted",
+        sites=[adm_site("if0")],
+        path=premise,
+      ),
+    ),
+    (
+      "proven path fact over one exact site",
+      adm_evidence(
+        proposition="path_implies_condition",
+        sites=[adm_site("if1")],
+        path=premise,
+      ),
+    ),
+  ]
+  for case in accepted {
+    let (what, record) = case
+    let i = adm_interpret(record)
+    assert_eq(i.admission(), CurrentSemantic, msg=what)
+    assert_eq(i.effective_judgment(), record.judgment, msg=what)
+  }
 }

@@ -25,7 +25,7 @@ to this file. Nothing in it publishes, merges, tags or bumps a version.
 
 | Item | Value |
 | --- | --- |
-| Tree measured | `82d6402` plus the changes committed with these logs |
+| Tree measured | `4dbe1ee` plus the changes committed with these logs |
 | Module version under test | `0.0.4` (not bumped) |
 | Semantic model | `semantic-local/4` (0.0.4 datasets carry the older model; plans refuse to mix them) |
 | `moonc` | `v1.0.0-rc1+3c0520448 (2026-11-26)` |
@@ -33,7 +33,7 @@ to this file. Nothing in it publishes, merges, tags or bumps a version.
 | Host | Darwin `arm64` |
 | `moon fmt` | no source file changed |
 | `moon check --target all` | exit 0 |
-| `moon test --target native \| wasm-gc \| js \| wasm` | exit 0, 455/455 each |
+| `moon test --target native \| wasm-gc \| js \| wasm` | exit 0, 458/458 each |
 | `moon info` | exit 0, no `.mbti` change |
 | release build (`native`) | exit 0 |
 
@@ -152,17 +152,17 @@ the compact shortlist with evidence all read it.
 ## Timing
 
 Three warm runs each, release `native` build, on this repository's own module
-(1,208 selected entries); no page-cache flush was possible, so there are no cold
+(1,236 selected entries); no page-cache flush was possible, so there are no cold
 runs ([`71-timing.stdout`](logs/gate/71-timing.stdout)):
 
 | Workload | Seconds (3 runs) | Stdout bytes |
 | --- | --- | --- |
-| `scan --module . --profile evidence --format summary` | 0.716, 0.721, 0.711 | 3,206 |
-| `findings --format compact --with-evidence --limit 50` | 0.047, 0.046, 0.047 | 59,988 |
-| same, `--max-output-bytes 20000` | 0.046, 0.045, 0.045 | 19,825 |
-| `coverage --limit 20` | 0.046, 0.046, 0.046 | 46,456 |
+| `scan --module . --profile evidence --format summary` | 0.718, 0.705, 0.732 | 3,206 |
+| `findings --format compact --with-evidence --limit 50` | 0.047, 0.047, 0.046 | 60,659 |
+| same, `--max-output-bytes 20000` | 0.046, 0.045, 0.046 | 19,825 |
+| `coverage --limit 20` | 0.046, 0.047, 0.046 | 46,456 |
 | `coverage --group-by package --limit 20` | 0.046, 0.046, 0.046 | 2,099 |
-| `validate` | 0.269, 0.268, 0.267 | 139 |
+| `validate` | 0.267, 0.269, 0.267 | 139 |
 
 These are absolute times of one tree on one machine, not a comparison: no
 speedup is claimed. The window-only page construction is measured by
@@ -178,7 +178,7 @@ that is cheap; through `moonrun` on wasm-gc it dominates, because
 | Module | `manifest.json` | `entries.jsonl` | native | wasm-gc | wasm-gc `version` |
 | --- | --- | --- | --- | --- | --- |
 | 1,030 packages | 1.19 MB | 0.61 MB | 0.019 s | 0.55 s | 0.034 s |
-| 4,120 packages | 4.79 MB | 2.44 MB | 0.071 s | 2.09 s | 0.034 s |
+| 4,120 packages | 4.79 MB | 2.44 MB | 0.071 s | 2.10 s | 0.04 s |
 
 The cost is linear in the bytes read, so it is not quadratic in rille's
 reader. Timing the reader's stages on the 1,030-package dataset attributed
