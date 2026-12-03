@@ -64,3 +64,5 @@ conclusion: refuted / supported on tested domain / unresolved:
 ```
 
 Examples: in P10–P70, snippets/tables are conceptual probe designs. Their executed counterparts are the modules under [`examples/procedures`](../../examples/procedures/README.md), each with its command, target and recorded result; a design that has no module there was not executed. For your own task, convert the design into runnable target-specific tests using the repository's APIs, verify actual syntax and retain logs. Never report a design as a measurement or test result.
+
+Gate transitions and the record each gate writes: [gates](../gates.md). Worked trace with its reject or defer branch: [P02 trace](../../examples/traces.md#p02).

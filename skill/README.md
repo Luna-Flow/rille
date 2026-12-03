@@ -48,6 +48,8 @@ revision.
   G0–G6, hard stops and the output contract.
 - `references/procedures/` — P01 (scope and recovery), P02 (probes) and
   P10–P70, one per task.
+- `references/gates.md` — the gate state machine G0–G6: allowed transitions,
+  terminal dispositions and the record each gate writes.
 - `references/` — facts and schemas the procedures cite: commands, evidence,
   transformations, claims, coverage, troubleshooting, triage, verification,
   workflow and negative examples.
@@ -56,4 +58,4 @@ revision.
 - `policy.*.example.json` — one example policy per `rille_run` class.
 - `examples/procedures/` — runnable probe modules for P10–P70;
   `examples/verification/` — the oracle fixture; `examples/ledger-session.md` —
-  a ledger transcript.
+  a ledger transcript; `examples/traces.md` — a worked gate trace per procedure.

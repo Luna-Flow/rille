@@ -19,3 +19,5 @@
 ## Hard stops
 
 Unresolved capture, alias/lifetime, exceptional behavior, return target, target-specific API or overload -> no accepted extraction. An additional parameter is not automatically harmless. Never make a public abstraction the first step.
+
+Gate transitions and the record each gate writes: [gates](../gates.md). Worked trace with its reject or defer branch: [P30 trace](../../examples/traces.md#p30).

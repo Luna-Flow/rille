@@ -19,3 +19,5 @@ Two numeric operations have same classification dispatch but different behavior 
 ## Deliverable
 
 Variation matrix, shared law, non-goals, proposed API and alternatives, caller mapping, independent proof/test plan, near-miss and migration scope. 'Fewer lines' alone is insufficient rationale.
+
+Gate transitions and the record each gate writes: [gates](../gates.md). Worked trace with its reject or defer branch: [P40 trace](../../examples/traces.md#p40).

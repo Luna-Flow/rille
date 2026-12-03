@@ -19,3 +19,5 @@ Assume `find` in a suffix of length m returns a valid match index i for a nonemp
 ## Output
 
 Invariant expression, initialization proof, per-transition preservation table, exact use point, counterexample search, concrete rewrite obligations, remaining unknowns. Record source proof separately from runtime samples.
+
+Gate transitions and the record each gate writes: [gates](../gates.md). Worked trace with its reject or defer branch: [P20 trace](../../examples/traces.md#p20).

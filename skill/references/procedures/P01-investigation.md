@@ -43,3 +43,5 @@ limitations: remaining queue, unexamined sites, failed/partial entries, NOT_RUN
 ```
 
 A ledger decision is a reviewed claim (`agent_submitted`), not a transformation certificate. For a raw historical proof use inconclusive evidence, never Supports/Contradicts merely because its raw judgment says proven/refuted. Use a source-only claim if the tool did not identify the site; absence of a structural candidate is not a veto.
+
+Gate transitions and the record each gate writes: [gates](../gates.md). Worked trace with its reject or defer branch: [P01 trace](../../examples/traces.md#p01).

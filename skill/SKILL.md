@@ -41,32 +41,34 @@ If several symptoms apply, select the one whose proposed change is smallest. Do 
 
 ## 3. Common execution gates
 
-Read [P01 investigation and recovery](references/procedures/P01-investigation.md) before running a scoped audit. Every procedure uses the same gates:
+Read [P01 investigation and recovery](references/procedures/P01-investigation.md) before running a scoped audit. Every procedure uses the same gates. They form a closed state machine: the allowed transitions, the terminal dispositions (`accepted`, `rejected`, `deferred`, `supported_not_applied`, `blocked`) and the record each gate writes are in [gates](references/gates.md); a transition not listed there is not allowed.
 
-- **G0 Identity:** pinned tool, source, target, scope and baseline recorded.
-- **G1 Locate:** exact sites, source, complete relevant path/interval, contract and coverage limits recorded. No exact site -> resolve or defer.
-- **G2 Hypothesis:** state ONE falsifiable claim and a concrete before/after rewrite; list obligations. Run `obligations` only for a supported kind and rule. Unsupported kind -> manual checklist, not invented CLI.
-- **G3 Distinguish:** design P02 probe or adequate source proof. Try the strongest counterexample first. Record expected/observed independently. Counterexample -> reject this proposal or narrow its stated domain and repeat G2. Unknown -> investigate or defer, not approve.
-- **G4 Experimental patch:** only if authorized; one minimal transformation, retain original behavior oracle and negative controls. Resolve remaining obligations with independent evidence. Do not require the machine plan to become `obligations_met`; it describes the original dataset, not the patch.
-- **G5 Acceptance:** compare baseline and patch return, post-state, effects/order/count when observable, exits/errors and target behavior; run applicable regression suite. Benchmark only if claiming benefit. Unresolved required obligation -> do not accept patch. A passing probe is finite evidence, not a universal proof.
+- **G0 Identity:** pinned tool, source, target, scope and baseline recorded. Unavailable -> `blocked`.
+- **G1 Locate:** exact sites, source, complete relevant path/interval, contract and coverage limits recorded. No exact site after P01 §B -> `deferred`.
+- **G2 Hypothesis:** state ONE falsifiable claim and a concrete before/after rewrite; list obligations. Run `obligations` only for a supported kind and rule. Unsupported kind -> manual checklist, not invented CLI. No falsifiable claim -> `deferred`.
+- **G3 Distinguish:** design P02 probe or adequate source proof. Try the strongest counterexample first. Record expected/observed independently. Counterexample -> `rejected`, or back to G2 once with a narrowed domain that excludes the witness. Unknown required obligation -> `deferred`, not approval. Non-discriminating probe -> repair it and stay in G3. Resolved and patch authorized -> G4; resolved and no patch authorized -> `supported_not_applied`.
+- **G4 Experimental patch:** the rewrite itself, made only here: one minimal transformation, retaining the original behavior oracle and negative controls. Do not require the machine plan to become `obligations_met`; it describes the original dataset, not the patch. Needs an unauthorized change -> `supported_not_applied`.
+- **G5 Acceptance:** compare baseline and patch return, post-state, effects/order/count when observable, exits/errors and target behavior; run applicable regression suite. Benchmark only if claiming benefit. All equal and no required obligation unresolved -> `accepted`; a difference -> `rejected` (revert) or G2 once narrowed; an unresolved required obligation -> `deferred` (patch not kept). A passing probe is finite evidence, not a universal proof.
 - **G6 Record:** preserve evidence, claims and disposition; rescan with a fresh DB if source changes; compare by exact declaration/source mapping, not ID or candidate count alone. Report remaining queue and entry accounting separately from behavior coverage.
 
 ## 4. Hard stops and recovery
+
+Each action ends in a transition of [gates](references/gates.md); the disposition it leads to is named.
 
 | Condition | Action |
 | --- | --- |
 | Stale cursor or selector | Re-read current inventory/metadata for the same snapshot/target. Never fabricate or edit a cursor. |
 | Ambiguous declaration | Select exact framed declaration selector; never pick the first display-name match. |
 | Budget too small | Reduce page limit or graph nodes, narrow scope; if one record still cannot fit, use direct source or raise budget only within authorization. Never silently truncate JSON. |
-| Discovery/entry incomplete | Page failures, recover exact declaration on same snapshot and target; if impossible record the gap. |
-| Unknown call, alias, mutation, control transfer, unmodeled arithmetic | Read the contract/source, design a probe or defer. Do not infer purity or equality. |
-| Refuted necessary obligation | Reject the proposed rewrite, record the witness; a different rewrite may be investigated separately. |
-| Probe does not distinguish old and faulty alternative | Repair the probe; do not accept its pass. |
-| Baseline/patch target mismatch | Invalid comparison; rerun matched target or report NOT_RUN. |
-| Unauthorized change required | Report limitation, do not edit. |
+| Discovery/entry incomplete | Page failures, recover exact declaration on same snapshot and target (P01 §B); if impossible record the gap: G1 -> `deferred`. A declaration whose `#cfg` excludes the target is not an entry; record it as such, not as a failure. |
+| Unknown call, alias, mutation, control transfer, unmodeled arithmetic | Read the contract/source and design a probe (stay in G3); if the obligation stays unknown, G3 -> `deferred`. Do not infer purity or equality. |
+| Refuted necessary obligation | G3 or G5 -> `rejected`, with the witness; a different rewrite is a separate proposal from G2. |
+| Probe does not distinguish old and faulty alternative | Repair the probe and stay in G3; do not accept its pass. |
+| Baseline/patch target mismatch | Invalid comparison: stay in G5 and rerun on the matched target; if it cannot run, record that target NOT_RUN and G5 -> `deferred` (the patch is not accepted). |
+| Unauthorized change required | Report the limitation and do not edit: G4 -> `supported_not_applied`, or G0 -> `blocked` when even the investigation is unauthorized. |
 
 ## 5. Output contract
 
 Use the checklist and record forms in [P01](references/procedures/P01-investigation.md) and [P02](references/procedures/P02-probes.md). Report source snapshot, targets, exact sites, claim, proposal, obligations and their independent evidence, probe and baseline/patch outcomes, limitations, disposition, and verified vs unmeasured benefit. Keep `agent_submitted` decisions separate from analyzer judgments. Stop on an externally enforced budget or actual queue exhaustion; deferred work is not proven harmless.
 
-Reference documents, loaded when a procedure needs them: [commands](references/commands.md), [evidence](references/evidence.md), [transformations](references/transformations.md) (the seven rewrite kinds and their rows), [claims](references/claims.md), [coverage](references/coverage.md), [troubleshooting](references/troubleshooting.md), [triage](references/triage.md), [verification](references/verification.md), [workflow](references/workflow.md) (scope recipes routed to these procedures) and [negative examples](references/negative-examples.md). They state facts and schemas; the procedures above decide what to do, and where wording differs the procedure governs. Executed probe fixtures for P10–P70: [`examples/procedures`](examples/procedures/README.md); a ledger transcript: [`examples/ledger-session.md`](examples/ledger-session.md).
+Reference documents, loaded when a procedure needs them: [commands](references/commands.md), [evidence](references/evidence.md), [transformations](references/transformations.md) (the seven rewrite kinds and their rows), [claims](references/claims.md), [coverage](references/coverage.md), [troubleshooting](references/troubleshooting.md), [triage](references/triage.md), [verification](references/verification.md), [workflow](references/workflow.md) (scope recipes routed to these procedures) and [negative examples](references/negative-examples.md). They state facts and schemas; the procedures above decide what to do, and where wording differs the procedure governs. Executed probe fixtures for P10–P70: [`examples/procedures`](examples/procedures/README.md); a worked gate trace per procedure, each with a reject or defer branch: [`examples/traces.md`](examples/traces.md); a ledger transcript: [`examples/ledger-session.md`](examples/ledger-session.md).

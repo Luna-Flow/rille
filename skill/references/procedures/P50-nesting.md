@@ -14,3 +14,5 @@
 ## Minimum path table
 
 For `if a { if b { X } else { Y } } else { Z }; tail()`: a=false -> Z, no b evaluation; a=true,b=false -> Y; a=true,b=true -> X. In all normally returning cases tail executes. A flattening that returns from Z changes behavior unless tail was already unreachable. Test these three paths with a trace. A fourth control makes X raise/return and verifies tail handling. Never count b evaluation on a=false just because a Boolean truth table lists b.
+
+Gate transitions and the record each gate writes: [gates](../gates.md). Worked trace with its reject or defer branch: [P50 trace](../../examples/traces.md#p50).
