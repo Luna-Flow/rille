@@ -620,7 +620,11 @@ pub fn SemanticIndex::build(
           None => continue
         }
     }
-    let mut matched : @syntax.SemFunction? = None
+    // The declaration's own function: same kind, owner and name, starting
+    // where the declaration starts. A file may hold several functions with
+    // one display name (one per target, say); none of them stands in for
+    // another, and a position held by more than one gets no model.
+    let matched : Array[@syntax.SemFunction] = []
     for function in parsed.functions {
       let owner_matches = match (id.kind(), function.owner) {
         (Free, Free) => true
@@ -628,16 +632,19 @@ pub fn SemanticIndex::build(
         (TraitImpl, TraitImpl(t)) => id.owner() == t.name
         _ => false
       }
-      if owner_matches && function.name == id.name() {
-        matched = Some(function)
+      if owner_matches &&
+        function.name == id.name() &&
+        function.span.start_line == id.start_line() &&
+        function.span.start_col == id.start_col() {
+        matched.push(function)
       }
     }
     match matched {
-      Some(function) => {
+      [function] => {
         let key = FunctionKey::from_declaration(id)
         raw[key] = { key, file: path, function, }
       }
-      None => ()
+      _ => ()
     }
   }
   { raw, models: Map([]), snapshot_id, target: repository.target, }

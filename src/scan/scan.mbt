@@ -555,24 +555,30 @@ fn file_has_parser_diagnostics(
 }
 
 ///|
+/// Where a declaration starts: its package, file and the start of its span.
+/// No two declarations of one file start at the same position, so this names
+/// one declaration; the display name is checked against it, never used to
+/// find it.
 #derive(Eq, Hash)
-priv struct DeclarationLookup {
+priv struct DeclarationStart {
   package_path : String
   file : String
-  name : String
+  start_line : Int32
+  start_col : Int32
 }
 
 ///|
-fn declaration_lookup(
+fn declaration_starts(
   inventory : @inventory.Inventory,
-) -> Map[DeclarationLookup, Array[@inventory.DeclarationId]] {
-  let map : Map[DeclarationLookup, Array[@inventory.DeclarationId]] = Map([])
+) -> Map[DeclarationStart, Array[@inventory.DeclarationId]] {
+  let map : Map[DeclarationStart, Array[@inventory.DeclarationId]] = Map([])
   for declaration in inventory.declaration_list() {
     let id = declaration.id()
-    let key : DeclarationLookup = {
+    let key : DeclarationStart = {
       package_path: id.package_path(),
       file: id.file(),
-      name: id.display_name(),
+      start_line: id.start_line(),
+      start_col: id.start_col(),
     }
     match map.get(key) {
       Some(ids) => ids.push(id)
@@ -583,14 +589,49 @@ fn declaration_lookup(
 }
 
 ///|
-fn lookup_declaration(
-  map : Map[DeclarationLookup, Array[@inventory.DeclarationId]],
-  package_path : String,
-  file : String,
-  name : String,
+/// For every node of `graph`, the function expansion that contains it: the
+/// nearest `Function` node on the path from the root, the node itself when it
+/// is one. A callee expanded at a call owns the nodes of its own body.
+fn enclosing_functions(graph : @graph.Graph) -> Map[@graph.NodeId, @graph.Node] {
+  let owners : Map[@graph.NodeId, @graph.Node] = Map([])
+  let root = graph.root()
+  let stack : Array[(@graph.Node, @graph.Node)] = [(root, root)]
+  while stack.pop() is Some((node, owner)) {
+    let own = if node.is_function() { node } else { owner }
+    owners[node.id] = own
+    for child in graph.children(node) {
+      stack.push((child.1, own))
+    }
+  }
+  owners
+}
+
+///|
+/// The exact declaration whose body is the function expansion `function`:
+/// the one declaration that starts where the expansion's span starts and
+/// carries its display name. Anything else (no such declaration, or more
+/// than one) is unknown ownership, never a guess.
+fn owning_declaration(
+  starts : Map[DeclarationStart, Array[@inventory.DeclarationId]],
+  repository : @inventory.Repository,
+  function : @graph.Node,
 ) -> @inventory.DeclarationId? {
-  match map.get({ package_path, file, name, }) {
-    Some([id]) => Some(id)
+  let key = match function.kind() {
+    Function(key) => key
+    _ => return None
+  }
+  let package_path = match repository.relative_package_path(key.package_path) {
+    Some(path) => path
+    None => key.package_path
+  }
+  let start : DeclarationStart = {
+    package_path,
+    file: function.span.file,
+    start_line: function.span.start_line,
+    start_col: function.span.start_col,
+  }
+  match starts.get(start) {
+    Some([id]) if id.display_name() == key.name => Some(id)
     _ => None
   }
 }
@@ -711,7 +752,7 @@ pub fn scan(
   producer~ : @graph.Producer,
 ) -> ScanResult raise {
   let inventory = @inventory.Inventory::build(repository)
-  let declarations = declaration_lookup(inventory)
+  let declarations = declaration_starts(inventory)
   let scope = inventory.select(selection)
   let workspace = repository.workspace()
   let resolver = @resolve.Resolver::new(workspace)
@@ -795,6 +836,7 @@ pub fn scan(
           )
           continue
         }
+        let enclosing = enclosing_functions(graph)
         let subject = @audit.Subject::new(graph, producer)
         let report = rules.run(subject)
         let mut partial = false
@@ -819,19 +861,13 @@ pub fn scan(
             for occurrence_id in finding.occurrences() {
               match graph.node(occurrence_id) {
                 Some(node) => {
-                  let package_path = match
-                    repository.relative_package_path(
-                      node.site.function.package_path,
-                    ) {
-                    Some(path) => path
-                    None => node.site.function.package_path
+                  // The owner is the declaration of the function expansion
+                  // that contains the node, found by where it starts.
+                  let declaration = match enclosing.get(node.id) {
+                    Some(function) =>
+                      owning_declaration(declarations, repository, function)
+                    None => None
                   }
-                  let declaration = lookup_declaration(
-                    declarations,
-                    package_path,
-                    node.span.file,
-                    node.site.function.name,
-                  )
                   owners.push((node.site, declaration))
                   resolved.push({
                     entry: id,
