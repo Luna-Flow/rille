@@ -745,3 +745,279 @@ test "ledger: analyzer evidence must resolve to real records" {
   assert_true(crossed_message.contains("not to the claim"))
   assert_eq(ledger_digest_of_tree(ledger), before)
 }
+
+///|
+/// An evidence record citing one artifact path and digest.
+fn ledger_artifact_evidence(
+  claim_id : String,
+  evidence_id : String,
+  path : String,
+  sha256 : String,
+) -> String {
+  let text =
+    $|{
+    $|  "claim_id": "\{claim_id}",
+    $|  "evidence_id": "\{evidence_id}",
+    $|  "method": "source_read",
+    $|  "statement": "the artifact records the observation",
+    $|  "artifact_refs": [{"path": "\{path}", "sha256": "\{sha256}"}],
+    $|  "analyzer_evidence_ids": [],
+    $|  "limitations": [],
+    $|  "counterexample": null
+    $|}
+  text
+}
+
+///|
+// oracle: A
+test "ledger: every path alias and overlap is refused before writing" {
+  let root = "_build/ledger-tests/r1c-paths"
+  ledger_remove_tree(root)
+  let (db, ledger) = ledger_setup("r1c-paths")
+  let cases : Array[(String, String, String)] = [
+    (db, db + "/ledger", "may not live inside the dataset"),
+    (db, "_build/ledger-tests/r1c-paths", "may not live inside the ledger"),
+    (db, root + "/./ledger2", "not normalized"),
+    (db, root + "/x/../ledger3", "not normalized"),
+    (db, "/absolute/ledger", "must both be absolute or both relative"),
+    (db, root + "\\ledger4", "backslashes"),
+    (db, "C:/ledger5", "drive"),
+  ]
+  for entry in cases {
+    let (case_db, case_ledger, expected) = entry
+    let (status, message) = ledger_status([
+      "ledger", "init", "--db", case_db, "--out", case_ledger,
+    ])
+    assert_true(status != 0)
+    assert_true(message.contains(expected))
+  }
+  assert_true(!@fs.path_exists(root + "/ledger2"))
+  assert_true(!@fs.path_exists(root + "/ledger3"))
+  let overlapping : Array[Array[String]] = [
+    [
+      "ledger",
+      "annotate",
+      "--db",
+      db,
+      "--ledger",
+      db + "/ledger",
+      "--id",
+      "x",
+      "--state",
+      "investigating",
+    ],
+    ["ledger", "claim", "--db", db, "--ledger", db + "/ledger", "--input", "x"],
+    ["ledger", "query", "--db", db, "--ledger", db + "/ledger"],
+    ["ledger", "validate", "--db", db, "--ledger", db + "/ledger"],
+  ]
+  for args in overlapping {
+    let (status, message) = ledger_status(args)
+    assert_true(status != 0)
+    assert_true(message.contains("may not live inside the dataset"))
+  }
+  ignore(ledger)
+}
+
+///|
+// oracle: A
+test "ledger: an event file must carry its own sequence in its name" {
+  let (db, ledger) = ledger_investigated("r1c-event-name")
+  let from = ledger + "/events/000000000001.json"
+  let to = ledger + "/events/000000000009.json"
+  let text = @fs.read_file_to_string(from)
+  @fs.write_string_to_file(to, text)
+  @fs.remove_file(from)
+  let (renamed, renamed_message) = ledger_status([
+    "ledger", "validate", "--db", db, "--ledger", ledger,
+  ])
+  assert_true(renamed != 0)
+  assert_true(renamed_message.contains("holds sequence"))
+  @fs.remove_file(to)
+  @fs.write_string_to_file(from, text)
+  let stray = ledger + "/events/notes.json"
+  @fs.write_string_to_file(stray, "{}\n")
+  let (with_stray, stray_message) = ledger_status([
+    "ledger", "validate", "--db", db, "--ledger", ledger,
+  ])
+  assert_true(with_stray != 0)
+  assert_true(stray_message.contains("not twelve digits"))
+  @fs.remove_file(stray)
+  let short = ledger + "/events/1.json"
+  @fs.write_string_to_file(short, text)
+  let (with_short, short_message) = ledger_status([
+    "ledger", "validate", "--db", db, "--ledger", ledger,
+  ])
+  assert_true(with_short != 0)
+  assert_true(short_message.contains("not twelve digits"))
+  @fs.remove_file(short)
+}
+
+///|
+// oracle: A
+test "ledger: artifacts are read exactly, by path and digest" {
+  let (db, ledger) = ledger_setup("r1c-artifacts")
+  let candidate = ledger_first_candidate(db)
+  let claim = ledger_write(
+    "r1c-artifacts-claim.json",
+    ledger_claim_at(
+      "claim-artifacts", candidate, "src/semantics/semantics.mbt", 13, 3, 15, 4,
+    ),
+  )
+  let (claimed, _) = ledger_status([
+    "ledger", "claim", "--db", db, "--ledger", ledger, "--input", claim,
+  ])
+  assert_eq(claimed, 0)
+  let nested = ledger + "/artifacts/run/output.txt"
+  @fs.create_dir(ledger + "/artifacts") catch {
+    _ => ()
+  }
+  @fs.create_dir(ledger + "/artifacts/run") catch {
+    _ => ()
+  }
+  @fs.write_string_to_file(nested, "a recorded observation\n")
+  let content = "a recorded observation\n"
+  let digest = @inventory.digest_text(content)
+  let good = ledger_write(
+    "r1c-artifacts-good.json",
+    ledger_artifact_evidence(
+      "claim-artifacts", "ev-nested", "artifacts/run/output.txt", digest,
+    ),
+  )
+  let (recorded, record_message) = ledger_status([
+    "ledger", "record", "--db", db, "--ledger", ledger, "--input", good,
+  ])
+  assert_eq(recorded, 0)
+  ignore(record_message)
+  let (validated, _) = ledger_status([
+    "ledger", "validate", "--db", db, "--ledger", ledger,
+  ])
+  assert_eq(validated, 0)
+  let empty_path = ledger + "/artifacts/empty.txt"
+  @fs.write_string_to_file(empty_path, "")
+  let empty_digest = @inventory.digest_text("")
+  let empty = ledger_write(
+    "r1c-artifacts-empty.json",
+    ledger_artifact_evidence(
+      "claim-artifacts", "ev-empty", "artifacts/empty.txt", empty_digest,
+    ),
+  )
+  let (empty_status, empty_message) = ledger_status([
+    "ledger", "record", "--db", db, "--ledger", ledger, "--input", empty,
+  ])
+  assert_eq(empty_status, 0)
+  ignore(empty_message)
+  let missing = ledger_write(
+    "r1c-artifacts-missing.json",
+    ledger_artifact_evidence(
+      "claim-artifacts", "ev-missing", "artifacts/absent.txt", empty_digest,
+    ),
+  )
+  let (missing_status, missing_message) = ledger_status([
+    "ledger", "record", "--db", db, "--ledger", ledger, "--input", missing,
+  ])
+  assert_true(missing_status != 0)
+  assert_true(missing_message.contains("unreadable artifact"))
+  let wrong = ledger_write(
+    "r1c-artifacts-wrong.json",
+    ledger_artifact_evidence(
+      "claim-artifacts", "ev-wrong", "artifacts/run/output.txt", "0000000000000000000000000000000000000000000000000000000000000000",
+    ),
+  )
+  let (wrong_status, wrong_message) = ledger_status([
+    "ledger", "record", "--db", db, "--ledger", ledger, "--input", wrong,
+  ])
+  assert_true(wrong_status != 0)
+  assert_true(wrong_message.contains("does not match"))
+  let binary = ledger + "/artifacts/binary.bin"
+  @fs.write_bytes_to_file(binary, b"\xff\xfe\x00")
+  let binary_record = ledger_write(
+    "r1c-artifacts-binary.json",
+    ledger_artifact_evidence(
+      "claim-artifacts", "ev-binary", "artifacts/binary.bin", empty_digest,
+    ),
+  )
+  let (binary_status, binary_message) = ledger_status([
+    "ledger", "record", "--db", db, "--ledger", ledger, "--input", binary_record,
+  ])
+  assert_true(binary_status != 0)
+  assert_true(binary_message.contains("not UTF-8"))
+}
+
+///|
+// oracle: A
+test "ledger: a duplicate artifact reference is refused" {
+  let (db, ledger) = ledger_setup("r1c-duplicate")
+  let candidate = ledger_first_candidate(db)
+  let claim = ledger_write(
+    "r1c-duplicate-claim.json",
+    ledger_claim_at(
+      "claim-duplicate", candidate, "src/semantics/semantics.mbt", 13, 3, 15, 4,
+    ),
+  )
+  ignore(
+    ledger_status([
+      "ledger", "claim", "--db", db, "--ledger", ledger, "--input", claim,
+    ]),
+  )
+  @fs.create_dir(ledger + "/artifacts") catch {
+    _ => ()
+  }
+  @fs.write_string_to_file(ledger + "/artifacts/x.txt", "x")
+  let digest = @inventory.digest_text("x")
+  let text =
+    $|{
+    $|  "claim_id": "claim-duplicate",
+    $|  "evidence_id": "ev-duplicate",
+    $|  "method": "source_read",
+    $|  "statement": "two references to one artifact",
+    $|  "artifact_refs": [
+    $|    {"path": "artifacts/x.txt", "sha256": "\{digest}"},
+    $|    {"path": "artifacts/x.txt", "sha256": "\{digest}"}
+    $|  ],
+    $|  "analyzer_evidence_ids": [],
+    $|  "limitations": [],
+    $|  "counterexample": null
+    $|}
+  let path = ledger_write("r1c-duplicate-evidence.json", text)
+  let before = ledger_digest_of_tree(ledger)
+  let (status, message) = ledger_status([
+    "ledger", "record", "--db", db, "--ledger", ledger, "--input", path,
+  ])
+  assert_true(status != 0)
+  assert_true(message.contains("referenced twice"))
+  assert_eq(ledger_digest_of_tree(ledger), before)
+}
+
+///|
+// oracle: A
+test "ledger: an uppercase digest is refused" {
+  let (db, ledger) = ledger_setup("r1c-uppercase")
+  let candidate = ledger_first_candidate(db)
+  let claim = ledger_write(
+    "r1c-uppercase-claim.json",
+    ledger_claim_at(
+      "claim-uppercase", candidate, "src/semantics/semantics.mbt", 13, 3, 15, 4,
+    ),
+  )
+  ignore(
+    ledger_status([
+      "ledger", "claim", "--db", db, "--ledger", ledger, "--input", claim,
+    ]),
+  )
+  @fs.create_dir(ledger + "/artifacts") catch {
+    _ => ()
+  }
+  @fs.write_string_to_file(ledger + "/artifacts/y.txt", "y")
+  let digest = @inventory.digest_text("y").to_upper()
+  let path = ledger_write(
+    "r1c-uppercase-evidence.json",
+    ledger_artifact_evidence(
+      "claim-uppercase", "ev-uppercase", "artifacts/y.txt", digest,
+    ),
+  )
+  let (status, message) = ledger_status([
+    "ledger", "record", "--db", db, "--ledger", ledger, "--input", path,
+  ])
+  assert_true(status != 0)
+  assert_true(message.contains("lowercase 64-digit SHA-256"))
+}

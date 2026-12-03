@@ -89,6 +89,32 @@ What they add, in one line each:
 ledger must read the dataset, read and write the ledger, and read only the
 input files named explicitly: `policy.ledger.example.json`.
 
+## Ledger storage rules
+
+- `--db` and `--ledger` are both absolute or both relative, with forward
+  slashes only. A `.`/`..` component, an empty component, a backslash, a drive
+  letter, a NUL byte, or one directory containing the other is refused, for
+  every action, before anything is created or read.
+- A ledger holds `ledger.json`, `events/NNNNNNNNNNNN.json` (twelve digits) and
+  `artifacts/`. Every event file must be named after its own sequence, and an
+  unexpected, missing, duplicated or partial event is an error. Nothing is
+  repaired automatically.
+- Submitted artifacts are UTF-8 text under `artifacts/`, referenced by an
+  exact relative path and a lowercase 64-digit SHA-256 over the file bytes.
+  Only referenced paths are read; a missing, unreadable or non-UTF-8 file is an
+  error, never empty content. A readable zero-byte file is valid when its
+  digest is the digest of empty content.
+- The chain is a hash chain, not an authenticated log: without an external,
+  trusted head it cannot detect deleting a suffix or replacing the whole
+  chain. Use a write-once medium or an external head if that matters.
+- There is no atomic rename in this filesystem API. A write is a single-writer
+  existence check followed by a write; crashes are detected at replay, and
+  concurrent writers are not supported. Separate ledgers per agent.
+- Symlinks are not resolved, so this tool cannot prove physical isolation;
+  the policy (read-only dataset, write-only ledger directory) is what provides
+  it. Host-isolation smoke tests are `NOT_RUN` where the platform cannot
+  enforce them.
+
 
 ## moonx examples
 

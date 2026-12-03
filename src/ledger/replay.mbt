@@ -12,6 +12,13 @@ fn require_non_blank(text : String, what : String) -> Unit raise LedgerError {
 }
 
 ///|
+/// Whether a text is a lowercase 64-digit SHA-256 digest.
+fn is_lower_hex_sha256(text : String) -> Bool {
+  text.length() == 64 &&
+  text.iter().all(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))
+}
+
+///|
 /// Whether a submitted artifact path is a normalized relative path below
 /// `artifacts/`, with no escape and no absolute form.
 pub fn is_safe_artifact_path(path : String) -> Bool {
@@ -98,15 +105,22 @@ fn check_evidence(
       message="the evidence \{evidence.evidence_id} already exists in this ledger",
     )
   }
+  let artifact_paths : Map[String, Unit] = Map([])
   for artifact in evidence.artifacts {
     if !is_safe_artifact_path(artifact.path) {
       raise UnsafePath(
         message="the artifact path \{artifact.path} is not under artifacts/",
       )
     }
-    if artifact.sha256.length() != 64 {
+    if artifact_paths.contains(artifact.path) {
       raise InvalidLedger(
-        message="the artifact \{artifact.path} has no SHA-256 digest",
+        message="the artifact \{artifact.path} is referenced twice",
+      )
+    }
+    artifact_paths[artifact.path] = ()
+    if !is_lower_hex_sha256(artifact.sha256) {
+      raise InvalidLedger(
+        message="the artifact \{artifact.path} has no lowercase 64-digit SHA-256 digest",
       )
     }
   }

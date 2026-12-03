@@ -26,36 +26,87 @@ fn json_string_field(json : Json, key : String) -> String? {
 }
 
 ///|
+/// A path this tool accepts: absolute or relative, forward slashes only, no
+/// drive letter, no backslash, no NUL, and no `.`, `..` or empty component.
+/// Symlinks are not resolved: the filesystem API used here cannot canonicalize,
+/// so physical isolation is a policy property, not something this check proves.
+fn checked_path(path : String, what : String) -> String raise CliError {
+  if path == "" {
+    raise Usage("\{what} needs a path")
+  }
+  if path.contains("\u{0}") {
+    raise Usage("\{what}: the path contains a NUL byte")
+  }
+  if path.contains("\\") {
+    raise Usage("\{what}: backslashes are not supported: \{path}")
+  }
+  if path.contains(":") {
+    raise Usage("\{what}: a drive or stream form is not supported: \{path}")
+  }
+  let absolute = path.has_prefix("/")
+  let parts = path.split("/").collect()
+  let out : Array[String] = []
+  let mut index = 0
+  let mut leading = true
+  for part in parts {
+    let text = part.to_owned()
+    if leading && absolute && index == 0 && text == "" {
+      leading = false
+      index += 1
+      continue
+    }
+    leading = false
+    if text == "" {
+      raise Usage("\{what}: the path has an empty component: \{path}")
+    }
+    if text == "." || text == ".." {
+      raise Usage("\{what}: the path is not normalized: \{path}")
+    }
+    out.push(text)
+    index += 1
+  }
+  if out.length() == 0 {
+    raise Usage("\{what}: the path names no directory: \{path}")
+  }
+  let joined = out.join("/")
+  if absolute {
+    "/" + joined
+  } else {
+    joined
+  }
+}
+
+///|
+/// Whether `a` is a proper ancestor directory of `b`, component by component.
+fn is_ancestor(a : String, b : String) -> Bool {
+  b.has_prefix(a + "/")
+}
+
+///|
 /// The ledger directory and the dataset it belongs to, both normalized and
-/// proved distinct: one directory may never contain the other.
-fn ledger_paths(
+/// proved distinct: one directory may never contain the other, in either
+/// direction, and a mixed absolute/relative pair is ambiguous and refused.
+fn checked_ledger_paths(
   db : String,
   ledger : String,
 ) -> (String, String) raise CliError {
-  let db_path = trim_trailing_slash(db)
-  let ledger_path = trim_trailing_slash(ledger)
-  if db_path == "" || ledger_path == "" {
-    raise Usage("ledger: --db and --ledger both need a path")
+  let db_path = checked_path(db, "ledger: --db")
+  let ledger_path = checked_path(ledger, "ledger: --ledger")
+  if db_path.has_prefix("/") != ledger_path.has_prefix("/") {
+    raise Usage(
+      "ledger: --db and --ledger must both be absolute or both relative",
+    )
   }
   if db_path == ledger_path {
     raise Usage("ledger: --db and --ledger must be different directories")
   }
-  if ledger_path.has_prefix(db_path + "/") {
+  if is_ancestor(db_path, ledger_path) {
     raise Usage("ledger: the ledger may not live inside the dataset")
   }
-  if db_path.has_prefix(ledger_path + "/") {
+  if is_ancestor(ledger_path, db_path) {
     raise Usage("ledger: the dataset may not live inside the ledger")
   }
   (db_path, ledger_path)
-}
-
-///|
-fn trim_trailing_slash(path : String) -> String {
-  let mut out = path
-  while out.length() > 1 && out.has_suffix("/") {
-    out = out.clamped_view(end=out.length() - 1).to_owned()
-  }
-  out
 }
 
 ///|
@@ -115,8 +166,30 @@ fn ledger_meta_of_db(
 }
 
 ///|
-/// The events stored in a ledger, in sequence. A missing, duplicated or
-/// unreadable event file is an error: a partial ledger is never repaired.
+/// The sequence number a managed event file name encodes: exactly twelve
+/// digits and the `.json` suffix.
+fn event_seq_of_name(name : String) -> Int32 raise CliError {
+  if !name.has_suffix(".json") {
+    raise Invalid("unexpected file in the ledger events directory: " + name)
+  }
+  let stem = name.clamped_view(end=name.length() - 5).to_owned()
+  if stem.length() != 12 {
+    raise Invalid("the event file name is not twelve digits: " + name)
+  }
+  let mut value = 0
+  for c in stem {
+    if c < '0' || c > '9' {
+      raise Invalid("the event file name is not numeric: " + name)
+    }
+    value = value * 10 + (c.to_int() - '0'.to_int())
+  }
+  value
+}
+
+///|
+/// The events stored in a ledger, in sequence. Every managed file must be
+/// named exactly after its event's sequence, and a missing, duplicated,
+/// malformed or misnamed event is an error: a partial ledger is never repaired.
 fn read_events(ledger : String) -> Array[Json] raise CliError {
   let dir = ledger + "/events"
   if !@fs.path_exists(dir) {
@@ -128,16 +201,35 @@ fn read_events(ledger : String) -> Array[Json] raise CliError {
   let sorted : Array[String] = names.map(name => name)
   sorted.sort()
   let events : Array[Json] = []
+  let seen : Map[Int32, Unit] = Map([])
   for name in sorted {
-    if !name.has_suffix(".json") {
-      raise Invalid("unexpected file in the ledger events directory: " + name)
+    let from_name = event_seq_of_name(name)
+    if seen.contains(from_name) {
+      raise Invalid("duplicate event sequence \{from_name} in " + dir)
     }
+    seen[from_name] = ()
     let path = dir + "/" + name
     let text = @fs.read_file_to_string(path) catch {
       _ => raise Invalid("cannot read the event file " + path)
     }
     let json = @dataset.parse_json(text) catch {
       _ => raise Invalid("the event file " + path + " is incomplete")
+    }
+    let event = @ledger.event_of_json(json) catch {
+      e => raise Invalid("\{path}: \{e}")
+    }
+    if event.seq != from_name {
+      raise Invalid("the event file \{name} holds sequence \{event.seq}")
+    }
+    let expected = @ledger.event_path(event.seq)
+    let expected_name = match expected.rev_find("/") {
+      Some(i) => expected.clamped_view(start=i + 1).to_owned()
+      None => expected
+    }
+    if expected_name != name {
+      raise Invalid(
+        "the event file \{name} is not the managed name \{expected_name}",
+      )
     }
     events.push(json)
   }
@@ -229,7 +321,7 @@ fn append_ledger(
   ledger : String,
   build : (@ledger.LedgerState) -> @ledger.LedgerEvent raise CliError,
 ) -> String raise CliError {
-  let (db_path, ledger_path) = ledger_paths(db, ledger)
+  let (db_path, ledger_path) = checked_ledger_paths(db, ledger)
   let (meta, events, state, view) = load_ledger(db_path, ledger_path)
   validate_external(state, view, db_path, ledger_path)
   let event = build(state)
@@ -422,11 +514,19 @@ fn cited_artifacts(
           if contents.contains(artifact.path) {
             continue
           }
-          let text = @fs.read_file_to_string(ledger + "/" + artifact.path) catch {
+          // Artifacts are UTF-8 text by contract: the digest is over the exact
+          // file bytes, so a file that is not valid UTF-8 is refused rather
+          // than hashed after a lossy conversion. A readable zero-byte file is
+          // valid and distinct from a missing one, which raises.
+          let bytes = @fs.read_file_to_bytes(ledger + "/" + artifact.path) catch {
             _ =>
               raise Unreadable(
                 "the evidence \{evidence_id} names the unreadable artifact \{artifact.path}",
               )
+          }
+          let text = @utf8.decode(bytes) catch {
+            _ =>
+              raise Invalid("the artifact \{artifact.path} is not UTF-8 text")
           }
           contents[artifact.path] = text
         }
@@ -502,7 +602,7 @@ fn run_ledger(
         Some(path) => path
         None => raise Usage("ledger init: --out is required")
       }
-      let (db_path, ledger_path) = ledger_paths(db, destination)
+      let (db_path, ledger_path) = checked_ledger_paths(db, destination)
       if @fs.path_exists(ledger_path) {
         let existing = @fs.read_dir(ledger_path) catch {
           _ => raise Unreadable("cannot read " + ledger_path)
@@ -532,6 +632,9 @@ fn run_ledger(
     }
     "annotate" => {
       let ledger_path = require_ledger(ledger_arg)
+      // Path isolation is checked before any other work, including reading the
+      // command's own inputs.
+      let (db_path, ledger_path) = checked_ledger_paths(db, ledger_path)
       let candidate = match id {
         Some(value) => value
         None => raise Usage("ledger annotate: --id is required")
@@ -544,7 +647,7 @@ fn run_ledger(
           }
         None => raise Usage("ledger annotate: --state is required")
       }
-      append_ledger(db, ledger_path, state => {
+      append_ledger(db_path, ledger_path, state => {
         @ledger.annotation_event(
           state,
           @ledger.Annotation::new(
@@ -559,12 +662,13 @@ fn run_ledger(
     }
     "claim" | "record" | "decide" => {
       let ledger_path = require_ledger(ledger_arg)
+      let (db_path, ledger_path) = checked_ledger_paths(db, ledger_path)
       let path = match input {
         Some(value) => value
         None => raise Usage("ledger \{action}: --input is required")
       }
       let json = read_json_file(path)
-      append_ledger(db, ledger_path, state => {
+      append_ledger(db_path, ledger_path, state => {
         let event = if action == "claim" {
           let claim = @ledger.claim_of_json(json) catch {
             e => raise Invalid("\{path}: \{e}")
@@ -592,10 +696,11 @@ fn run_ledger(
     }
     "query" => {
       let ledger_path = require_ledger(ledger_arg)
-      let (state, view) = read_ledger(db, ledger_path)
+      let (db_path, ledger_path) = checked_ledger_paths(db, ledger_path)
+      let (state, view) = read_ledger(db_path, ledger_path)
       // A query never reports a ledger whose references do not hold against
       // this dataset; the scope is the same validator the append path uses.
-      validate_external(state, view, db, ledger_path)
+      validate_external(state, view, db_path, ledger_path)
       let candidates : Array[String] = []
       for candidate in view.candidates() {
         match json_string_field(candidate, "id") {
@@ -639,16 +744,17 @@ fn run_ledger(
     }
     "validate" => {
       let ledger_path = require_ledger(ledger_arg)
+      let (db_path, ledger_path) = checked_ledger_paths(db, ledger_path)
       // The explicit validator also checks the stored dataset itself, not only
       // the references the ledger makes to it.
-      let (_, dataset_errors) = read_validated(db)
+      let (_, dataset_errors) = read_validated(db_path)
       if dataset_errors.length() > 0 {
         raise Invalid(
           "the dataset does not validate: " + dataset_errors.join("; "),
         )
       }
-      let (state, view) = read_ledger(db, ledger_path)
-      let inputs = validator_inputs(state, view, db, ledger_path)
+      let (state, view) = read_ledger(db_path, ledger_path)
+      let inputs = validator_inputs(state, view, db_path, ledger_path)
       let problems = @ledger.validate_ledger(state, inputs)
       let report : Map[String, Json] = Map([])
       report["schema"] = Json::string("rille.ledger-validate/1")
