@@ -158,6 +158,11 @@ where their site ids are equal. Every occurrence's exact site is one of the
 candidate's sites, and every site has an occurrence; validation rejects a
 dataset where this fails. An occurrence whose owner cannot be found keeps
 no owner, the entry's structural coverage is partial, and no semantic
-judgment is made about it. The compact projection, the groups and
+judgment is made about it. Its site also names that one occurrence (the
+dataset field `unresolved_occurrence`, its entry id and node), because a
+missing owner is no evidence that two observations of one site id are the
+same declaration's site: two such occurrences are two sites, and findings
+of two entries are never merged on their bare site ids. Owned sites carry
+no such field, so their candidate ids are unchanged. The compact projection, the groups and
 `obligations --site` count and select sites by this exact identity; a
 `--site` text that names two exact sites is refused.

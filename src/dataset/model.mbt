@@ -107,6 +107,10 @@ pub struct SiteRef {
   path : String
   /// Exact declaration when the site's owner is unambiguous.
   declaration : @inventory.DeclarationId?
+  /// For a site of unknown owner, the occurrence it was observed at: the
+  /// serialized entry id and the graph node. Such a site is never the same
+  /// site as another observation of the same function and path.
+  unresolved : (String, String)?
 }
 
 ///|
@@ -115,8 +119,17 @@ pub fn SiteRef::new(
   function_name~ : String,
   path~ : String,
   declaration~ : @inventory.DeclarationId?,
+  unresolved? : (String, String),
 ) -> SiteRef {
-  { function_package, function_name, path, declaration, }
+  { function_package, function_name, path, declaration, unresolved, }
+}
+
+///|
+/// The occurrence a site of unknown owner was observed at, as (serialized
+/// entry id, node); `None` when the owner is known or the dataset predates
+/// the field.
+pub fn SiteRef::unresolved(self : SiteRef) -> (String, String)? {
+  self.unresolved
 }
 
 ///|
@@ -581,6 +594,14 @@ pub fn subject_site_key(site : SiteRef) -> String {
   let out = StringBuilder()
   for field in [site.function_package, site.function_name, site.path] {
     out.write_string(identity_atom(field))
+  }
+  match site.unresolved {
+    Some((entry, node)) => {
+      out.write_string(identity_atom("unresolved"))
+      out.write_string(identity_atom(entry))
+      out.write_string(identity_atom(node))
+    }
+    None => ()
   }
   match site.declaration {
     Some(d) => {

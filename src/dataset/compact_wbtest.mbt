@@ -1018,3 +1018,40 @@ test "compact and groups: one site text with two owners is two exact sites" {
   }
   assert_true(refused.contains("duplicate site"))
 }
+
+///|
+test "compact and groups: two unknown-owner observations are two sites" {
+  // Equal site text, no owner for either: each site names the occurrence it
+  // was observed at, and the counts do not read them as one site.
+  let site_of = (entry : String, node : String) => {
+    let m : Map[String, Json] = Map([
+      ("package", Json::string("p")),
+      ("function", Json::string("T::f")),
+      ("path", Json::string("if0")),
+      ("site", Json::string("p::T::f#if0")),
+      ("declaration", Json::null()),
+    ])
+    m["unresolved_occurrence"] = unresolved_json((entry, node))
+    Json::object(m)
+  }
+  let first = site_of("entry-a", "a")
+  let second = site_of("entry-b", "a")
+  let occurrences = [
+    cw_occurrence("entry-a", "a", first, "src/p/a.mbt", 2, 3, 2, 9, "g"),
+    cw_occurrence("entry-b", "a", second, "src/p/a.mbt", 3, 3, 3, 9, "g"),
+  ]
+  let view = cw_view(
+    [cw_candidate("cand-1", "r", [first, second], occurrences, [])],
+    Map([]),
+    "evidence",
+  )
+  let io = QueryIo::new(loader=cw_no_reads)
+  let item = cw_items(cw_compact_page(view, 10, None, false, io))[0]
+  assert_eq(cw_number(item, "distinct_site_count"), 2)
+  let groups = view.finding_groups(
+    filter=FindingFilter::none(),
+    max_output_bytes=None,
+  )
+  let group = json_array_field(groups, "groups")[0]
+  assert_eq(cw_number(group, "distinct_site_count"), 2)
+}

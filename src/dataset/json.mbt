@@ -66,6 +66,10 @@ fn site_json(site : SiteRef) -> Json {
       m["declaration"] = Json::string(declaration.reference())
     None => m["declaration"] = Json::null()
   }
+  match site.unresolved {
+    Some(occurrence) => m["unresolved_occurrence"] = unresolved_json(occurrence)
+    None => ()
+  }
   Json::object(m)
 }
 
@@ -139,6 +143,37 @@ fn model_json(model : ModelRef) -> Json {
 }
 
 ///|
+/// The occurrence a site of unknown owner was observed at.
+fn unresolved_json(occurrence : (String, String)) -> Json {
+  Json::object(
+    Map([
+      ("entry_id", Json::string(occurrence.0)),
+      ("node", Json::string(occurrence.1)),
+    ]),
+  )
+}
+
+///|
+/// Reads `unresolved_occurrence` back strictly: absent is `Ok(None)`; present,
+/// it must be an object of exactly a string `entry_id` and a string `node`.
+fn decode_unresolved(site : Json) -> Result[(String, String)?, Unit] {
+  match site {
+    Json::Object(map) =>
+      match map.get("unresolved_occurrence") {
+        None => Ok(None)
+        Some(Json::Object(o)) if o.length() == 2 =>
+          match (o.get("entry_id"), o.get("node")) {
+            (Some(Json::String(entry)), Some(Json::String(node))) =>
+              Ok(Some((entry, node)))
+            _ => Err(())
+          }
+        Some(_) => Err(())
+      }
+    _ => Ok(None)
+  }
+}
+
+///|
 /// One subject site: the candidate's structural site and its exact
 /// declaration identity, structurally.
 fn subject_site_json(site : SiteRef) -> Json {
@@ -152,6 +187,10 @@ fn subject_site_json(site : SiteRef) -> Json {
   match site.declaration {
     Some(declaration) => m["declaration"] = declaration_id_json(declaration)
     None => m["declaration"] = Json::null()
+  }
+  match site.unresolved {
+    Some(occurrence) => m["unresolved_occurrence"] = unresolved_json(occurrence)
+    None => ()
   }
   Json::object(m)
 }

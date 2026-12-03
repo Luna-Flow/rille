@@ -234,7 +234,13 @@ fn exact_site_key(site : Json, text : String) -> String {
     Some(Json::String(reference)) => "some:" + frame_atom(reference)
     _ => "none"
   }
-  frame_atom(text) + declaration
+  // A site of unknown owner is its own site: its occurrence is part of it.
+  let unresolved = match decode_unresolved(site) {
+    Ok(Some((entry, node))) =>
+      "unresolved:" + frame_atom(entry) + frame_atom(node)
+    _ => ""
+  }
+  frame_atom(text) + declaration + unresolved
 }
 
 ///|

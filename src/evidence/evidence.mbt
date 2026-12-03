@@ -133,10 +133,7 @@ fn context_of(
     }
   }
   {
-    anchor: @scan.SiteAnchor::new(
-      site=occurrence.site(),
-      declaration=occurrence.declaration(),
-    ),
+    anchor: occurrence.anchor(),
     normalized: normalize(text),
     span,
     fact,
@@ -1406,10 +1403,7 @@ fn context_error(
   message : String,
 ) -> Context {
   {
-    anchor: @scan.SiteAnchor::new(
-      site=occurrence.site(),
-      declaration=occurrence.declaration(),
-    ),
+    anchor: occurrence.anchor(),
     normalized: "",
     span: occurrence.span(),
     fact: None,

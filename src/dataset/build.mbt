@@ -14,16 +14,16 @@ fn relative_package(module_name : String, full_path : String) -> String {
 }
 
 ///|
-fn site_ref(
-  module_name : String,
-  site : @graph.SiteId,
-  declaration : @inventory.DeclarationId?,
-) -> SiteRef {
+fn site_ref(module_name : String, anchor : @scan.SiteAnchor) -> SiteRef {
+  let site = anchor.site()
   SiteRef::new(
     function_package=relative_package(module_name, site.function.package_path),
     function_name=site.function.name,
     path=site.path,
-    declaration~,
+    declaration=anchor.declaration(),
+    unresolved?=anchor
+      .unresolved()
+      .map(o => (EntryRef::new(entry=o.entry()).serialized_id(), o.node())),
   )
 }
 
@@ -71,12 +71,25 @@ fn candidate_digest(
         ])
       None => identity_list("site-declaration/v1", [identity_atom("none")])
     }
-    identity_list("site/v1", [
+    let fields = [
       identity_atom(site.function_package),
       identity_atom(site.function_name),
       identity_atom(site.path),
       declaration_encoding,
-    ])
+    ]
+    // Only a site of unknown owner carries its occurrence, so the identity of
+    // every owned site, and of every earlier candidate, is unchanged.
+    match site.unresolved {
+      Some((entry, node)) =>
+        fields.push(
+          identity_list("site-unresolved/v1", [
+            identity_atom(entry),
+            identity_atom(node),
+          ]),
+        )
+      None => ()
+    }
+    identity_list("site/v1", fields)
   })
   @inventory.digest_text(
     identity_list("candidate/v2", [
@@ -98,11 +111,7 @@ fn candidate_of_finding(
   // The anchor carries its exact owner, so no display-name lookup is needed
   // and an unknown owner stays unknown.
   for anchor in finding.sites() {
-    let site_value = site_ref(
-      snapshot.module_name,
-      anchor.site(),
-      anchor.declaration(),
-    )
+    let site_value = site_ref(snapshot.module_name, anchor)
     if !sites.contains(site_value) {
       sites.push(site_value)
     }
@@ -119,11 +128,7 @@ fn candidate_of_finding(
       OccurrenceRef::new(
         entry=entry_ref(occurrence.entry()),
         node=occurrence.node().to_string(),
-        site=site_ref(
-          snapshot.module_name,
-          occurrence.site(),
-          occurrence.declaration(),
-        ),
+        site=site_ref(snapshot.module_name, occurrence.anchor()),
         span=occurrence.span(),
       ),
     )

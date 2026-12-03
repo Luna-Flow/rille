@@ -164,19 +164,31 @@ pub fn ScanOccurrence::identity(self : ScanOccurrence) -> OccurrenceId {
 ///|
 /// A structural site together with the exact declaration that owns it. An
 /// unknown owner stays unknown: it is never replaced by a display-name match
-/// against another declaration.
+/// against another declaration. A site of unknown owner also keeps the one
+/// occurrence it was observed at (`unresolved`), so two such observations are
+/// never one site because their bare site ids are equal: nothing says they
+/// are the same declaration's site.
 #derive(Eq, Hash, Debug)
 pub struct SiteAnchor {
   site : @graph.SiteId
   declaration : @inventory.DeclarationId?
+  unresolved : OccurrenceId?
 }
 
 ///|
 pub fn SiteAnchor::new(
   site~ : @graph.SiteId,
   declaration~ : @inventory.DeclarationId?,
+  unresolved? : OccurrenceId,
 ) -> SiteAnchor {
-  { site, declaration, }
+  { site, declaration, unresolved, }
+}
+
+///|
+/// The occurrence a site of unknown owner was observed at; `None` when the
+/// owner is known.
+pub fn SiteAnchor::unresolved(self : SiteAnchor) -> OccurrenceId? {
+  self.unresolved
 }
 
 ///|
@@ -502,22 +514,34 @@ fn resolve_occurrences(
 }
 
 ///|
+/// The site anchor of an occurrence: its site and owning declaration, or,
+/// when the owner is not known, its site and the occurrence itself.
+pub fn ScanOccurrence::anchor(self : ScanOccurrence) -> SiteAnchor {
+  match self.declaration {
+    Some(_) => SiteAnchor::new(site=self.site, declaration=self.declaration)
+    None =>
+      SiteAnchor::new(
+        site=self.site,
+        declaration=None,
+        unresolved=self.identity(),
+      )
+  }
+}
+
+///|
 /// The exact site anchors of one finding, from its resolved occurrences: one
 /// anchor per distinct (site, owning declaration), in order of first
-/// appearance. The second value lists, once each, the sites some occurrence
-/// of which has no known owner; those anchors carry `None`, and two such
-/// occurrences of one site id are one anchor only because nothing tells them
-/// apart, so the caller must report the finding's ownership as incomplete.
+/// appearance. An occurrence of unknown owner is an anchor of its own, never
+/// merged with another occurrence of the same site id. The second value
+/// lists, once each, the sites some occurrence of which has no known owner,
+/// so the caller can report the finding's ownership as incomplete.
 fn exact_site_anchors(
   resolved : Array[ScanOccurrence],
 ) -> (Array[SiteAnchor], Array[@graph.SiteId]) {
   let anchors : Array[SiteAnchor] = []
   let unowned : Array[@graph.SiteId] = []
   for occurrence in resolved {
-    let anchor = SiteAnchor::new(
-      site=occurrence.site(),
-      declaration=occurrence.declaration(),
-    )
+    let anchor = occurrence.anchor()
     if !anchors.contains(anchor) {
       anchors.push(anchor)
     }
@@ -534,9 +558,7 @@ fn exact_site_anchors(
 /// anchor of at least one occurrence. Compared as structured values, never
 /// by display text.
 pub fn ScanFinding::sites_match_occurrences(self : ScanFinding) -> Bool {
-  let anchor_of = (o : ScanOccurrence) => {
-    SiteAnchor::new(site=o.site, declaration=o.declaration)
-  }
+  let anchor_of = (o : ScanOccurrence) => o.anchor()
   self.occurrences.iter().all(o => self.sites.contains(anchor_of(o))) &&
   self.sites
   .iter()

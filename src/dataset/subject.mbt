@@ -12,11 +12,11 @@ fn subject_error(what : String, message : String) -> String {
 
 ///|
 /// The candidate's own sites as stored: (site text, pkg, function, path,
-/// declaration reference or empty).
+/// declaration reference or empty, unresolved occurrence or `None`).
 fn stored_candidate_sites(
   candidate : Json,
-) -> Array[(String, String, String, String, String)] {
-  let out : Array[(String, String, String, String, String)] = []
+) -> Array[(String, String, String, String, String, (String, String)?)] {
+  let out : Array[(String, String, String, String, String, (String, String)?)] = []
   match json_field(candidate, "sites") {
     Some(Json::Array(items)) =>
       for item in items {
@@ -32,6 +32,7 @@ fn stored_candidate_sites(
           text("function"),
           text("path"),
           text("declaration"),
+          decode_unresolved(item).unwrap_or(None),
         )
         if !out.contains(entry) {
           out.push(entry)
@@ -169,11 +170,17 @@ pub fn decode_evidence_subject(
       Some(Json::Null) => None
       _ => return Err(subject_error(what, "has a site without a declaration"))
     }
+    let unresolved = match decode_unresolved(item) {
+      Ok(value) => value
+      Err(_) =>
+        return Err(subject_error(what, "has an invalid unresolved occurrence"))
+    }
     let site = SiteRef::new(
       function_package=pkg,
       function_name=function,
       path~,
       declaration~,
+      unresolved?,
     )
     if site.text() != site_text {
       return Err(subject_error(what, "has a site whose text does not match"))
@@ -182,7 +189,7 @@ pub fn decode_evidence_subject(
       Some(id) => id.reference()
       None => ""
     }
-    if !owned.contains((site_text, pkg, function, path, reference)) {
+    if !owned.contains((site_text, pkg, function, path, reference, unresolved)) {
       return Err(
         subject_error(what, "names a site that is not one of the candidate's"),
       )

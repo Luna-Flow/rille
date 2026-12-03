@@ -92,6 +92,7 @@ pub struct ScanOccurrence {
   span : @source.Span
   declaration : @inventory.DeclarationId?
 }
+pub fn ScanOccurrence::anchor(Self) -> SiteAnchor
 pub fn ScanOccurrence::declaration(Self) -> @inventory.DeclarationId?
 pub fn ScanOccurrence::entry(Self) -> EntryId
 pub fn ScanOccurrence::identity(Self) -> OccurrenceId
@@ -147,10 +148,12 @@ pub fn ScannedEntry::status(Self) -> @inventory.CoverageStatus
 pub struct SiteAnchor {
   site : @graph.SiteId
   declaration : @inventory.DeclarationId?
+  unresolved : OccurrenceId?
 }
 pub fn SiteAnchor::declaration(Self) -> @inventory.DeclarationId?
-pub fn SiteAnchor::new(site~ : @graph.SiteId, declaration~ : @inventory.DeclarationId?) -> Self
+pub fn SiteAnchor::new(site~ : @graph.SiteId, declaration~ : @inventory.DeclarationId?, unresolved? : OccurrenceId) -> Self
 pub fn SiteAnchor::site(Self) -> @graph.SiteId
+pub fn SiteAnchor::unresolved(Self) -> OccurrenceId?
 
 // Type aliases
 

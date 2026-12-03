@@ -494,10 +494,12 @@ pub struct SiteRef {
   function_name : String
   path : String
   declaration : @inventory.DeclarationId?
+  unresolved : (String, String)?
 }
 pub fn SiteRef::declaration(Self) -> @inventory.DeclarationId?
-pub fn SiteRef::new(function_package~ : String, function_name~ : String, path~ : String, declaration~ : @inventory.DeclarationId?) -> Self
+pub fn SiteRef::new(function_package~ : String, function_name~ : String, path~ : String, declaration~ : @inventory.DeclarationId?, unresolved? : (String, String)) -> Self
 pub fn SiteRef::text(Self) -> String
+pub fn SiteRef::unresolved(Self) -> (String, String)?
 
 #derive(Eq, @debug.Debug)
 pub struct SourceSnapshot {
