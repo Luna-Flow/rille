@@ -43,32 +43,36 @@ pub fn FindingScope::text(self : FindingScope) -> String {
 }
 
 ///|
-/// The identity of one requested entry. Display is derived from it; the
-/// package path and name are structured fields.
+/// The identity of one requested entry: the exact declaration that is drawn
+/// and the call depth requested for it. Display text is derived and is never
+/// an identity; two entries can share it and stay different entries.
 #derive(Eq, Hash, Debug)
 pub struct EntryId {
-  package_path : String
-  name : String
+  declaration : @inventory.DeclarationId
   depth : Int32
 }
 
 ///|
 pub fn EntryId::new(
-  package_path~ : String,
-  name~ : String,
+  declaration~ : @inventory.DeclarationId,
   depth~ : Int32,
 ) -> EntryId {
-  { package_path, name, depth, }
+  { declaration, depth, }
+}
+
+///|
+pub fn EntryId::declaration(self : EntryId) -> @inventory.DeclarationId {
+  self.declaration
 }
 
 ///|
 pub fn EntryId::package_path(self : EntryId) -> String {
-  self.package_path
+  self.declaration.package_path()
 }
 
 ///|
 pub fn EntryId::name(self : EntryId) -> String {
-  self.name
+  self.declaration.display_name()
 }
 
 ///|
@@ -77,9 +81,14 @@ pub fn EntryId::depth(self : EntryId) -> Int32 {
 }
 
 ///|
+/// Display only.
 pub fn EntryId::text(self : EntryId) -> String {
-  let pkg = if self.package_path == "" { "<root>" } else { self.package_path }
-  "\{pkg}::\{self.name}"
+  let pkg = if self.declaration.package_path() == "" {
+    "<root>"
+  } else {
+    self.declaration.package_path()
+  }
+  "\{pkg}::\{self.declaration.display_name()}"
 }
 
 ///|
@@ -123,14 +132,73 @@ pub fn ScanOccurrence::declaration(
 }
 
 ///|
+/// The identity of one occurrence inside a scan: the entry that reached it and
+/// the graph-local node. A node id means nothing without its entry, so the two
+/// are one identity and the display text is not involved.
+#derive(Eq, Hash, Debug)
+pub struct OccurrenceId {
+  entry : EntryId
+  node : String
+}
+
+///|
+pub fn OccurrenceId::new(entry~ : EntryId, node~ : String) -> OccurrenceId {
+  { entry, node, }
+}
+
+///|
+pub fn OccurrenceId::entry(self : OccurrenceId) -> EntryId {
+  self.entry
+}
+
+///|
+pub fn OccurrenceId::node(self : OccurrenceId) -> String {
+  self.node
+}
+
+///|
+pub fn ScanOccurrence::identity(self : ScanOccurrence) -> OccurrenceId {
+  OccurrenceId::new(entry=self.entry, node=self.node.to_string())
+}
+
+///|
+/// A structural site together with the exact declaration that owns it. An
+/// unknown owner stays unknown: it is never replaced by a display-name match
+/// against another declaration.
+#derive(Eq, Hash, Debug)
+pub struct SiteAnchor {
+  site : @graph.SiteId
+  declaration : @inventory.DeclarationId?
+}
+
+///|
+pub fn SiteAnchor::new(
+  site~ : @graph.SiteId,
+  declaration~ : @inventory.DeclarationId?,
+) -> SiteAnchor {
+  { site, declaration, }
+}
+
+///|
+pub fn SiteAnchor::site(self : SiteAnchor) -> @graph.SiteId {
+  self.site
+}
+
+///|
+pub fn SiteAnchor::declaration(self : SiteAnchor) -> @inventory.DeclarationId? {
+  self.declaration
+}
+
+///|
 /// The identity used to deduplicate cross-entry structural findings. The
-/// sites are structured, and the summary is part of the identity so two
-/// rules that report the same site for different propositions stay apart.
+/// sites are structured and carry their exact declaration ownership, and the
+/// summary is part of the identity so two rules that report the same site for
+/// different propositions stay apart.
 #derive(Eq, Hash, Debug)
 pub struct FindingKey {
   rule_id : String
   rule_version : String
-  sites : Array[@graph.SiteId]
+  sites : Array[SiteAnchor]
   summary : String
 }
 
@@ -138,7 +206,7 @@ pub struct FindingKey {
 pub fn FindingKey::new(
   rule_id~ : String,
   rule_version~ : String,
-  sites~ : Array[@graph.SiteId],
+  sites~ : Array[SiteAnchor],
   summary~ : String,
 ) -> FindingKey {
   { rule_id, rule_version, sites: sites.copy(), summary, }
@@ -155,7 +223,7 @@ pub fn FindingKey::rule_version(self : FindingKey) -> String {
 }
 
 ///|
-pub fn FindingKey::sites(self : FindingKey) -> Array[@graph.SiteId] {
+pub fn FindingKey::sites(self : FindingKey) -> Array[SiteAnchor] {
   self.sites.copy()
 }
 
@@ -172,7 +240,7 @@ pub struct ScanFinding {
   rule_version : String
   summary : String
   evidence : String
-  sites : Array[@graph.SiteId]
+  sites : Array[SiteAnchor]
   occurrences : Array[ScanOccurrence]
 }
 
@@ -197,7 +265,7 @@ pub fn ScanFinding::evidence(self : ScanFinding) -> String {
 }
 
 ///|
-pub fn ScanFinding::sites(self : ScanFinding) -> Iter[@graph.SiteId] {
+pub fn ScanFinding::sites(self : ScanFinding) -> Iter[SiteAnchor] {
   self.sites.iter()
 }
 
@@ -370,16 +438,7 @@ fn entry_identity(
   declaration : @inventory.Declaration,
   depth : Int32,
 ) -> EntryId {
-  {
-    package_path: declaration.id().package_path(),
-    name: declaration.id().display_name(),
-    depth,
-  }
-}
-
-///|
-fn occurrence_key(entry : EntryId, node : @graph.NodeId) -> String {
-  entry.text() + "#" + node.to_string()
+  EntryId::new(declaration=declaration.id(), depth~)
 }
 
 ///|
@@ -413,7 +472,7 @@ fn merge_finding(
   rule_version : String,
   summary : String,
   evidence : String,
-  sites : Array[@graph.SiteId],
+  sites : Array[SiteAnchor],
   occurrence : ScanOccurrence,
 ) -> Unit {
   let key : FindingKey = {
@@ -425,12 +484,8 @@ fn merge_finding(
   match index.get(key) {
     Some(i) => {
       let target = findings[i]
-      if !target.occurrences
-        .iter()
-        .any(o => {
-          occurrence_key(o.entry, o.node) ==
-          occurrence_key(occurrence.entry, occurrence.node)
-        }) {
+      let identity = occurrence.identity()
+      if !target.occurrences.iter().any(o => o.identity() == identity) {
         target.occurrences.push(occurrence)
       }
     }
@@ -450,7 +505,14 @@ fn merge_finding(
 
 ///|
 fn compare_occurrence(a : ScanOccurrence, b : ScanOccurrence) -> Int32 {
-  let c = a.entry.text().compare(b.entry.text())
+  let c = @inventory.compare_declaration_id(
+    a.entry.declaration(),
+    b.entry.declaration(),
+  )
+  if c != 0 {
+    return c
+  }
+  let c = a.entry.depth().compare(b.entry.depth())
   if c != 0 {
     return c
   }
@@ -472,9 +534,9 @@ fn sort_findings(findings : Array[ScanFinding]) -> Unit {
       return c
     }
     a.sites
-    .map(s => s.to_string())
+    .map(s => s.site.to_string())
     .join("|")
-    .compare(b.sites.map(s => s.to_string()).join("|"))
+    .compare(b.sites.map(s => s.site.to_string()).join("|"))
   })
 }
 
@@ -639,7 +701,11 @@ pub fn scan(
           }
           for finding in rule_report.findings() {
             raw_findings += 1
-            let sites = finding.sites().collect()
+            let site_ids = finding.sites().collect()
+            // Resolve every occurrence once, keeping the declaration that owns
+            // each site, and build the site anchors from those exact owners.
+            let resolved : Array[ScanOccurrence] = []
+            let owners : Array[(@graph.SiteId, @inventory.DeclarationId?)] = []
             for occurrence_id in finding.occurrences() {
               match graph.node(occurrence_id) {
                 Some(node) => {
@@ -650,28 +716,20 @@ pub fn scan(
                     Some(path) => path
                     None => node.site.function.package_path
                   }
-                  let occurrence : ScanOccurrence = {
+                  let declaration = lookup_declaration(
+                    declarations,
+                    package_path,
+                    node.span.file,
+                    node.site.function.name,
+                  )
+                  owners.push((node.site, declaration))
+                  resolved.push({
                     entry: id,
                     node: node.id,
                     site: node.site,
                     span: node.span,
-                    declaration: lookup_declaration(
-                      declarations,
-                      package_path,
-                      node.span.file,
-                      node.site.function.name,
-                    ),
-                  }
-                  merge_finding(
-                    all_findings,
-                    finding_index,
-                    execution.id(),
-                    execution.version(),
-                    finding.summary(),
-                    finding.evidence(),
-                    sites,
-                    occurrence,
-                  )
+                    declaration,
+                  })
                 }
                 None => {
                   partial = true
@@ -680,6 +738,29 @@ pub fn scan(
                   )
                 }
               }
+            }
+            let anchors : Array[SiteAnchor] = []
+            for site in site_ids {
+              let mut owner : @inventory.DeclarationId? = None
+              for pair in owners {
+                if pair.0 == site {
+                  owner = pair.1
+                  break
+                }
+              }
+              anchors.push(SiteAnchor::new(site~, declaration=owner))
+            }
+            for occurrence in resolved {
+              merge_finding(
+                all_findings,
+                finding_index,
+                execution.id(),
+                execution.version(),
+                finding.summary(),
+                finding.evidence(),
+                anchors,
+                occurrence,
+              )
             }
           }
         }

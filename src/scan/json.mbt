@@ -74,19 +74,39 @@ fn finding_json(finding : ScanFinding) -> Json {
   m["summary"] = Json::string(finding.summary)
   m["evidence"] = Json::string(finding.evidence)
   m["sites"] = Json::array(
-    finding.sites.map(site => Json::string(site.to_string())),
+    finding.sites.map(site => Json::string(site.site.to_string())),
   )
   m["occurrences"] = Json::array(finding.occurrences.map(occurrence_json))
   Json::object(m)
 }
 
 ///|
+
+///|
+/// The exact declaration identity of an entry, structurally. Display text is
+/// reported separately and is never parsed back.
+fn declaration_json(id : @inventory.DeclarationId) -> Json {
+  let m : Map[String, Json] = Map([])
+  m["package"] = Json::string(id.package_path())
+  m["file"] = Json::string(id.file())
+  m["kind"] = Json::string(id.kind().name())
+  m["owner"] = Json::string(id.owner())
+  m["name"] = Json::string(id.name())
+  m["start"] = Json::array([
+    Json::number(id.start_line().to_double()),
+    Json::number(id.start_col().to_double()),
+  ])
+  Json::object(m)
+}
+
+///|
 fn entry_json(entry : ScannedEntry) -> Json {
   let m : Map[String, Json] = Map([])
-  m["package"] = Json::string(entry.id.package_path)
-  m["name"] = Json::string(entry.id.name)
+  m["package"] = Json::string(entry.id.package_path())
+  m["name"] = Json::string(entry.id.name())
   m["entry"] = Json::string(entry.id.text())
-  m["depth"] = Json::number(entry.id.depth.to_double())
+  m["declaration"] = declaration_json(entry.id.declaration())
+  m["depth"] = Json::number(entry.id.depth().to_double())
   m["file"] = Json::string(entry.declaration.id().file())
   m["status"] = Json::string(entry.status.text())
   m["reasons"] = Json::array(entry.reasons.map(Json::string))

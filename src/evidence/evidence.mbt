@@ -51,31 +51,35 @@ priv struct Context {
 
 ///|
 fn context_of(
-  scan : @scan.ScanResult,
+  entry_by_id : Map[@scan.EntryId, @scan.ScannedEntry],
   index : @semantic.SemanticIndex,
   occurrence : @scan.ScanOccurrence,
 ) -> Context {
-  let entry_id = occurrence.entry()
-  let node_id = occurrence.node()
-  let mut graph : @graph.Graph? = None
-  for entry in scan.entries() {
-    if entry.id().text() == entry_id.text() {
-      graph = entry.graph()
-    }
+  let entry = match entry_by_id.get(occurrence.entry()) {
+    Some(entry) => entry
+    None =>
+      return context_error(
+        occurrence, "the occurrence's entry is not part of this scan",
+      )
   }
-  let node = match graph {
-    Some(graph) => graph.node(node_id)
-    None => None
+  let graph = match entry.graph() {
+    Some(graph) => graph
+    None => return context_error(occurrence, "the entry has no graph")
   }
-  let mut text = ""
-  let mut span = occurrence.span()
-  match node {
-    Some(node) => {
-      text = condition_text(node.kind())
-      span = node.span
-    }
-    None => ()
+  let node = match graph.node(occurrence.node()) {
+    Some(node) => node
+    None =>
+      return context_error(
+        occurrence, "the occurrence node is not a node of the entry's graph",
+      )
   }
+  if node.site != occurrence.site() || node.span != occurrence.span() {
+    return context_error(
+      occurrence, "the occurrence site or span does not match its graph node",
+    )
+  }
+  let text = condition_text(node.kind())
+  let span = node.span
   let declaration = occurrence.declaration()
   let mut model : @semantic.SemanticModel? = None
   let mut fact : @semantic.ConditionFact? = None
@@ -84,6 +88,11 @@ fn context_of(
   match declaration {
     None => error = Some("the occurrence has no exact declaration identity")
     Some(declaration) => {
+      if node.site.function.name != declaration.display_name() {
+        return context_error(
+          occurrence, "the graph node belongs to another declaration",
+        )
+      }
       let key = @semantic.FunctionKey::from_declaration(declaration)
       match index.model(key) {
         None => error = Some("no semantic model for " + key.text())
@@ -811,6 +820,12 @@ pub fn enrich(
     .declaration_list()
     .filter(declaration => wanted.contains(declaration.id()))
   let index = @semantic.SemanticIndex::build(repository, declarations)
+  // One index for the whole enrichment: an occurrence lookup must never scan
+  // every entry, and a graph must be found by its exact entry identity.
+  let entry_by_id : Map[@scan.EntryId, @scan.ScannedEntry] = Map([])
+  for entry in scan.entries() {
+    entry_by_id[entry.id()] = entry
+  }
   let findings : Map[@scan.FindingKey, @scan.ScanFinding] = Map([])
   for finding in scan.findings() {
     findings[finding.key()] = finding
@@ -826,7 +841,7 @@ pub fn enrich(
     }
     let contexts = finding
       .occurrences()
-      .map(occurrence => context_of(scan, index, occurrence))
+      .map(occurrence => context_of(entry_by_id, index, occurrence))
       .collect()
     let records = match candidate.rule().id() {
       "structural/repeated_condition_text" =>
@@ -846,4 +861,21 @@ pub fn enrich(
     }
   }
   dataset.refresh_statistics()
+}
+
+///|
+/// An occurrence whose context cannot be established: the reason is recorded,
+/// never replaced by an empty success.
+fn context_error(
+  occurrence : @scan.ScanOccurrence,
+  message : String,
+) -> Context {
+  {
+    normalized: "",
+    span: occurrence.span(),
+    fact: None,
+    model: None,
+    region_kind: None,
+    error: Some(message),
+  }
 }

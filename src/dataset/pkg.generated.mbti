@@ -11,6 +11,8 @@ import {
 }
 
 // Values
+pub fn entry_identity_encoding(EntryRef) -> String
+
 pub fn parse_json(String) -> @json.Json raise DatasetError
 
 pub fn parse_jsonl(String) -> Array[@json.Json] raise DatasetError
@@ -116,6 +118,7 @@ pub struct Dataset {
   entries : Array[EntryRecord]
   candidates : Array[Candidate]
   finding_keys : Map[CandidateId, @scan.FindingKey]
+  candidate_positions : Map[CandidateId, Int32]
   diagnostics : Array[DiagnosticRecord]
   raw_candidates : Int32
   mut statistics : Statistics
@@ -180,9 +183,11 @@ pub struct EntryRecord {
   status : @inventory.CoverageStatus
   reasons : Array[String]
   graph : @graph.Graph?
+  graph_ref : String?
 }
 pub fn EntryRecord::file(Self) -> String
 pub fn EntryRecord::graph(Self) -> @graph.Graph?
+pub fn EntryRecord::graph_ref(Self) -> String?
 pub fn EntryRecord::id(Self) -> EntryRef
 pub fn EntryRecord::reasons(Self) -> Iter[String]
 pub fn EntryRecord::status(Self) -> @inventory.CoverageStatus
@@ -190,11 +195,15 @@ pub fn EntryRecord::to_json(Self) -> @json.Json
 
 #derive(Eq, Hash, @debug.Debug)
 pub struct EntryRef {
-  package_path : String
-  name : String
-  depth : Int32
+  entry : @scan.EntryId
 }
-pub fn EntryRef::new(package_path~ : String, name~ : String, depth~ : Int32) -> Self
+pub fn EntryRef::declaration(Self) -> @inventory.DeclarationId
+pub fn EntryRef::depth(Self) -> Int32
+pub fn EntryRef::entry_id(Self) -> @scan.EntryId
+pub fn EntryRef::name(Self) -> String
+pub fn EntryRef::new(entry~ : @scan.EntryId) -> Self
+pub fn EntryRef::package_path(Self) -> String
+pub fn EntryRef::serialized_id(Self) -> String
 pub fn EntryRef::text(Self) -> String
 
 #derive(Eq, Hash, @debug.Debug)

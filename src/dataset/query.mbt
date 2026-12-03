@@ -511,14 +511,21 @@ fn graph_excerpt(graph : Json, node_id : String, max_nodes : Int32) -> Json {
   for node in included {
     match node {
       Json::Object(map) => {
+        // Copy every field into a new map and replace only `edges`. The input
+        // object and any map shared with it are never modified: an excerpt
+        // must not rewrite the graph it was derived from.
+        let copy : Map[String, Json] = Map([])
+        for pair in map {
+          copy[pair.0] = pair.1
+        }
         let edges = array_field(node, "edges").filter(edge => {
           match string_field(edge, "to") {
             Some(to) => included_ids.contains(to)
             None => false
           }
         })
-        map["edges"] = Json::array(edges)
-        filtered.push(Json::object(map))
+        copy["edges"] = Json::array(edges)
+        filtered.push(Json::object(copy))
       }
       other => filtered.push(other)
     }
@@ -528,6 +535,10 @@ fn graph_excerpt(graph : Json, node_id : String, max_nodes : Int32) -> Json {
   m["nodes"] = Json::array(filtered)
   m["truncated"] = Json::boolean(truncated || head < queue.length())
   m["max_nodes"] = Json::number(max_nodes.to_double())
+  // What the excerpt left out, so a reader can ask for more.
+  m["omitted_nodes"] = Json::number(
+    (nodes.length() - filtered.length()).to_double(),
+  )
   Json::object(m)
 }
 

@@ -37,10 +37,24 @@ fn site_ref(
 
 ///|
 fn entry_ref(id : @scan.EntryId) -> EntryRef {
-  EntryRef::new(
-    package_path=id.package_path(),
-    name=id.name(),
-    depth=id.depth(),
+  EntryRef::new(entry=id)
+}
+
+///|
+/// The artifact id of an entry's graph: source, configuration and the exact
+/// entry, framed so no two components can be confused.
+fn graph_artifact_id(
+  source_id : String,
+  config_id : String,
+  entry : EntryRef,
+) -> String {
+  "g-" +
+  @inventory.digest_text(
+    identity_list("graph-artifact/v2", [
+      identity_atom(source_id),
+      identity_atom(config_id),
+      entry_identity_encoding(entry),
+    ]),
   )
 }
 
@@ -72,14 +86,14 @@ fn candidate_of_finding(
   finding : @scan.ScanFinding,
 ) -> Candidate {
   let sites : Array[SiteRef] = []
-  for site in finding.sites() {
-    let mut declaration : @inventory.DeclarationId? = None
-    for occurrence in finding.occurrences() {
-      if occurrence.site() == site {
-        declaration = occurrence.declaration()
-      }
-    }
-    let site_value = site_ref(snapshot.module_name, site, declaration)
+  // The anchor carries its exact owner, so no display-name lookup is needed
+  // and an unknown owner stays unknown.
+  for anchor in finding.sites() {
+    let site_value = site_ref(
+      snapshot.module_name,
+      anchor.site(),
+      anchor.declaration(),
+    )
     if !sites.contains(site_value) {
       sites.push(site_value)
     }
@@ -116,13 +130,23 @@ fn candidate_of_finding(
 }
 
 ///|
-fn entry_record(entry : @scan.ScannedEntry) -> EntryRecord {
+fn entry_record(
+  entry : @scan.ScannedEntry,
+  source_id : String,
+  config_id : String,
+) -> EntryRecord {
+  let id = entry_ref(entry.id())
+  let graph_ref = match entry.graph() {
+    Some(_) => Some(graph_artifact_id(source_id, config_id, id))
+    None => None
+  }
   {
-    id: entry_ref(entry.id()),
+    id,
     file: entry.declaration().id().file(),
     status: entry.status(),
     reasons: entry.reasons().collect(),
     graph: entry.graph(),
+    graph_ref,
   }
 }
 
@@ -274,9 +298,11 @@ pub fn Dataset::build(scan : @scan.ScanResult) -> Dataset {
   )
   let dataset_id = "dataset-" +
     @inventory.digest_text(snapshot.id() + "|" + configuration.id())
+  let source_id = snapshot.id()
+  let config_id = configuration.id()
   let entries : Array[EntryRecord] = []
   for entry in scan.entries() {
-    entries.push(entry_record(entry))
+    entries.push(entry_record(entry, source_id, config_id))
   }
   let candidates : Array[Candidate] = []
   let by_id : Map[CandidateId, Int32] = Map([])
@@ -316,6 +342,7 @@ pub fn Dataset::build(scan : @scan.ScanResult) -> Dataset {
     entries,
     candidates,
     finding_keys,
+    candidate_positions: by_id,
     diagnostics,
     raw_candidates: scan.raw_findings(),
     statistics,

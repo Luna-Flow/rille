@@ -101,3 +101,18 @@ pub fn AnalysisConfiguration::encode(self : AnalysisConfiguration) -> String {
     ),
   ])
 }
+
+///|
+/// The canonical encoding of an entry: its exact declaration and depth.
+pub fn entry_identity_encoding(entry : EntryRef) -> String {
+  identity_list("entry/v2", [
+    encode_declaration(entry.declaration()),
+    identity_atom(entry.depth().to_string()),
+  ])
+}
+
+///|
+/// The serialized entry identity: `entry-<sha256 of the canonical entry>`.
+pub fn EntryRef::serialized_id(self : EntryRef) -> String {
+  "entry-" + @inventory.digest_text(entry_identity_encoding(self))
+}

@@ -4,12 +4,7 @@
 
 ///|
 pub fn Dataset::candidate_index(self : Dataset, id : CandidateId) -> Int32? {
-  for i in 0..<self.candidates.length() {
-    if self.candidates[i].id == id {
-      return Some(i)
-    }
-  }
-  None
+  self.candidate_positions.get(id)
 }
 
 ///|

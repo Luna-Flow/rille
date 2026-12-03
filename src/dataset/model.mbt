@@ -53,28 +53,48 @@ pub fn SourceSnapshot::module_commit(self : SourceSnapshot) -> @graph.Commit {
 }
 
 ///|
-/// A requested entry, structurally: package identity, display name and call
-/// depth.
+/// A requested entry. It wraps the scan's exact `EntryId`; the dataset never
+/// rebuilds an entry identity from display text.
 #derive(Eq, Hash, Debug)
 pub struct EntryRef {
-  package_path : String
-  name : String
-  depth : Int32
+  entry : @scan.EntryId
 }
 
 ///|
-pub fn EntryRef::new(
-  package_path~ : String,
-  name~ : String,
-  depth~ : Int32,
-) -> EntryRef {
-  { package_path, name, depth, }
+pub fn EntryRef::new(entry~ : @scan.EntryId) -> EntryRef {
+  { entry, }
 }
 
 ///|
+pub fn EntryRef::entry_id(self : EntryRef) -> @scan.EntryId {
+  self.entry
+}
+
+///|
+/// Display only.
 pub fn EntryRef::text(self : EntryRef) -> String {
-  let pkg = if self.package_path == "" { "<root>" } else { self.package_path }
-  "\{pkg}::\{self.name}"
+  self.entry.text()
+}
+
+///|
+pub fn EntryRef::package_path(self : EntryRef) -> String {
+  self.entry.package_path()
+}
+
+///|
+pub fn EntryRef::name(self : EntryRef) -> String {
+  self.entry.name()
+}
+
+///|
+pub fn EntryRef::depth(self : EntryRef) -> Int32 {
+  self.entry.depth()
+}
+
+///|
+/// The exact declaration identity of the entry.
+pub fn EntryRef::declaration(self : EntryRef) -> @inventory.DeclarationId {
+  self.entry.declaration()
 }
 
 ///|
@@ -633,6 +653,13 @@ pub struct EntryRecord {
   status : @inventory.CoverageStatus
   reasons : Array[String]
   graph : @graph.Graph?
+  /// The artifact id of the stored graph, when this entry has one.
+  graph_ref : String?
+}
+
+///|
+pub fn EntryRecord::graph_ref(self : EntryRecord) -> String? {
+  self.graph_ref
 }
 
 ///|
@@ -728,6 +755,9 @@ pub struct Dataset {
   /// Exact structural finding key for every candidate, captured at build
   /// time. It is never recomputed by heuristic matching.
   finding_keys : Map[CandidateId, @scan.FindingKey]
+  /// Exact candidate id to its position in `candidates`, built once so a
+  /// query never scans the list again.
+  candidate_positions : Map[CandidateId, Int32]
   diagnostics : Array[DiagnosticRecord]
   raw_candidates : Int32
   mut statistics : Statistics

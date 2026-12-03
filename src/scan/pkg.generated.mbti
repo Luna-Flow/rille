@@ -20,13 +20,13 @@ pub fn structural_rule_set() -> @audit.RuleSet raise
 // Types and methods
 #derive(Eq, Hash, @debug.Debug)
 pub struct EntryId {
-  package_path : String
-  name : String
+  declaration : @inventory.DeclarationId
   depth : Int32
 }
+pub fn EntryId::declaration(Self) -> @inventory.DeclarationId
 pub fn EntryId::depth(Self) -> Int32
 pub fn EntryId::name(Self) -> String
-pub fn EntryId::new(package_path~ : String, name~ : String, depth~ : Int32) -> Self
+pub fn EntryId::new(declaration~ : @inventory.DeclarationId, depth~ : Int32) -> Self
 pub fn EntryId::package_path(Self) -> String
 pub fn EntryId::text(Self) -> String
 
@@ -34,13 +34,13 @@ pub fn EntryId::text(Self) -> String
 pub struct FindingKey {
   rule_id : String
   rule_version : String
-  sites : Array[@graph.SiteId]
+  sites : Array[SiteAnchor]
   summary : String
 }
-pub fn FindingKey::new(rule_id~ : String, rule_version~ : String, sites~ : Array[@graph.SiteId], summary~ : String) -> Self
+pub fn FindingKey::new(rule_id~ : String, rule_version~ : String, sites~ : Array[SiteAnchor], summary~ : String) -> Self
 pub fn FindingKey::rule_id(Self) -> String
 pub fn FindingKey::rule_version(Self) -> String
-pub fn FindingKey::sites(Self) -> Array[@graph.SiteId]
+pub fn FindingKey::sites(Self) -> Array[SiteAnchor]
 pub fn FindingKey::summary(Self) -> String
 
 #derive(Eq, @debug.Debug)
@@ -49,6 +49,15 @@ pub(all) enum FindingScope {
   Reachable
 }
 pub fn FindingScope::text(Self) -> String
+
+#derive(Eq, Hash, @debug.Debug)
+pub struct OccurrenceId {
+  entry : EntryId
+  node : String
+}
+pub fn OccurrenceId::entry(Self) -> EntryId
+pub fn OccurrenceId::new(entry~ : EntryId, node~ : String) -> Self
+pub fn OccurrenceId::node(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Profile {
@@ -63,7 +72,7 @@ pub struct ScanFinding {
   rule_version : String
   summary : String
   evidence : String
-  sites : Array[@graph.SiteId]
+  sites : Array[SiteAnchor]
   occurrences : Array[ScanOccurrence]
 }
 pub fn ScanFinding::evidence(Self) -> String
@@ -71,7 +80,7 @@ pub fn ScanFinding::key(Self) -> FindingKey
 pub fn ScanFinding::occurrences(Self) -> Iter[ScanOccurrence]
 pub fn ScanFinding::rule_id(Self) -> String
 pub fn ScanFinding::rule_version(Self) -> String
-pub fn ScanFinding::sites(Self) -> Iter[@graph.SiteId]
+pub fn ScanFinding::sites(Self) -> Iter[SiteAnchor]
 pub fn ScanFinding::summary(Self) -> String
 
 #derive(@debug.Debug)
@@ -84,6 +93,7 @@ pub struct ScanOccurrence {
 }
 pub fn ScanOccurrence::declaration(Self) -> @inventory.DeclarationId?
 pub fn ScanOccurrence::entry(Self) -> EntryId
+pub fn ScanOccurrence::identity(Self) -> OccurrenceId
 pub fn ScanOccurrence::node(Self) -> @graph.NodeId
 pub fn ScanOccurrence::site(Self) -> @graph.SiteId
 pub fn ScanOccurrence::span(Self) -> @source.Span
@@ -131,6 +141,15 @@ pub fn ScannedEntry::graph(Self) -> @graph.Graph?
 pub fn ScannedEntry::id(Self) -> EntryId
 pub fn ScannedEntry::reasons(Self) -> Iter[String]
 pub fn ScannedEntry::status(Self) -> @inventory.CoverageStatus
+
+#derive(Eq, Hash, @debug.Debug)
+pub struct SiteAnchor {
+  site : @graph.SiteId
+  declaration : @inventory.DeclarationId?
+}
+pub fn SiteAnchor::declaration(Self) -> @inventory.DeclarationId?
+pub fn SiteAnchor::new(site~ : @graph.SiteId, declaration~ : @inventory.DeclarationId?) -> Self
+pub fn SiteAnchor::site(Self) -> @graph.SiteId
 
 // Type aliases
 

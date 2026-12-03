@@ -70,12 +70,29 @@ fn site_json(site : SiteRef) -> Json {
 }
 
 ///|
+/// The exact declaration identity of an entry, structurally. It is the same
+/// data `DeclarationId` compares, never a display reference.
+fn declaration_id_json(declaration : @inventory.DeclarationId) -> Json {
+  let m : Map[String, Json] = Map([])
+  m["package"] = Json::string(declaration.package_path())
+  m["file"] = Json::string(declaration.file())
+  m["kind"] = Json::string(declaration.kind().name())
+  m["owner"] = Json::string(declaration.owner())
+  m["name"] = Json::string(declaration.name())
+  m["start"] = Json::array([
+    Json::number(declaration.start_line().to_double()),
+    Json::number(declaration.start_col().to_double()),
+  ])
+  Json::object(m)
+}
+
+///|
 fn entry_ref_json(entry : EntryRef) -> Json {
   let m : Map[String, Json] = Map([])
-  m["package"] = Json::string(entry.package_path)
-  m["name"] = Json::string(entry.name)
-  m["depth"] = Json::number(entry.depth.to_double())
-  m["entry"] = Json::string(entry.text())
+  m["entry_id"] = Json::string(entry.serialized_id())
+  m["declaration"] = declaration_id_json(entry.declaration())
+  m["depth"] = Json::number(entry.depth().to_double())
+  m["display"] = Json::string(entry.text())
   Json::object(m)
 }
 
@@ -236,9 +253,11 @@ pub fn EntryRecord::to_json(self : EntryRecord) -> Json {
   match self.graph {
     Some(graph) => {
       m["nodes"] = Json::number(graph.length().to_double())
-      m["graph"] = Json::string(
-        "graphs/" + @inventory.digest_text(self.id.text()) + ".json",
-      )
+      match self.graph_ref {
+        Some(reference) =>
+          m["graph"] = Json::string("graphs/" + reference + ".json")
+        None => ()
+      }
     }
     None => m["nodes"] = Json::number(0)
   }
@@ -417,14 +436,18 @@ pub fn Dataset::files(self : Dataset) -> Array[(String, String)] {
     )
   }
   for entry in self.entries {
-    match entry.graph {
-      Some(graph) =>
-        files.push(
-          (
-            "graphs/" + @inventory.digest_text(entry.id.text()) + ".json",
-            graph.document(self.producer).stringify(indent=2) + "\n",
-          ),
-        )
+    match entry.graph_ref {
+      Some(reference) =>
+        match entry.graph {
+          Some(graph) =>
+            files.push(
+              (
+                "graphs/" + reference + ".json",
+                graph.document(self.producer).stringify(indent=2) + "\n",
+              ),
+            )
+          None => ()
+        }
       None => ()
     }
   }
