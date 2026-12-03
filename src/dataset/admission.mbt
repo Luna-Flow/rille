@@ -255,6 +255,13 @@ pub fn interpret_evidence(
         )
     }
   }
+  if record.judgment == "refuted" {
+    match valid_witness(identity, record.counterexample) {
+      Ok(_) => ()
+      Err(message) =>
+        return not_decisive(record, Rejected, "invalid_witness", message)
+    }
+  }
   {
     raw_judgment: record.judgment,
     effective_judgment: record.judgment,
@@ -271,4 +278,43 @@ pub fn EvidenceSet::interpret(
   record : CandidateEvidence,
 ) -> EvidenceInterpretation {
   interpret_evidence(record, semantic_version=self.semantic_version)
+}
+
+///|
+/// Whether `witness` is a complete valuation of the model's finite domain: it
+/// exists, names every variable of the domain exactly once and nothing else,
+/// with a Boolean value each (the type guarantees the last). A model with no
+/// variables has exactly one valuation, so its witness is the empty one.
+///
+/// This checks the witness's shape and that it belongs to this model. It does
+/// not evaluate the conditions, so it does not by itself show the valuation
+/// refutes anything.
+pub fn valid_witness(
+  identity : @reason.ModelIdentity,
+  witness : Array[(String, Bool)]?,
+) -> Result[Unit, String] {
+  let items = match witness {
+    Some(items) => items
+    None => return Err("the refutation carries no witness")
+  }
+  let domain = identity.binding_names()
+  let seen : Array[String] = []
+  for item in items {
+    let (name, _) = item
+    if seen.contains(name) {
+      return Err("the witness assigns \{name} twice")
+    }
+    if !domain.contains(name) {
+      return Err(
+        "the witness assigns \{name}, which is not in the model's domain",
+      )
+    }
+    seen.push(name)
+  }
+  for name in domain {
+    if !seen.contains(name) {
+      return Err("the witness does not assign the model's variable \{name}")
+    }
+  }
+  Ok(())
 }

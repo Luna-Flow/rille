@@ -30,8 +30,10 @@ pub struct CandidateEvidence {
   model_assumptions : Array[String]
   /// The assumptions the record itself states.
   assumptions : Array[String]
-  /// The witness of a refutation, empty otherwise.
-  counterexample : Array[(String, Bool)]
+  /// The witness of a refutation as stored: `None` when the record has no
+  /// counterexample (or an explicit null), `Some([])` for the empty valuation
+  /// of a model with no variables. A record that is not refuted has none.
+  counterexample : Array[(String, Bool)]?
 }
 
 ///|
@@ -51,7 +53,7 @@ pub fn CandidateEvidence::new(
   model_kind~ : String? = None,
   model_assumptions~ : Array[String] = [],
   assumptions~ : Array[String] = [],
-  counterexample~ : Array[(String, Bool)] = [],
+  counterexample~ : Array[(String, Bool)]? = None,
 ) -> CandidateEvidence {
   {
     id,
@@ -66,7 +68,7 @@ pub fn CandidateEvidence::new(
     model_kind,
     model_assumptions: model_assumptions.copy(),
     assumptions: assumptions.copy(),
-    counterexample: counterexample.copy(),
+    counterexample: counterexample.map(items => items.copy()),
   }
 }
 
@@ -99,8 +101,8 @@ pub fn CandidateEvidence::assumptions(
 ///|
 pub fn CandidateEvidence::counterexample(
   self : CandidateEvidence,
-) -> Array[(String, Bool)] {
-  self.counterexample.copy()
+) -> Array[(String, Bool)]? {
+  self.counterexample.map(items => items.copy())
 }
 
 ///|
@@ -144,17 +146,25 @@ fn record_model(
 }
 
 ///|
-/// The counterexample of a refuted record, strictly typed.
+/// The counterexample of a refuted record, strictly typed. An absent or null
+/// counterexample is `None`, kept apart from the empty valuation `Some([])`;
+/// a present one must be an array of variable/Boolean pairs.
 fn record_counterexample(
   record : Json,
   what : String,
-) -> Array[(String, Bool)] raise DatasetError {
+) -> Array[(String, Bool)]? raise DatasetError {
   let judgment = at(record, "judgment")
   if evidence_judgment(record) != "refuted" {
-    return []
+    return None
+  }
+  let items = match json_field(judgment, "counterexample") {
+    None | Some(Json::Null) => return None
+    Some(Json::Array(items)) => items
+    Some(_) =>
+      raise InvalidJson(message="\{what}: the counterexample is not an array")
   }
   let out : Array[(String, Bool)] = []
-  for item in require_array(judgment, "counterexample", what) {
+  for item in items {
     let variable = require_string(item, "variable", what + ": counterexample")
     match json_field(item, "value") {
       Some(Json::True) => out.push((variable, true))
@@ -165,7 +175,7 @@ fn record_counterexample(
         )
     }
   }
-  out
+  Some(out)
 }
 
 ///|

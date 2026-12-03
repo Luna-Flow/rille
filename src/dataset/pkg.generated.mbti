@@ -56,6 +56,8 @@ pub fn subject_site_key(SiteRef) -> String
 
 pub fn utf8_length(String) -> Int32
 
+pub fn valid_witness(@reason.ModelIdentity, Array[(String, Bool)]?) -> Result[Unit, String]
+
 pub fn validate_artifact(ArtifactRef, String) -> Array[String]
 
 pub fn validate_full(DatasetView, Map[String, String]) -> Array[String]
@@ -174,10 +176,10 @@ pub struct CandidateEvidence {
   model_kind : String?
   model_assumptions : Array[String]
   assumptions : Array[String]
-  counterexample : Array[(String, Bool)]
+  counterexample : Array[(String, Bool)]?
 }
 pub fn CandidateEvidence::assumptions(Self) -> Array[String]
-pub fn CandidateEvidence::counterexample(Self) -> Array[(String, Bool)]
+pub fn CandidateEvidence::counterexample(Self) -> Array[(String, Bool)]?
 pub fn CandidateEvidence::detail(Self) -> String
 pub fn CandidateEvidence::id(Self) -> String
 pub fn CandidateEvidence::judgment(Self) -> String
@@ -186,7 +188,7 @@ pub fn CandidateEvidence::model_id(Self) -> String?
 pub fn CandidateEvidence::model_identity(Self) -> @reason.ModelIdentity?
 pub fn CandidateEvidence::model_kind(Self) -> String?
 pub fn CandidateEvidence::necessary(Self) -> Bool
-pub fn CandidateEvidence::new(id~ : String, proposition~ : String, judgment~ : String, necessary~ : Bool, verification_method~ : String, detail~ : String, model_id~ : String?, model_identity? : @reason.ModelIdentity?, subject? : EvidenceSubject?, model_kind? : String?, model_assumptions? : Array[String], assumptions? : Array[String], counterexample? : Array[(String, Bool)]) -> Self
+pub fn CandidateEvidence::new(id~ : String, proposition~ : String, judgment~ : String, necessary~ : Bool, verification_method~ : String, detail~ : String, model_id~ : String?, model_identity? : @reason.ModelIdentity?, subject? : EvidenceSubject?, model_kind? : String?, model_assumptions? : Array[String], assumptions? : Array[String], counterexample? : Array[(String, Bool)]?) -> Self
 pub fn CandidateEvidence::proposition(Self) -> String
 pub fn CandidateEvidence::subject(Self) -> EvidenceSubject?
 pub fn CandidateEvidence::verification_method(Self) -> String

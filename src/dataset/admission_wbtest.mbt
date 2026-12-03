@@ -58,6 +58,11 @@ fn adm_evidence(
   sites~ : Array[SiteRef] = [adm_site("if0"), adm_site("if1")],
   subject~ : Bool = true,
   assumptions~ : Array[String] = adm_assumptions,
+  counterexample~ : Array[(String, Bool)]? = if judgment == "refuted" {
+    Some([("a#0", true)])
+  } else {
+    None
+  },
 ) -> CandidateEvidence {
   CandidateEvidence::new(
     id="ev",
@@ -84,6 +89,7 @@ fn adm_evidence(
     model_kind=identity.map(i => i.kind()),
     model_assumptions=adm_assumptions,
     assumptions~,
+    counterexample~,
   )
 }
 
@@ -208,4 +214,94 @@ test "unknown, unmodelled, abstract, foreign and unresolved records are never de
     assert_eq(i.effective_judgment(), "unknown")
     assert_false(i.admissible())
   }
+}
+
+///|
+fn adm_domain(names : Array[String]) -> @reason.ModelIdentity {
+  Program(
+    source_snapshot_id="snap",
+    target="native",
+    declaration=adm_declaration.model_declaration(),
+    kind=boolean_program_model_kind,
+    semantic_version="semantic-local/4",
+    max_variables=12,
+    evaluation_budget=1000000,
+    assumptions=adm_assumptions,
+    binding_domain=names.mapi((i, name) => {
+      @reason.BindingDescriptor::new(
+        name~,
+        function_ordinal=0,
+        binder_ordinal=i,
+      )
+    }),
+  )
+}
+
+///|
+test "a witness is a complete valuation of exactly the model's domain" {
+  let empty = adm_domain([])
+  let two = adm_domain(["a#0", "b#1"])
+  // Accepted: the empty valuation of the empty domain, a complete one.
+  assert_eq(valid_witness(empty, Some([])), Ok(()))
+  assert_eq(valid_witness(two, Some([("b#1", false), ("a#0", true)])), Ok(()))
+  // Refused, never inferred from an array length.
+  let refused = [
+    (empty, None),
+    (two, None),
+    (two, Some([])),
+    (two, Some([("a#0", true)])),
+    (two, Some([("a#0", true), ("a#0", false), ("b#1", true)])),
+    (two, Some([("a#0", true), ("b#1", true), ("c#2", true)])),
+    (empty, Some([("a#0", true)])),
+  ]
+  for case in refused {
+    let (identity, witness) = case
+    assert_true(valid_witness(identity, witness) is Err(_))
+  }
+}
+
+///|
+test "a refutation without a complete witness is not admitted" {
+  for
+    witness in [
+      None,
+      Some([]),
+      Some([("b#0", true)]),
+      Some([("a#0", true), ("a#0", true)]),
+    ] {
+    let i = interpret_evidence(
+      adm_evidence(judgment="refuted", counterexample=witness),
+      semantic_version="semantic-local/4",
+    )
+    assert_eq(i.admission(), Rejected)
+    assert_eq(i.reason(), "invalid_witness")
+    assert_eq(i.effective_judgment(), "unknown")
+  }
+  // The empty valuation of an empty domain is a witness.
+  let record = CandidateEvidence::new(
+    id="ev",
+    proposition="predicate_equivalence",
+    judgment="refuted",
+    necessary=true,
+    verification_method="test",
+    detail="a test record",
+    model_id=Some(adm_domain([]).text()),
+    model_identity=Some(adm_domain([])),
+    subject=Some(
+      EvidenceSubject::new(
+        scope=SitePair,
+        sites=[adm_site("if0"), adm_site("if1")],
+        source_snapshot="snap",
+        target="native",
+        path=None,
+      ),
+    ),
+    model_kind=Some(boolean_program_model_kind),
+    model_assumptions=adm_assumptions,
+    assumptions=adm_assumptions,
+    counterexample=Some([]),
+  )
+  let i = interpret_evidence(record, semantic_version="semantic-local/4")
+  assert_eq(i.admission(), CurrentSemantic)
+  assert_eq(i.effective_judgment(), "refuted")
 }

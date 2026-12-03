@@ -100,7 +100,7 @@ fn ob_record(
   model : String?,
   subject~ : @dataset.EvidenceSubject? = Some(ob_subject(AllSites, ob_sites)),
   assumptions~ : Array[String] = ob_assumptions,
-  counterexample~ : Array[(String, Bool)] = [],
+  counterexample~ : Array[(String, Bool)]? = None,
 ) -> @dataset.CandidateEvidence {
   @dataset.CandidateEvidence::new(
     id~,
@@ -136,7 +136,7 @@ fn ob_refutation(id : String) -> @dataset.CandidateEvidence {
     true,
     Some(ob_model_id()),
     subject=Some(ob_subject(SitePair, ob_sites)),
-    counterexample=[("a#0", true)],
+    counterexample=Some([("a#0", true)]),
   )
 }
 
@@ -519,6 +519,11 @@ fn ob_unsat(
     false,
     Some(ob_model_id()),
     subject=Some(ob_subject(ExactSite, [site], path=ob_path())),
+    counterexample=if judgment == "refuted" {
+      Some([("a#0", true)])
+    } else {
+      None
+    },
   )
 }
 
@@ -762,7 +767,7 @@ test "a model proves only about the sites of its own declaration" {
     true,
     Some(ob_model_id()),
     subject=Some(ob_subject(SitePair, mixed_sites)),
-    counterexample=[("a#0", true)],
+    counterexample=Some([("a#0", true)]),
   )
   let p = ob_text(RemoveRepeatedCondition, [pair])
   assert_eq(

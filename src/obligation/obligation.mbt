@@ -808,15 +808,11 @@ fn admit(
             Ok(model) => Proof(model~)
             Err(reason) => Undecided(reason~)
           }
-        ("refuted", SitePair) => {
-          if record.counterexample().length() == 0 {
-            return Undecided(reason="the refutation carries no witness")
-          }
+        ("refuted", SitePair) =>
           match model_admissible(record, scope) {
             Ok(model) => Refutation(model~, detail=record.detail())
             Err(reason) => Undecided(reason~)
           }
-        }
         ("unknown", _) => Undecided(reason=record.detail())
         _ =>
           Undecided(
