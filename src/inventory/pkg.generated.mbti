@@ -13,13 +13,21 @@ import {
 // Values
 pub fn compare_declaration_id(DeclarationId, DeclarationId) -> Int32
 
+pub let declaration_selector_prefix : String
+
 pub fn digest_text(String) -> String
+
+pub let discovery_failure_codes : Array[String]
+
+pub fn is_declaration_selector(String) -> Bool
 
 pub fn normalize_package_path(String) -> Result[String, String]
 
 pub fn normalize_source_path(String) -> Result[String, String]
 
 pub fn parse_canonical_declaration(String) -> Result[DeclarationId, String]
+
+pub fn parse_declaration_selector(String) -> Result[DeclarationSelector, String]
 
 // Errors
 pub suberror InputIdentityError {
@@ -104,6 +112,7 @@ pub fn DeclarationId::new(package_path~ : String, file~ : String, kind~ : Declar
 pub fn DeclarationId::owner(Self) -> String
 pub fn DeclarationId::package_path(Self) -> String
 pub fn DeclarationId::reference(Self) -> String
+pub fn DeclarationId::selector(Self, source_snapshot~ : String, target~ : String) -> String
 pub fn DeclarationId::start_col(Self) -> Int32
 pub fn DeclarationId::start_line(Self) -> Int32
 
@@ -114,6 +123,27 @@ pub(all) enum DeclarationKind {
   TraitImpl
 }
 pub fn DeclarationKind::name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct DeclarationSelector {
+  source_snapshot : String
+  target : String
+  declaration : DeclarationId
+}
+pub fn DeclarationSelector::declaration(Self) -> DeclarationId
+pub fn DeclarationSelector::source_snapshot(Self) -> String
+pub fn DeclarationSelector::target(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct DiscoveryFailure {
+  path : String
+  code : String
+  message : String
+}
+pub fn DiscoveryFailure::code(Self) -> String
+pub fn DiscoveryFailure::message(Self) -> String
+pub fn DiscoveryFailure::new(path~ : String, code~ : String, message~ : String) -> Self
+pub fn DiscoveryFailure::path(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ExclusionReason {
@@ -184,7 +214,7 @@ pub fn Inventory::selected_files(Self) -> Array[String]
 pub fn Inventory::selected_packages(Self) -> Array[String]
 pub fn Inventory::source_dir(Self) -> String
 pub fn Inventory::target(Self) -> String
-pub fn Inventory::to_json(Self) -> @json.Json
+pub fn Inventory::to_json(Self, source_snapshot? : String?) -> @json.Json
 
 #derive(@debug.Debug)
 pub struct InventoryDiagnostic {
@@ -294,10 +324,11 @@ pub struct Selection {
   files : Array[String]
   entries : Array[String]
   declarations : Array[DeclarationId]
+  declaration_texts : Array[String]
 }
 pub fn Selection::entries(Self) -> Iter[String]
 pub fn Selection::files(Self) -> Iter[String]
-pub fn Selection::new(packages~ : Array[String], files~ : Array[String], entries~ : Array[String], declarations? : Array[DeclarationId]) -> Self
+pub fn Selection::new(packages~ : Array[String], files~ : Array[String], entries~ : Array[String], declarations? : Array[DeclarationId], declaration_texts? : Array[String]) -> Self
 pub fn Selection::none() -> Self
 pub fn Selection::packages(Self) -> Iter[String]
 
@@ -310,16 +341,18 @@ pub struct SourceInputManifest {
   discovery_complete : Bool
   inputs : Array[InputRecord]
   diagnostics : Array[String]
+  discovery_failures : Array[DiscoveryFailure]
 }
 pub fn SourceInputManifest::diagnostics(Self) -> Array[String]
 pub fn SourceInputManifest::digest(Self) -> String
 pub fn SourceInputManifest::discovery_complete(Self) -> Bool
+pub fn SourceInputManifest::discovery_failures(Self) -> Array[DiscoveryFailure]
 pub fn SourceInputManifest::encode(Self) -> String
 pub fn SourceInputManifest::from_json(@json.Json) -> Self raise InputIdentityError
 pub fn SourceInputManifest::id(Self) -> String
 pub fn SourceInputManifest::inputs(Self) -> Array[InputRecord]
 pub fn SourceInputManifest::module_name(Self) -> String
-pub fn SourceInputManifest::new(origin~ : String, module_name~ : String, source_dir~ : String, target~ : String, discovery_complete~ : Bool, inputs~ : Array[InputRecord], diagnostics~ : Array[String]) -> Self raise InputIdentityError
+pub fn SourceInputManifest::new(origin~ : String, module_name~ : String, source_dir~ : String, target~ : String, discovery_complete~ : Bool, inputs~ : Array[InputRecord], diagnostics~ : Array[String], discovery_failures? : Array[DiscoveryFailure]) -> Self raise InputIdentityError
 pub fn SourceInputManifest::origin(Self) -> String
 pub fn SourceInputManifest::source_dir(Self) -> String
 pub fn SourceInputManifest::target(Self) -> String

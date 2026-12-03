@@ -215,6 +215,91 @@ pub struct SourceInputManifest {
   inputs : Array[InputRecord]
   /// Read errors and parse errors, kept out of the identity.
   diagnostics : Array[String]
+  /// Directories discovery could not list or classify. Non-empty exactly
+  /// when `discovery_complete` is false for a disk manifest of this release.
+  discovery_failures : Array[DiscoveryFailure]
+}
+
+///|
+/// A directory entry that discovery could not list or classify. It is not an
+/// exclusion: the files below it are unknown, so the selection over this
+/// snapshot is not known to be complete. `path` is relative to the module
+/// root; `code` is `list_directory_failed` or `classify_entry_failed`.
+#derive(Eq, Debug)
+pub struct DiscoveryFailure {
+  path : String
+  code : String
+  message : String
+}
+
+///|
+/// The codes a discovery failure can carry.
+pub let discovery_failure_codes : Array[String] = [
+  "list_directory_failed", "classify_entry_failed",
+]
+
+///|
+pub fn DiscoveryFailure::new(
+  path~ : String,
+  code~ : String,
+  message~ : String,
+) -> DiscoveryFailure {
+  { path, code, message, }
+}
+
+///|
+pub fn DiscoveryFailure::path(self : DiscoveryFailure) -> String {
+  self.path
+}
+
+///|
+pub fn DiscoveryFailure::code(self : DiscoveryFailure) -> String {
+  self.code
+}
+
+///|
+pub fn DiscoveryFailure::message(self : DiscoveryFailure) -> String {
+  self.message
+}
+
+///|
+/// The identity form: the path and code. The message is the platform's text
+/// and stays a diagnostic.
+fn DiscoveryFailure::encode(self : DiscoveryFailure) -> String {
+  identity_list("discovery-failure/v1", [
+    identity_atom(self.path),
+    identity_atom(self.code),
+  ])
+}
+
+///|
+fn sorted_failures(
+  failures : Array[DiscoveryFailure],
+) -> Array[DiscoveryFailure] raise InputIdentityError {
+  let copy = failures.copy()
+  copy.sort_by((a, b) => {
+    let c = a.path.compare(b.path)
+    if c != 0 {
+      c
+    } else {
+      a.code.compare(b.code)
+    }
+  })
+  for failure in copy {
+    if !discovery_failure_codes.contains(failure.code) {
+      raise MalformedInput(
+        message="unknown discovery failure code `" + failure.code + "`",
+      )
+    }
+  }
+  for i in 1..<copy.length() {
+    if copy[i - 1].path == copy[i].path && copy[i - 1].code == copy[i].code {
+      raise MalformedInput(
+        message="two discovery failures at `" + copy[i].path + "`",
+      )
+    }
+  }
+  copy
 }
 
 ///|
@@ -256,7 +341,14 @@ pub fn SourceInputManifest::new(
   discovery_complete~ : Bool,
   inputs~ : Array[InputRecord],
   diagnostics~ : Array[String],
+  discovery_failures~ : Array[DiscoveryFailure] = [],
 ) -> SourceInputManifest raise InputIdentityError {
+  // A recorded failure and a complete discovery contradict each other.
+  if discovery_complete && discovery_failures.length() > 0 {
+    raise MalformedInput(
+      message="discovery is complete but records \{discovery_failures.length()} failure(s)",
+    )
+  }
   {
     origin,
     module_name,
@@ -265,6 +357,7 @@ pub fn SourceInputManifest::new(
     discovery_complete,
     inputs: sorted_inputs(inputs),
     diagnostics: diagnostics.copy(),
+    discovery_failures: sorted_failures(discovery_failures),
   }
 }
 
@@ -295,6 +388,7 @@ fn manifest_unchecked(
     discovery_complete,
     inputs: sorted,
     diagnostics: diagnostics.copy(),
+    discovery_failures: [],
   }
 }
 
@@ -340,6 +434,14 @@ pub fn SourceInputManifest::diagnostics(
 }
 
 ///|
+/// The directories discovery could not list or classify, by path.
+pub fn SourceInputManifest::discovery_failures(
+  self : SourceInputManifest,
+) -> Array[DiscoveryFailure] {
+  self.discovery_failures.copy()
+}
+
+///|
 /// The canonical encoding of this manifest.
 pub fn SourceInputManifest::encode(self : SourceInputManifest) -> String {
   let discovery = if self.discovery_complete {
@@ -347,14 +449,24 @@ pub fn SourceInputManifest::encode(self : SourceInputManifest) -> String {
   } else {
     "discovery/incomplete"
   }
-  identity_list("source/v2", [
+  let parts = [
     identity_atom(self.origin),
     identity_atom(self.module_name),
     identity_atom(self.source_dir),
     identity_atom(self.target),
     identity_atom(discovery),
     identity_list("inputs", self.inputs.map(input => input.encode())),
-  ])
+  ]
+  // Added only when present, so a complete discovery keeps its released id.
+  if self.discovery_failures.length() > 0 {
+    parts.push(
+      identity_list(
+        "discovery-failures",
+        self.discovery_failures.map(failure => failure.encode()),
+      ),
+    )
+  }
+  identity_list("source/v2", parts)
 }
 
 ///|
@@ -445,6 +557,19 @@ pub fn SourceInputManifest::to_json(self : SourceInputManifest) -> Json {
   m["discovery_complete"] = Json::boolean(self.discovery_complete)
   m["inputs"] = Json::array(self.inputs.map(input_record_json))
   m["diagnostics"] = Json::array(self.diagnostics.map(Json::string))
+  if self.discovery_failures.length() > 0 {
+    m["discovery_failures"] = Json::array(
+      self.discovery_failures.map(failure => {
+        Json::object(
+          Map([
+            ("path", Json::string(failure.path)),
+            ("code", Json::string(failure.code)),
+            ("message", Json::string(failure.message)),
+          ]),
+        )
+      }),
+    )
+  }
   Json::object(m)
 }
 
@@ -520,7 +645,47 @@ pub fn SourceInputManifest::from_json(
     Some(_) => raise MalformedInput(message="`diagnostics` is not an array")
     None => ()
   }
+  let discovery_failures : Array[DiscoveryFailure] = []
+  match object.get("discovery_failures") {
+    Some(Json::Array(values)) => {
+      if values.length() == 0 {
+        raise MalformedInput(
+          message="`discovery_failures` is present but empty",
+        )
+      }
+      for value in values {
+        let fields = match value {
+          Json::Object(fields) => fields
+          _ =>
+            raise MalformedInput(message="a discovery failure is not an object")
+        }
+        if fields.length() != 3 {
+          raise MalformedInput(
+            message="a discovery failure has missing or unknown fields",
+          )
+        }
+        let text = (key : String) => {
+          match fields.get(key) {
+            Some(Json::String(value)) => value
+            _ =>
+              raise MalformedInput(
+                message="a discovery failure has no string `" + key + "`",
+              )
+          }
+        }
+        discovery_failures.push({
+          path: text("path"),
+          code: text("code"),
+          message: text("message"),
+        })
+      }
+    }
+    Some(_) =>
+      raise MalformedInput(message="`discovery_failures` is not an array")
+    None => ()
+  }
   SourceInputManifest::new(
+    discovery_failures~,
     origin=required_string("origin"),
     module_name=required_string("module"),
     source_dir=required_string("source_dir"),

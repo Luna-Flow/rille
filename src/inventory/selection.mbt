@@ -59,8 +59,12 @@ pub struct Selection {
   packages : Array[String]
   files : Array[String]
   entries : Array[String]
-  /// Exact declaration identities, from `--declaration-id`.
+  /// Exact declaration identities, from a framed `--declaration-id`.
   declarations : Array[DeclarationId]
+  /// `DeclarationId::canonical` display texts, from a legacy
+  /// `--declaration-id`. Each is compared, as text, with every declaration of
+  /// the inventory; two declarations with the same text are ambiguous.
+  declaration_texts : Array[String]
 }
 
 ///|
@@ -69,18 +73,26 @@ pub fn Selection::new(
   files~ : Array[String],
   entries~ : Array[String],
   declarations~ : Array[DeclarationId] = [],
+  declaration_texts~ : Array[String] = [],
 ) -> Selection {
   {
     packages: packages.copy(),
     files: files.copy(),
     entries: entries.copy(),
     declarations: declarations.copy(),
+    declaration_texts: declaration_texts.copy(),
   }
 }
 
 ///|
 pub fn Selection::none() -> Selection {
-  { packages: [], files: [], entries: [], declarations: [], }
+  {
+    packages: [],
+    files: [],
+    entries: [],
+    declarations: [],
+    declaration_texts: [],
+  }
 }
 
 ///|
@@ -274,7 +286,24 @@ pub fn Inventory::select(
     declaration_in_files(d, scope_files)
   })
   let entries : Array[Declaration] = []
-  if selection.entries.length() == 0 && selection.declarations.length() == 0 {
+  // A legacy display text becomes an exact identity only when exactly one
+  // declaration of the whole module prints it.
+  let exact_ids = selection.declarations.copy()
+  for text in selection.declaration_texts {
+    let printed = self.declarations.filter(d => d.id.canonical() == text)
+    match printed {
+      [declaration] => exact_ids.push(declaration.id)
+      [] => raise UnknownEntry(entry=text, candidates=[])
+      _ =>
+        raise AmbiguousEntry(
+          entry=text,
+          candidates=printed.map(d => {
+            "package `\{d.id.package_path}`, file `\{d.id.file}`, \{d.id.kind.name()} `\{d.id.display_name()}` at \{d.id.start_line}:\{d.id.start_col} (use its `selector`)"
+          }),
+        )
+    }
+  }
+  if selection.entries.length() == 0 && exact_ids.length() == 0 {
     for declaration in candidates {
       if declaration.has_body {
         entries.push(declaration)
@@ -314,7 +343,7 @@ pub fn Inventory::select(
     // Exact declaration identities: no fuzzy fallback and no display-name
     // matching. The identity must be in the selected scope, so a wrong
     // --package or --file cannot silently widen the scan.
-    for id in selection.declarations {
+    for id in exact_ids {
       let matches = candidates.filter(d => d.id == id)
       match matches {
         [declaration] =>
