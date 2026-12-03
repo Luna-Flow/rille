@@ -61,7 +61,7 @@
   "self_inventory_bytes": 685437,
   "not_run": [
     "moonbitlang/core 889712cf is not available offline: the builtin matched workload is NOT_RUN.",
-    "RACB-003 cloud runs and the agent interview are quoted from the contract, not re-measured here."
+    "External agent benchmark runs are not re-measured here."
   ],
   "runs": [
     {

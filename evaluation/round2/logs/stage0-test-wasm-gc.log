@@ -1,8 +1,0 @@
-command: moon test --target wasm-gc --deny-warn
-exit: 0
-
-== stdout ==
-Total tests: 161, passed: 161, failed: 0.
-
-== stderr ==
-

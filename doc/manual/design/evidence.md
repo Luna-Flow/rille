@@ -42,7 +42,7 @@ Each proposition states exactly what it established:
   rewrite, because a necessary obligation is not proven, but the record never
   claims to have observed a difference.
 
-This is the intended result for the RACB-002 "changed state" anti-rewrite
+This is the intended result for the "changed state" anti-rewrite
 example: the candidate is `unknown`, not `proven`, and no step claims a value
 it did not compute. `src/evidence/evidence_wbtest.mbt` and the negative fixture
 `testdata/acceptance/negative` pin the behavior: two sites with equal rule,

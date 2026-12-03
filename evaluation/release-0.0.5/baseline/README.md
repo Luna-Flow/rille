@@ -62,7 +62,7 @@ Evidence of the first candidate
 `unsupported_semantics` unknown. One necessary obligation is unknown, so
 `obligation_status` is `unknown` and the rewrite stays blocked.
 
-## The failure modes the contract names, reproduced
+## The failure modes v0.0.5 addresses, reproduced
 
 | Failure mode | Measurement |
 | --- | --- |
@@ -91,5 +91,5 @@ commit instead.
   `7ac46564…`, package `builtin`, target `native`): the pinned tree is not
   available offline, so the 1,234/1,320-entry, 86-failure reference workload is
   `NOT_RUN`, not passed.
-- The RACB-003 cloud runs (17/21 delivered, 7/7 verified, token counts) and the
-  agent interview: quoted from the contract, not reproducible here.
+- External agent benchmark runs: not reproducible here, and no result of them
+  is reported.

@@ -1,111 +1,172 @@
-# Rille v0.0.5 — implementation report
+# Rille v0.0.5 (unreleased) — changes and validation
 
-Status at this commit: every gate of the first contract is implemented and
-committed, and the evidence-guided discovery flow is validated end to end on
-the checked-in workloads. Review 2 found a P0 defect in the Boolean evidence
-of S6; R2-1 fixed it and withdrew the path-conditioned reading, and R2-2 to
-R2-6 are not implemented yet. No release is ready: `moon.mod` still says
-`0.0.4`, nothing was published, tagged or merged, and no version is bumped by
-this remediation.
+This branch carries the unreleased v0.0.5 work on top of the published 0.0.4.
+`moon.mod` still says `0.0.4`; nothing here is published, tagged or merged.
+Every statement below is checked on the checked-in fixtures; the raw logs of
+the final run are in
+[`evaluation/release-0.0.5/v0.0.5/logs/gate/`](../../../evaluation/release-0.0.5/v0.0.5/logs/gate/SUMMARY)
+and the measurements in
+[`evaluation/release-0.0.5/v0.0.5/`](../../../evaluation/release-0.0.5/v0.0.5/README.md).
 
-## Gates
+## Final checks
 
-| Stage | State | Evidence |
-| --- | --- | --- |
-| D0 Chinese docs | PASS | commit `9d8eafc` on this branch (cherry-picked from `49f36f0` on `docs/release-0.0.5-zh`): 117 `msgstr` entries in `doc/locale/zh_CN/LC_MESSAGES/manual.po` for `manual/index.md`, `tutorial/workflow.md`, `tutorial/cmd/rille.md` and `design/evidence.md`; only `msgstr` lines changed, the `.pot` and the English pages are untouched |
-| S0 baseline | PASS | commit `5f4aa3a`: `evaluation/release-0.0.5/baseline/` with `run_baseline.mbtx`, `measurements.json`, `README.md`; release worktree `ec895ad`, `moon check --target all` 0, 255/255 tests on four targets, fixture and self measurements, failure modes reproduced |
-| S1 compact queries | PASS | commit `5b6b623`: `scan/inventory --format summary`, `findings --format compact\|--with-evidence\|--group-by`, batch `inspect`, v2 cursors, byte budgets, injected read boundary; 283/283 tests at that commit |
-| S2 ledger | PASS | commit `2be0c9c`: `src/ledger` (model, codec, replay, validate, query), `rille ledger init/annotate/claim/record/decide/query/validate`, `skill/policy.ledger.example.json`; 294/294 tests at that commit |
-| S3 skill protocol | PASS | commit `9bdff7b`: SKILL.md protocol section, `references/{triage,verification,claims,transformations,coverage}.md`, `examples/ledger-session.md`, v0.0.5 command table marked unpublished |
-| S4 coverage and recovery | PASS | per-entry failure trace and `--declaration-id`; `coverage` in `rille.scan-summary/1`: the fixture accounts 15 selected, 14 complete, 1 partial, `invariant_ok` true, 334/334 tests at that commit |
-| S5 typed obligations | PASS | `src/obligation` with a static table per `RewriteKind`, `rille obligations`, `rille.obligations/1`; `missing` is not `unknown`, nothing certifies a transformation; 349/349 tests on four targets |
-| S6 bounded Boolean | PARTIAL | local Bool alias substitution (bound 4, plus a 256-node formula budget) landed, and path facts are recorded on every condition; the path-conditioned reading of `predicate_equivalence` it introduced was a **defect** and was withdrawn by R2-1, which restored exact global equivalence under `semantic-local/3` |
-| S7 integration | PASS | `evaluation/release-0.0.5/v0.0.5/` (`run_validation.mbtx`, `measurements.json`, `README.md`); fmt and `check --target all` clean, 353/353 tests on wasm-gc, native, js and wasm; version deliberately not bumped, nothing published, tagged or merged |
+| Check | Result |
+| --- | --- |
+| `moon fmt` | no source file changed |
+| `moon check --target all` | exit 0 |
+| `moon test --target native`, `wasm-gc`, `js`, `wasm` | 417/417 on each, no target substituted |
+| `moon info` | exit 0, no `.mbti` change |
+| release build (`native`) | exit 0 |
+| `transformation_correctness` over every plan of three fixtures (all seven kinds) | `unknown` in all 38 plans; none reaches `obligations_met` |
+| a dataset written by the released 0.0.4 binary | validates (`ok: true`) and pages |
+| legacy `graph` (json, text) and `audit` | byte-identical to 0.0.4 on the compared entries |
 
-No gate was claimed PASS without a command that ran. `moonbitlang/core@889712cf`
-and the RACB-003 runs are `NOT_RUN` for the reasons in
-`evaluation/release-0.0.5/baseline/README.md`.
+Not run: the pinned `moonbitlang/core@889712cf` workload and the external
+agent benchmark (neither is available offline), `moonx --experimental-policy`
+enforcement and symlink isolation (not available in this environment), and the
+manual site build (an external tool).
 
-## What the implemented half changes
+## What changed since 0.0.4
 
-Numbers are stdout bytes on the checked-in acceptance fixture, package
-`semantics`, native target, same dataset both times.
+### Bounded queries
 
 | Surface | v0.0.4 | v0.0.5 | What replaced what |
 | --- | --- | --- | --- |
-| scan of a written dataset | 15,908 | 1,151 (`--format summary`) | the manifest is named, not printed |
-| inventory | 16,962 | 576 (`--format summary --package semantics`) | counts instead of every declaration |
-| listing candidates | 2,024, no source location | 2,949 with 3 exact first sites | three 3,391-byte inspects become unnecessary |
+| scan of a written dataset | 15,908 | 2,068 (`--format summary`, with coverage accounting) | the manifest is named, not printed |
+| inventory | 16,962 | 622 (`--format summary --package semantics`) | counts instead of every declaration |
+| listing candidates | 2,024, no source location | 2,951 with 3 exact first sites | three 3,391-byte inspects become unnecessary |
 | rule overview | none | 415 (`--group-by rule`) | one aggregation pass |
-| shortlist evidence | 46,959 (3 x `inspect --view evidence`) | 10,182 (`--with-evidence`, 3 candidates) | bounded summaries with at most three exact propositions |
+| shortlist evidence | 46,959 (3 x `inspect --view evidence`) | 10,066 (`--with-evidence`, 3 candidates) | bounded summaries with at most three exact propositions |
 | several candidates | one request per id | one `rille.inspect-batch/1` envelope | planned artifacts read once each |
 | investigation state | none | ledger events, replayed | restart without re-reading |
 
-The compact page is not a smaller rendering of the same data: it is derived
-from candidate identity (a numeric file/line/column order, canonical site
-identity, unique packages and files), so it cannot drift from the stored
-records.
+Stdout bytes on the acceptance fixture, package `semantics`, native target,
+same selection. The analysis itself differs (v0.0.5 records typed subjects and
+separate path facts), so one full evidence inspect is larger in v0.0.5 (30,521
+bytes) and the bounded surfaces are what shrink the output. A compact page is
+built from its window only: each record is projected and serialized once, at
+most one record past the page is read while records remain, and the result
+equals the previous exhaustive algorithm for every byte budget.
+
+### Boolean evidence
+
+- `predicate_equivalence` is a universal statement over the exact finite model
+  and exactly the candidate's sites (semantic model `semantic-local/4`). It is
+  never qualified by a path: two sites' paths can be jointly unsatisfiable,
+  which would make any pair vacuously equal. An immutable local Bool alias is
+  substituted per scope, so the same alias text bound to different parameters
+  is refuted with a counterexample.
+- The path facts are separate, local records per exact site:
+  `path_unsatisfiable`, `path_implies_condition` and `path_implies_negation`.
+  An unreachable path makes the implications `unknown`, never vacuously
+  `proven`.
+
+### Rewrite obligation plans
+
+`rille obligations --kind <kind> [--site <site>]` lists the fixed table of
+every obligation the rewrite needs (seven kinds), independent of what the
+dataset holds. A row is `proven`, `refuted`, `unknown` or `missing`; a refuted
+row makes the plan `blocked`. Records are admitted only from the dataset's own
+validated evidence set, with the same snapshot, target, model kind and
+assumptions and a typed subject; a site-scoped row is answered only for the
+site named with `--site`. Only two rows can be discharged by the analyzer
+today, so no plan on the fixtures reaches `obligations_met`, and that status
+would not certify a transformation either. The response has an exact,
+all-or-nothing byte budget.
+
+### Coverage and exact selection
+
+- A directory that cannot be listed or an entry that cannot be classified is
+  recorded as a discovery failure and bound into the snapshot identity, never
+  treated as empty.
+- Every entry record stores its stage statuses; `validate` checks the recorded
+  selection against the entry records one to one.
+- The coverage summary states a `complete_claim` (`complete_known_scope`,
+  `discovery_incomplete`, `partial`, `unknown`); `rille coverage` pages the
+  full entry traces with a bounded cursor.
+- `inventory` and `coverage` print a framed `rille.declaration/1:` selector,
+  bound to its snapshot and target, that `scan --declaration-id` accepts
+  exactly; ambiguous display text is refused.
+
+### Ledger
+
+- Every source location needs lines and columns of at least 1 and a
+  non-reversed range. `ledger validate --module ROOT` reads `moon.mod` and the
+  cited sources read-only, refuses bytes that are not UTF-8 or differ from the
+  stored digest, and checks line and column bounds; without it the report says
+  `source_bounds_verified: false`.
+- Cited analyzer records are read through the same validated reader as the
+  plans, which `validate` now also runs on every evidence artifact. An
+  `analyzer_fact` relation must agree with the machine judgment: `supports`
+  needs `proven`, `contradicts` needs `refuted`, `unknown` is only
+  `inconclusive`.
+- Every historical annotation is validated; required arrays are strict;
+  set-valued ids are unique; `root_cause_key` is non-blank; a `proven`
+  decision citing contradicting evidence is refused.
+
+### Internal cleanup
+
+Shared identity framing, JSON field readers and an overflow-checked cursor
+offset live in `src/internal/frame`; the findings cursor no longer wraps an
+oversized offset to a valid position.
 
 ## Compatibility
 
-- `rille.analysis/2` is unchanged. Every v0.0.4 dataset stays readable; the
-  baseline dataset from `evaluation/release-0.0.5/baseline` validates and
-  queries with the new binary.
-- `rille.findings/1`, `rille.upstream` graph/audit documents and the legacy
-  `rille.scan/1` reply are unchanged and covered by tests. New surfaces are
-  additive: `rille.findings/2`, `rille.finding-groups/1`,
-  `rille.inspect-batch/1`, `rille.scan-summary/1`,
-  `rille.inventory-summary/1`, `rille.obligations/1`, `rille.ledger-*`.
+- `rille.analysis/2` stays readable: a dataset written by the 0.0.4 binary
+  validates and queries with this tree.
+- `rille.findings/1`, the graph and audit documents and the legacy
+  `rille.scan/1` reply are unchanged. New surfaces are additive:
+  `rille.findings/2`, `rille.finding-groups/1`, `rille.inspect-batch/1`,
+  `rille.scan-summary/1`, `rille.inventory-summary/1`, `rille.obligations/1`,
+  `rille.coverage/1`, `rille.ledger-*`.
+- Unreleased schema additions: `source_inputs.discovery_failures` (present only
+  when discovery failed, so complete snapshots keep their ids), per-entry
+  `stages`, typed evidence `subject` records, the `selector` and
+  `source_snapshot` fields of `rille.inventory/1`, the coverage fields of
+  `rille.scan-summary/1`, the plan rows, `semantic_model_version`,
+  `observations` and `necessary_not_planned` of `rille.obligations/1`,
+  `source_bounds_verified` and `source_reference_validation` of
+  `rille.ledger-validate/1`, and `reviewed_claim_judgment.cited_evidence_conflict`
+  in ledger decisions.
 - A legacy `v1` findings cursor keeps working; a compact `v2` cursor is never
   interpreted as `v1` and vice versa.
-- `skill/SKILL.md` documents the new commands as working-tree (v0.0.5)
-  commands, not as published ones.
+- `skill/SKILL.md` separates the published `@0.0.4` commands from the
+  working-tree ones.
 
-## Limitations and known gaps
+## Limitations
 
-- **No atomic rename is available** in the file API used here. A ledger write
-  is an existence check followed by a write, under a single-writer assumption;
-  a partial write is detected on replay and never repaired. The contract's
-  preferred rename-based atomicity is not implementable in this environment.
-- **No source text in the dataset.** Ledger location validation checks the
-  file against the stored source-input manifest and always checks reversed or
-  negative coordinates; line bounds are checked only when a caller supplies
-  text. That limitation is documented in `ValidatorInputs`.
-- **No `moon info`** in this harness; the interface baseline is the committed
-  `pkg.generated.mbti` set plus the empty `git diff` after `moon check`.
-- **The Boolean model is still local and finite.** Substitution and path facts
-  widen what it can decide, but `value_stability` and `same_runtime_value` stay
-  `unknown` where a value is assigned, loop-joined or invalidated by an unknown
-  call, the domain is capped at 12 parameters, and an alias chain longer than
-  four is refused. Obligations are planned but never certified, so nothing in
-  this milestone makes a rewrite look safe.
-- **Boolean evidence is global, and path facts are inert.** `predicate_equivalence`
-  is a universal statement over the exact finite model; it is never qualified by
-  a path, because the conjunction of two sites' paths can be false - which makes
-  any pair vacuously equal - and a lexical alias can denote a different formula
-  in each scope. `semantic-local/2` did qualify it and was wrong: that model
-  version is withdrawn and its records cannot discharge a plan. The recorded path
-  facts are used by no proposition yet; the separate `path_unsatisfiable`,
-  `path_implies_condition` and `path_implies_negation` propositions of R2-1.4
-  are not implemented.
-- **A plan covers only what rille computes.** The obligation table of a rewrite
-  kind lists the propositions the analyzer can state, not every property the
-  rewrite depends on: ownership, evaluation order and effect propagation are
-  outside it, and `skill/references/transformations.md` still applies.
-- **A structural dataset answers no obligation.** It holds no evidence
-  records, so `rille obligations` refuses it instead of reporting `missing`
-  for every obligation.
-- The ledger is single-writer by design; parallel agents need separate ledgers,
-  and concurrency safety is not promised.
+- **No atomic rename** in the file API used here: a ledger write is an
+  existence check followed by a write, under a single-writer assumption; a
+  partial write is detected on replay and never repaired. The hash chain gives
+  internal consistency, not authenticity or rollback detection.
+- **No source text in the dataset**: source bounds are checked only by
+  `ledger validate --module`. A CRLF source counts `\r` as a column.
+- **The Boolean model is local and finite**: `value_stability` and
+  `same_runtime_value` stay `unknown` where a value is assigned, loop-joined
+  or invalidated by an unknown call; the domain is capped at 12 parameters and
+  an alias chain longer than four is refused.
+- **Discovery completeness is about the module, not the selection**: a
+  declaration gap anywhere in the module (such as the acceptance fixture's
+  deliberate parse error) makes `complete_claim` `discovery_incomplete` even
+  when every selected entry completed.
+- **Path containment** is component normalization plus host policy; there is
+  no canonicalize call, so symlinks are not policy-checked here.
+- A structural dataset holds no evidence, so `rille obligations` refuses it.
 
-## Reproducing this report
+## Open before a release
+
+- Run the pinned `moonbitlang/core@889712cf` workload and the external agent
+  benchmark.
+- Exercise `moonx --experimental-policy` with a read-only dataset and a
+  writable ledger, and symlink isolation.
+- Bump the version, which is the owner's decision.
+
+## Reproducing
 
 ```bash
 moon fmt
 moon check --target all
-moon test --target wasm-gc   # and native, js, wasm: 353/353 each
-mbtx evaluation/release-0.0.5/baseline/run_baseline.mbtx   # v0.0.4 baseline
+moon test --target wasm-gc   # and native, js, wasm: 417/417 each
+moon run evaluation/release-0.0.5/v0.0.5/run_validation.mbtx   # measurements.json
+moon run evaluation/release-0.0.5/baseline/run_baseline.mbtx   # 0.0.4 baseline
 ```
-
-The ledger session in `skill/examples/ledger-session.md` is the same one the
-tests build, run against `testdata/acceptance/repo`.

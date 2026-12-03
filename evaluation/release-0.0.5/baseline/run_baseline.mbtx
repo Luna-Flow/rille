@@ -1,7 +1,7 @@
 ---
 // Freeze the v0.0.4 baseline: build the released analyzer in a worktree pinned
 // to the release commit, run every supported target's tests, then measure the
-// query surfaces the v0.0.5 contract calls out. Writes a machine-readable
+// query surfaces v0.0.5 changes. Writes a machine-readable
 // measurement file and keeps the raw logs next to it.
 //
 //   mbtx evaluation/release-0.0.5/baseline/run_baseline.mbtx [WORKTREE] [LOGDIR]
@@ -404,7 +404,7 @@ async fn main {
       "moonbitlang/core 889712cf is not available offline: the builtin matched workload is NOT_RUN.",
     ),
     Json::string(
-      "RACB-003 cloud runs and the agent interview are quoted from the contract, not re-measured here.",
+      "External agent benchmark runs are not re-measured here.",
     ),
   ])
   metrics["runs"] = Json::array(records)
