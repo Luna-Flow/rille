@@ -55,9 +55,15 @@ Three policies ship with this skill (replace the absolute paths):
   not the module.
 - `policy.artifact.example.json` — read the module and write one analysis
   directory. For `scan --out <dir>`.
+- `policy.ledger.example.json` — read the dataset, read and write the ledger,
+  and read only the input files named explicitly. For every `rille ledger`
+  command.
 
 A scan writes persistent artifacts only with an explicit `--out <dir>` and a
-policy that allows that write. Everything else is stdout-only.
+policy that allows that write. `rille ledger` writes only inside its own
+`--ledger` directory. Every other command is stdout-only. The `v0.0.5`
+commands below are working-tree commands, not published ones; pin the version
+in any report until v0.0.5 is released.
 
 ## Workflow
 
@@ -103,12 +109,19 @@ They reduce mechanical queries; they do not prove anything by themselves.
 4. **Fetch evidence only for chosen candidates.** `--with-evidence` adds a
    bounded summary with at most three exact propositions. `inspect --id A --id
    B` reads several candidates in one request.
-5. **Touch source last.** Only after a candidate survives its evidence, read
-   the span and then the graph excerpt.
+5. **Choose the cheapest adequate oracle.** A direct source read or a written
+   contract can come before any evidence query; `unknown` means unresolved and
+   is never a reason to reject a candidate. Fetch analyzer evidence when it is
+   cheaper than reading the source, and read the graph excerpt only when the
+   local flow matters.
 6. **Record what you did.** `rille ledger` keeps investigation state, claims,
    evidence submissions and decisions next to the dataset, so a restarted
    process resumes instead of re-reading. The ledger never changes the
-   dataset.
+   dataset; it is the only command group here that writes beyond `--out`.
+
+For a package audit, compact queries come first. For one obvious function, a
+plain source read is often cheaper than any scan, and the tool is not
+mandatory.
 
 `unknown` stays `unknown`: no summary, grouping or `next_action` promotes it,
 and the ledger's `proven` records a reviewed claim under its own assumptions,
@@ -144,7 +157,8 @@ claim. Details and the negative examples: `references/verification.md` and
   saturation only if the queue really is empty or every remaining candidate is
   deferred with a recorded limitation.
 - Report investigated, deferred and unexamined distinct sites and candidates,
-  the remaining queue, unvisited files and why. A file read is not behavior
+  the remaining queue, unvisited files and why, and the failed/partial entry
+  counts. Deferral is not saturation of behavior; a file read is not behavior
   coverage. See `references/coverage.md`.
 
 ## Commands

@@ -418,6 +418,17 @@ The manual starts at [`doc/manual/index.md`](doc/manual/index.md).
 See [CONTRIBUTING.md](CONTRIBUTING.md) for code style, testing, documentation
 and commit conventions.
 
+## A motivating example
+
+[Why a repeated condition is not a rewrite](docs/examples/motivating-example.md)
+([中文](docs/examples/motivating-example.zh-CN.md)) walks through three small
+MoonBit functions, the candidates and atomic evidence that released rille
+0.0.4 reports for them, and the exhaustive test that decides the rewrite. The
+runnable module, its policies and the raw analyzer output are under
+[`docs/examples/motivating/`](docs/examples/motivating/README.md); a Chinese
+summary of the RACB-003 results is
+[`docs/research/racb-003.zh-CN.md`](docs/research/racb-003.zh-CN.md).
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
