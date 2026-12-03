@@ -19,22 +19,59 @@ moon run src/cmd/rille -- help
 
 ## Command line
 
+The released `0.0.4` and the unreleased v0.0.5 working tree differ. This is
+the working tree's `rille help`; the commands and options marked below are
+not in the published `0.0.4`:
+
 ```text
-rille inventory --module <root> [--target T]
-rille scan --module <root> [--package P...] [--file F...] [--entry E...]
-           [--profile structural|evidence] [--findings selected|reachable]
-           [--depth N] [--target T] [--out DIR]
-rille findings --db DIR [--rule R] [--package P] [--file F]
-                [--limit N] [--cursor C] [--max-output-bytes B]
-rille inspect --db DIR --id ID [--view summary|evidence|graph]
-              [--max-nodes N] [--max-output-bytes B]
 rille graph --module <root> --package <path> --entry <name>
-            [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
-            [--width N | --no-truncate]
+            [--depth N] [--format json|mermaid|dot|text|tests]
+            [--target T] [--width N | --no-truncate]
+            [--fold] [--hide NAMES]
+rille inventory --module <root> [--target T]
+                [--format full|summary] [--package <path>...]
+rille scan --module <root> [--package <path>...] [--file <path>...]
+           [--entry <name>...] [--declaration-id ID...]
+           [--depth N] [--target T]
+           [--profile structural|evidence]
+           [--findings selected|reachable] [--out <dir>]
+           [--format full|summary]
+rille findings --db <dir> [--rule R] [--package P] [--file F]
+                [--limit N] [--cursor C] [--max-output-bytes B]
+                [--format full|compact] [--with-evidence]
+                [--group-by rule]
+rille validate --db <dir>
+rille inspect --db <dir> --id <id> [--id <id>...]
+              [--view summary|evidence|graph]
+              [--max-nodes N] [--max-output-bytes B]
+rille obligations --db <dir> --id <id> --kind <kind> [--site S]
+                  [--max-output-bytes B]
+rille coverage --db <dir> [--status complete|partial|failed|not_run]
+               [--group-by package|reason|declaration-kind|status]
+               [--limit N] [--cursor C] [--max-output-bytes B]
+rille ledger init --db <dir> --out <ledger>
+rille ledger annotate --db <dir> --ledger <dir> --id <id>
+                      --state unexamined|investigating|deferred|examined
+                      [--note <text>]
+rille ledger claim --db <dir> --ledger <dir> --input <file>
+rille ledger record --db <dir> --ledger <dir> --input <file>
+rille ledger decide --db <dir> --ledger <dir> --input <file>
+rille ledger query --db <dir> --ledger <dir> [--state S] [--kind K]
+                   [--id I] [--limit N] [--cursor C]
+                   [--max-output-bytes B]
+rille ledger validate --db <dir> --ledger <dir> [--module <root>]
 rille parse <dir>...
+rille audit --module <root> --package <path> --entry <name>
+            [--entry <name>...] [--depth N] [--target T]
 rille version
 rille help
 ```
+
+Not in `0.0.4`: `inventory --format`/`--package`, `scan --declaration-id` and
+`--format`, `findings --format`/`--with-evidence`/`--group-by`, repeated
+`inspect --id`, and the `obligations`, `coverage` and `ledger` commands. Run
+them from a checkout (`moon run src/cmd/rille -- <command>`) or a pinned local
+build until v0.0.5 is published.
 
 `graph` needs `--module` and `--entry`; `--package` defaults to the root
 package, `--depth` to 1, `--format` to `json` and `--target` to `native`.
@@ -51,6 +88,15 @@ number prints a message and the usage.
 is given. `findings` and `inspect` are bounded read-only queries over that
 dataset; a cursor is valid only for the snapshot and filters that produced
 it. See the [workflow tutorial](../../tutorial/workflow.md).
+
+In the v0.0.5 working tree, `inventory --package` needs `--format summary`,
+`scan --format summary` needs `--out`, and `findings --with-evidence` needs
+`--format compact` (it then reads the listed candidates' evidence files;
+compact and plain pages without evidence read metadata only). `obligations`
+prints a `rille.obligations/1` checklist for one candidate and one rewrite
+kind and never certifies a transformation; `coverage` pages entry traces
+(`rille.coverage/1`) or per-group counts (`rille.coverage-groups/1`); `ledger`
+keeps an investigation ledger next to a dataset and never writes the dataset.
 
 The exit status says which kind of failure stopped a run; a failure prints
 `rille: <message>` first:

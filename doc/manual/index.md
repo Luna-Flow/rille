@@ -1,6 +1,9 @@
 # rille
 
-This manual documents the `0.0.4` release of `Luna-Flow/rille`.
+This manual documents the `0.0.4` release of `Luna-Flow/rille`. Pages that
+describe the unreleased v0.0.5 working tree (compact findings, `obligations`,
+`coverage`, the investigation ledger) say so; those commands are not in the
+published package.
 
 ## Overview
 

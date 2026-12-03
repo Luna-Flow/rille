@@ -10,6 +10,21 @@
 | draw a decision graph | `rille graph --module <root> --package <path> --entry <name>` |
 | check that a source tree parses | `rille parse <dir>...` |
 
+The rows above work with the published `0.0.4`. The unreleased v0.0.5 working
+tree adds the following; run them from a checkout or a pinned local build, not
+from the registry:
+
+| I want to (v0.0.5 working tree) | Run |
+| --- | --- |
+| count a package before scanning it | `rille inventory --module <root> --package P --format summary` |
+| write a dataset and print a bounded summary | `rille scan --module <root> --package P --profile evidence --out <dir> --format summary` |
+| size the candidate families | `rille findings --db <dir> --group-by rule` |
+| page candidates with their first exact site | `rille findings --db <dir> --format compact --limit 10` |
+| add bounded evidence summaries to that page | `rille findings --db <dir> --format compact --with-evidence --limit 10` |
+| list what one rewrite would have to prove | `rille obligations --db <dir> --id <candidate> --kind remove_repeated_condition` |
+| page what the scan did not complete | `rille coverage --db <dir> --status failed --limit 10` |
+| keep an investigation ledger | `rille ledger init --db <dir> --out <ledger>` |
+
 ## Quick start
 
 ```bash

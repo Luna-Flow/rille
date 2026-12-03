@@ -42,15 +42,52 @@ same reaching definition".
 
 ## Value propositions
 
-The analysis keeps four different propositions separate:
+The analysis keeps these propositions separate, and none implies the next:
 
 - `SameText`: normalized source text equality;
 - `SameBinding`: the same lexical `BindingId`;
 - `SameReachingDefinition`: the same reaching-definition ids;
-- `SameRuntimeValue`: same binding, same reaching definition, stable value,
-  with no invalidation.
+- stability: every referenced binding has exactly one reaching definition that
+  has not been invalidated.
 
-`SameText` never implies any of the others.
+They are facts about references, not values. There is no runtime-value
+theorem: `same_runtime_value` is always `unknown` in this release, even when
+the binding, the reaching definition and stability all agree.
+
+## Boolean conditions
+
+A condition is projected into a finite Boolean formula over the function's
+immutable `Bool` parameters and admitted local aliases, or it is unsupported
+with a reason. The projection is local and conservative:
+
+- **State.** For each binding the analysis keeps the set of reaching
+  definitions, the bindings invalidated with their reason, the admitted Boolean
+  aliases and the path premise at this point.
+- **Aliases.** An unannotated, single, simple, immutable `let` outside a loop
+  whose initializer itself projects is admitted as an alias. It is valid only
+  while its own definition and every dependency still reach with the same
+  single definition; lexical scope decides which binding a name refers to.
+  Substitution nests at most 4 definitions deep (`substitution_depth`).
+- **Joins.** At a branch join the reaching definitions are unioned, and an
+  alias survives only when both sides hold the same alias and it still
+  reaches. A loop body is analyzed once and joined with its entry state.
+- **Invalidation.** An unknown call, an unsupported construct or a write with
+  no lexical binding discards the aliases and the path premise (and
+  invalidates mutable bindings), rather than assuming purity.
+- **Bounds.** A formula has at most 256 nodes (`formula_node_limit`, counting
+  expanded alias nodes); a larger one makes the condition unsupported. A
+  function with more than 12 `Bool` parameters (`model_max_variables`) gets no
+  finite model, so none of its conditions is decided. Neither bound is
+  approximated.
+
+Two different formulas come out of this:
+
+- the **global condition formula** of each site, which `predicate_equivalence`
+  compares over every valuation of one model, with no path assumed;
+- the **path premise** of each exact site (`None` when unavailable, never
+  `True`), from which the local `path_unsatisfiable`,
+  `path_implies_condition` and `path_implies_negation` records are decided.
+  An unsatisfiable path makes both implications `unknown`.
 
 ## Regions
 

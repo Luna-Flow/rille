@@ -100,75 +100,84 @@ msgstr "本包是可执行程序，不被导入。它可在所有目标上构建
 msgid "Command line"
 msgstr "命令行"
 
-#: manual/api/cmd/rille.md:39
+#: manual/api/cmd/rille.md:22
+msgid "The released `0.0.4` and the unreleased v0.0.5 working tree differ. This is the working tree's `rille help`; the commands and options marked below are not in the published `0.0.4`:"
+msgstr ""
+
+#: manual/api/cmd/rille.md:70
+msgid "Not in `0.0.4`: `inventory --format`/`--package`, `scan --declaration-id` and `--format`, `findings --format`/`--with-evidence`/`--group-by`, repeated `inspect --id`, and the `obligations`, `coverage` and `ledger` commands. Run them from a checkout (`moon run src/cmd/rille -- <command>`) or a pinned local build until v0.0.5 is published."
+msgstr ""
+
+#: manual/api/cmd/rille.md:76
 msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. The human formats cut texts at 80 characters; `--width N` (N > 0) cuts at N and `--no-truncate` keeps them whole; JSON is never cut. `help` describes each format. An entry given as a bare `name` that no function has, while methods `T::name` exist, fails with status 5 and names them: `no definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
 msgstr "`graph` 需要 `--module` 和 `--entry`；`--package` 默认为根包，`--depth` 默认为 1，`--format` 默认为 `json`，`--target` 默认为 `native`。人类可读的格式把文本截在 80 个字符处；`--width N`（N > 0）截在 N 处，`--no-truncate` 保留完整文本；JSON 从不截断。`help` 描述每种格式。以裸 `name` 给出的入口，若没有函数具有该名称而存在方法 `T::name`，则以状态 5 失败并列出这些方法：`no definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`。未知的命令或选项、缺少值，或者深度不是自然数时，会打印一条消息和用法。"
 
-#: manual/api/cmd/rille.md:49
+#: manual/api/cmd/rille.md:86
 msgid "`inventory` prints one `rille.inventory/1` document; `scan` prints one `rille.scan/1` document, or writes a `rille.analysis/2` dataset when `--out` is given. `findings` and `inspect` are bounded read-only queries over that dataset; a cursor is valid only for the snapshot and filters that produced it. See the [workflow tutorial](../../tutorial/workflow.md)."
 msgstr ""
 
-#: manual/api/cmd/rille.md:55
+#: manual/api/cmd/rille.md:92
+msgid "In the v0.0.5 working tree, `inventory --package` needs `--format summary`, `scan --format summary` needs `--out`, and `findings --with-evidence` needs `--format compact` (it then reads the listed candidates' evidence files; compact and plain pages without evidence read metadata only). `obligations` prints a `rille.obligations/1` checklist for one candidate and one rewrite kind and never certifies a transformation; `coverage` pages entry traces (`rille.coverage/1`) or per-group counts (`rille.coverage-groups/1`); `ledger` keeps an investigation ledger next to a dataset and never writes the dataset."
+msgstr ""
+
+#: manual/api/cmd/rille.md:101
 msgid "The exit status says which kind of failure stopped a run; a failure prints `rille: <message>` first:"
 msgstr "退出状态说明运行因哪一类失败而停止；失败时会先输出 `rille: <message>`："
 
-#: manual/api/cmd/rille.md:58
+#: manual/api/cmd/rille.md:104
 msgid "Status"
 msgstr "状态"
 
-#: manual/api/cmd/rille.md:58
-#: manual/design/evidence.md:22
+#: manual/api/cmd/rille.md:104
 #: manual/verification.md:29
 msgid "Meaning"
 msgstr "含义"
 
-#: manual/api/cmd/rille.md:60
+#: manual/api/cmd/rille.md:106
 msgid "success (also `help` and `version`)"
 msgstr "成功（`help` 和 `version` 也是）"
 
-#: manual/api/cmd/rille.md:61
+#: manual/api/cmd/rille.md:107
 msgid "a defect of rille itself"
 msgstr "rille 自身的缺陷"
 
-#: manual/api/cmd/rille.md:62
-#, fuzzy
-#| msgid "usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width`"
+#: manual/api/cmd/rille.md:108
 msgid "usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width`, ambiguous/unknown selector, stale cursor"
-msgstr "用法错误：未知的命令或选项、缺少值、`--depth`、`--format` 或 `--width` 不正确"
+msgstr "用法错误：未知的命令或选项、缺少值、`--depth`、`--format` 或 `--width` 不正确、选择器歧义或未知、游标过期"
 
-#: manual/api/cmd/rille.md:63
+#: manual/api/cmd/rille.md:109
 msgid "a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`)"
 msgstr "命令需要的文件或目录无法读取：不存在，或被沙箱策略拒绝（`moon.mod`、入口包的 `moon.pkg`、`rille parse` 的目录或文件）"
 
-#: manual/api/cmd/rille.md:64
+#: manual/api/cmd/rille.md:110
 msgid "a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status)"
 msgstr "`moon.mod` 或 `moon.pkg` 无法解析或缺少 `name`，或者 `rille parse` 发现了带有语法分析器报告的文件（先输出报告，再返回该状态）"
 
-#: manual/api/cmd/rille.md:65
+#: manual/api/cmd/rille.md:111
 msgid "the entry cannot be drawn: no definition, two or more, an `extern` stub"
 msgstr "入口无法绘制：没有定义、有两个或更多定义、是 `extern` 桩"
 
-#: manual/api/cmd/rille.md:67
+#: manual/api/cmd/rille.md:113
 msgid "A package other than the entry's that cannot be read does not fail the run: calls into it stay unresolved (`outside_module`)."
 msgstr "入口包以外的包无法读取时，运行不会失败：对它的调用保持未解析（`outside_module`）。"
 
-#: manual/api/cmd/rille.md:70
+#: manual/api/cmd/rille.md:116
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
 msgstr "`parse` 读取这些目录下的每个 `.mbt` 文件，用 [`syntax`](../syntax.md) 对每个文件做语法分析，对有报告的文件每个打印一行（报告的数目和第一条报告），最后打印总计："
 
-#: manual/api/cmd/rille.md:79
+#: manual/api/cmd/rille.md:125
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr "`graph` 读取 `--module` 处的模块（它的 `moon.mod`，以及解析器所请求的每个包的 `moon.pkg` 和该目标编译的代码文件），用 [`walk`](../walk.md) 绘制入口函数，并打印 [`graph`](../graph.md) 的 JSON 文档，或者在指定 `--format` 时打印 [`render`](../render.md) 的一种渲染形式：`text`（`text_tree`）、`tests`（`test_list`）、`mermaid` 或 `dot`。跨度中的文件名相对于模块根目录（`src/interval/interval.mbt`）。"
 
-#: manual/api/cmd/rille.md:87
+#: manual/api/cmd/rille.md:133
 msgid "Every output of `graph` names what produced it: the JSON document has a `producer` object (see [`Producer`](../graph.md#producer)), and the other formats start with one comment line (`#` in `text` and `tests`, `%%` in `mermaid`, `//` in `dot`):"
 msgstr "`graph` 的每种输出都写明其生成者：JSON 文档有一个 `producer` 对象（见 [`Producer`](../graph.md#producer)），其他格式以一行注释开头（`text` 和 `tests` 中为 `#`，`mermaid` 中为 `%%`，`dot` 中为 `//`）："
 
-#: manual/api/cmd/rille.md:96
+#: manual/api/cmd/rille.md:142
 msgid "`version` (also `--version`) prints `rille <version> (commit <hash>)`; a build from a source checkout has no commit embedded and says `commit unknown: not embedded: built from a source checkout`. The module's commit is the `HEAD` of the git checkout at the module root or above it, read from git's files; when no `.git` can be read (none, or a sandbox policy that does not allow it) the output says so instead."
 msgstr "`version`（也可用 `--version`）打印 `rille <version> (commit <hash>)`；从源码检出的仓库构建的版本没有嵌入提交，会显示 `commit unknown: not embedded: built from a source checkout`。模块的提交是位于模块根目录或其上层目录的 git 检出的仓库的 `HEAD`，从 git 的文件中读取；当无法读取任何 `.git` 时（不存在，或沙箱策略不允许读取），输出会说明这一点。"
 
-#: manual/api/cmd/rille.md:103
+#: manual/api/cmd/rille.md:149
 #: manual/api/config.md:101
 #: manual/api/graph.md:393
 #: manual/api/render.md:133
@@ -196,8 +205,8 @@ msgid "The `name`, `version` and `source` of a `moon.mod` text; `version` is `No
 msgstr "一段 `moon.mod` 文本中的 `name`、`version` 和 `source`；未写出时 `version` 为 `None`，`source_dir` 为 `\"\"`。文本无法语法分析时抛出 `Syntax`，没有 `name` 时抛出 `NoModuleName`。"
 
 #: manual/api/config.md:35
-#: manual/index.md:48
-#: manual/index.md:75
+#: manual/index.md:51
+#: manual/index.md:78
 msgid "Package"
 msgstr "包"
 
@@ -230,15 +239,23 @@ msgid "`Dataset::manifest_json`, `document` — manifest and in-memory document.
 msgstr ""
 
 #: manual/api/dataset.md:8
-msgid "`Dataset::attach_evidence`, `set_correctness`, `set_benefit`, `refresh_statistics` — evidence attachment without rewriting structural findings."
+msgid "`Dataset::attach_evidence`, `set_correctness`, `set_benefit`, `set_transformation`, `refresh_statistics` — evidence attachment without rewriting structural findings."
 msgstr ""
 
 #: manual/api/dataset.md:11
-msgid "`DatasetView::new` and `DatasetView::findings` / `inspect` — bounded, deterministic queries over parsed artifacts."
+msgid "`DatasetView::new` and the bounded, deterministic queries over parsed artifacts: `findings`, `inspect`, and in the unreleased v0.0.5 working tree `findings_compact`, `finding_groups`, `inspect_batch`, `coverage_page` and `coverage_groups`. `QueryIo` counts the artifact reads a query makes."
+msgstr ""
+
+#: manual/api/dataset.md:15
+msgid "`DatasetView::evidence_set` (v0.0.5 working tree) — the one validated reader of a candidate's evidence: an `EvidenceSet` of `CandidateEvidence` records bound to the dataset, snapshot, target and semantic model version."
 msgstr ""
 
 #: manual/api/dataset.md:18
-msgid "See [design](../design/dataset.md)."
+msgid "`interpret_evidence`, `EvidenceSet::interpret` (v0.0.5 working tree) — the shared semantic admission every consumer asks: an `EvidenceInterpretation` with the raw and the effective judgment, an `EvidenceAdmission` (`CurrentSemantic`, `Historical`, `Structural`, `Undecided`, `Rejected`) and a stable reason code. `valid_witness` checks that a refutation's witness is a complete valuation of its model's domain."
+msgstr ""
+
+#: manual/api/dataset.md:30
+msgid "The generated interface `src/dataset/pkg.generated.mbti` is the complete list. See [design](../design/dataset.md)."
 msgstr ""
 
 #: manual/api/evidence.md:1
@@ -250,23 +267,23 @@ msgid "`enrich(dataset, scan, repository)` — compute local evidence for the fu
 msgstr ""
 
 #: manual/api/evidence.md:5
-msgid "Evidence propositions for `repeated_condition_text`: `same_condition_text`, `same_lexical_bindings`, `same_reaching_definition`, `value_stability`, `region_compatibility`, `same_runtime_value`, `predicate_equivalence`, `unsupported_semantics`."
-msgstr ""
-
-#: manual/api/evidence.md:9
-msgid "Shape propositions: `region_compatibility`, `same_effect_categories`, `behavior_equivalence`."
+msgid "Records for `repeated_condition_text`: `same_condition_text`, `same_lexical_bindings`, `same_reaching_definition`, `value_stability`, `same_region_kind`, `region_compatibility`, `same_runtime_value`, `predicate_equivalence`, the exact-site path facts `path_unsatisfiable`, `path_implies_condition` and `path_implies_negation`, and `unsupported_semantics` when something was not modeled."
 msgstr ""
 
 #: manual/api/evidence.md:11
-msgid "Necessary obligations are marked on each `EvidenceRecord`; the aggregate correctness is `refuted` if any necessary obligation is refuted, `unknown` if any is unknown, and `proven` only if all are proven. `value_stability` and `same_runtime_value` never yield `refuted`; an unstable value is `unknown`."
+msgid "Records for `similar_branch_shape` and `similar_loop_shape`: `same_region_kind`, `region_compatibility`, `same_effect_kinds`, `behavior_equivalence`. `deep_nesting` and `decision_density` get none."
 msgstr ""
 
-#: manual/api/evidence.md:15
+#: manual/api/evidence.md:14
+msgid "Necessity is marked on each `EvidenceRecord`. `predicate_equivalence` and `behavior_equivalence` are the only necessary records. `region_compatibility`, `same_runtime_value` and `behavior_equivalence` are always `unknown`; `value_stability` is never `refuted`."
+msgstr ""
+
+#: manual/api/evidence.md:18
 msgid "Transformation correctness is separate: `Dataset::set_transformation` records a rewrite, and `transformation_correctness` stays `unknown` until a transformation exists and its necessary obligations are proven."
 msgstr ""
 
-#: manual/api/evidence.md:19
-msgid "See [design](../design/evidence.md)."
+#: manual/api/evidence.md:22
+msgid "What each record means, and which consumer may act on it, is in [design](../design/evidence.md) and in the shared admission of [`dataset`](dataset.md)."
 msgstr ""
 
 #: manual/api/flow.md:1
@@ -278,7 +295,7 @@ msgid "`flow` holds semantic helpers over a decision graph. The first piece is t
 msgstr ""
 
 #: manual/api/flow.md:16
-#: manual/design/semantic.md:62
+#: manual/design/semantic.md:99
 msgid "Effects"
 msgstr ""
 
@@ -497,23 +514,27 @@ msgid "`reason`: API"
 msgstr ""
 
 #: manual/api/reason.md:3
-msgid "`Model::new(id~, kind~, assumptions~, variable_names~, max_variables~, budget~)` — validated finite domain (maximum 12)."
-msgstr ""
-
-#: manual/api/reason.md:5
-msgid "`Model::compatible` — rejects different domains or assumptions."
+msgid "`Model::program(source_snapshot_id~, target~, declaration~, kind~, semantic_version~, assumptions~, binding_domain~, max_variables~, evaluation_budget~)` — a model of one declaration of a program; `Model::synthetic(namespace_name~, kind~, assumptions~, binding_domain~, max_variables~, evaluation_budget~)` — an abstract model that is never program evidence. Both validate the finite domain (at most `max_supported_variables`, 12)."
 msgstr ""
 
 #: manual/api/reason.md:10
+msgid "`Model::identity`, `identity_text`, `compatible` (rejects different domains or assumptions), `assumptions`, `domain`, `kind`, `max_variables`, `budget`."
+msgstr ""
+
+#: manual/api/reason.md:12
+msgid "`ModelIdentity` — the canonical `model-identity/v1` text of a model; `ModelIdentity::parse` decodes it completely and returns `None` for any text that does not re-encode exactly."
+msgstr ""
+
+#: manual/api/reason.md:19
 msgid "`Proof` — method, model, assumptions, domain size, assignments checked."
 msgstr ""
 
-#: manual/api/reason.md:11
+#: manual/api/reason.md:20
 msgid "`eval_reference` — independent evaluator used by the tests."
 msgstr ""
 
-#: manual/api/reason.md:13
-msgid "See [design](../design/reason.md)."
+#: manual/api/reason.md:22
+msgid "The generated interface `src/reason/pkg.generated.mbti` is the complete list. See [design](../design/reason.md)."
 msgstr ""
 
 #: manual/api/render.md:1
@@ -1059,110 +1080,154 @@ msgid "Repeated condition text"
 msgstr "重复的条件文本"
 
 #: manual/design/evidence.md:20
-msgid "For `structural/repeated_condition_text`, the evidence reports:"
-msgstr "对 `structural/repeated_condition_text`，证据报告："
+msgid "For `structural/repeated_condition_text`, the evidence reports one record per proposition. Every record but the path facts is about all of the candidate's distinct exact sites:"
+msgstr ""
 
-#: manual/design/evidence.md:22
+#: manual/design/evidence.md:24
 msgid "Proposition"
 msgstr "命题"
 
 #: manual/design/evidence.md:24
-msgid "normalized condition text is equal"
-msgstr "规范化后的条件文本相等"
+msgid "What the record establishes"
+msgstr ""
 
-#: manual/design/evidence.md:25
-msgid "the referenced `BindingId` sets are equal"
-msgstr "引用的 `BindingId` 集合相等"
+#: manual/design/evidence.md:24
+msgid "Necessary"
+msgstr ""
 
 #: manual/design/evidence.md:26
-msgid "the reaching-definition ids are equal"
-msgstr "到达定义的 id 相等"
+msgid "the normalized condition texts are equal (structural)"
+msgstr ""
+
+#: manual/design/evidence.md:26
+#: manual/design/evidence.md:27
+#: manual/design/evidence.md:28
+#: manual/design/evidence.md:29
+#: manual/design/evidence.md:30
+#: manual/design/evidence.md:31
+#: manual/design/evidence.md:32
+#: manual/design/evidence.md:34
+#: manual/design/evidence.md:35
+msgid "no"
+msgstr ""
 
 #: manual/design/evidence.md:27
-msgid "every referenced binding has one stable definition"
-msgstr "每个被引用的绑定都有唯一的稳定定义"
+msgid "the referenced `BindingId` sets are equal, or refuted when they differ (shadowing, different locals)"
+msgstr ""
 
 #: manual/design/evidence.md:28
-msgid "the conditions are in the same region kind"
-msgstr "两个条件处于同一区域种类"
+msgid "the reaching-definition ids are equal, or refuted when a binding reaches a different definition"
+msgstr ""
 
 #: manual/design/evidence.md:29
-msgid "binding + reaching definition + stability"
-msgstr "绑定 + 到达定义 + 稳定性"
+msgid "every referenced binding has one stable reaching definition; otherwise `unknown`, never `refuted`"
+msgstr "每个被引用的绑定都有唯一稳定的到达定义；否则为 `unknown`，从不为 `refuted`"
 
 #: manual/design/evidence.md:30
-msgid "every exact site's condition is equivalent in one finite Boolean model, with no path assumed"
-msgstr "每个精确位点的条件在同一个有限布尔模型中等价，不假设任何路径"
+msgid "the occurrences are in regions of the same kind"
+msgstr "各次出现位于同一种类的区域中"
 
 #: manual/design/evidence.md:31
-msgid "what could not be modeled, with its reason"
-msgstr "无法建模的部分及其原因"
+msgid "always `unknown`: kind equality does not establish execution frequency or control dependence"
+msgstr ""
+
+#: manual/design/evidence.md:32
+msgid "always `unknown`: no runtime value is computed in this release, whatever the binding and reaching-definition comparison found"
+msgstr ""
 
 #: manual/design/evidence.md:33
-msgid "`same_runtime_value` and `predicate_equivalence` are necessary obligations. Each proposition states exactly what it established:"
-msgstr "`same_runtime_value` 和 `predicate_equivalence` 是必然义务。每条命题只陈述它确已确立的内容："
+msgid "every exact site's condition is equivalent in one finite Boolean model, with no path assumed: a proof over all sites, or a refutation naming the differing site pair and a counterexample"
+msgstr "每个精确位点的条件在同一个有限布尔模型中等价，不假设任何路径：要么是覆盖所有位点的证明，要么是指出相异位点对并给出反例的反驳"
 
-#: manual/design/evidence.md:36
-msgid "`same_reaching_definition` may be **refuted** when a binding reaches a different definition at the second occurrence;"
-msgstr "当某个绑定在第二次出现处到达不同的定义时，`same_reaching_definition` 可能被**反驳**；"
+#: manual/design/evidence.md:33
+msgid "yes"
+msgstr ""
 
-#: manual/design/evidence.md:38
-msgid "`value_stability` and `same_runtime_value` are only ever **proven** or **unknown**. A different reaching definition is not a concrete runtime value difference, so an unstable value yields `unknown` with the reason \"no concrete runtime value difference was established\". It still blocks the rewrite, because a necessary obligation is not proven, but the record never claims to have observed a difference."
-msgstr "`value_stability` 与 `same_runtime_value` 只会是 **proven** 或 **unknown**。不同的到达定义并不等于具体的运行时取值差异，因此取值不稳定时给出 `unknown`，原因为“no concrete runtime value difference was established”。它仍然阻断裂写，因为有一项必然义务未被证明，但记录从不断言观察到了差异。"
+#: manual/design/evidence.md:34
+msgid "a local fact about one exact site and its own path premise; an unreachable path makes both implications `unknown`, never vacuously proven"
+msgstr ""
 
-#: manual/design/evidence.md:45
-msgid "This is the intended result for the \"changed state\" anti-rewrite example: the candidate is `unknown`, not `proven`, and no step claims a value it did not compute. `src/evidence/evidence_wbtest.mbt` and the negative fixture `testdata/acceptance/negative` pin the behavior: two sites with equal rule, summary and count but different sites are separate candidates; two identical condition texts on one line with an assignment between them are not equal values; a shadowed binding is not the same binding; and a candidate whose obligations all hold still has no transformation correctness until a transformation is attached."
-msgstr "这正是“状态改变”反改写示例的预期结果：候选为 `unknown` 而非 `proven`，没有任何一步声称它并未计算出的取值。`src/evidence/evidence_wbtest.mbt` 与负向夹具 `testdata/acceptance/negative` 固定了这一行为：规则、摘要与计数相同但位点不同的两个位点是两个独立候选；同一行内被赋值隔开的两段相同条件文本不是相等的取值；被遮蔽的绑定不是同一个绑定；即使候选的全部义务都成立，在没有附加具体改写之前，它仍然没有改写正确性。"
+#: manual/design/evidence.md:35
+msgid "what could not be modeled, with its reason (recorded only when something was unsupported)"
+msgstr "无法建模的部分及其原因（仅在存在不支持的内容时记录）"
 
-#: manual/design/evidence.md:55
+#: manual/design/evidence.md:37
+msgid "Only `predicate_equivalence` is marked necessary. The path facts are separate exact-site records; none of them is part of the global proof, and two conditions that agree on their paths are not thereby equivalent."
+msgstr ""
+
+#: manual/design/evidence.md:41
+msgid "The binding, reaching-definition and stability records are observations about references, not values:"
+msgstr ""
+
+#: manual/design/evidence.md:44
+msgid "`same_reaching_definition` may be **refuted** when a binding reaches a different definition at another occurrence. That is not a concrete runtime value difference."
+msgstr "当某个绑定在另一次出现处到达不同的定义时，`same_reaching_definition` 可能被**反驳**。这并不是具体运行时取值上的差异。"
+
+#: manual/design/evidence.md:47
+msgid "`value_stability` is only ever **proven** or **unknown**: it is `unknown` when a referenced value is assigned, loop-joined or invalidated by an unknown call, when a condition has no supported Boolean binding, or when an expression is outside the supported subset."
+msgstr ""
+
+#: manual/design/evidence.md:51
+msgid "`same_runtime_value` is never proven or refuted; its reason says which comparison it stopped at."
+msgstr ""
+
+#: manual/design/evidence.md:54
+msgid "This is the intended result for the \"changed state\" anti-rewrite example: the reaching definition differs, the runtime value stays `unknown`, and no record claims a value it did not compute. `src/evidence/evidence_wbtest.mbt` and the negative fixture `testdata/acceptance/negative` pin the behavior: two sites with equal rule, summary and count but different sites are separate candidates; two identical condition texts on one line with an assignment between them are not equal values; a shadowed binding is not the same binding; and a candidate whose obligations all hold still has no transformation correctness until a transformation is attached."
+msgstr "这正是“状态改变”反改写示例的预期结果：到达定义不同，运行时取值保持 `unknown`，没有任何记录声称它并未计算出的取值。`src/evidence/evidence_wbtest.mbt` 与负向夹具 `testdata/acceptance/negative` 固定了这一行为：规则、摘要与计数相同但位点不同的两个位点是两个独立候选；同一行内被赋值隔开的两段相同条件文本不是相等的取值；被遮蔽的绑定不是同一个绑定；即使候选的全部义务都成立，在没有附加具体改写之前，它仍然没有改写正确性。"
+
+#: manual/design/evidence.md:64
 msgid "Similar branch and loop shape"
 msgstr "相似的分支与循环形状"
 
-#: manual/design/evidence.md:57
+#: manual/design/evidence.md:66
 msgid "Shape findings get:"
 msgstr "形状类候选得到："
 
-#: manual/design/evidence.md:59
-msgid "`region_compatibility` — the same execution-region kind;"
-msgstr "`region_compatibility`——相同的执行区域种类；"
+#: manual/design/evidence.md:68
+msgid "`same_region_kind` — the regions are of the same kind;"
+msgstr "`same_region_kind`——各区域属于同一种类；"
 
-#: manual/design/evidence.md:60
-msgid "`same_effect_categories` — equal possible-effect category sets;"
-msgstr "`same_effect_categories`——可能效应类别集合相等；"
+#: manual/design/evidence.md:69
+msgid "`region_compatibility` — always `unknown`, as above;"
+msgstr ""
 
-#: manual/design/evidence.md:61
-msgid "`behavior_equivalence` — always `unknown`, because equal shapes and equal effect categories do not imply equal behavior."
-msgstr "`behavior_equivalence`——始终为 `unknown`，因为形状相同、效应类别相同并不蕴含行为相同。"
+#: manual/design/evidence.md:70
+msgid "`same_effect_kinds` — the actual then/else regions (branches) or loop bodies (loops) have equal effect-kind sets; refuted when they differ, `unknown` when the regions or their effects are unavailable;"
+msgstr ""
 
-#: manual/design/evidence.md:64
-msgid "These findings are metrics, not rewrite proposals; they carry no necessary correctness obligation."
-msgstr "这些候选是度量，不是改写提议；它们不携带任何必然的正确性义务。"
+#: manual/design/evidence.md:73
+msgid "`behavior_equivalence` — always `unknown`, because equal shapes and equal effect kinds do not imply equal behavior."
+msgstr "`behavior_equivalence`——始终为 `unknown`，因为形状相同、效应种类相同并不蕴含行为相同。"
 
-#: manual/design/evidence.md:67
+#: manual/design/evidence.md:76
+msgid "`behavior_equivalence` is marked necessary. Since it is never proven, a shape finding can never have its obligations met: it is a metric that locates code to read, not evidence that a rewrite is correct. `deep_nesting` and `decision_density` candidates carry no evidence records."
+msgstr ""
+
+#: manual/design/evidence.md:81
 msgid "Obligations and transformation correctness"
 msgstr "义务与改写正确性"
 
-#: manual/design/evidence.md:69
+#: manual/design/evidence.md:83
 msgid "A candidate carries two separate judgments:"
 msgstr "一个候选携带两个彼此独立的判定："
 
-#: manual/design/evidence.md:71
+#: manual/design/evidence.md:85
 msgid "`obligation_status` (also `correctness`) — whether the evidence supports the claim that the repeated occurrence is the same problem;"
 msgstr "`obligation_status`（也就是 `correctness`）——证据是否支持“重复出现是同一个问题”这一结论；"
 
-#: manual/design/evidence.md:73
+#: manual/design/evidence.md:87
 msgid "`transformation_correctness` — whether a specific rewrite is correct. It stays `unknown` (\"no transformation was specified\") unless a transformation is attached with `Dataset::set_transformation`, and a transformation alone is never enough: its correctness still requires every necessary obligation to be proven."
 msgstr "`transformation_correctness`——某个具体改写是否正确。除非通过 `Dataset::set_transformation` 附加了一个改写，否则它保持 `unknown`（“no transformation was specified”）；而仅有改写永远不够：它的正确性仍要求每一项必然义务都被证明。"
 
-#: manual/design/evidence.md:79
+#: manual/design/evidence.md:93
 msgid "A dataset therefore never equates \"the obligations hold\" with \"the rewrite is correct\", and `validate` on load rejects a candidate that claims transformation correctness without naming a transformation."
 msgstr "因此数据集从不把“义务成立”等同于“改写正确”，而加载时的 `validate` 会拒绝声称改写正确却没有写明改写的候选。"
 
-#: manual/design/evidence.md:83
+#: manual/design/evidence.md:97
 msgid "Profiles"
 msgstr "配置档"
 
-#: manual/design/evidence.md:85
+#: manual/design/evidence.md:99
 msgid "`--profile structural` runs the same five rules over the same inventory and accounting as v0.0.3 and computes no semantic facts. `--profile evidence` additionally parses only the functions named by candidates and computes their local models. Both profiles use the same repository inventory and structural candidate accounting."
 msgstr "`--profile structural` 在与 v0.0.3 相同的清单和计数上运行同样的五条规则，不计算任何语义事实。`--profile evidence` 额外只解析候选所指名的那些函数，并计算它们的局部模型。两个配置档使用相同的仓库清单和结构候选计数。"
 
@@ -1957,7 +2022,7 @@ msgid "Value propositions"
 msgstr ""
 
 #: manual/design/semantic.md:45
-msgid "The analysis keeps four different propositions separate:"
+msgid "The analysis keeps these propositions separate, and none implies the next:"
 msgstr ""
 
 #: manual/design/semantic.md:47
@@ -1973,22 +2038,62 @@ msgid "`SameReachingDefinition`: the same reaching-definition ids;"
 msgstr ""
 
 #: manual/design/semantic.md:50
-msgid "`SameRuntimeValue`: same binding, same reaching definition, stable value, with no invalidation."
+msgid "stability: every referenced binding has exactly one reaching definition that has not been invalidated."
 msgstr ""
 
 #: manual/design/semantic.md:53
-msgid "`SameText` never implies any of the others."
-msgstr ""
-
-#: manual/design/semantic.md:55
-msgid "Regions"
+msgid "They are facts about references, not values. There is no runtime-value theorem: `same_runtime_value` is always `unknown` in this release, even when the binding, the reaching definition and stability all agree."
 msgstr ""
 
 #: manual/design/semantic.md:57
+msgid "Boolean conditions"
+msgstr ""
+
+#: manual/design/semantic.md:59
+msgid "A condition is projected into a finite Boolean formula over the function's immutable `Bool` parameters and admitted local aliases, or it is unsupported with a reason. The projection is local and conservative:"
+msgstr ""
+
+#: manual/design/semantic.md:63
+msgid "**State.** For each binding the analysis keeps the set of reaching definitions, the bindings invalidated with their reason, the admitted Boolean aliases and the path premise at this point."
+msgstr ""
+
+#: manual/design/semantic.md:66
+msgid "**Aliases.** An unannotated, single, simple, immutable `let` outside a loop whose initializer itself projects is admitted as an alias. It is valid only while its own definition and every dependency still reach with the same single definition; lexical scope decides which binding a name refers to. Substitution nests at most 4 definitions deep (`substitution_depth`)."
+msgstr ""
+
+#: manual/design/semantic.md:71
+msgid "**Joins.** At a branch join the reaching definitions are unioned, and an alias survives only when both sides hold the same alias and it still reaches. A loop body is analyzed once and joined with its entry state."
+msgstr ""
+
+#: manual/design/semantic.md:74
+msgid "**Invalidation.** An unknown call, an unsupported construct or a write with no lexical binding discards the aliases and the path premise (and invalidates mutable bindings), rather than assuming purity."
+msgstr ""
+
+#: manual/design/semantic.md:77
+msgid "**Bounds.** A formula has at most 256 nodes (`formula_node_limit`, counting expanded alias nodes); a larger one makes the condition unsupported. A function with more than 12 `Bool` parameters (`model_max_variables`) gets no finite model, so none of its conditions is decided. Neither bound is approximated."
+msgstr ""
+
+#: manual/design/semantic.md:83
+msgid "Two different formulas come out of this:"
+msgstr ""
+
+#: manual/design/semantic.md:85
+msgid "the **global condition formula** of each site, which `predicate_equivalence` compares over every valuation of one model, with no path assumed;"
+msgstr ""
+
+#: manual/design/semantic.md:87
+msgid "the **path premise** of each exact site (`None` when unavailable, never `True`), from which the local `path_unsatisfiable`, `path_implies_condition` and `path_implies_negation` records are decided. An unsatisfiable path makes both implications `unknown`."
+msgstr ""
+
+#: manual/design/semantic.md:92
+msgid "Regions"
+msgstr ""
+
+#: manual/design/semantic.md:94
 msgid "Regions are classified independently of whether their semantics are analyzable: function entry, conditional evaluation, then/else branches, loop initialization, iterable evaluation, loop condition, loop body, loop update, normal loop exit, call receiver, call arguments, closure bodies and handlers."
 msgstr ""
 
-#: manual/design/semantic.md:64
+#: manual/design/semantic.md:101
 msgid "Effects reuse `flow.Effect`, a finite powerset over eight categories. Join is set union, `empty` is the unit and `unknown` is absorbing. A call is unknown; purity is never inferred from the absence of visible calls. A loop adds `diverge` because it may not terminate. An unsupported construct or closure is unknown with an explicit reason. Equal effect-category sets say nothing about order, commutativity or behavior."
 msgstr ""
 
@@ -2188,468 +2293,464 @@ msgid "rille"
 msgstr "rille"
 
 #: manual/index.md:3
-#, fuzzy
-#| msgid "This manual documents the `0.0.3` release of `Luna-Flow/rille`."
-msgid "This manual documents the `0.0.4` release of `Luna-Flow/rille`."
-msgstr "本手册记录 `Luna-Flow/rille` 的 `0.0.2` 版本。"
+msgid "This manual documents the `0.0.4` release of `Luna-Flow/rille`. Pages that describe the unreleased v0.0.5 working tree (compact findings, `obligations`, `coverage`, the investigation ledger) say so; those commands are not in the published package."
+msgstr ""
 
-#: manual/index.md:5
+#: manual/index.md:8
 msgid "Overview"
 msgstr "概览"
 
-#: manual/index.md:7
+#: manual/index.md:10
 msgid "`rille` draws the decision graph of a MoonBit function from its source: the tests the function makes, its early exits and its calls, in the order the flow meets them, each with the text as written and its position. Calls into functions of the same module are followed to a depth limit. The graph is a JSON document with stable ids, and the same graph can be printed as a list of tests, Mermaid, Graphviz DOT or a plain text tree. Every output names its producer: the version and commit of rille and the commit of the module it read."
 msgstr "`rille` 从源码绘制 MoonBit 函数的决策图：函数所做的判定、它的提前退出和它的调用，按控制流经过它们的顺序排列，各自带有所写的文本和位置。对同一模块中函数的调用会被跟进到深度限制为止。图是一个带稳定 id 的 JSON 文档，同一个图也可以打印为判定列表、Mermaid、Graphviz DOT 或纯文本树。每种输出都写明其生成者：rille 的版本和提交，以及它所读取的模块的提交。"
 
-#: manual/index.md:16
+#: manual/index.md:19
 msgid "The tool reads syntax only. It never guesses: a call it cannot resolve from what is written stays in the graph, marked unresolved, with the reason."
 msgstr "本工具只读取语法。它从不猜测：无法根据所写内容解析的调用会留在图中，标记为未解析，并附带原因。"
 
-#: manual/index.md:19
+#: manual/index.md:22
 msgid "v0.0.4 adds a target-aware repository inventory, scoped scans, a persistent `rille.analysis/2` dataset with bounded queries, a parser-free semantic projection, conservative reaching definitions and effects, finite Boolean decisions, and evidence attached to the existing five structural rules. A structural candidate is still a hypothesis; semantic claims are separate and carry their model, assumptions and verification method."
 msgstr "v0.0.4 加入了按目标构建的仓库清单、限定范围的扫描、可用有界查询访问的持久化 `rille.analysis/2` 数据集、无需语法树的语义投影、保守的到达定义与效应、有限的布尔判定，以及附加在原有五条结构规则上的证据。结构候选仍然只是一个假设；语义结论是独立的记录，各自携带其模型、假设和验证方法。"
 
-#: manual/index.md:26
+#: manual/index.md:29
 msgid "Install"
 msgstr "安装"
 
-#: manual/index.md:28
+#: manual/index.md:31
 msgid "`rille` runs from the Mooncakes registry under `moonx`, sandboxed by a policy that allows reading the module (see the [command line tutorial](tutorial/cmd/rille.md)):"
 msgstr "`rille` 可在 `moonx` 下从 Mooncakes 注册表运行，由允许读取该模块的策略置于沙箱中（见[命令行教程](tutorial/cmd/rille.md)）："
 
-#: manual/index.md:36
+#: manual/index.md:39
 msgid "or from a checkout:"
 msgstr "或者从检出的仓库运行："
 
-#: manual/index.md:44
+#: manual/index.md:47
 msgid "The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later."
 msgstr "本模块需要 `moonc` 1.0.0-rc1 或更高版本的 MoonBit 工具链。"
 
-#: manual/index.md:46
+#: manual/index.md:49
 msgid "Layers"
 msgstr "层"
 
-#: manual/index.md:48
+#: manual/index.md:51
 msgid "Layer"
 msgstr "层"
 
-#: manual/index.md:48
+#: manual/index.md:51
 msgid "Responsibility"
 msgstr "职责"
 
-#: manual/index.md:50
+#: manual/index.md:53
 msgid "Vocabulary"
 msgstr "词汇"
 
-#: manual/index.md:51
+#: manual/index.md:54
 msgid "Syntax"
 msgstr "语法"
 
-#: manual/index.md:51
+#: manual/index.md:54
 msgid "the only importer of `moonbitlang/parser`: diagnostics and rille's view of a file"
 msgstr "`moonbitlang/parser` 的唯一导入者：诊断和 rille 对文件的视图"
 
-#: manual/index.md:52
+#: manual/index.md:55
 msgid "Configuration"
 msgstr "配置"
 
-#: manual/index.md:52
+#: manual/index.md:55
 msgid "`moon.mod` and `moon.pkg`: module name and version, imports, target files"
 msgstr "`moon.mod` 和 `moon.pkg`：模块名和版本、导入、目标文件"
 
-#: manual/index.md:53
+#: manual/index.md:56
 msgid "Model"
 msgstr "模型"
 
-#: manual/index.md:53
+#: manual/index.md:56
 msgid "node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, `Producer`, JSON form"
 msgstr "节点和边的种类、`FnKey`、`SiteId`、`NodeId`、`Graph`、`GraphBuilder`、`Producer`、JSON 形式"
 
-#: manual/index.md:54
+#: manual/index.md:57
 msgid "Resolution"
 msgstr "解析"
 
-#: manual/index.md:54
+#: manual/index.md:57
 msgid "names to definitions; unresolved as a value with its reason"
 msgstr "名称到定义；未解析作为带原因的值"
 
-#: manual/index.md:55
+#: manual/index.md:58
 msgid "Walk"
 msgstr "遍历"
 
-#: manual/index.md:55
+#: manual/index.md:58
 msgid "the view of a body to a graph, through `GraphBuilder`"
 msgstr "把函数体的视图通过 `GraphBuilder` 转为图"
 
-#: manual/index.md:56
+#: manual/index.md:59
 msgid "Rendering"
 msgstr "渲染"
 
-#: manual/index.md:56
+#: manual/index.md:59
 msgid "text tree, test list, Mermaid and DOT, from the graph alone"
 msgstr "文本树、判定列表、Mermaid 和 DOT，只由图生成"
 
-#: manual/index.md:57
+#: manual/index.md:60
 msgid "Inventory"
 msgstr "清单"
 
-#: manual/index.md:57
+#: manual/index.md:60
 msgid "target-aware repository, files, declarations, selection, accounting"
 msgstr "按目标构建的仓库、文件、声明、选择与计数"
 
-#: manual/index.md:58
+#: manual/index.md:61
 msgid "Scan"
 msgstr "扫描"
 
-#: manual/index.md:58
+#: manual/index.md:61
 msgid "repository/package/file/function scans, coverage, deduplicated findings"
 msgstr "仓库/包/文件/函数级扫描、覆盖率、去重后的候选"
 
-#: manual/index.md:59
+#: manual/index.md:62
 msgid "Dataset"
 msgstr "数据集"
 
-#: manual/index.md:59
+#: manual/index.md:62
 msgid "`rille.analysis/2`, candidate identity, bounded queries"
 msgstr "`rille.analysis/2`、候选标识、有界查询"
 
-#: manual/index.md:60
+#: manual/index.md:63
 msgid "Semantic"
 msgstr "语义"
 
-#: manual/index.md:60
+#: manual/index.md:63
 msgid "bindings, reaching definitions, regions, effects"
 msgstr "绑定、到达定义、区域、效应"
 
-#: manual/index.md:61
+#: manual/index.md:64
 msgid "Reasoning"
 msgstr "推理"
 
-#: manual/index.md:61
+#: manual/index.md:64
 msgid "finite Boolean decisions by exhaustive enumeration"
 msgstr "通过穷举枚举得到的有限布尔判定"
 
-#: manual/index.md:62
+#: manual/index.md:65
 msgid "Evidence"
 msgstr "证据"
 
-#: manual/index.md:62
+#: manual/index.md:65
 msgid "propositions and rewrite obligations for structural findings"
 msgstr "结构候选的原子命题与重写义务"
 
-#: manual/index.md:63
+#: manual/index.md:66
 msgid "Edge"
 msgstr "边缘"
 
-#: manual/index.md:63
+#: manual/index.md:66
 msgid "arguments, files (the module, its git commit), printing"
 msgstr "参数、文件（模块及其 git 提交）、打印"
 
-#: manual/index.md:65
-#, fuzzy
-#| msgid "Dependencies point downward: `source` depends on nothing; `syntax`, `config` and `graph` on `source` at most; `resolve` on `syntax` and `graph`; `walk` on `resolve`; `render` on `graph`; only `cmd/rille` reads files or prints."
+#: manual/index.md:68
 msgid "Dependencies point downward: `source` depends on nothing; `syntax`, `config` and `graph` on `source` at most; `resolve` on `syntax` and `graph`; `walk` on `resolve`; `render` on `graph`; `inventory` on `source`, `syntax` and `config`; `scan` on `inventory`, `resolve` and `walk`; `semantic` on `syntax`, `flow` and `reason`; `dataset` on `inventory` and `scan`; `evidence` on `dataset`, `semantic` and `reason`; only `cmd/rille` reads files or prints."
-msgstr "依赖指向下层：`source` 不依赖任何包；`syntax`、`config` 和 `graph` 至多依赖 `source`；`resolve` 依赖 `syntax` 和 `graph`；`walk` 依赖 `resolve`；`render` 依赖 `graph`；只有 `cmd/rille` 读取文件或打印。"
+msgstr "依赖指向下层：`source` 不依赖任何包；`syntax`、`config` 和 `graph` 至多依赖 `source`；`resolve` 依赖 `syntax` 和 `graph`；`walk` 依赖 `resolve`；`render` 依赖 `graph`；`inventory` 依赖 `source`、`syntax` 和 `config`；`scan` 依赖 `inventory`、`resolve` 和 `walk`；`semantic` 依赖 `syntax`、`flow` 和 `reason`；`dataset` 依赖 `inventory` 和 `scan`；`evidence` 依赖 `dataset`、`semantic` 和 `reason`；只有 `cmd/rille` 读取文件或打印。"
 
-#: manual/index.md:73
+#: manual/index.md:76
 msgid "Pages"
 msgstr "页面"
 
-#: manual/index.md:75
+#: manual/index.md:78
 msgid "Tutorial"
 msgstr "教程"
 
-#: manual/index.md:75
+#: manual/index.md:78
 msgid "API"
 msgstr "API"
 
-#: manual/index.md:75
+#: manual/index.md:78
 msgid "Design"
 msgstr "设计"
 
-#: manual/index.md:77
+#: manual/index.md:80
 msgid "`source`: files and spans"
 msgstr "`source`：文件与跨度"
 
-#: manual/index.md:77
+#: manual/index.md:80
 msgid "[tutorial](tutorial/source.md)"
 msgstr "[教程](tutorial/source.md)"
 
-#: manual/index.md:77
+#: manual/index.md:80
 msgid "[API](api/source.md)"
 msgstr "[API](api/source.md)"
 
-#: manual/index.md:77
+#: manual/index.md:80
 msgid "[design](design/source.md)"
 msgstr "[设计](design/source.md)"
 
-#: manual/index.md:78
+#: manual/index.md:81
 msgid "`syntax`: the parser, behind rille's own values"
 msgstr "`syntax`：语法分析器，隐藏在 rille 自有的值之后"
 
-#: manual/index.md:78
+#: manual/index.md:81
 msgid "[tutorial](tutorial/syntax.md)"
 msgstr "[教程](tutorial/syntax.md)"
 
-#: manual/index.md:78
+#: manual/index.md:81
 msgid "[API](api/syntax.md)"
 msgstr "[API](api/syntax.md)"
 
-#: manual/index.md:78
+#: manual/index.md:81
 msgid "[design](design/syntax.md)"
 msgstr "[设计](design/syntax.md)"
 
-#: manual/index.md:79
+#: manual/index.md:82
 msgid "`config`: `moon.mod` and `moon.pkg`"
 msgstr "`config`：`moon.mod` 和 `moon.pkg`"
 
-#: manual/index.md:79
+#: manual/index.md:82
 msgid "[tutorial](tutorial/config.md)"
 msgstr "[教程](tutorial/config.md)"
 
-#: manual/index.md:79
+#: manual/index.md:82
 msgid "[API](api/config.md)"
 msgstr "[API](api/config.md)"
 
-#: manual/index.md:79
+#: manual/index.md:82
 msgid "[design](design/config.md)"
 msgstr "[设计](design/config.md)"
 
-#: manual/index.md:80
+#: manual/index.md:83
 msgid "`graph`: the decision graph and its JSON form"
 msgstr "`graph`：决策图及其 JSON 形式"
 
-#: manual/index.md:80
+#: manual/index.md:83
 msgid "[tutorial](tutorial/graph.md)"
 msgstr "[教程](tutorial/graph.md)"
 
-#: manual/index.md:80
+#: manual/index.md:83
 msgid "[API](api/graph.md)"
 msgstr "[API](api/graph.md)"
 
-#: manual/index.md:80
+#: manual/index.md:83
 msgid "[design](design/graph.md)"
 msgstr "[设计](design/graph.md)"
 
-#: manual/index.md:81
+#: manual/index.md:84
 msgid "`resolve`: names to definitions"
 msgstr "`resolve`：名称到定义"
 
-#: manual/index.md:81
+#: manual/index.md:84
 msgid "[tutorial](tutorial/resolve.md)"
 msgstr "[教程](tutorial/resolve.md)"
 
-#: manual/index.md:81
+#: manual/index.md:84
 msgid "[API](api/resolve.md)"
 msgstr "[API](api/resolve.md)"
 
-#: manual/index.md:81
+#: manual/index.md:84
 msgid "[design](design/resolve.md)"
 msgstr "[设计](design/resolve.md)"
 
-#: manual/index.md:82
+#: manual/index.md:85
 msgid "`walk`: a function's decision graph"
 msgstr "`walk`：函数的决策图"
 
-#: manual/index.md:82
+#: manual/index.md:85
 msgid "[tutorial](tutorial/walk.md)"
 msgstr "[教程](tutorial/walk.md)"
 
-#: manual/index.md:82
+#: manual/index.md:85
 msgid "[API](api/walk.md)"
 msgstr "[API](api/walk.md)"
 
-#: manual/index.md:82
+#: manual/index.md:85
 msgid "[design](design/walk.md)"
 msgstr "[设计](design/walk.md)"
 
-#: manual/index.md:83
+#: manual/index.md:86
 msgid "`render`: text, Mermaid and DOT"
 msgstr "`render`：文本、Mermaid 和 DOT"
 
-#: manual/index.md:83
+#: manual/index.md:86
 msgid "[tutorial](tutorial/render.md)"
 msgstr "[教程](tutorial/render.md)"
 
-#: manual/index.md:83
+#: manual/index.md:86
 msgid "[API](api/render.md)"
 msgstr "[API](api/render.md)"
 
-#: manual/index.md:83
+#: manual/index.md:86
 msgid "[design](design/render.md)"
 msgstr "[设计](design/render.md)"
 
-#: manual/index.md:84
+#: manual/index.md:87
 msgid "`query`: derived views of a graph"
 msgstr "`query`：图的派生视图"
 
-#: manual/index.md:84
+#: manual/index.md:87
 msgid "[API](api/query.md)"
 msgstr "[API](api/query.md)"
 
-#: manual/index.md:84
+#: manual/index.md:87
 msgid "[design](design/query.md)"
 msgstr "[设计](design/query.md)"
 
-#: manual/index.md:85
+#: manual/index.md:88
 msgid "`audit`: rules, findings and the `rille.audit/1` document"
 msgstr "`audit`：规则、候选与 `rille.audit/1` 文档"
 
-#: manual/index.md:85
+#: manual/index.md:88
 msgid "[API](api/audit.md)"
 msgstr "[API](api/audit.md)"
 
-#: manual/index.md:85
+#: manual/index.md:88
 msgid "[design](design/audit.md)"
 msgstr "[设计](design/audit.md)"
 
-#: manual/index.md:86
+#: manual/index.md:89
 msgid "`flow`: effect summaries (provisional)"
 msgstr "`flow`：效应摘要（暂定）"
 
-#: manual/index.md:86
+#: manual/index.md:89
 msgid "[API](api/flow.md)"
 msgstr "[API](api/flow.md)"
 
-#: manual/index.md:86
+#: manual/index.md:89
 msgid "[design](design/flow.md)"
 msgstr "[设计](design/flow.md)"
 
-#: manual/index.md:87
+#: manual/index.md:90
 msgid "`inventory`: the repository for one target"
 msgstr "`inventory`：单个目标下的仓库"
 
-#: manual/index.md:87
+#: manual/index.md:90
 msgid "[API](api/inventory.md)"
 msgstr "[API](api/inventory.md)"
 
-#: manual/index.md:87
+#: manual/index.md:90
 msgid "[design](design/inventory.md)"
 msgstr "[设计](design/inventory.md)"
 
-#: manual/index.md:88
+#: manual/index.md:91
 msgid "`scan`: scoped scans and coverage"
 msgstr "`scan`：限定范围的扫描与覆盖率"
 
-#: manual/index.md:88
-#: manual/index.md:89
+#: manual/index.md:91
 #: manual/index.md:92
+#: manual/index.md:95
 msgid "[workflow](tutorial/workflow.md)"
 msgstr "[工作流](tutorial/workflow.md)"
 
-#: manual/index.md:88
+#: manual/index.md:91
 msgid "[API](api/scan.md)"
 msgstr "[API](api/scan.md)"
 
-#: manual/index.md:89
+#: manual/index.md:92
 msgid "`dataset`: the persistent analysis"
 msgstr "`dataset`：持久化的分析结果"
 
-#: manual/index.md:89
+#: manual/index.md:92
 msgid "[API](api/dataset.md)"
 msgstr "[API](api/dataset.md)"
 
-#: manual/index.md:89
+#: manual/index.md:92
 msgid "[design](design/dataset.md)"
 msgstr "[设计](design/dataset.md)"
 
-#: manual/index.md:90
+#: manual/index.md:93
 msgid "`semantic`: local facts"
 msgstr "`semantic`：局部事实"
 
-#: manual/index.md:90
+#: manual/index.md:93
 msgid "[API](api/semantic.md)"
 msgstr "[API](api/semantic.md)"
 
-#: manual/index.md:90
+#: manual/index.md:93
 msgid "[design](design/semantic.md)"
 msgstr "[设计](design/semantic.md)"
 
-#: manual/index.md:91
+#: manual/index.md:94
 msgid "`reason`: finite Boolean decisions"
 msgstr "`reason`：有限的布尔判定"
 
-#: manual/index.md:91
+#: manual/index.md:94
 msgid "[API](api/reason.md)"
 msgstr "[API](api/reason.md)"
 
-#: manual/index.md:91
+#: manual/index.md:94
 msgid "[design](design/reason.md)"
 msgstr "[设计](design/reason.md)"
 
-#: manual/index.md:92
+#: manual/index.md:95
 msgid "`evidence`: claims and obligations"
 msgstr "`evidence`：结论与义务"
 
-#: manual/index.md:92
+#: manual/index.md:95
 msgid "[API](api/evidence.md)"
 msgstr "[API](api/evidence.md)"
 
-#: manual/index.md:92
+#: manual/index.md:95
 msgid "[design](design/evidence.md)"
 msgstr "[设计](design/evidence.md)"
 
-#: manual/index.md:93
+#: manual/index.md:96
 msgid "`cmd/rille`: the command line"
 msgstr "`cmd/rille`：命令行"
 
-#: manual/index.md:93
+#: manual/index.md:96
 msgid "[tutorial](tutorial/cmd/rille.md)"
 msgstr "[教程](tutorial/cmd/rille.md)"
 
-#: manual/index.md:93
+#: manual/index.md:96
 msgid "[API](api/cmd/rille.md)"
 msgstr "[API](api/cmd/rille.md)"
 
-#: manual/index.md:93
+#: manual/index.md:96
 msgid "[design](design/cmd/rille.md)"
 msgstr "[设计](design/cmd/rille.md)"
 
-#: manual/index.md:95
+#: manual/index.md:98
 msgid "Design note under review: [structural identity and invocation context](design/identity.md) (sites and ids, filtering in presentation). Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
 msgstr "评审中的设计说明：[结构标识与调用上下文](design/identity.md)（位点与 id、在呈现中过滤）。指南：[与手绘图的对照验证](verification.md)，即 v0 在 floating 的两个决策图上的验收，在分支守卫成为判定时重新运行。"
 
-#: manual/index.md:101
+#: manual/index.md:104
 msgid "Exported items"
 msgstr "导出的条目"
 
-#: manual/index.md:124
+#: manual/index.md:127
 msgid "`flow`: `EffectKind`, `Effect` (provisional)"
 msgstr "`flow`：`EffectKind`、`Effect`（暂定）"
 
-#: manual/index.md:126
+#: manual/index.md:129
 msgid "Where to read next"
 msgstr "接下来读什么"
 
-#: manual/index.md:128
+#: manual/index.md:131
 msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr "在程序中读取图：阅读 [graph 教程](tutorial/graph.md)。"
 
-#: manual/index.md:129
+#: manual/index.md:132
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md); for the proposed use of sites and ids across call sites (under review): the [identity note](design/identity.md)."
 msgstr "了解 id 如何生成以及哪些不变量成立：阅读 [graph 设计](design/graph.md)；关于在各调用处之间使用位点和 id 的提议（评审中）：阅读[标识说明](design/identity.md)。"
 
-#: manual/index.md:133
+#: manual/index.md:136
 msgid "To draw a function in a program: the [walk tutorial](tutorial/walk.md)."
 msgstr "在程序中绘制函数：阅读 [walk 教程](tutorial/walk.md)。"
 
-#: manual/index.md:134
+#: manual/index.md:137
 msgid "To see which calls rille follows: the [resolve design](design/resolve.md)."
 msgstr "了解 rille 跟进哪些调用：阅读 [resolve 设计](design/resolve.md)。"
 
-#: manual/index.md:135
+#: manual/index.md:138
 msgid "To see how rille was checked against hand-drawn graphs: the [verification](verification.md)."
 msgstr "了解 rille 如何与手绘图对照检查：阅读[验证](verification.md)。"
 
-#: manual/index.md:137
+#: manual/index.md:140
 msgid "To run the tool and cite what produced a graph: the [command line](tutorial/cmd/rille.md)."
 msgstr "运行本工具并引用图的生成者：阅读[命令行](tutorial/cmd/rille.md)。"
 
-#: manual/index.md:140
+#: manual/index.md:143
 msgid "Validation"
 msgstr "验证"
 
-#: manual/index.md:147
+#: manual/index.md:150
 msgid "`just ready` runs these together with formatting, `moon info` and coverage."
 msgstr "`just ready` 会连同格式化、`moon info` 和覆盖率一起运行这些检查。"
 
@@ -2669,6 +2770,7 @@ msgid "I want to"
 msgstr "我想要"
 
 #: manual/tutorial/cmd/rille.md:3
+#: manual/tutorial/cmd/rille.md:17
 msgid "Run"
 msgstr "运行"
 
@@ -2701,6 +2803,46 @@ msgid "check that a source tree parses"
 msgstr "检查源码树能否通过语法分析"
 
 #: manual/tutorial/cmd/rille.md:13
+msgid "The rows above work with the published `0.0.4`. The unreleased v0.0.5 working tree adds the following; run them from a checkout or a pinned local build, not from the registry:"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:17
+msgid "I want to (v0.0.5 working tree)"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:19
+msgid "count a package before scanning it"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:20
+msgid "write a dataset and print a bounded summary"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:21
+msgid "size the candidate families"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:22
+msgid "page candidates with their first exact site"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:23
+msgid "add bounded evidence summaries to that page"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:24
+msgid "list what one rewrite would have to prove"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:25
+msgid "page what the scan did not complete"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:26
+msgid "keep an investigation ledger"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:28
 #: manual/tutorial/config.md:9
 #: manual/tutorial/graph.md:15
 #: manual/tutorial/render.md:10
@@ -2711,7 +2853,7 @@ msgstr "检查源码树能否通过语法分析"
 msgid "Quick start"
 msgstr "快速开始"
 
-#: manual/tutorial/cmd/rille.md:19
+#: manual/tutorial/cmd/rille.md:34
 #: manual/tutorial/graph.md:31
 #: manual/tutorial/render.md:28
 #: manual/tutorial/syntax.md:20
@@ -2719,35 +2861,35 @@ msgstr "快速开始"
 msgid "Everyday tasks"
 msgstr "日常任务"
 
-#: manual/tutorial/cmd/rille.md:21
+#: manual/tutorial/cmd/rille.md:36
 msgid "Draw a decision graph"
 msgstr "绘制决策图"
 
-#: manual/tutorial/cmd/rille.md:29
+#: manual/tutorial/cmd/rille.md:44
 msgid "Inventory, scan and inspect"
 msgstr "清单、扫描与查看"
 
-#: manual/tutorial/cmd/rille.md:39
+#: manual/tutorial/cmd/rille.md:54
 msgid "A scan writes only with an explicit `--out`; a WASM policy must allow writing that directory. Without `--out`, the scan is stdout-only."
 msgstr "扫描只在显式给出 `--out` 时写文件；WASM 策略必须允许写该目录。没有 `--out` 时，扫描只输出到 stdout。"
 
-#: manual/tutorial/cmd/rille.md:42
+#: manual/tutorial/cmd/rille.md:57
 msgid "Run sandboxed on wasm"
 msgstr "在 wasm 上沙箱运行"
 
-#: manual/tutorial/cmd/rille.md:51
+#: manual/tutorial/cmd/rille.md:66
 msgid "Relative paths in the policy are resolved against the policy file. Without read access to the module, rille prints `cannot read <root>/moon.mod` and names the policy as the cause."
 msgstr "策略中的相对路径相对于策略文件解析。没有对模块的读权限时，rille 会输出 `cannot read <root>/moon.mod`，并指出原因在于策略。"
 
-#: manual/tutorial/cmd/rille.md:55
+#: manual/tutorial/cmd/rille.md:70
 msgid "Cite what produced a graph"
 msgstr "引用图的生成者"
 
-#: manual/tutorial/cmd/rille.md:61
+#: manual/tutorial/cmd/rille.md:76
 msgid "prints `rille <version> (commit ...)`. Every graph starts with the same information and the commit of the module it read: the `producer` object in JSON, the first comment line in the other formats. To let a sandboxed run read the module's commit, the policy must also allow reading the checkout's `.git` (for a worktree, its `.git` file and the main repository's `.git`)."
 msgstr "打印 `rille <version> (commit ...)`。每个图都以相同的信息以及它所读取的模块的提交开头：JSON 中是 `producer` 对象，其他格式中是第一行注释。要让沙箱中的运行读取模块的提交，策略还必须允许读取检出的仓库的 `.git`（对于工作树，是其 `.git` 文件和主仓库的 `.git`）。"
 
-#: manual/tutorial/cmd/rille.md:68
+#: manual/tutorial/cmd/rille.md:83
 #: manual/tutorial/config.md:24
 #: manual/tutorial/graph.md:58
 #: manual/tutorial/render.md:51
@@ -2758,11 +2900,11 @@ msgstr "打印 `rille <version> (commit ...)`。每个图都以相同的信息�
 msgid "Common pitfalls"
 msgstr "常见陷阱"
 
-#: manual/tutorial/cmd/rille.md:70
+#: manual/tutorial/cmd/rille.md:85
 msgid "`--package` is the path below the module's source directory (`interval` for `library/src/interval` of a module whose `moon.mod` says `source = \"src\"`), not a full package name."
 msgstr "`--package` 是模块源码目录之下的路径（对于 `moon.mod` 写有 `source = \"src\"` 的模块，`library/src/interval` 对应 `interval`），而不是完整的包名。"
 
-#: manual/tutorial/cmd/rille.md:74
+#: manual/tutorial/cmd/rille.md:89
 #: manual/tutorial/config.md:30
 #: manual/tutorial/graph.md:68
 #: manual/tutorial/render.md:59
@@ -2773,7 +2915,7 @@ msgstr "`--package` 是模块源码目录之下的路径（对于 `moon.mod` 写
 msgid "Next steps"
 msgstr "下一步"
 
-#: manual/tutorial/cmd/rille.md:76
+#: manual/tutorial/cmd/rille.md:91
 msgid "The [graph API](../../api/graph.md) describes what `rille graph` prints."
 msgstr "[graph API](../../api/graph.md) 描述了 `rille graph` 打印的内容。"
 
@@ -3988,6 +4130,41 @@ msgstr "区间乘法"
 #: manual/verification.md:170
 msgid "binary power"
 msgstr "二进制幂"
+
+#~ msgid "For `structural/repeated_condition_text`, the evidence reports:"
+#~ msgstr "对 `structural/repeated_condition_text`，证据报告："
+
+#~ msgid "normalized condition text is equal"
+#~ msgstr "规范化后的条件文本相等"
+
+#~ msgid "the referenced `BindingId` sets are equal"
+#~ msgstr "引用的 `BindingId` 集合相等"
+
+#~ msgid "the reaching-definition ids are equal"
+#~ msgstr "到达定义的 id 相等"
+
+#~ msgid "binding + reaching definition + stability"
+#~ msgstr "绑定 + 到达定义 + 稳定性"
+
+#~ msgid "`same_runtime_value` and `predicate_equivalence` are necessary obligations. Each proposition states exactly what it established:"
+#~ msgstr "`same_runtime_value` 和 `predicate_equivalence` 是必然义务。每条命题只陈述它确已确立的内容："
+
+#~ msgid "`value_stability` and `same_runtime_value` are only ever **proven** or **unknown**. A different reaching definition is not a concrete runtime value difference, so an unstable value yields `unknown` with the reason \"no concrete runtime value difference was established\". It still blocks the rewrite, because a necessary obligation is not proven, but the record never claims to have observed a difference."
+#~ msgstr "`value_stability` 与 `same_runtime_value` 只会是 **proven** 或 **unknown**。不同的到达定义并不等于具体的运行时取值差异，因此取值不稳定时给出 `unknown`，原因为“no concrete runtime value difference was established”。它仍然阻断裂写，因为有一项必然义务未被证明，但记录从不断言观察到了差异。"
+
+#~ msgid "`region_compatibility` — the same execution-region kind;"
+#~ msgstr "`region_compatibility`——相同的执行区域种类；"
+
+#~ msgid "`same_effect_categories` — equal possible-effect category sets;"
+#~ msgstr "`same_effect_categories`——可能效应类别集合相等；"
+
+#~ msgid "These findings are metrics, not rewrite proposals; they carry no necessary correctness obligation."
+#~ msgstr "这些候选是度量，不是改写提议；它们不携带任何必然的正确性义务。"
+
+#, fuzzy
+#~| msgid "This manual documents the `0.0.3` release of `Luna-Flow/rille`."
+#~ msgid "This manual documents the `0.0.4` release of `Luna-Flow/rille`."
+#~ msgstr "本手册记录 `Luna-Flow/rille` 的 `0.0.2` 版本。"
 
 #~ msgid "finite Boolean equivalence under one model"
 #~ msgstr "在同一模型下的有限布尔等价"

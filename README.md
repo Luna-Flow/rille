@@ -14,7 +14,14 @@ It is written in MoonBit and serves the feedback loop of
 [floating](https://github.com/Luna-Flow/floating), where route reviews start
 from decision graphs that are drawn by hand today.
 
-Status: v0.0.4. `rille` is a composable repository and evidence analyzer:
+Status: the published release is v0.0.4. This branch carries the unreleased
+v0.0.5 working tree (`moon.mod` still says `0.0.4`); its additional commands —
+compact and grouped `findings`, `obligations`, `coverage` and the investigation
+`ledger` — are not in the published package. They are described in the
+[agent skill](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md) and
+the [v0.0.5 implementation report](doc/release/v0.0.5/implementation-report.md).
+
+In v0.0.4, `rille` is a composable repository and evidence analyzer:
 `rille inventory` lists the module for a target, `rille scan` runs the
 structural rules over a repository, package, file or function scope, and
 `rille findings` / `rille inspect` query a bounded evidence dataset.
@@ -128,10 +135,11 @@ snapshot-bound cursors. Without `--out`, every command is stdout-only.
 
 For `repeated_condition_text`, evidence separates text equality, lexical
 binding correspondence, reaching-definition correspondence, value stability,
-region compatibility and finite Boolean predicate equivalence. Necessary
-rewrite obligations are marked; a refuted obligation blocks the rewrite and
-an unknown one prevents claiming it proven. Equal shapes or equal effect
-categories never imply equal behavior. See the [agent
+region kind and finite Boolean predicate equivalence; region compatibility
+and the runtime value are always `unknown`. Necessary rewrite obligations are
+marked; a refuted obligation blocks the rewrite and an unknown one prevents
+claiming it proven. Equal shapes or equal effect kinds never imply equal
+behavior. See the [agent
 skill](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md) and the [workflow
 tutorial](doc/manual/tutorial/workflow.md).
 
