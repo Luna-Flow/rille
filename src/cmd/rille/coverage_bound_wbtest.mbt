@@ -91,11 +91,12 @@ fn cb_bytes(text : String) -> Int32 {
 
 ///|
 /// Every page of one query, following `next_cursor`, with the items under
-/// `key`.
+/// `key`; each page is at most `budget` bytes when one is given.
 fn cb_traverse(
   args : Array[String],
   key : String,
   max_pages : Int32,
+  budget? : Int32,
 ) -> Array[Json] raise {
   let items : Array[Json] = []
   let mut cursor : String? = None
@@ -113,6 +114,10 @@ fn cb_traverse(
       fail("a page failed: " + text)
     }
     let returned = @frame.json_array_field(page, key)
+    match budget {
+      Some(budget) => assert_true(cb_bytes(text) <= budget, msg=text)
+      None => ()
+    }
     for item in returned {
       items.push(item)
     }
@@ -136,11 +141,14 @@ test "coverage bound: an entry page fits a budget the full package map cannot" {
   let full_map = @frame.json_field(summary, "by_package").unwrap()
   let (_, one_text, one) = cb_json(["coverage", "--db", db, "--limit", "1"])
   guard one is Some(one) else { fail(one_text) }
-  // The bounded envelope plus one entry, with room to spare, is still smaller
-  // than the package map alone.
-  let budget = cb_bytes(one_text) + 200
+  // Half the size of the package map alone: no page under it could carry the
+  // map, yet it holds the bounded envelope and many entries, so the traversal
+  // stays short.
+  let map_bytes = @utf8.encode(full_map.stringify()).length()
+  let budget = map_bytes / 2
+  assert_true(map_bytes > budget)
   assert_true(
-    @utf8.encode(full_map.stringify()).length() > budget,
+    budget > cb_bytes(one_text) * 4,
     msg="the fixture is not wide enough",
   )
   let page_summary = @frame.json_field(one, "summary").unwrap()
@@ -181,6 +189,7 @@ test "coverage bound: an entry page fits a budget the full package map cannot" {
     ],
     "entries",
     cb_packages + 1,
+    budget~,
   )
   let ids : Map[String, Unit] = Map([])
   for entry in entries {
@@ -214,6 +223,7 @@ test "coverage bound: aggregates page every group once and sum to the accounting
       ],
       "groups",
       200,
+      budget=4000,
     )
     assert_eq(groups.length(), expected.length(), msg=dimension)
     let seen : Map[String, Unit] = Map([])
