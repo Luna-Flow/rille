@@ -430,6 +430,7 @@ test "ledger: an artifact path outside artifacts/ is refused" {
   assert_true(status != 0)
   assert_true(message.contains("not under artifacts/"))
 }
+
 ///|
 fn ledger_source_claim_json() -> String {
   let text =
@@ -493,14 +494,12 @@ test "ledger: an interrupted event write is detected" {
 test "ledger: a query page respects its byte budget" {
   let (db, ledger) = ledger_investigated("budget")
   let (refused, message) = ledger_status([
-    "ledger", "query", "--db", db, "--ledger", ledger, "--max-output-bytes",
-    "20",
+    "ledger", "query", "--db", db, "--ledger", ledger, "--max-output-bytes", "20",
   ])
   assert_true(refused != 0)
   assert_true(message.contains("max_output_bytes"))
   let (fits, page) = ledger_status([
-    "ledger", "query", "--db", db, "--ledger", ledger, "--max-output-bytes",
-    "4000",
+    "ledger", "query", "--db", db, "--ledger", ledger, "--max-output-bytes", "4000",
   ])
   assert_eq(fits, 0)
   assert_true(page.length() <= 4000)

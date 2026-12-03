@@ -1,0 +1,90 @@
+# Rille v0.0.5 — implementation report
+
+Status at this commit: the query and ledger half of the contract is
+implemented, tested and committed; the coverage, obligation and Boolean
+expansion stages (S4, S5, S6) are not implemented. No release is ready:
+`moon.mod` still says `0.0.4`, nothing was published, tagged or merged.
+
+## Gates
+
+| Stage | State | Evidence |
+| --- | --- | --- |
+| D0 Chinese docs | PASS | commit `49f36f0` on `docs/release-0.0.5-zh`: 117 `msgstr` entries in `doc/locale/zh_CN/LC_MESSAGES/manual.po` for `manual/index.md`, `tutorial/workflow.md`, `tutorial/cmd/rille.md` and `design/evidence.md`; only `msgstr` lines changed, the `.pot` and the English pages are untouched |
+| S0 baseline | PASS | commit `5f4aa3a`: `evaluation/release-0.0.5/baseline/` with `run_baseline.mbtx`, `measurements.json`, `README.md`; release worktree `ec895ad`, `moon check --target all` 0, 255/255 tests on four targets, fixture and self measurements, failure modes reproduced |
+| S1 compact queries | PASS | commit `5b6b623`: `scan/inventory --format summary`, `findings --format compact\|--with-evidence\|--group-by`, batch `inspect`, v2 cursors, byte budgets, injected read boundary; 283/283 tests at that commit |
+| S2 ledger | PASS | commit `2be0c9c`: `src/ledger` (model, codec, replay, validate, query), `rille ledger init/annotate/claim/record/decide/query/validate`, `skill/policy.ledger.example.json`; 294/294 tests at that commit |
+| S3 skill protocol | PASS | commit `9bdff7b`: SKILL.md protocol section, `references/{triage,verification,claims,transformations,coverage}.md`, `examples/ledger-session.md`, v0.0.5 command table marked unpublished |
+| S4 coverage and recovery | NOT_STARTED | no trace of failed entries, no `--declaration-id` fallback, no before/after failed count. The existing `statistics` counters and diagnostics are reported by `scan --format summary`, but the contract's per-entry accounting is not implemented |
+| S5 typed obligations | NOT_STARTED | no `src/obligation`, no `rille obligations`. `transformation_correctness` remains `unknown` everywhere, as the contract requires until a named verifier exists |
+| S6 bounded Boolean | NOT_STARTED | `src/semantic` and `src/evidence` are unchanged; no local Bool substitution, no path facts, no new semantic model version |
+| S7 integration | PARTIAL | fmt, `check --target all` and 297/297 tests on wasm-gc, native, js and wasm; the measurements below; no version bump, no release notes claim, no publishing |
+
+No gate was claimed PASS without a command that ran. `moonbitlang/core@889712cf`
+and the RACB-003 runs are `NOT_RUN` for the reasons in
+`evaluation/release-0.0.5/baseline/README.md`.
+
+## What the implemented half changes
+
+Numbers are stdout bytes on the checked-in acceptance fixture, package
+`semantics`, native target, same dataset both times.
+
+| Surface | v0.0.4 | v0.0.5 | What replaced what |
+| --- | --- | --- | --- |
+| scan of a written dataset | 15,908 | 1,151 (`--format summary`) | the manifest is named, not printed |
+| inventory | 16,962 | 576 (`--format summary --package semantics`) | counts instead of every declaration |
+| listing candidates | 2,024, no source location | 2,949 with 3 exact first sites | three 3,391-byte inspects become unnecessary |
+| rule overview | none | 415 (`--group-by rule`) | one aggregation pass |
+| shortlist evidence | 46,959 (3 x `inspect --view evidence`) | 10,182 (`--with-evidence`, 3 candidates) | bounded summaries with at most three exact propositions |
+| several candidates | one request per id | one `rille.inspect-batch/1` envelope | planned artifacts read once each |
+| investigation state | none | ledger events, replayed | restart without re-reading |
+
+The compact page is not a smaller rendering of the same data: it is derived
+from candidate identity (a numeric file/line/column order, canonical site
+identity, unique packages and files), so it cannot drift from the stored
+records.
+
+## Compatibility
+
+- `rille.analysis/2` is unchanged. Every v0.0.4 dataset stays readable; the
+  baseline dataset from `evaluation/release-0.0.5/baseline` validates and
+  queries with the new binary.
+- `rille.findings/1`, `rille.upstream` graph/audit documents and the legacy
+  `rille.scan/1` reply are unchanged and covered by tests. New surfaces are
+  additive: `rille.findings/2`, `rille.finding-groups/1`,
+  `rille.inspect-batch/1`, `rille.scan-summary/1`,
+  `rille.inventory-summary/1`, `rille.ledger-*`.
+- A legacy `v1` findings cursor keeps working; a compact `v2` cursor is never
+  interpreted as `v1` and vice versa.
+- `skills/SKILL.md` documents the new commands as working-tree (v0.0.5)
+  commands, not as published ones.
+
+## Limitations and known gaps
+
+- **No atomic rename is available** in the file API used here. A ledger write
+  is an existence check followed by a write, under a single-writer assumption;
+  a partial write is detected on replay and never repaired. The contract's
+  preferred rename-based atomicity is not implementable in this environment.
+- **No source text in the dataset.** Ledger location validation checks the
+  file against the stored source-input manifest and always checks reversed or
+  negative coordinates; line bounds are checked only when a caller supplies
+  text. That limitation is documented in `ValidatorInputs`.
+- **No `moon info`** in this harness; the interface baseline is the committed
+  `pkg.generated.mbti` set plus the empty `git diff` after `moon check`.
+- **S4-S6 absent**: no coverage/recovery accounting beyond the existing
+  diagnostics, no typed obligation command, no Boolean substitution or path
+  facts. `obligation_status` stays `unknown`, so nothing in this milestone can
+  make a rewrite look safe.
+- The ledger is single-writer by design; parallel agents need separate ledgers,
+  and concurrency safety is not promised.
+
+## Reproducing this report
+
+```bash
+moon fmt
+moon check --target all
+moon test --target wasm-gc   # and native, js, wasm: 297/297 each
+mbtx evaluation/release-0.0.5/baseline/run_baseline.mbtx   # v0.0.4 baseline
+```
+
+The ledger session in `skill/examples/ledger-session.md` is the same one the
+tests build, run against `testdata/acceptance/repo`.
