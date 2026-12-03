@@ -315,3 +315,12 @@ pub fn Inventory::select(
   unique_entries.sort_by((a, b) => compare_declaration_id(a.id, b.id))
   { packages: scope_packages, files: scope_files, entries: unique_entries, }
 }
+
+///|
+/// Whether an exact declaration is one of the selected entries.
+pub fn SelectedScope::contains_declaration(
+  self : SelectedScope,
+  id : DeclarationId,
+) -> Bool {
+  self.entries.iter().any(declaration => declaration.id() == id)
+}

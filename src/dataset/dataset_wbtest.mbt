@@ -190,3 +190,103 @@ test "inspect returns a bounded local graph" {
     _ => fail("expected graph excerpts")
   }
 }
+
+///|
+// oracle: A
+test "dataset, source and configuration identities are distinct" {
+  let dataset = Dataset::build(ds_scan())
+  assert_true(dataset.dataset_id() != dataset.snapshot().id())
+  assert_true(dataset.configuration().id() != dataset.snapshot().id())
+  let view = ds_view(dataset)
+  assert_eq(view.validate(full=false), [])
+  assert_eq(view.validate(full=true), [])
+}
+
+///|
+// oracle: A
+test "byte-limited cursors reconstruct the ordered candidate set" {
+  let dataset = Dataset::build(ds_scan())
+  let view = ds_view(dataset)
+  let full = view.findings(
+    filter=FindingFilter::none(),
+    limit=10,
+    cursor=None,
+    max_output_bytes=None,
+  )
+  let all = array_field(full, "candidates").map(c => {
+    string_field(c, "id").unwrap_or("")
+  })
+  let seen : Array[String] = []
+  let mut cursor : String? = None
+  for _ in 0..<8 {
+    let page = view.findings(
+      filter=FindingFilter::none(),
+      limit=2,
+      cursor~,
+      max_output_bytes=Some(2500),
+    )
+    for candidate in array_field(page, "candidates") {
+      seen.push(string_field(candidate, "id").unwrap_or(""))
+    }
+    cursor = match field(page, "next_cursor") {
+      Some(Json::String(next)) => Some(next)
+      _ => None
+    }
+    if cursor is None {
+      break
+    }
+  }
+  assert_eq(seen, all)
+  assert_eq(seen.length(), all.length())
+}
+
+///|
+// oracle: A
+test "a tiny byte budget is explicit, never a silent omission" {
+  let dataset = Dataset::build(ds_scan())
+  let view = ds_view(dataset)
+  let page = view.findings(
+    filter=FindingFilter::none(),
+    limit=1,
+    cursor=None,
+    max_output_bytes=Some(10),
+  )
+  assert_eq(field(page, "truncated"), Some(Json::boolean(true)))
+  assert_true(
+    field(page, "error") is Some(Json::String(message)) &&
+    (
+      message == "max_output_bytes_too_small" ||
+      message.contains("does not fit")
+    ),
+  )
+}
+
+///|
+// oracle: A
+test "serialized length counts UTF-8 bytes and the newline" {
+  assert_eq(serialized_length(Json::string("é")), 5)
+  assert_eq(serialized_length(Json::string("a")), 4)
+}
+
+///|
+// oracle: A
+test "inspect applies a global node budget" {
+  let dataset = Dataset::build(ds_scan())
+  let view = ds_view(dataset)
+  let id = dataset.candidates().collect()[0].id().text()
+  let graph = view.inspect(
+    id~,
+    view="graph",
+    max_nodes=1,
+    max_output_bytes=None,
+  )
+  let mut total = 0
+  for excerpt in array_field(graph, "graphs") {
+    total += array_field(
+      field(excerpt, "graph").unwrap_or(Json::null()),
+      "nodes",
+    ).length()
+  }
+  assert_true(total <= 1)
+  assert_eq(field(graph, "truncated"), Some(Json::boolean(true)))
+}

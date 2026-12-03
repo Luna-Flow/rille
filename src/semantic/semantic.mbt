@@ -11,19 +11,34 @@
 /// A function's identity in the semantic index.
 #derive(Eq, Hash, Debug)
 pub struct FunctionKey {
-  package_path : String
-  name : String
+  declaration : @inventory.DeclarationId
 }
 
 ///|
-pub fn FunctionKey::new(package_path~ : String, name~ : String) -> FunctionKey {
-  { package_path, name, }
+pub fn FunctionKey::from_declaration(
+  declaration : @inventory.DeclarationId,
+) -> FunctionKey {
+  { declaration, }
+}
+
+///|
+pub fn FunctionKey::declaration(self : FunctionKey) -> @inventory.DeclarationId {
+  self.declaration
+}
+
+///|
+pub fn FunctionKey::package_path(self : FunctionKey) -> String {
+  self.declaration.package_path()
+}
+
+///|
+pub fn FunctionKey::name(self : FunctionKey) -> String {
+  self.declaration.display_name()
 }
 
 ///|
 pub fn FunctionKey::text(self : FunctionKey) -> String {
-  let pkg = if self.package_path == "" { "<root>" } else { self.package_path }
-  "\{pkg}::\{self.name}"
+  self.declaration.reference()
 }
 
 ///|
@@ -442,39 +457,66 @@ pub struct SemanticIndex {
 }
 
 ///|
+fn find_source_file(
+  pkg : @inventory.RepositoryPackage,
+  target : String,
+  path : String,
+) -> @source.SourceFile? {
+  for file in pkg.resolver_files(target) {
+    if file.path == path {
+      return Some(file)
+    }
+  }
+  None
+}
+
+///|
 /// Builds an index for the requested keys only. Files are parsed once even
 /// when they contain several requested functions; files with no requested
 /// function are not parsed.
 pub fn SemanticIndex::build(
   repository : @inventory.Repository,
-  keys : Array[FunctionKey],
+  declarations : Array[@inventory.Declaration],
 ) -> SemanticIndex {
-  let wanted : Map[String, Array[String]] = Map([])
-  for key in keys {
-    match wanted.get(key.package_path) {
-      Some(names) => names.push(key.name)
-      None => wanted[key.package_path] = [key.name]
-    }
-  }
+  let parsed_files : Map[String, @syntax.ParsedSemanticFile] = Map([])
   let raw : Map[FunctionKey, RawFunction] = Map([])
-  for package_path, names in wanted {
-    match repository.find_package(package_path) {
-      None => ()
-      Some(pkg) =>
-        for file in pkg.resolver_files(repository.target) {
-          let parsed = @syntax.parse_semantic(file)
-          for function in parsed.functions {
-            let display = match function.owner {
-              Free => function.name
-              Inherent(t) => t.name + "::" + function.name
-              TraitImpl(t) => t.name + "::" + function.name
+  for declaration in declarations {
+    let id = declaration.id()
+    let path = id.file()
+    let parsed = match parsed_files.get(path) {
+      Some(parsed) => parsed
+      None =>
+        match repository.find_package(id.package_path()) {
+          Some(pkg) =>
+            match find_source_file(pkg, repository.target, path) {
+              Some(file) => {
+                let parsed = @syntax.parse_semantic(file)
+                parsed_files[path] = parsed
+                parsed
+              }
+              None => continue
             }
-            if names.contains(display) {
-              let key = FunctionKey::new(package_path~, name=display)
-              raw[key] = { key, file: file.path, function, }
-            }
-          }
+          None => continue
         }
+    }
+    let mut matched : @syntax.SemFunction? = None
+    for function in parsed.functions {
+      let owner_matches = match (id.kind(), function.owner) {
+        (Free, Free) => true
+        (Inherent, Inherent(t)) => id.owner() == t.name
+        (TraitImpl, TraitImpl(t)) => id.owner() == t.name
+        _ => false
+      }
+      if owner_matches && function.name == id.name() {
+        matched = Some(function)
+      }
+    }
+    match matched {
+      Some(function) => {
+        let key = FunctionKey::from_declaration(id)
+        raw[key] = { key, file: path, function, }
+      }
+      None => ()
     }
   }
   { raw, models: Map([]), }
@@ -1463,11 +1505,16 @@ fn bool_domain_of(
   let model = @reason.Model::new(
     id=key.text() + "#bool-params",
     kind="immutable_bool_parameters",
+    origin=key.text(),
+    configuration="immutable_bool_parameters;max=12;budget=1000000",
     assumptions=[
       "the parameters are immutable Bool values", "no unknown aliasing or captured state affects them",
       "the finite domain is enumerated exhaustively",
     ],
     variable_names=names,
+    variable_bindings=Some(
+      out.map(b => (b.id.function_ordinal, b.id.binder_ordinal)),
+    ),
     max_variables=12,
     budget=1000000,
   ) catch {

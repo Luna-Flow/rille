@@ -105,3 +105,16 @@ test "declaration identity is independent of display names" {
   assert_eq(fs.length(), 2)
   assert_true(fs[0].id() != fs[1].id())
 }
+
+///|
+// oracle: A (FIPS 180-2 test vectors)
+test "identity digests are SHA-256" {
+  assert_eq(
+    digest_text(""),
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  )
+  assert_eq(
+    digest_text("abc"),
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+  )
+}

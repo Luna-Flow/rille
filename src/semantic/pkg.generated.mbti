@@ -91,10 +91,12 @@ pub fn EffectSummary::unknown(String) -> Self
 
 #derive(Eq, Hash, @debug.Debug)
 pub struct FunctionKey {
-  package_path : String
-  name : String
+  declaration : @inventory.DeclarationId
 }
-pub fn FunctionKey::new(package_path~ : String, name~ : String) -> Self
+pub fn FunctionKey::declaration(Self) -> @inventory.DeclarationId
+pub fn FunctionKey::from_declaration(@inventory.DeclarationId) -> Self
+pub fn FunctionKey::name(Self) -> String
+pub fn FunctionKey::package_path(Self) -> String
 pub fn FunctionKey::text(Self) -> String
 
 #derive(@debug.Debug)
@@ -154,7 +156,7 @@ pub fn SemanticDiagnostic::new(kind~ : String, span~ : @source.Span, message~ : 
 pub struct SemanticIndex {
   // private fields
 }
-pub fn SemanticIndex::build(@inventory.Repository, Array[FunctionKey]) -> Self
+pub fn SemanticIndex::build(@inventory.Repository, Array[@inventory.Declaration]) -> Self
 pub fn SemanticIndex::keys(Self) -> Array[FunctionKey]
 pub fn SemanticIndex::model(Self, FunctionKey) -> SemanticModel?
 

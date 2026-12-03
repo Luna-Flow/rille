@@ -31,9 +31,26 @@ For `structural/repeated_condition_text`, the evidence reports:
 | `unsupported_semantics` | what could not be modeled, with its reason |
 
 `same_runtime_value` and `predicate_equivalence` are necessary obligations.
-A changed mutable value between occurrences refutes value stability and
-therefore blocks the rewrite proposal. This is the intended result for the
-RACB-002 "changed state" anti-rewrite example.
+Each proposition states exactly what it established:
+
+- `same_reaching_definition` may be **refuted** when a binding reaches a
+  different definition at the second occurrence;
+- `value_stability` and `same_runtime_value` are only ever **proven** or
+  **unknown**. A different reaching definition is not a concrete runtime value
+  difference, so an unstable value yields `unknown` with the reason
+  "no concrete runtime value difference was established". It still blocks the
+  rewrite, because a necessary obligation is not proven, but the record never
+  claims to have observed a difference.
+
+This is the intended result for the RACB-002 "changed state" anti-rewrite
+example: the candidate is `unknown`, not `proven`, and no step claims a value
+it did not compute. `src/evidence/evidence_wbtest.mbt` and the negative fixture
+`testdata/acceptance/negative` pin the behavior: two sites with equal rule,
+summary and count but different sites are separate candidates; two identical
+condition texts on one line with an assignment between them are not equal
+values; a shadowed binding is not the same binding; and a candidate whose
+obligations all hold still has no transformation correctness until a
+transformation is attached.
 
 ## Similar branch and loop shape
 
@@ -46,6 +63,22 @@ Shape findings get:
 
 These findings are metrics, not rewrite proposals; they carry no necessary
 correctness obligation.
+
+## Obligations and transformation correctness
+
+A candidate carries two separate judgments:
+
+- `obligation_status` (also `correctness`) — whether the evidence supports the
+  claim that the repeated occurrence is the same problem;
+- `transformation_correctness` — whether a specific rewrite is correct. It stays
+  `unknown` ("no transformation was specified") unless a transformation is
+  attached with `Dataset::set_transformation`, and a transformation alone is
+  never enough: its correctness still requires every necessary obligation to be
+  proven.
+
+A dataset therefore never equates "the obligations hold" with "the rewrite is
+correct", and `validate` on load rejects a candidate that claims transformation
+correctness without naming a transformation.
 
 ## Profiles
 

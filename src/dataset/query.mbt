@@ -12,6 +12,11 @@ pub suberror DatasetError {
 }
 
 ///|
+fn serialized_length(json : Json) -> Int32 {
+  @utf8.encode(json.stringify()).length() + 1
+}
+
+///|
 pub impl Show for DatasetError with fn output(self, logger) {
   match self {
     InvalidJson(message~) => logger.write_string("invalid JSON: \{message}")
@@ -64,6 +69,19 @@ fn string_field(json : Json, key : String) -> String? {
 ///|
 
 ///|
+
+///|
+fn str_field(json : Json, key : String) -> String? {
+  string_field(json, key)
+}
+
+///|
+fn int_field(json : Json, key : String) -> Int32? {
+  match field(json, key) {
+    Some(Json::Number(value, ..)) => Some(value.to_int())
+    _ => None
+  }
+}
 
 ///|
 fn array_field(json : Json, key : String) -> Array[Json] {
@@ -144,6 +162,15 @@ pub fn DatasetView::snapshot_id(
   match string_field(snapshot, "id") {
     Some(id) => id
     None => raise InvalidManifest(message="snapshot has no id")
+  }
+}
+
+///|
+/// The dataset identity a cursor is bound to.
+pub fn DatasetView::dataset_id(self : DatasetView) -> String raise DatasetError {
+  match string_field(self.manifest, "dataset_id") {
+    Some(id) => id
+    None => raise InvalidManifest(message="manifest has no dataset_id")
   }
 }
 
@@ -270,7 +297,7 @@ fn truncate_to_bytes(
     Some(limit) => {
       let mut current = document
       let mut dropped = 0
-      while current.stringify().length() > limit {
+      while serialized_length(current) > limit {
         let items = array_field(current, list_key)
         if items.length() == 0 {
           let error : Map[String, Json] = Map([])
@@ -280,6 +307,9 @@ fn truncate_to_bytes(
             "the response cannot fit max_output_bytes",
           )
           error["max_output_bytes"] = Json::number(limit.to_double())
+          error["recovery"] = Json::string(
+            "increase --max-output-bytes or use --view summary/evidence",
+          )
           return Json::object(error)
         }
         let kept = items.copy()
@@ -290,6 +320,9 @@ fn truncate_to_bytes(
             map[list_key] = Json::array(kept)
             map["truncated"] = Json::boolean(true)
             map["omitted_for_bytes"] = Json::number(dropped.to_double())
+            map["recovery"] = Json::string(
+              "increase --max-output-bytes or inspect a specific occurrence",
+            )
             Json::object(map)
           }
           other => other
@@ -311,8 +344,9 @@ pub fn DatasetView::findings(
   max_output_bytes~ : Int32?,
 ) -> Json raise DatasetError {
   let snapshot = self.snapshot_id()
+  let dataset = self.dataset_id()
   let offset = match cursor {
-    Some(cursor) => parse_cursor(cursor, snapshot, filter)
+    Some(cursor) => parse_cursor(cursor, dataset, filter)
     None => 0
   }
   let selected = self.candidates.filter(c => candidate_matches(c, filter))
@@ -327,14 +361,12 @@ pub fn DatasetView::findings(
   let start = if offset > total { total } else { offset }
   let end = if start + limit > total { total } else { start + limit }
   let page : Array[Json] = []
-  for i in start..<end {
-    page.push(selected[i])
-  }
   let m : Map[String, Json] = Map([])
   m["schema"] = Json::string("rille.findings/1")
   m["snapshot"] = Json::string(snapshot)
+  m["dataset"] = Json::string(dataset)
   m["total"] = Json::number(total.to_double())
-  m["returned"] = Json::number(page.length().to_double())
+  m["returned"] = Json::number(0)
   m["offset"] = Json::number(start.to_double())
   m["limit"] = Json::number(limit.to_double())
   m["filter"] = Json::object(
@@ -345,13 +377,69 @@ pub fn DatasetView::findings(
     ]),
   )
   m["candidates"] = Json::array(page)
-  if end < total {
+  let mut next = start
+  for i in start..<end {
+    page.push(selected[i])
+    next = i + 1
+    m["returned"] = Json::number(page.length().to_double())
+    m["candidates"] = Json::array(page)
+    m["truncated"] = Json::boolean(next < total)
+    if next < total {
+      m["next_cursor"] = Json::string(make_cursor(dataset, filter, next))
+    } else {
+      ignore(m.remove("next_cursor"))
+    }
+    match max_output_bytes {
+      Some(budget) =>
+        if serialized_length(Json::object(m)) > budget {
+          ignore(page.pop())
+          next = i
+          m["returned"] = Json::number(page.length().to_double())
+          m["candidates"] = Json::array(page)
+          if page.length() == 0 {
+            let blocked : Map[String, Json] = Map([])
+            blocked["schema"] = Json::string("rille.findings/1")
+            blocked["snapshot"] = Json::string(snapshot)
+            blocked["total"] = Json::number(total.to_double())
+            blocked["offset"] = Json::number(start.to_double())
+            blocked["returned"] = Json::number(0)
+            blocked["truncated"] = Json::boolean(true)
+            blocked["error"] = Json::string(
+              "the next candidate does not fit max_output_bytes",
+            )
+            blocked["blocked_candidate"] = Json::string(
+              candidate_id(selected[i]),
+            )
+            blocked["recovery"] = Json::string(
+              "increase --max-output-bytes or use inspect --id " +
+              candidate_id(selected[i]),
+            )
+            blocked["max_output_bytes"] = Json::number(budget.to_double())
+            let blocked_doc = Json::object(blocked)
+            if serialized_length(blocked_doc) <= budget {
+              return blocked_doc
+            }
+            let minimal : Map[String, Json] = Map([])
+            minimal["schema"] = Json::string("rille.findings/1")
+            minimal["truncated"] = Json::boolean(true)
+            minimal["error"] = Json::string("max_output_bytes_too_small")
+            return Json::object(minimal)
+          }
+          m["truncated"] = Json::boolean(true)
+          m["next_cursor"] = Json::string(make_cursor(dataset, filter, next))
+          break
+        }
+      None => ()
+    }
+  }
+  if next < total {
     m["truncated"] = Json::boolean(true)
-    m["next_cursor"] = Json::string(make_cursor(snapshot, filter, end))
+    m["next_cursor"] = Json::string(make_cursor(dataset, filter, next))
   } else {
     m["truncated"] = Json::boolean(false)
+    ignore(m.remove("next_cursor"))
   }
-  truncate_to_bytes(Json::object(m), max_output_bytes, "candidates")
+  Json::object(m)
 }
 
 ///|
@@ -460,6 +548,7 @@ pub fn DatasetView::inspect(
   let m : Map[String, Json] = Map([])
   m["schema"] = Json::string("rille.inspect/1")
   m["snapshot"] = Json::string(self.snapshot_id())
+  m["dataset"] = Json::string(self.dataset_id())
   m["candidate"] = candidate
   match view {
     "summary" => ()
@@ -474,24 +563,59 @@ pub fn DatasetView::inspect(
     "graph" => {
       let excerpts : Array[Json] = []
       let occurrences = array_field(candidate, "occurrences")
+      let entry_graphs : Map[String, String] = Map([])
+      for entry_json in self.entries {
+        let entry_ref = field(entry_json, "entry").unwrap_or(Json::null())
+        let entry_text = string_field(entry_ref, "entry").unwrap_or("")
+        match string_field(entry_json, "graph") {
+          Some(path) => entry_graphs[entry_text] = path
+          None => ()
+        }
+      }
+      let mut remaining = max_nodes
+      let mut truncated = false
       for occurrence in occurrences {
         let node = string_field(occurrence, "node").unwrap_or("")
         let entry = field(occurrence, "entry").unwrap_or(Json::null())
         let entry_text = string_field(entry, "entry").unwrap_or("")
         let mut excerpt : Json = Json::null()
-        for entry_json in self.entries {
-          let id_json = field(entry_json, "entry").unwrap_or(Json::null())
-          if string_field(id_json, "entry") == Some(entry_text) {
-            match string_field(entry_json, "graph") {
-              Some(path) =>
-                match self.graphs.get(path) {
-                  Some(text) => {
-                    let graph = parse_json(text)
-                    excerpt = graph_excerpt(graph, node, max_nodes)
+        if remaining <= 0 {
+          truncated = true
+          let error : Map[String, Json] = Map([])
+          error["truncated"] = Json::boolean(true)
+          error["error"] = Json::string("node_budget_exhausted")
+          error["recovery"] = Json::string(
+            "increase --max-nodes or inspect another occurrence",
+          )
+          excerpt = Json::object(error)
+        } else {
+          match entry_graphs.get(entry_text) {
+            Some(path) =>
+              match self.graphs.get(path) {
+                Some(text) => {
+                  let graph = parse_json(text)
+                  excerpt = graph_excerpt(graph, node, remaining)
+                  let used = array_field(excerpt, "nodes").length()
+                  remaining -= used
+                  if field(excerpt, "truncated") == Some(Json::boolean(true)) {
+                    truncated = true
                   }
-                  None => ()
                 }
-              None => ()
+                None => {
+                  truncated = true
+                  let error : Map[String, Json] = Map([])
+                  error["truncated"] = Json::boolean(true)
+                  error["error"] = Json::string("graph_artifact_missing")
+                  error["path"] = Json::string(path)
+                  excerpt = Json::object(error)
+                }
+              }
+            None => {
+              truncated = true
+              let error : Map[String, Json] = Map([])
+              error["truncated"] = Json::boolean(true)
+              error["error"] = Json::string("entry_has_no_graph_artifact")
+              excerpt = Json::object(error)
             }
           }
         }
@@ -502,6 +626,15 @@ pub fn DatasetView::inspect(
         excerpts.push(Json::object(item))
       }
       m["graphs"] = Json::array(excerpts)
+      m["max_nodes"] = Json::number(max_nodes.to_double())
+      if truncated {
+        m["truncated"] = Json::boolean(true)
+        m["recovery"] = Json::string(
+          "increase --max-nodes or inspect a different occurrence",
+        )
+      } else {
+        m["truncated"] = Json::boolean(false)
+      }
     }
     _ =>
       raise InvalidCursor(
@@ -524,4 +657,115 @@ fn parse_offset(text : StringView) -> Int32? {
     value = value * 10 + (c.to_int() - '0'.to_int())
   }
   Some(value)
+}
+
+///|
+/// Validates schema, identities, references, counts and evidence ownership.
+/// An empty array means the dataset is internally consistent. `full` also
+/// checks entries and graph references.
+pub fn DatasetView::validate(self : DatasetView, full~ : Bool) -> Array[String] {
+  let errors : Array[String] = []
+  if str_field(self.manifest, "schema") != Some("rille.analysis/1") {
+    errors.push("manifest schema is not rille.analysis/1")
+  }
+  let dataset_id = match str_field(self.manifest, "dataset_id") {
+    Some(id) => id
+    None => {
+      errors.push("manifest has no dataset_id")
+      ""
+    }
+  }
+  let snapshot = field(self.manifest, "snapshot").unwrap_or(Json::null())
+  let snapshot_id = str_field(snapshot, "id").unwrap_or("")
+  let configuration = field(self.manifest, "analysis_configuration").unwrap_or(
+    Json::null(),
+  )
+  let configuration_id = str_field(configuration, "id").unwrap_or("")
+  let expected = "dataset-" +
+    @inventory.digest_text(snapshot_id + "|" + configuration_id)
+  if dataset_id != expected {
+    errors.push("dataset_id does not match source and configuration identities")
+  }
+  let candidate_ids : Map[String, Unit] = Map([])
+  let candidate_snapshot : Map[String, String] = Map([])
+  for candidate in self.candidates {
+    let id = candidate_id(candidate)
+    if candidate_ids.contains(id) {
+      errors.push("duplicate candidate id " + id)
+    }
+    candidate_ids[id] = ()
+    let snap = str_field(candidate, "snapshot").unwrap_or("")
+    candidate_snapshot[id] = snap
+    if snap != snapshot_id {
+      errors.push("candidate " + id + " belongs to another snapshot")
+    }
+    let transformation = field(candidate, "transformation").unwrap_or(
+      Json::null(),
+    )
+    let transformation_correctness = field(
+      candidate, "transformation_correctness",
+    ).unwrap_or(Json::null())
+    if str_field(transformation_correctness, "judgment") == Some("proven") &&
+      transformation is Json::Null {
+      errors.push(
+        "candidate " +
+        id +
+        " claims transformation correctness without a transformation",
+      )
+    }
+  }
+  let evidence_ids : Map[String, Unit] = Map([])
+  for path, text in self.evidence {
+    let records = parse_jsonl(text) catch {
+      _ => {
+        errors.push("cannot parse evidence artifact " + path)
+        []
+      }
+    }
+    for record in records {
+      let id = str_field(record, "id").unwrap_or("")
+      if evidence_ids.contains(id) {
+        errors.push("duplicate evidence id " + id)
+      }
+      evidence_ids[id] = ()
+      let owner = str_field(record, "candidate").unwrap_or("")
+      if !candidate_ids.contains(owner) {
+        errors.push("evidence " + id + " has no candidate")
+      }
+      if str_field(record, "dataset") != Some(dataset_id) {
+        errors.push("evidence " + id + " belongs to another dataset")
+      }
+    }
+  }
+  let counts = field(self.manifest, "record_counts").unwrap_or(Json::null())
+  if int_field(counts, "candidates") != Some(self.candidates.length()) {
+    errors.push("record_counts.candidates does not match candidates")
+  }
+  if full {
+    if int_field(counts, "entries") != Some(self.entries.length()) {
+      errors.push("record_counts.entries does not match entries")
+    }
+    let entry_ids : Map[String, Unit] = Map([])
+    for entry in self.entries {
+      let entry_ref = field(entry, "entry").unwrap_or(Json::null())
+      let id = str_field(entry_ref, "entry").unwrap_or("")
+      if entry_ids.contains(id) {
+        errors.push("duplicate entry " + id)
+      }
+      entry_ids[id] = ()
+      match str_field(entry, "graph") {
+        Some(path) =>
+          if !self.graphs.contains(path) {
+            errors.push("entry " + id + " references missing graph " + path)
+          }
+        None => ()
+      }
+    }
+  }
+  let statistics = field(self.manifest, "statistics").unwrap_or(Json::null())
+  if int_field(statistics, "deduplicated_candidates") !=
+    Some(self.candidates.length()) {
+    errors.push("statistics candidate count does not match records")
+  }
+  errors
 }

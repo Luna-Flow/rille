@@ -1,6 +1,7 @@
 import {
   "Luna-Flow/rille/source",
   "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
   "Luna-Flow/rille/graph",
   "Luna-Flow/rille/inventory",
   "Luna-Flow/rille/scan",

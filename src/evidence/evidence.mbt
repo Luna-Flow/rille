@@ -38,15 +38,6 @@ fn condition_text(kind : @graph.NodeKind) -> String {
 }
 
 ///|
-fn relative_package(module_name : String, full_path : String) -> String {
-  if full_path == module_name {
-    ""
-  } else if full_path.has_prefix(module_name + "/") {
-    full_path.clamped_view(start=module_name.length() + 1).to_owned()
-  } else {
-    full_path
-  }
-}
 
 ///|
 priv struct Context {
@@ -62,7 +53,6 @@ priv struct Context {
 fn context_of(
   scan : @scan.ScanResult,
   index : @semantic.SemanticIndex,
-  repository : @inventory.Repository,
   occurrence : @scan.ScanOccurrence,
 ) -> Context {
   let entry_id = occurrence.entry()
@@ -86,38 +76,49 @@ fn context_of(
     }
     None => ()
   }
-  let site = occurrence.site()
-  let key = @semantic.FunctionKey::new(
-    package_path=relative_package(
-      repository.module_name(),
-      site.function.package_path,
-    ),
-    name=site.function.name,
-  )
-  let model = index.model(key)
+  let declaration = occurrence.declaration()
+  let mut model : @semantic.SemanticModel? = None
   let mut fact : @semantic.ConditionFact? = None
   let mut region_kind : String? = None
   let mut error : String? = None
-  match model {
-    None => error = Some("no semantic model for \{key.text()}")
-    Some(model) => {
-      let target = normalize(text)
-      for condition in model.conditions() {
-        if normalize(condition.text()) == target &&
-          condition.span().start_line == span.start_line {
-          fact = Some(condition)
-        }
-      }
-      match fact {
-        None =>
-          error = Some(
-            "no semantic condition matching `\{target}` at \{span.file}:\{span.start_line}",
-          )
-        Some(condition) => {
-          let regions = model.regions()
-          let region = condition.region()
-          if region >= 0 && region < regions.length() {
-            region_kind = Some(regions[region].kind().name())
+  match declaration {
+    None => error = Some("the occurrence has no exact declaration identity")
+    Some(declaration) => {
+      let key = @semantic.FunctionKey::from_declaration(declaration)
+      match index.model(key) {
+        None => error = Some("no semantic model for " + key.text())
+        Some(semantic_model) => {
+          model = Some(semantic_model)
+          let target = normalize(text)
+          let matches : Array[@semantic.ConditionFact] = []
+          for condition in semantic_model.conditions() {
+            if condition.span() == span && normalize(condition.text()) == target {
+              matches.push(condition)
+            }
+          }
+          match matches {
+            [condition] => {
+              fact = Some(condition)
+              let regions = semantic_model.regions()
+              let region = condition.region()
+              if region >= 0 && region < regions.length() {
+                region_kind = Some(regions[region].kind().name())
+              }
+            }
+            [] =>
+              error = Some(
+                "no semantic condition at " +
+                span.start_text() +
+                " in " +
+                key.text(),
+              )
+            _ =>
+              error = Some(
+                "ambiguous semantic anchor: " +
+                matches.length().to_string() +
+                " conditions at " +
+                span.start_text(),
+              )
           }
         }
       }
@@ -424,7 +425,10 @@ fn repeated_condition_evidence(
           "every referenced binding has one stable reaching definition",
         )
       } else {
-        judgement_refuted(unstable_reason)
+        Unknown(
+          reason=unstable_reason +
+            "; no concrete runtime value difference was established",
+        )
       },
       model,
       assumptions,
@@ -454,16 +458,23 @@ fn repeated_condition_evidence(
       regions.join(" | "),
     ),
   )
-  // Same runtime value: binding + reaching definition + stability.
-  let runtime = if !bindings_same {
-    judgement_refuted("the lexical bindings differ")
-  } else if !reaching_same {
-    judgement_refuted("the reaching definitions differ")
-  } else if !stable {
-    judgement_refuted("a referenced value is not stable")
-  } else {
+  // Same runtime value is only proven from abstract facts. A different
+  // reaching definition is not a concrete value difference.
+  let runtime = if bindings_same && reaching_same && stable {
     judgement_proven(
       "same lexical bindings, same reaching definitions, and stable values",
+    )
+  } else if !bindings_same {
+    Unknown(
+      reason="the lexical bindings differ; no concrete runtime value difference was established",
+    )
+  } else if !reaching_same {
+    Unknown(
+      reason="the reaching definitions differ; no concrete runtime value difference was established",
+    )
+  } else {
+    Unknown(
+      reason="a referenced value is not stable; no concrete runtime value difference was established",
     )
   }
   records.push(
@@ -474,35 +485,66 @@ fn repeated_condition_evidence(
   )
   // Predicate equivalence only when both formulas are in the same finite
   // Boolean model. Opaque atoms are never treated as Boolean variables.
-  let (formula_left, formula_right) = match
-    (facts[0].formula(), facts[1].formula()) {
-    (Some(left), Some(right)) => (Some(left), Some(right))
-    _ => (None, None)
-  }
-  let predicate : @dataset.Judgment = match (formula_left, formula_right) {
-    (Some(left), Some(right)) => {
-      let first_model = contexts[0].model.unwrap().domain_model()
-      let second_model = contexts[1].model.unwrap().domain_model()
-      match (first_model, second_model) {
-        (Some(first), Some(second)) => {
-          let compatible = try first.compatible(second) catch {
-            _ => false
-          } noraise {
-            _ => true
+  let mut predicate : @dataset.Judgment = Proven(
+    verification="all condition pairs are equivalent in the finite Boolean model",
+  )
+  let mut predicate_checked = 0
+  for i in 1..<facts.length() {
+    match (facts[0].formula(), facts[i].formula()) {
+      (Some(left), Some(right)) => {
+        let first_model = contexts[0].model.unwrap().domain_model()
+        let other_model = contexts[i].model.unwrap().domain_model()
+        match (first_model, other_model) {
+          (Some(first), Some(second)) => {
+            let compatible = try first.compatible(second) catch {
+              _ => false
+            } noraise {
+              _ => true
+            }
+            if !compatible {
+              predicate = Unknown(
+                reason="the condition models are incompatible",
+              )
+              break
+            }
+            match from_reason(@reason.equivalent(first, left, right)) {
+              Proven(_) => predicate_checked += 1
+              Refuted(counterexample~, reason~) => {
+                predicate = Refuted(
+                  counterexample~,
+                  reason="condition site " +
+                    (i + 1).to_string() +
+                    " is not equivalent: " +
+                    reason,
+                )
+                break
+              }
+              Unknown(reason~) => {
+                predicate = Unknown(reason~)
+                break
+              }
+            }
           }
-          if compatible {
-            from_reason(@reason.equivalent(first, left, right))
-          } else {
-            Unknown(reason="the condition models are incompatible")
+          _ => {
+            predicate = Unknown(reason="no finite Boolean model")
+            break
           }
         }
-        _ => Unknown(reason="no finite Boolean model")
+      }
+      _ => {
+        predicate = Unknown(
+          reason="at least one condition is outside the finitely supported Boolean subset",
+        )
+        break
       }
     }
-    _ =>
-      Unknown(
-        reason="at least one condition is outside the finitely supported Boolean subset",
-      )
+  }
+  if predicate is Proven(_) {
+    predicate = Proven(
+      verification="all " +
+        (predicate_checked + 1).to_string() +
+        " condition sites are equivalent in the finite Boolean model",
+    )
   }
   let predicate_details = match predicate {
     Proven(verification~) => verification
@@ -543,13 +585,35 @@ fn repeated_condition_evidence(
 }
 
 ///|
+fn effect_kinds(
+  effects : Array[@semantic.RegionEffect],
+) -> Array[@flow.EffectKind] {
+  let kinds : Array[@flow.EffectKind] = []
+  for effect in effects {
+    for kind in effect.effect().effect().kinds() {
+      if !kinds.contains(kind) {
+        kinds.push(kind)
+      }
+    }
+  }
+  kinds
+}
+
+///|
+fn same_kinds(
+  left : Array[@flow.EffectKind],
+  right : Array[@flow.EffectKind],
+) -> Bool {
+  left.length() == right.length() &&
+  left.iter().all(kind => right.contains(kind))
+}
+
+///|
 fn region_effects_at(
   model : @semantic.SemanticModel,
   span : @source.Span,
 ) -> Array[@semantic.RegionEffect] {
-  model
-  .region_effects()
-  .filter(effect => effect.span().start_line == span.start_line)
+  model.region_effects().filter(effect => effect.span() == span)
 }
 
 ///|
@@ -616,44 +680,96 @@ fn shape_evidence(
       regions.join(" | "),
     ),
   )
-  let effect_sets : Array[Array[@flow.EffectKind]] = []
-  for context in contexts {
-    match context.model {
-      Some(model) => {
-        let effects = region_effects_at(model, context.span)
-        let kinds : Array[@flow.EffectKind] = []
-        for effect in effects {
-          for kind in effect.effect().effect().kinds() {
-            if !kinds.contains(kind) {
-              kinds.push(kind)
-            }
+  let mut effect_judgment : @dataset.Judgment = Proven(
+    verification="all compared regions have equal effect-category sets",
+  )
+  let effect_details : Array[String] = []
+  if candidate.rule().id() == "structural/similar_branch_shape" {
+    for context in contexts {
+      match context.model {
+        None => {
+          effect_judgment = Unknown(reason="no semantic model for a branch")
+          break
+        }
+        Some(model) => {
+          let effects = region_effects_at(model, context.span)
+          let then_kinds = effect_kinds(
+            effects.filter(effect => effect.kind() == "if_then"),
+          )
+          let else_kinds = effect_kinds(
+            effects.filter(effect => effect.kind() == "if_else"),
+          )
+          if then_kinds.length() == 0 || else_kinds.length() == 0 {
+            effect_judgment = Unknown(
+              reason="the actual then/else region effects are unavailable",
+            )
+            break
+          }
+          effect_details.push(
+            "then=" +
+            then_kinds.map(k => k.name()).join(",") +
+            " else=" +
+            else_kinds.map(k => k.name()).join(","),
+          )
+          if !same_kinds(then_kinds, else_kinds) {
+            effect_judgment = Refuted(
+              counterexample=[],
+              reason="the actual then and else regions have different effect-category sets",
+            )
+            break
           }
         }
-        effect_sets.push(kinds)
       }
-      None => effect_sets.push([])
+    }
+  } else if contexts.length() < 2 {
+    effect_judgment = Unknown(
+      reason="fewer than two actual loop regions were reached",
+    )
+  } else {
+    let mut reference : Array[@flow.EffectKind]? = None
+    for context in contexts {
+      match context.model {
+        None => {
+          effect_judgment = Unknown(reason="no semantic model for a loop")
+          break
+        }
+        Some(model) => {
+          let effects = region_effects_at(model, context.span)
+          let kinds = effect_kinds(
+            effects.filter(effect => effect.kind() == "loop_body"),
+          )
+          if kinds.length() == 0 {
+            effect_judgment = Unknown(
+              reason="the actual loop body effect is unavailable",
+            )
+            break
+          }
+          effect_details.push("loop_body=" + kinds.map(k => k.name()).join(","))
+          match reference {
+            None => reference = Some(kinds)
+            Some(first) =>
+              if !same_kinds(first, kinds) {
+                effect_judgment = Refuted(
+                  counterexample=[],
+                  reason="actual loop bodies have different effect-category sets",
+                )
+                break
+              }
+          }
+        }
+      }
     }
   }
-  let effects_same = effect_sets
-    .iter()
-    .all(e => {
-      let first = effect_sets[0]
-      e.length() == first.length() && e.iter().all(k => first.contains(k))
-    })
   records.push(
     record(
       candidate,
       "same_effect_categories",
-      if effects_same {
-        judgement_proven("the region effect-category sets are equal")
-      } else {
-        judgement_refuted("the region effect-category sets differ")
-      },
+      effect_judgment,
       model,
       assumptions,
-      "effect_category_set_equality",
+      "actual_region_effect_category_comparison",
       false,
-      effect_sets.map(kinds => kinds.map(k => k.name()).join(",")).join(" | "),
+      effect_details.join(" | "),
     ),
   )
   records.push(
@@ -674,22 +790,6 @@ fn shape_evidence(
 }
 
 ///|
-fn finding_for(
-  scan : @scan.ScanResult,
-  candidate : @dataset.Candidate,
-) -> @scan.ScanFinding? {
-  for finding in scan.findings() {
-    if finding.rule_id() == candidate.rule().id() &&
-      finding.summary() == candidate.summary() &&
-      finding.occurrences().collect().length() ==
-      candidate.occurrences().collect().length() {
-      return Some(finding)
-    }
-  }
-  None
-}
-
-///|
 /// Computes and attaches evidence for every candidate in the dataset. Only
 /// the functions named by candidates are parsed and analyzed.
 pub fn enrich(
@@ -697,27 +797,36 @@ pub fn enrich(
   scan : @scan.ScanResult,
   repository : @inventory.Repository,
 ) -> Unit {
-  let keys : Array[@semantic.FunctionKey] = []
+  let wanted : Map[@inventory.DeclarationId, Unit] = Map([])
   for candidate in dataset.candidates() {
     for site in candidate.sites() {
-      let key = @semantic.FunctionKey::new(
-        package_path=site.function_package,
-        name=site.function_name,
-      )
-      if !keys.contains(key) {
-        keys.push(key)
+      match site.declaration() {
+        Some(declaration) => wanted[declaration] = ()
+        None => ()
       }
     }
   }
-  let index = @semantic.SemanticIndex::build(repository, keys)
+  let declarations = dataset
+    .inventory()
+    .declaration_list()
+    .filter(declaration => wanted.contains(declaration.id()))
+  let index = @semantic.SemanticIndex::build(repository, declarations)
+  let findings : Map[@scan.FindingKey, @scan.ScanFinding] = Map([])
+  for finding in scan.findings() {
+    findings[finding.key()] = finding
+  }
   for candidate in dataset.candidates() {
-    let finding = match finding_for(scan, candidate) {
-      Some(finding) => finding
+    let finding = match dataset.finding_key(candidate.id()) {
+      Some(key) =>
+        match findings.get(key) {
+          Some(finding) => finding
+          None => continue
+        }
       None => continue
     }
     let contexts = finding
       .occurrences()
-      .map(occurrence => context_of(scan, index, repository, occurrence))
+      .map(occurrence => context_of(scan, index, occurrence))
       .collect()
     let records = match candidate.rule().id() {
       "structural/repeated_condition_text" =>

@@ -47,9 +47,11 @@ assumptions; `refuted` blocks the corresponding rewrite; `unknown` says what
 was not established. A candidate with no necessary obligations is never a
 proof.
 
-A changed mutable value between two occurrences refutes `value_stability` and
-`same_runtime_value`, so the rewrite stays blocked even when the text repeats
-exactly.
+A changed mutable value between two occurrences refutes
+`same_reaching_definition` and leaves `value_stability` and `same_runtime_value`
+`unknown`: a different definition is not a concrete runtime value difference.
+The rewrite stays blocked because a necessary obligation is not proven, and no
+record claims a difference the tool did not compute.
 
 ## 5. Inspect the local graph and source
 

@@ -1,0 +1,2383 @@
+{
+  "schema": "rille.analysis/1",
+  "manifest": {
+    "schema": "rille.analysis/1",
+    "dataset_id": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+    "source_snapshot_id": "snapshot-f83da0964b02446344be91f0544cbb746f00f23b5229ed913afa76458f315bdf",
+    "producer": {
+      "name": "rille",
+      "version": "0.0.4",
+      "commit": null,
+      "commit_unknown": "not embedded: built from a source checkout",
+      "module_commit": "46dd6343df35f0d8dd62ad0cca986d92fb76ce7c"
+    },
+    "snapshot": {
+      "id": "snapshot-f83da0964b02446344be91f0544cbb746f00f23b5229ed913afa76458f315bdf",
+      "module": "Test/negative",
+      "target": "native",
+      "digest": "f83da0964b02446344be91f0544cbb746f00f23b5229ed913afa76458f315bdf",
+      "module_commit": "46dd6343df35f0d8dd62ad0cca986d92fb76ce7c"
+    },
+    "analysis_configuration": {
+      "id": "config-a56c69873690a11ce0b335fa4b37ef4c8059b16428f50fa7968fabf1cfe505c2",
+      "analyzer_version": "0.0.4",
+      "profile": "evidence",
+      "finding_scope": "selected",
+      "depth": 1,
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8"
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2"
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10"
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2"
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2"
+        }
+      ],
+      "scope": {
+        "packages": [
+          "unsafe"
+        ],
+        "files": [
+          "src/unsafe/unsafe.mbt"
+        ],
+        "entries": [
+          "unsafe:src/unsafe/unsafe.mbt:34:1 loop_joined",
+          "unsafe:src/unsafe/unsafe.mbt:47:1 call_between",
+          "unsafe:src/unsafe/unsafe.mbt:12:1 assigned_between",
+          "unsafe:src/unsafe/unsafe.mbt:74:1 opaque_predicate",
+          "unsafe:src/unsafe/unsafe.mbt:23:1 shadowed_binding",
+          "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions"
+        ]
+      }
+    },
+    "profile": "evidence",
+    "findings_scope": "selected",
+    "compatibility": [
+      "rille.graph/1",
+      "rille.audit/1"
+    ],
+    "record_counts": {
+      "files": 1,
+      "entries": 6,
+      "candidates": 7,
+      "diagnostics": 0,
+      "evidence_records": 51
+    },
+    "statistics": {
+      "entries_total": 6,
+      "entries_complete": 6,
+      "entries_partial": 0,
+      "entries_failed": 0,
+      "entries_not_run": 0,
+      "raw_candidates": 7,
+      "deduplicated_candidates": 7,
+      "candidates_proven": 0,
+      "candidates_refuted": 0,
+      "candidates_unknown": 7,
+      "evidence_proven": 22,
+      "evidence_refuted": 6,
+      "evidence_unknown": 23,
+      "evidence_necessary": 19,
+      "by_rule": [
+        {
+          "rule": "structural/similar_branch_shape",
+          "count": 1
+        },
+        {
+          "rule": "structural/repeated_condition_text",
+          "count": 6
+        }
+      ],
+      "by_package": [
+        {
+          "package": "unsafe",
+          "count": 7
+        }
+      ]
+    }
+  },
+  "candidates": [
+    {
+      "id": "cand-f934f9ad4b129f5a0ffa6419a033d65c46e6d89203dd66af3c8744f699628075",
+      "snapshot": "snapshot-f83da0964b02446344be91f0544cbb746f00f23b5229ed913afa76458f315bdf",
+      "sort_key": "structural/similar_branch_shape|unsafe:different_regions|cand-f934f9ad4b129f5a0ffa6419a033d65c46e6d89203dd66af3c8744f699628075",
+      "rule": "structural/similar_branch_shape",
+      "rule_version": "2",
+      "summary": "the branches of an if have the same shape",
+      "evidence": "then and else project to the same ordered forest; shape is not semantic equivalence",
+      "sites": [
+        {
+          "package": "unsafe",
+          "function": "different_regions",
+          "path": "body0",
+          "site": "unsafe::different_regions#body0",
+          "declaration": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions"
+        }
+      ],
+      "site_packages": [
+        "unsafe"
+      ],
+      "site_files": [
+        "src/unsafe/unsafe.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "unsafe",
+            "name": "different_regions",
+            "depth": 1,
+            "entry": "unsafe::different_regions"
+          },
+          "node": "Test/negative/unsafe::different_regions/body0",
+          "site": {
+            "package": "unsafe",
+            "function": "different_regions",
+            "path": "body0",
+            "site": "unsafe::different_regions#body0",
+            "declaration": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions"
+          },
+          "span": {
+            "file": "src/unsafe/unsafe.mbt",
+            "start": [
+              61,
+              3
+            ],
+            "end": [
+              70,
+              4
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev-d29e03375937b302c8daa6511f87f0820c062559ad603683f6e71d1c4f95fda5",
+        "ev-ddfa6aad876e03e9aa353a1db7aa1b9062f8cd5a57a1affc5aa2ad22acbe029a",
+        "ev-0fa0f918e684f7174aac68ab1f97dcdecaf4a76778e0364d45b55584efbbea13"
+      ],
+      "obligation_status": {
+        "judgment": "unknown",
+        "reason": "equal shapes and equal effect categories do not imply equal behavior"
+      },
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "equal shapes and equal effect categories do not imply equal behavior"
+      },
+      "transformation": null,
+      "transformation_correctness": {
+        "judgment": "unknown",
+        "reason": "no transformation was specified"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 1
+      }
+    },
+    {
+      "id": "cand-402d75b2be766b86a0b7a8d7766f374f4e7be0b72f1dfe7337c5c1533d569141",
+      "snapshot": "snapshot-f83da0964b02446344be91f0544cbb746f00f23b5229ed913afa76458f315bdf",
+      "sort_key": "structural/repeated_condition_text|unsafe:loop_joined|cand-402d75b2be766b86a0b7a8d7766f374f4e7be0b72f1dfe7337c5c1533d569141",
+      "rule": "structural/repeated_condition_text",
+      "rule_version": "1;min_length=8",
+      "summary": "condition `current > 0` repeats in loop_joined",
+      "evidence": "identical normalized condition text, not binding equality",
+      "sites": [
+        {
+          "package": "unsafe",
+          "function": "loop_joined",
+          "path": "body0",
+          "site": "unsafe::loop_joined#body0",
+          "declaration": "unsafe:src/unsafe/unsafe.mbt:34:1 loop_joined"
+        },
+        {
+          "package": "unsafe",
+          "function": "loop_joined",
+          "path": "body1/body0",
+          "site": "unsafe::loop_joined#body1/body0",
+          "declaration": "unsafe:src/unsafe/unsafe.mbt:34:1 loop_joined"
+        }
+      ],
+      "site_packages": [
+        "unsafe",
+        "unsafe"
+      ],
+      "site_files": [
+        "src/unsafe/unsafe.mbt",
+        "src/unsafe/unsafe.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "unsafe",
+            "name": "loop_joined",
+            "depth": 1,
+            "entry": "unsafe::loop_joined"
+          },
+          "node": "Test/negative/unsafe::loop_joined/body0",
+          "site": {
+            "package": "unsafe",
+            "function": "loop_joined",
+            "path": "body0",
+            "site": "unsafe::loop_joined#body0",
+            "declaration": "unsafe:src/unsafe/unsafe.mbt:34:1 loop_joined"
+          },
+          "span": {
+            "file": "src/unsafe/unsafe.mbt",
+            "start": [
+              36,
+              3
+            ],
+            "end": [
+              38,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "unsafe",
+            "name": "loop_joined",
+            "depth": 1,
+            "entry": "unsafe::loop_joined"
+          },
+          "node": "Test/negative/unsafe::loop_joined/body1/body0",
+          "site": {
+            "package": "unsafe",
+            "function": "loop_joined",
+            "path": "body1/body0",
+            "site": "unsafe::loop_joined#body1/body0",
+            "declaration": "unsafe:src/unsafe/unsafe.mbt:34:1 loop_joined"
+          },
+          "span": {
+            "file": "src/unsafe/unsafe.mbt",
+            "start": [
+              40,
+              5
+            ],
+            "end": [
+              42,
+              6
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev-8ec48d3453f9345a4c1013a6f39079a934ac752f8261aa4a522f411c7e1e7eef",
+        "ev-c790b777c89d4799cb6ce0ff8540b4e4888c0f9a9ef8bf4364a1fcffb224b934",
+        "ev-4549ea560b558bdf78cc005ce92f5f667f54d6b165567dd2c850c19b74ff1795",
+        "ev-ff34466b76ece05ae852bfccaba01597f7b857554f9df254e110789a0720f130",
+        "ev-ae5558d27f088421a9b2deedf1bb5996fad890d6a086290818cb0e3ce115fe80",
+        "ev-2a96e5360561c9ee661aed6cba8bebad7af77763fead398229b5552a434cea0b",
+        "ev-410c00dafc986eec10b8f9797f077e35d4ae4102207999e5ec7137895cb0725e",
+        "ev-d2e0ba1fc9c936b5a53cf1d86db78c05f9bd1a6032e5fc6523807715c6e4da82"
+      ],
+      "obligation_status": {
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established; the reaching definitions differ; no concrete runtime value difference was established; at least one condition is outside the finitely supported Boolean subset"
+      },
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established; the reaching definitions differ; no concrete runtime value difference was established; at least one condition is outside the finitely supported Boolean subset"
+      },
+      "transformation": null,
+      "transformation_correctness": {
+        "judgment": "unknown",
+        "reason": "no transformation was specified"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 2
+      }
+    },
+    {
+      "id": "cand-56ed1c84acd7b5b2b67b0b76a6187201df59680cd7e793acd0b456908a9a63c4",
+      "snapshot": "snapshot-f83da0964b02446344be91f0544cbb746f00f23b5229ed913afa76458f315bdf",
+      "sort_key": "structural/repeated_condition_text|unsafe:call_between|cand-56ed1c84acd7b5b2b67b0b76a6187201df59680cd7e793acd0b456908a9a63c4",
+      "rule": "structural/repeated_condition_text",
+      "rule_version": "1;min_length=8",
+      "summary": "condition `current > 0` repeats in call_between",
+      "evidence": "identical normalized condition text, not binding equality",
+      "sites": [
+        {
+          "package": "unsafe",
+          "function": "call_between",
+          "path": "body0",
+          "site": "unsafe::call_between#body0",
+          "declaration": "unsafe:src/unsafe/unsafe.mbt:47:1 call_between"
+        },
+        {
+          "package": "unsafe",
+          "function": "call_between",
+          "path": "body2",
+          "site": "unsafe::call_between#body2",
+          "declaration": "unsafe:src/unsafe/unsafe.mbt:47:1 call_between"
+        }
+      ],
+      "site_packages": [
+        "unsafe",
+        "unsafe"
+      ],
+      "site_files": [
+        "src/unsafe/unsafe.mbt",
+        "src/unsafe/unsafe.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "unsafe",
+            "name": "call_between",
+            "depth": 1,
+            "entry": "unsafe::call_between"
+          },
+          "node": "Test/negative/unsafe::call_between/body0",
+          "site": {
+            "package": "unsafe",
+            "function": "call_between",
+            "path": "body0",
+            "site": "unsafe::call_between#body0",
+            "declaration": "unsafe:src/unsafe/unsafe.mbt:47:1 call_between"
+          },
+          "span": {
+            "file": "src/unsafe/unsafe.mbt",
+            "start": [
+              49,
+              3
+            ],
+            "end": [
+              51,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "unsafe",
+            "name": "call_between",
+            "depth": 1,
+            "entry": "unsafe::call_between"
+          },
+          "node": "Test/negative/unsafe::call_between/body2",
+          "site": {
+            "package": "unsafe",
+            "function": "call_between",
+            "path": "body2",
+            "site": "unsafe::call_between#body2",
+            "declaration": "unsafe:src/unsafe/unsafe.mbt:47:1 call_between"
+          },
+          "span": {
+            "file": "src/unsafe/unsafe.mbt",
+            "start": [
+              53,
+              3
+            ],
+            "end": [
+              55,
+              4
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev-7f36b021a60225c9f0ca67277f64f01c739865db852289d39093833aaa191e48",
+        "ev-28d2d5df856df809719fc9b9841665ff09122a8a08e148d7a34cf5e41ce88fc0",
+        "ev-2e0671792336f36066552709df91a175240b614f41523db22a29ea707220db4e",
+        "ev-5d44ebd4f3026ef9a37f274340cb5182fd1f4d0b38c46f1b17153fa9dccc5492",
+        "ev-daf42b7fb9a22edcd0299a5bd1c79a4030bf6920fb05e2a835a008591f70f96b",
+        "ev-b807b6a903a842186a130897f978045b789a571bb3553afa839b366bfa99ddb9",
+        "ev-03da5b711345372e1db9848802d5bc8a594b526b5216c8676276e9b055ee8b36",
+        "ev-ebddfec2b5d3598376898b8a018620138cb4c0d4c8675b53caf6790812e334e5"
+      ],
+      "obligation_status": {
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established; the reaching definitions differ; no concrete runtime value difference was established; at least one condition is outside the finitely supported Boolean subset"
+      },
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established; the reaching definitions differ; no concrete runtime value difference was established; at least one condition is outside the finitely supported Boolean subset"
+      },
+      "transformation": null,
+      "transformation_correctness": {
+        "judgment": "unknown",
+        "reason": "no transformation was specified"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 2
+      }
+    },
+    {
+      "id": "cand-65154f13e5be2e8b00ce510749c0645f922e8dfd4a6f21ab35d7848cbdf48f53",
+      "snapshot": "snapshot-f83da0964b02446344be91f0544cbb746f00f23b5229ed913afa76458f315bdf",
+      "sort_key": "structural/repeated_condition_text|unsafe:opaque_predicate|cand-65154f13e5be2e8b00ce510749c0645f922e8dfd4a6f21ab35d7848cbdf48f53",
+      "rule": "structural/repeated_condition_text",
+      "rule_version": "1;min_length=8",
+      "summary": "condition `value > 0` repeats in opaque_predicate",
+      "evidence": "identical normalized condition text, not binding equality",
+      "sites": [
+        {
+          "package": "unsafe",
+          "function": "opaque_predicate",
+          "path": "body0",
+          "site": "unsafe::opaque_predicate#body0",
+          "declaration": "unsafe:src/unsafe/unsafe.mbt:74:1 opaque_predicate"
+        },
+        {
+          "package": "unsafe",
+          "function": "opaque_predicate",
+          "path": "body1",
+          "site": "unsafe::opaque_predicate#body1",
+          "declaration": "unsafe:src/unsafe/unsafe.mbt:74:1 opaque_predicate"
+        }
+      ],
+      "site_packages": [
+        "unsafe",
+        "unsafe"
+      ],
+      "site_files": [
+        "src/unsafe/unsafe.mbt",
+        "src/unsafe/unsafe.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "unsafe",
+            "name": "opaque_predicate",
+            "depth": 1,
+            "entry": "unsafe::opaque_predicate"
+          },
+          "node": "Test/negative/unsafe::opaque_predicate/body0",
+          "site": {
+            "package": "unsafe",
+            "function": "opaque_predicate",
+            "path": "body0",
+            "site": "unsafe::opaque_predicate#body0",
+            "declaration": "unsafe:src/unsafe/unsafe.mbt:74:1 opaque_predicate"
+          },
+          "span": {
+            "file": "src/unsafe/unsafe.mbt",
+            "start": [
+              75,
+              3
+            ],
+            "end": [
+              77,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "unsafe",
+            "name": "opaque_predicate",
+            "depth": 1,
+            "entry": "unsafe::opaque_predicate"
+          },
+          "node": "Test/negative/unsafe::opaque_predicate/body1",
+          "site": {
+            "package": "unsafe",
+            "function": "opaque_predicate",
+            "path": "body1",
+            "site": "unsafe::opaque_predicate#body1",
+            "declaration": "unsafe:src/unsafe/unsafe.mbt:74:1 opaque_predicate"
+          },
+          "span": {
+            "file": "src/unsafe/unsafe.mbt",
+            "start": [
+              78,
+              3
+            ],
+            "end": [
+              80,
+              4
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev-6d62b4ff2a9221f519cf331bc8f2683add236c5ed97ae183ecb6478a8e0d7490",
+        "ev-abac3f1d6383ed72efb5b397ea1b60311a7adf603fe5d90f83f4fc56175ce29d",
+        "ev-bc16e462a5d27d8a86588491de0bc78fa24273ae96dd1b0f3f81e8fdd14d944a",
+        "ev-b7057f0e5d113fc48798f8b9b58518fec5d3b73003e7b4bbac43e70dcb343065",
+        "ev-d097806a3f4467c8004648fcd443440800685f624ff9ddf5f012b46f5dcd299c",
+        "ev-3032dc86e5d349ea585c0294daa7151e06c63b4affd75bd77ae5d22c8af44eb8",
+        "ev-63f85bb546851aaf920897bba77984fb29dda34b0971c3164aeeac8ba735d542",
+        "ev-ec72d830eb15e31fb80e313888a518c30da2c4dba4dc1870c5ec6860e2ef69e2"
+      ],
+      "obligation_status": {
+        "judgment": "unknown",
+        "reason": "at least one condition is outside the finitely supported Boolean subset"
+      },
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "at least one condition is outside the finitely supported Boolean subset"
+      },
+      "transformation": null,
+      "transformation_correctness": {
+        "judgment": "unknown",
+        "reason": "no transformation was specified"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 2
+      }
+    },
+    {
+      "id": "cand-e54b1995a2b7caa0e539e161c4bc8a4feced8c0df4f91c62225ccefdb068f5a9",
+      "snapshot": "snapshot-f83da0964b02446344be91f0544cbb746f00f23b5229ed913afa76458f315bdf",
+      "sort_key": "structural/repeated_condition_text|unsafe:shadowed_binding|cand-e54b1995a2b7caa0e539e161c4bc8a4feced8c0df4f91c62225ccefdb068f5a9",
+      "rule": "structural/repeated_condition_text",
+      "rule_version": "1;min_length=8",
+      "summary": "condition `flag && other` repeats in shadowed_binding",
+      "evidence": "identical normalized condition text, not binding equality",
+      "sites": [
+        {
+          "package": "unsafe",
+          "function": "shadowed_binding",
+          "path": "body0",
+          "site": "unsafe::shadowed_binding#body0",
+          "declaration": "unsafe:src/unsafe/unsafe.mbt:23:1 shadowed_binding"
+        },
+        {
+          "package": "unsafe",
+          "function": "shadowed_binding",
+          "path": "body1",
+          "site": "unsafe::shadowed_binding#body1",
+          "declaration": "unsafe:src/unsafe/unsafe.mbt:23:1 shadowed_binding"
+        }
+      ],
+      "site_packages": [
+        "unsafe",
+        "unsafe"
+      ],
+      "site_files": [
+        "src/unsafe/unsafe.mbt",
+        "src/unsafe/unsafe.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "unsafe",
+            "name": "shadowed_binding",
+            "depth": 1,
+            "entry": "unsafe::shadowed_binding"
+          },
+          "node": "Test/negative/unsafe::shadowed_binding/body0",
+          "site": {
+            "package": "unsafe",
+            "function": "shadowed_binding",
+            "path": "body0",
+            "site": "unsafe::shadowed_binding#body0",
+            "declaration": "unsafe:src/unsafe/unsafe.mbt:23:1 shadowed_binding"
+          },
+          "span": {
+            "file": "src/unsafe/unsafe.mbt",
+            "start": [
+              24,
+              3
+            ],
+            "end": [
+              26,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "unsafe",
+            "name": "shadowed_binding",
+            "depth": 1,
+            "entry": "unsafe::shadowed_binding"
+          },
+          "node": "Test/negative/unsafe::shadowed_binding/body1",
+          "site": {
+            "package": "unsafe",
+            "function": "shadowed_binding",
+            "path": "body1",
+            "site": "unsafe::shadowed_binding#body1",
+            "declaration": "unsafe:src/unsafe/unsafe.mbt:23:1 shadowed_binding"
+          },
+          "span": {
+            "file": "src/unsafe/unsafe.mbt",
+            "start": [
+              28,
+              3
+            ],
+            "end": [
+              30,
+              4
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev-e0a33178b542588beac01ae63cda5582911668a373937a85297a3cb1d1d7e2ce",
+        "ev-7c74a55681644cc4782050d0b709a9962cf40a775d1144bc54cce001d0acc630",
+        "ev-fd787972a67b391e16e5d98ea9ab0e5e7cf44277021387e10dd7c8f8f5df52ca",
+        "ev-9bc01fae18fcd211b5f16ec393acc199aab66c429bf39cea1e4565aaaa1bf3c1",
+        "ev-5c4623a83fc83fb2231c1cad7424553a8e24c9d25947cf9a5bea7af6c61654c3",
+        "ev-0e26b5b7cff642a3da1d674a8ee131a4033c87b494e3e3df237578a0eb6c46d1",
+        "ev-c6b2e992fec32706da14e2d6db431a006261d4aecc3ca17c0ba10dcf9dacb8d1",
+        "ev-a9db886a19d4b7dad6c6b5c498626bf0a6aa7a2ae3f6f7cadda0319b750d7ad8"
+      ],
+      "obligation_status": {
+        "judgment": "unknown",
+        "reason": "the lexical bindings differ; no concrete runtime value difference was established; at least one condition is outside the finitely supported Boolean subset"
+      },
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "the lexical bindings differ; no concrete runtime value difference was established; at least one condition is outside the finitely supported Boolean subset"
+      },
+      "transformation": null,
+      "transformation_correctness": {
+        "judgment": "unknown",
+        "reason": "no transformation was specified"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 2
+      }
+    },
+    {
+      "id": "cand-c25bef227c4c892ac47d9fcb52740ad95b0e7f7a6db1f86acc3f4164159a5e7c",
+      "snapshot": "snapshot-f83da0964b02446344be91f0544cbb746f00f23b5229ed913afa76458f315bdf",
+      "sort_key": "structural/repeated_condition_text|unsafe:different_regions|cand-c25bef227c4c892ac47d9fcb52740ad95b0e7f7a6db1f86acc3f4164159a5e7c",
+      "rule": "structural/repeated_condition_text",
+      "rule_version": "1;min_length=8",
+      "summary": "condition `flag && other` repeats in different_regions",
+      "evidence": "identical normalized condition text, not binding equality",
+      "sites": [
+        {
+          "package": "unsafe",
+          "function": "different_regions",
+          "path": "body0/then0",
+          "site": "unsafe::different_regions#body0/then0",
+          "declaration": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions"
+        },
+        {
+          "package": "unsafe",
+          "function": "different_regions",
+          "path": "body0/else0",
+          "site": "unsafe::different_regions#body0/else0",
+          "declaration": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions"
+        }
+      ],
+      "site_packages": [
+        "unsafe",
+        "unsafe"
+      ],
+      "site_files": [
+        "src/unsafe/unsafe.mbt",
+        "src/unsafe/unsafe.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "unsafe",
+            "name": "different_regions",
+            "depth": 1,
+            "entry": "unsafe::different_regions"
+          },
+          "node": "Test/negative/unsafe::different_regions/body0/else0",
+          "site": {
+            "package": "unsafe",
+            "function": "different_regions",
+            "path": "body0/else0",
+            "site": "unsafe::different_regions#body0/else0",
+            "declaration": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions"
+          },
+          "span": {
+            "file": "src/unsafe/unsafe.mbt",
+            "start": [
+              67,
+              5
+            ],
+            "end": [
+              69,
+              6
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "unsafe",
+            "name": "different_regions",
+            "depth": 1,
+            "entry": "unsafe::different_regions"
+          },
+          "node": "Test/negative/unsafe::different_regions/body0/then0",
+          "site": {
+            "package": "unsafe",
+            "function": "different_regions",
+            "path": "body0/then0",
+            "site": "unsafe::different_regions#body0/then0",
+            "declaration": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions"
+          },
+          "span": {
+            "file": "src/unsafe/unsafe.mbt",
+            "start": [
+              62,
+              5
+            ],
+            "end": [
+              64,
+              6
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev-6286864bb6a9b6bed61b15dcd636bf7e420bbbc9312b6dc3d2276a25830be6df",
+        "ev-1da3a4a2c3be4bbb14291776c86a9e1fbc385eea1ddb895b07244d4dab5288f3",
+        "ev-dd60ad9ee2d9905c05fbefb0b3d75ae94dd54e11279968d4f0a809d3271b49f7",
+        "ev-d35322ee88b5dcf664e3307b85430deb65a2f28b846f9a936ee5fbfca84caf61",
+        "ev-12477610113d0dc49f1afb56c04176610e66310a1a160cc8c487272e8c687f0f",
+        "ev-8ef2b5b94d7cefe243492f8be4d8fd9b41aa4c65de2c583db15e33ed8317f008",
+        "ev-49669e1cac01f01963117ba859ed0fd51d76ce87d1aba17884fa7a5547e21121",
+        "ev-c022b5d68ef9b7bc5aaaa0a7de3c281aec94bedd97000c46e77f1657f52b08f8"
+      ],
+      "obligation_status": {
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established; the reaching definitions differ; no concrete runtime value difference was established; at least one condition is outside the finitely supported Boolean subset"
+      },
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established; the reaching definitions differ; no concrete runtime value difference was established; at least one condition is outside the finitely supported Boolean subset"
+      },
+      "transformation": null,
+      "transformation_correctness": {
+        "judgment": "unknown",
+        "reason": "no transformation was specified"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 2
+      }
+    },
+    {
+      "id": "cand-dbe1519db3cc418475946a207ffc933f00a7fadec6ce820ca75eff80ecf6f451",
+      "snapshot": "snapshot-f83da0964b02446344be91f0544cbb746f00f23b5229ed913afa76458f315bdf",
+      "sort_key": "structural/repeated_condition_text|unsafe:assigned_between|cand-dbe1519db3cc418475946a207ffc933f00a7fadec6ce820ca75eff80ecf6f451",
+      "rule": "structural/repeated_condition_text",
+      "rule_version": "1;min_length=8",
+      "summary": "condition `current > threshold` repeats in assigned_between",
+      "evidence": "identical normalized condition text, not binding equality",
+      "sites": [
+        {
+          "package": "unsafe",
+          "function": "assigned_between",
+          "path": "body0",
+          "site": "unsafe::assigned_between#body0",
+          "declaration": "unsafe:src/unsafe/unsafe.mbt:12:1 assigned_between"
+        },
+        {
+          "package": "unsafe",
+          "function": "assigned_between",
+          "path": "body1",
+          "site": "unsafe::assigned_between#body1",
+          "declaration": "unsafe:src/unsafe/unsafe.mbt:12:1 assigned_between"
+        }
+      ],
+      "site_packages": [
+        "unsafe",
+        "unsafe"
+      ],
+      "site_files": [
+        "src/unsafe/unsafe.mbt",
+        "src/unsafe/unsafe.mbt"
+      ],
+      "occurrences": [
+        {
+          "entry": {
+            "package": "unsafe",
+            "name": "assigned_between",
+            "depth": 1,
+            "entry": "unsafe::assigned_between"
+          },
+          "node": "Test/negative/unsafe::assigned_between/body0",
+          "site": {
+            "package": "unsafe",
+            "function": "assigned_between",
+            "path": "body0",
+            "site": "unsafe::assigned_between#body0",
+            "declaration": "unsafe:src/unsafe/unsafe.mbt:12:1 assigned_between"
+          },
+          "span": {
+            "file": "src/unsafe/unsafe.mbt",
+            "start": [
+              14,
+              3
+            ],
+            "end": [
+              16,
+              4
+            ]
+          }
+        },
+        {
+          "entry": {
+            "package": "unsafe",
+            "name": "assigned_between",
+            "depth": 1,
+            "entry": "unsafe::assigned_between"
+          },
+          "node": "Test/negative/unsafe::assigned_between/body1",
+          "site": {
+            "package": "unsafe",
+            "function": "assigned_between",
+            "path": "body1",
+            "site": "unsafe::assigned_between#body1",
+            "declaration": "unsafe:src/unsafe/unsafe.mbt:12:1 assigned_between"
+          },
+          "span": {
+            "file": "src/unsafe/unsafe.mbt",
+            "start": [
+              17,
+              3
+            ],
+            "end": [
+              19,
+              4
+            ]
+          }
+        }
+      ],
+      "evidence_ids": [
+        "ev-8646f523f26a26f5b0b052cbae84cb4093fda7ecbd16233370cf2b07b7fdfef0",
+        "ev-bc2bc2a6b326b92fa1562c9480843fa5a0d711043630890c99a9d5e9a100d696",
+        "ev-6f6f3fe40207f694c139d801e189a814704d36add54c5ff9a62603b618455958",
+        "ev-bbc818ed8b9f58643b8b6e386f66bfd16dd79fc4c7fe6100095365d9c2a15826",
+        "ev-0be441df51cd0f9173b94f1652f2bea2a678787926bcd9c968cfa819c94f9eaa",
+        "ev-c1f5078faaf141c1ca0a86494c6c3037d69f8da062d5073c444b48090ed6d2c0",
+        "ev-2efac27f7d6e5cc04981518138c925f8818f87a4a093f85c4269edfc3f8dfb0a",
+        "ev-156cd191be218195fb18837bafbc2c3df1f147d97abd91107330954e1df40c13"
+      ],
+      "obligation_status": {
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established; the reaching definitions differ; no concrete runtime value difference was established; at least one condition is outside the finitely supported Boolean subset"
+      },
+      "correctness": {
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established; the reaching definitions differ; no concrete runtime value difference was established; at least one condition is outside the finitely supported Boolean subset"
+      },
+      "transformation": null,
+      "transformation_correctness": {
+        "judgment": "unknown",
+        "reason": "no transformation was specified"
+      },
+      "benefit": {
+        "kind": "occurrence_count",
+        "count": 2
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-d29e03375937b302c8daa6511f87f0820c062559ad603683f6e71d1c4f95fda5",
+      "candidate": "cand-f934f9ad4b129f5a0ffa6419a033d65c46e6d89203dd66af3c8744f699628075",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "the sites are in the same execution-region kind"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "region_kind_equality",
+      "necessary": false,
+      "details": "conditional_evaluation"
+    },
+    {
+      "id": "ev-ddfa6aad876e03e9aa353a1db7aa1b9062f8cd5a57a1affc5aa2ad22acbe029a",
+      "candidate": "cand-f934f9ad4b129f5a0ffa6419a033d65c46e6d89203dd66af3c8744f699628075",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_effect_categories",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "the actual then/else region effects are unavailable"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "actual_region_effect_category_comparison",
+      "necessary": false,
+      "details": ""
+    },
+    {
+      "id": "ev-0fa0f918e684f7174aac68ab1f97dcdecaf4a76778e0364d45b55584efbbea13",
+      "candidate": "cand-f934f9ad4b129f5a0ffa6419a033d65c46e6d89203dd66af3c8744f699628075",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "behavior_equivalence",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "equal shapes and equal effect categories do not imply equal behavior"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "not_claimed",
+      "necessary": true,
+      "details": "shape and effect categories are structural observations"
+    },
+    {
+      "id": "ev-8ec48d3453f9345a4c1013a6f39079a934ac752f8261aa4a522f411c7e1e7eef",
+      "candidate": "cand-402d75b2be766b86a0b7a8d7766f374f4e7be0b72f1dfe7337c5c1533d569141",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_condition_text",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "normalized condition text equality"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:34:1 loop_joined#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "normalized_text_equality",
+      "necessary": false,
+      "details": "current > 0 | current > 0"
+    },
+    {
+      "id": "ev-c790b777c89d4799cb6ce0ff8540b4e4888c0f9a9ef8bf4364a1fcffb224b934",
+      "candidate": "cand-402d75b2be766b86a0b7a8d7766f374f4e7be0b72f1dfe7337c5c1533d569141",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_lexical_bindings",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "the lexical binding sets are equal"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:34:1 loop_joined#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "lexical_binding_set_equality",
+      "necessary": false,
+      "details": "2:2 | 2:2"
+    },
+    {
+      "id": "ev-4549ea560b558bdf78cc005ce92f5f667f54d6b165567dd2c850c19b74ff1795",
+      "candidate": "cand-402d75b2be766b86a0b7a8d7766f374f4e7be0b72f1dfe7337c5c1533d569141",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_reaching_definition",
+      "judgment": {
+        "judgment": "refuted",
+        "reason": "a referenced binding has a different reaching definition",
+        "counterexample": []
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:34:1 loop_joined#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "acyclic_reaching_definition_comparison",
+      "necessary": false,
+      "details": "2 | 3,2"
+    },
+    {
+      "id": "ev-ff34466b76ece05ae852bfccaba01597f7b857554f9df254e110789a0720f130",
+      "candidate": "cand-402d75b2be766b86a0b7a8d7766f374f4e7be0b72f1dfe7337c5c1533d569141",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "value_stability",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:34:1 loop_joined#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "reaching_definition_stability",
+      "necessary": true,
+      "details": "one initial reaching definition | multiple reaching definitions at a join"
+    },
+    {
+      "id": "ev-ae5558d27f088421a9b2deedf1bb5996fad890d6a086290818cb0e3ce115fe80",
+      "candidate": "cand-402d75b2be766b86a0b7a8d7766f374f4e7be0b72f1dfe7337c5c1533d569141",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "the conditions are in the same execution-region kind"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:34:1 loop_joined#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "region_kind_equality",
+      "necessary": false,
+      "details": "conditional_evaluation | conditional_evaluation"
+    },
+    {
+      "id": "ev-2a96e5360561c9ee661aed6cba8bebad7af77763fead398229b5552a434cea0b",
+      "candidate": "cand-402d75b2be766b86a0b7a8d7766f374f4e7be0b72f1dfe7337c5c1533d569141",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_runtime_value",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "the reaching definitions differ; no concrete runtime value difference was established"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:34:1 loop_joined#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "binding_and_reaching_definition_conjunction",
+      "necessary": true,
+      "details": "SameBinding + SameReachingDefinition + stability"
+    },
+    {
+      "id": "ev-410c00dafc986eec10b8f9797f077e35d4ae4102207999e5ec7137895cb0725e",
+      "candidate": "cand-402d75b2be766b86a0b7a8d7766f374f4e7be0b72f1dfe7337c5c1533d569141",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "predicate_equivalence",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "at least one condition is outside the finitely supported Boolean subset"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:34:1 loop_joined#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "exhaustive_finite_boolean_enumeration",
+      "necessary": true,
+      "details": "at least one condition is outside the finitely supported Boolean subset"
+    },
+    {
+      "id": "ev-d2e0ba1fc9c936b5a53cf1d86db78c05f9bd1a6032e5fc6523807715c6e4da82",
+      "candidate": "cand-402d75b2be766b86a0b7a8d7766f374f4e7be0b72f1dfe7337c5c1533d569141",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "unsupported_semantics",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "opaque predicate `current > 0` | opaque predicate `current > 0`"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:34:1 loop_joined#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "explicit_unsupported_record",
+      "necessary": false,
+      "details": "opaque predicate `current > 0` | opaque predicate `current > 0`"
+    },
+    {
+      "id": "ev-7f36b021a60225c9f0ca67277f64f01c739865db852289d39093833aaa191e48",
+      "candidate": "cand-56ed1c84acd7b5b2b67b0b76a6187201df59680cd7e793acd0b456908a9a63c4",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_condition_text",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "normalized condition text equality"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:47:1 call_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "normalized_text_equality",
+      "necessary": false,
+      "details": "current > 0 | current > 0"
+    },
+    {
+      "id": "ev-28d2d5df856df809719fc9b9841665ff09122a8a08e148d7a34cf5e41ce88fc0",
+      "candidate": "cand-56ed1c84acd7b5b2b67b0b76a6187201df59680cd7e793acd0b456908a9a63c4",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_lexical_bindings",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "the lexical binding sets are equal"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:47:1 call_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "lexical_binding_set_equality",
+      "necessary": false,
+      "details": "3:1 | 3:1"
+    },
+    {
+      "id": "ev-2e0671792336f36066552709df91a175240b614f41523db22a29ea707220db4e",
+      "candidate": "cand-56ed1c84acd7b5b2b67b0b76a6187201df59680cd7e793acd0b456908a9a63c4",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_reaching_definition",
+      "judgment": {
+        "judgment": "refuted",
+        "reason": "a referenced binding has a different reaching definition",
+        "counterexample": []
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:47:1 call_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "acyclic_reaching_definition_comparison",
+      "necessary": false,
+      "details": "1 | 2"
+    },
+    {
+      "id": "ev-5d44ebd4f3026ef9a37f274340cb5182fd1f4d0b38c46f1b17153fa9dccc5492",
+      "candidate": "cand-56ed1c84acd7b5b2b67b0b76a6187201df59680cd7e793acd0b456908a9a63c4",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "value_stability",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:47:1 call_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "reaching_definition_stability",
+      "necessary": true,
+      "details": "one initial reaching definition | a reaching definition is an assignment or a loop join"
+    },
+    {
+      "id": "ev-daf42b7fb9a22edcd0299a5bd1c79a4030bf6920fb05e2a835a008591f70f96b",
+      "candidate": "cand-56ed1c84acd7b5b2b67b0b76a6187201df59680cd7e793acd0b456908a9a63c4",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "the conditions are in the same execution-region kind"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:47:1 call_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "region_kind_equality",
+      "necessary": false,
+      "details": "conditional_evaluation | conditional_evaluation"
+    },
+    {
+      "id": "ev-b807b6a903a842186a130897f978045b789a571bb3553afa839b366bfa99ddb9",
+      "candidate": "cand-56ed1c84acd7b5b2b67b0b76a6187201df59680cd7e793acd0b456908a9a63c4",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_runtime_value",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "the reaching definitions differ; no concrete runtime value difference was established"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:47:1 call_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "binding_and_reaching_definition_conjunction",
+      "necessary": true,
+      "details": "SameBinding + SameReachingDefinition + stability"
+    },
+    {
+      "id": "ev-03da5b711345372e1db9848802d5bc8a594b526b5216c8676276e9b055ee8b36",
+      "candidate": "cand-56ed1c84acd7b5b2b67b0b76a6187201df59680cd7e793acd0b456908a9a63c4",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "predicate_equivalence",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "at least one condition is outside the finitely supported Boolean subset"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:47:1 call_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "exhaustive_finite_boolean_enumeration",
+      "necessary": true,
+      "details": "at least one condition is outside the finitely supported Boolean subset"
+    },
+    {
+      "id": "ev-ebddfec2b5d3598376898b8a018620138cb4c0d4c8675b53caf6790812e334e5",
+      "candidate": "cand-56ed1c84acd7b5b2b67b0b76a6187201df59680cd7e793acd0b456908a9a63c4",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "unsupported_semantics",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "opaque predicate `current > 0` | opaque predicate `current > 0`"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:47:1 call_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "explicit_unsupported_record",
+      "necessary": false,
+      "details": "opaque predicate `current > 0` | opaque predicate `current > 0`"
+    },
+    {
+      "id": "ev-6d62b4ff2a9221f519cf331bc8f2683add236c5ed97ae183ecb6478a8e0d7490",
+      "candidate": "cand-65154f13e5be2e8b00ce510749c0645f922e8dfd4a6f21ab35d7848cbdf48f53",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_condition_text",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "normalized condition text equality"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:74:1 opaque_predicate#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "normalized_text_equality",
+      "necessary": false,
+      "details": "value > 0 | value > 0"
+    },
+    {
+      "id": "ev-abac3f1d6383ed72efb5b397ea1b60311a7adf603fe5d90f83f4fc56175ce29d",
+      "candidate": "cand-65154f13e5be2e8b00ce510749c0645f922e8dfd4a6f21ab35d7848cbdf48f53",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_lexical_bindings",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "the lexical binding sets are equal"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:74:1 opaque_predicate#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "lexical_binding_set_equality",
+      "necessary": false,
+      "details": "5:0 | 5:0"
+    },
+    {
+      "id": "ev-bc16e462a5d27d8a86588491de0bc78fa24273ae96dd1b0f3f81e8fdd14d944a",
+      "candidate": "cand-65154f13e5be2e8b00ce510749c0645f922e8dfd4a6f21ab35d7848cbdf48f53",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_reaching_definition",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "the reaching definition ids are equal"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:74:1 opaque_predicate#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "acyclic_reaching_definition_comparison",
+      "necessary": false,
+      "details": "0 | 0"
+    },
+    {
+      "id": "ev-b7057f0e5d113fc48798f8b9b58518fec5d3b73003e7b4bbac43e70dcb343065",
+      "candidate": "cand-65154f13e5be2e8b00ce510749c0645f922e8dfd4a6f21ab35d7848cbdf48f53",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "value_stability",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "every referenced binding has one stable reaching definition"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:74:1 opaque_predicate#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "reaching_definition_stability",
+      "necessary": true,
+      "details": "one initial reaching definition | one initial reaching definition"
+    },
+    {
+      "id": "ev-d097806a3f4467c8004648fcd443440800685f624ff9ddf5f012b46f5dcd299c",
+      "candidate": "cand-65154f13e5be2e8b00ce510749c0645f922e8dfd4a6f21ab35d7848cbdf48f53",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "the conditions are in the same execution-region kind"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:74:1 opaque_predicate#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "region_kind_equality",
+      "necessary": false,
+      "details": "conditional_evaluation | conditional_evaluation"
+    },
+    {
+      "id": "ev-3032dc86e5d349ea585c0294daa7151e06c63b4affd75bd77ae5d22c8af44eb8",
+      "candidate": "cand-65154f13e5be2e8b00ce510749c0645f922e8dfd4a6f21ab35d7848cbdf48f53",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_runtime_value",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "same lexical bindings, same reaching definitions, and stable values"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:74:1 opaque_predicate#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "binding_and_reaching_definition_conjunction",
+      "necessary": true,
+      "details": "SameBinding + SameReachingDefinition + stability"
+    },
+    {
+      "id": "ev-63f85bb546851aaf920897bba77984fb29dda34b0971c3164aeeac8ba735d542",
+      "candidate": "cand-65154f13e5be2e8b00ce510749c0645f922e8dfd4a6f21ab35d7848cbdf48f53",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "predicate_equivalence",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "at least one condition is outside the finitely supported Boolean subset"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:74:1 opaque_predicate#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "exhaustive_finite_boolean_enumeration",
+      "necessary": true,
+      "details": "at least one condition is outside the finitely supported Boolean subset"
+    },
+    {
+      "id": "ev-ec72d830eb15e31fb80e313888a518c30da2c4dba4dc1870c5ec6860e2ef69e2",
+      "candidate": "cand-65154f13e5be2e8b00ce510749c0645f922e8dfd4a6f21ab35d7848cbdf48f53",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "unsupported_semantics",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "opaque predicate `value > 0` | opaque predicate `value > 0`"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:74:1 opaque_predicate#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "explicit_unsupported_record",
+      "necessary": false,
+      "details": "opaque predicate `value > 0` | opaque predicate `value > 0`"
+    },
+    {
+      "id": "ev-e0a33178b542588beac01ae63cda5582911668a373937a85297a3cb1d1d7e2ce",
+      "candidate": "cand-e54b1995a2b7caa0e539e161c4bc8a4feced8c0df4f91c62225ccefdb068f5a9",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_condition_text",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "normalized condition text equality"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:23:1 shadowed_binding#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0",
+          "other#1"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "normalized_text_equality",
+      "necessary": false,
+      "details": "flag && other | flag && other"
+    },
+    {
+      "id": "ev-7c74a55681644cc4782050d0b709a9962cf40a775d1144bc54cce001d0acc630",
+      "candidate": "cand-e54b1995a2b7caa0e539e161c4bc8a4feced8c0df4f91c62225ccefdb068f5a9",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_lexical_bindings",
+      "judgment": {
+        "judgment": "refuted",
+        "reason": "the lexical binding sets differ (shadowing or different locals)",
+        "counterexample": []
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:23:1 shadowed_binding#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0",
+          "other#1"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "lexical_binding_set_equality",
+      "necessary": false,
+      "details": "1:0,1:1 | 1:1,1:2"
+    },
+    {
+      "id": "ev-fd787972a67b391e16e5d98ea9ab0e5e7cf44277021387e10dd7c8f8f5df52ca",
+      "candidate": "cand-e54b1995a2b7caa0e539e161c4bc8a4feced8c0df4f91c62225ccefdb068f5a9",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_reaching_definition",
+      "judgment": {
+        "judgment": "refuted",
+        "reason": "a referenced binding has a different reaching definition",
+        "counterexample": []
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:23:1 shadowed_binding#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0",
+          "other#1"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "acyclic_reaching_definition_comparison",
+      "necessary": false,
+      "details": "0;1 | 2;1"
+    },
+    {
+      "id": "ev-9bc01fae18fcd211b5f16ec393acc199aab66c429bf39cea1e4565aaaa1bf3c1",
+      "candidate": "cand-e54b1995a2b7caa0e539e161c4bc8a4feced8c0df4f91c62225ccefdb068f5a9",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "value_stability",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "every referenced binding has one stable reaching definition"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:23:1 shadowed_binding#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0",
+          "other#1"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "reaching_definition_stability",
+      "necessary": true,
+      "details": "one initial reaching definition;one initial reaching definition | one initial reaching definition;one initial reaching definition"
+    },
+    {
+      "id": "ev-5c4623a83fc83fb2231c1cad7424553a8e24c9d25947cf9a5bea7af6c61654c3",
+      "candidate": "cand-e54b1995a2b7caa0e539e161c4bc8a4feced8c0df4f91c62225ccefdb068f5a9",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "the conditions are in the same execution-region kind"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:23:1 shadowed_binding#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0",
+          "other#1"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "region_kind_equality",
+      "necessary": false,
+      "details": "conditional_evaluation | conditional_evaluation"
+    },
+    {
+      "id": "ev-0e26b5b7cff642a3da1d674a8ee131a4033c87b494e3e3df237578a0eb6c46d1",
+      "candidate": "cand-e54b1995a2b7caa0e539e161c4bc8a4feced8c0df4f91c62225ccefdb068f5a9",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_runtime_value",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "the lexical bindings differ; no concrete runtime value difference was established"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:23:1 shadowed_binding#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0",
+          "other#1"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "binding_and_reaching_definition_conjunction",
+      "necessary": true,
+      "details": "SameBinding + SameReachingDefinition + stability"
+    },
+    {
+      "id": "ev-c6b2e992fec32706da14e2d6db431a006261d4aecc3ca17c0ba10dcf9dacb8d1",
+      "candidate": "cand-e54b1995a2b7caa0e539e161c4bc8a4feced8c0df4f91c62225ccefdb068f5a9",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "predicate_equivalence",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "at least one condition is outside the finitely supported Boolean subset"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:23:1 shadowed_binding#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0",
+          "other#1"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "exhaustive_finite_boolean_enumeration",
+      "necessary": true,
+      "details": "at least one condition is outside the finitely supported Boolean subset"
+    },
+    {
+      "id": "ev-a9db886a19d4b7dad6c6b5c498626bf0a6aa7a2ae3f6f7cadda0319b750d7ad8",
+      "candidate": "cand-e54b1995a2b7caa0e539e161c4bc8a4feced8c0df4f91c62225ccefdb068f5a9",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "unsupported_semantics",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "variable flag is not a Bool parameter"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:23:1 shadowed_binding#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0",
+          "other#1"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "explicit_unsupported_record",
+      "necessary": false,
+      "details": "variable flag is not a Bool parameter"
+    },
+    {
+      "id": "ev-6286864bb6a9b6bed61b15dcd636bf7e420bbbc9312b6dc3d2276a25830be6df",
+      "candidate": "cand-c25bef227c4c892ac47d9fcb52740ad95b0e7f7a6db1f86acc3f4164159a5e7c",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_condition_text",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "normalized condition text equality"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "normalized_text_equality",
+      "necessary": false,
+      "details": "flag && other | flag && other"
+    },
+    {
+      "id": "ev-1da3a4a2c3be4bbb14291776c86a9e1fbc385eea1ddb895b07244d4dab5288f3",
+      "candidate": "cand-c25bef227c4c892ac47d9fcb52740ad95b0e7f7a6db1f86acc3f4164159a5e7c",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_lexical_bindings",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "the lexical binding sets are equal"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "lexical_binding_set_equality",
+      "necessary": false,
+      "details": "4:0,4:2 | 4:0,4:2"
+    },
+    {
+      "id": "ev-dd60ad9ee2d9905c05fbefb0b3d75ae94dd54e11279968d4f0a809d3271b49f7",
+      "candidate": "cand-c25bef227c4c892ac47d9fcb52740ad95b0e7f7a6db1f86acc3f4164159a5e7c",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_reaching_definition",
+      "judgment": {
+        "judgment": "refuted",
+        "reason": "a referenced binding has a different reaching definition",
+        "counterexample": []
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "acyclic_reaching_definition_comparison",
+      "necessary": false,
+      "details": "0;3 | 0;2"
+    },
+    {
+      "id": "ev-d35322ee88b5dcf664e3307b85430deb65a2f28b846f9a936ee5fbfca84caf61",
+      "candidate": "cand-c25bef227c4c892ac47d9fcb52740ad95b0e7f7a6db1f86acc3f4164159a5e7c",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "value_stability",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "reaching_definition_stability",
+      "necessary": true,
+      "details": "one initial reaching definition;a reaching definition is an assignment or a loop join | one initial reaching definition;one initial reaching definition"
+    },
+    {
+      "id": "ev-12477610113d0dc49f1afb56c04176610e66310a1a160cc8c487272e8c687f0f",
+      "candidate": "cand-c25bef227c4c892ac47d9fcb52740ad95b0e7f7a6db1f86acc3f4164159a5e7c",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "the conditions are in the same execution-region kind"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "region_kind_equality",
+      "necessary": false,
+      "details": "conditional_evaluation | conditional_evaluation"
+    },
+    {
+      "id": "ev-8ef2b5b94d7cefe243492f8be4d8fd9b41aa4c65de2c583db15e33ed8317f008",
+      "candidate": "cand-c25bef227c4c892ac47d9fcb52740ad95b0e7f7a6db1f86acc3f4164159a5e7c",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_runtime_value",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "the reaching definitions differ; no concrete runtime value difference was established"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "binding_and_reaching_definition_conjunction",
+      "necessary": true,
+      "details": "SameBinding + SameReachingDefinition + stability"
+    },
+    {
+      "id": "ev-49669e1cac01f01963117ba859ed0fd51d76ce87d1aba17884fa7a5547e21121",
+      "candidate": "cand-c25bef227c4c892ac47d9fcb52740ad95b0e7f7a6db1f86acc3f4164159a5e7c",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "predicate_equivalence",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "at least one condition is outside the finitely supported Boolean subset"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "exhaustive_finite_boolean_enumeration",
+      "necessary": true,
+      "details": "at least one condition is outside the finitely supported Boolean subset"
+    },
+    {
+      "id": "ev-c022b5d68ef9b7bc5aaaa0a7de3c281aec94bedd97000c46e77f1657f52b08f8",
+      "candidate": "cand-c25bef227c4c892ac47d9fcb52740ad95b0e7f7a6db1f86acc3f4164159a5e7c",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "unsupported_semantics",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "variable other is not a Bool parameter | variable other is not a Bool parameter"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:59:1 different_regions#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": [
+          "flag#0"
+        ]
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "explicit_unsupported_record",
+      "necessary": false,
+      "details": "variable other is not a Bool parameter | variable other is not a Bool parameter"
+    },
+    {
+      "id": "ev-8646f523f26a26f5b0b052cbae84cb4093fda7ecbd16233370cf2b07b7fdfef0",
+      "candidate": "cand-dbe1519db3cc418475946a207ffc933f00a7fadec6ce820ca75eff80ecf6f451",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_condition_text",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "normalized condition text equality"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:12:1 assigned_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "normalized_text_equality",
+      "necessary": false,
+      "details": "current > threshold | current > threshold"
+    },
+    {
+      "id": "ev-bc2bc2a6b326b92fa1562c9480843fa5a0d711043630890c99a9d5e9a100d696",
+      "candidate": "cand-dbe1519db3cc418475946a207ffc933f00a7fadec6ce820ca75eff80ecf6f451",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_lexical_bindings",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "the lexical binding sets are equal"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:12:1 assigned_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "lexical_binding_set_equality",
+      "necessary": false,
+      "details": "0:1,0:2 | 0:1,0:2"
+    },
+    {
+      "id": "ev-6f6f3fe40207f694c139d801e189a814704d36add54c5ff9a62603b618455958",
+      "candidate": "cand-dbe1519db3cc418475946a207ffc933f00a7fadec6ce820ca75eff80ecf6f451",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_reaching_definition",
+      "judgment": {
+        "judgment": "refuted",
+        "reason": "a referenced binding has a different reaching definition",
+        "counterexample": []
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:12:1 assigned_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "acyclic_reaching_definition_comparison",
+      "necessary": false,
+      "details": "2;1 | 3,2;1"
+    },
+    {
+      "id": "ev-bbc818ed8b9f58643b8b6e386f66bfd16dd79fc4c7fe6100095365d9c2a15826",
+      "candidate": "cand-dbe1519db3cc418475946a207ffc933f00a7fadec6ce820ca75eff80ecf6f451",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "value_stability",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:12:1 assigned_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "reaching_definition_stability",
+      "necessary": true,
+      "details": "one initial reaching definition;one initial reaching definition | multiple reaching definitions at a join;one initial reaching definition"
+    },
+    {
+      "id": "ev-0be441df51cd0f9173b94f1652f2bea2a678787926bcd9c968cfa819c94f9eaa",
+      "candidate": "cand-dbe1519db3cc418475946a207ffc933f00a7fadec6ce820ca75eff80ecf6f451",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "region_compatibility",
+      "judgment": {
+        "judgment": "proven",
+        "verification": "the conditions are in the same execution-region kind"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:12:1 assigned_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "region_kind_equality",
+      "necessary": false,
+      "details": "conditional_evaluation | conditional_evaluation"
+    },
+    {
+      "id": "ev-c1f5078faaf141c1ca0a86494c6c3037d69f8da062d5073c444b48090ed6d2c0",
+      "candidate": "cand-dbe1519db3cc418475946a207ffc933f00a7fadec6ce820ca75eff80ecf6f451",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "same_runtime_value",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "the reaching definitions differ; no concrete runtime value difference was established"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:12:1 assigned_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "binding_and_reaching_definition_conjunction",
+      "necessary": true,
+      "details": "SameBinding + SameReachingDefinition + stability"
+    },
+    {
+      "id": "ev-2efac27f7d6e5cc04981518138c925f8818f87a4a093f85c4269edfc3f8dfb0a",
+      "candidate": "cand-dbe1519db3cc418475946a207ffc933f00a7fadec6ce820ca75eff80ecf6f451",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "predicate_equivalence",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "at least one condition is outside the finitely supported Boolean subset"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:12:1 assigned_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "exhaustive_finite_boolean_enumeration",
+      "necessary": true,
+      "details": "at least one condition is outside the finitely supported Boolean subset"
+    },
+    {
+      "id": "ev-156cd191be218195fb18837bafbc2c3df1f147d97abd91107330954e1df40c13",
+      "candidate": "cand-dbe1519db3cc418475946a207ffc933f00a7fadec6ce820ca75eff80ecf6f451",
+      "dataset": "dataset-b8e9dada4c0a33d97d4ca8dff8811b9abeb99528630a10fc848cd33b31068de6",
+      "proposition": "unsupported_semantics",
+      "judgment": {
+        "judgment": "unknown",
+        "reason": "opaque predicate `current > threshold` | opaque predicate `current > threshold`"
+      },
+      "model": {
+        "id": "unsafe:src/unsafe/unsafe.mbt:12:1 assigned_between#bool-params",
+        "kind": "immutable_bool_parameters",
+        "assumptions": [
+          "the parameters are immutable Bool values",
+          "no unknown aliasing or captured state affects them",
+          "the finite domain is enumerated exhaustively"
+        ],
+        "domain": []
+      },
+      "assumptions": [
+        "the parameters are immutable Bool values",
+        "no unknown aliasing or captured state affects them",
+        "the finite domain is enumerated exhaustively"
+      ],
+      "verification_method": "explicit_unsupported_record",
+      "necessary": false,
+      "details": "opaque predicate `current > threshold` | opaque predicate `current > threshold`"
+    }
+  ]
+}

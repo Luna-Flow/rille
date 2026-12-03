@@ -10,6 +10,10 @@
   `behavior_equivalence`.
 - Necessary obligations are marked on each `EvidenceRecord`; the aggregate
   correctness is `refuted` if any necessary obligation is refuted, `unknown`
-  if any is unknown, and `proven` only if all are proven.
+  if any is unknown, and `proven` only if all are proven. `value_stability` and
+  `same_runtime_value` never yield `refuted`; an unstable value is `unknown`.
+- Transformation correctness is separate: `Dataset::set_transformation` records
+  a rewrite, and `transformation_correctness` stays `unknown` until a
+  transformation exists and its necessary obligations are proven.
 
 See [design](../design/evidence.md).

@@ -85,6 +85,8 @@ pub struct SiteRef {
   function_package : String
   function_name : String
   path : String
+  /// Exact declaration when the site's owner is unambiguous.
+  declaration : @inventory.DeclarationId?
 }
 
 ///|
@@ -92,8 +94,14 @@ pub fn SiteRef::new(
   function_package~ : String,
   function_name~ : String,
   path~ : String,
+  declaration~ : @inventory.DeclarationId?,
 ) -> SiteRef {
-  { function_package, function_name, path, }
+  { function_package, function_name, path, declaration, }
+}
+
+///|
+pub fn SiteRef::declaration(self : SiteRef) -> @inventory.DeclarationId? {
+  self.declaration
 }
 
 ///|
@@ -172,6 +180,93 @@ pub fn RuleConfig::id(self : RuleConfig) -> String {
 ///|
 pub fn RuleConfig::version(self : RuleConfig) -> String {
   self.version
+}
+
+///|
+/// The analysis configuration that produced a dataset, separate from the
+/// source snapshot.
+#derive(Eq, Debug)
+pub struct AnalysisConfiguration {
+  analyzer_version : String
+  profile : String
+  finding_scope : String
+  depth : Int32
+  rules : Array[RuleConfig]
+  scope_packages : Array[String]
+  scope_files : Array[String]
+  scope_entries : Array[String]
+}
+
+///|
+fn append_identity_field(buffer : StringBuilder, value : String) -> Unit {
+  buffer.write_string(value.length().to_string())
+  buffer.write_char(':')
+  buffer.write_string(value)
+  buffer.write_char('\n')
+}
+
+///|
+pub fn AnalysisConfiguration::new(
+  analyzer_version~ : String,
+  profile~ : String,
+  finding_scope~ : String,
+  depth~ : Int32,
+  rules~ : Array[RuleConfig],
+  scope_packages~ : Array[String],
+  scope_files~ : Array[String],
+  scope_entries~ : Array[String],
+) -> AnalysisConfiguration {
+  {
+    analyzer_version,
+    profile,
+    finding_scope,
+    depth,
+    rules: rules.copy(),
+    scope_packages: scope_packages.copy(),
+    scope_files: scope_files.copy(),
+    scope_entries: scope_entries.copy(),
+  }
+}
+
+///|
+pub fn AnalysisConfiguration::id(self : AnalysisConfiguration) -> String {
+  let buffer = StringBuilder()
+  append_identity_field(buffer, "rille.analysis/1")
+  append_identity_field(buffer, self.analyzer_version)
+  append_identity_field(buffer, self.profile)
+  append_identity_field(buffer, self.finding_scope)
+  append_identity_field(buffer, self.depth.to_string())
+  for rule in self.rules {
+    append_identity_field(buffer, rule.id)
+    append_identity_field(buffer, rule.version)
+  }
+  for pkg in self.scope_packages {
+    append_identity_field(buffer, pkg)
+  }
+  for file in self.scope_files {
+    append_identity_field(buffer, file)
+  }
+  for entry in self.scope_entries {
+    append_identity_field(buffer, entry)
+  }
+  "config-" + @inventory.digest_text(buffer.to_string())
+}
+
+///|
+pub fn AnalysisConfiguration::profile(self : AnalysisConfiguration) -> String {
+  self.profile
+}
+
+///|
+pub fn AnalysisConfiguration::finding_scope(
+  self : AnalysisConfiguration,
+) -> String {
+  self.finding_scope
+}
+
+///|
+pub fn AnalysisConfiguration::depth(self : AnalysisConfiguration) -> Int32 {
+  self.depth
 }
 
 ///|
@@ -299,6 +394,8 @@ pub fn ModelRef::domain(self : ModelRef) -> Iter[String] {
 pub struct EvidenceRecord {
   id : EvidenceId
   candidate : CandidateId
+  /// The actual dataset that owns this evidence record.
+  dataset : String
   proposition : String
   judgment : Judgment
   model : ModelRef?
@@ -312,6 +409,7 @@ pub struct EvidenceRecord {
 pub fn EvidenceRecord::new(
   id~ : EvidenceId,
   candidate~ : CandidateId,
+  dataset~ : String = "",
   proposition~ : String,
   judgment~ : Judgment,
   model~ : ModelRef?,
@@ -323,6 +421,7 @@ pub fn EvidenceRecord::new(
   {
     id,
     candidate,
+    dataset,
     proposition,
     judgment,
     model,
@@ -401,7 +500,14 @@ pub struct Candidate {
   sites : Array[SiteRef]
   occurrences : Array[OccurrenceRef]
   evidence_records : Array[EvidenceRecord]
+  /// Aggregate of the necessary abstract obligations (not a proof of a
+  /// transformation).
   mut correctness : Judgment
+  /// The transformation the candidate proposes, when one is specified.
+  mut transformation : String?
+  /// Correctness of the actual transformation. It stays Unknown unless a
+  /// transformation and a complete obligation set are present.
+  mut transformation_correctness : Judgment
   mut benefit : Benefit
 }
 
@@ -423,6 +529,10 @@ pub fn Candidate::new(
     occurrences: occurrences.copy(),
     evidence_records: [],
     correctness: Unknown(reason="no necessary obligation set was checked"),
+    transformation: None,
+    transformation_correctness: Unknown(
+      reason="no transformation was specified",
+    ),
     benefit: OccurrenceCount(count=occurrences.length()),
   }
 }
@@ -559,12 +669,17 @@ pub fn Statistics::deduplicated_candidates(self : Statistics) -> Int32 {
 /// The dataset.
 pub struct Dataset {
   snapshot : SourceSnapshot
+  configuration : AnalysisConfiguration
+  dataset_id : String
   producer : @graph.Producer
   profile : String
   finding_scope : String
   inventory : @inventory.Inventory
   entries : Array[EntryRecord]
   candidates : Array[Candidate]
+  /// Exact structural finding key for every candidate, captured at build
+  /// time. It is never recomputed by heuristic matching.
+  finding_keys : Map[CandidateId, @scan.FindingKey]
   diagnostics : Array[DiagnosticRecord]
   raw_candidates : Int32
   mut statistics : Statistics
@@ -618,4 +733,33 @@ pub fn Dataset::finding_scope(self : Dataset) -> String {
 ///|
 pub fn Dataset::raw_candidates(self : Dataset) -> Int32 {
   self.raw_candidates
+}
+
+///|
+/// Exact structural finding identity captured when the candidate was built.
+pub fn Dataset::finding_key(
+  self : Dataset,
+  id : CandidateId,
+) -> @scan.FindingKey? {
+  self.finding_keys.get(id)
+}
+
+///|
+pub fn Dataset::configuration(self : Dataset) -> AnalysisConfiguration {
+  self.configuration
+}
+
+///|
+pub fn Dataset::dataset_id(self : Dataset) -> String {
+  self.dataset_id
+}
+
+///|
+pub fn EvidenceRecord::candidate(self : EvidenceRecord) -> CandidateId {
+  self.candidate
+}
+
+///|
+pub fn EvidenceRecord::dataset(self : EvidenceRecord) -> String {
+  self.dataset
 }

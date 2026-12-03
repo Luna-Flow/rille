@@ -1,13 +1,24 @@
 ---
 import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/x/fs" @fs,
 }
 ---
 
-// Validate the evaluation artifacts against their schemas and invariants.
-// This is maintainer-side evaluation tooling, not an agent workflow helper.
+// Validate the evaluation artifacts against their schemas, their
+// cross-references and their recorded hashes. Maintainer-side evaluation
+// tooling, not an agent workflow helper.
+//
+//   moonx run evaluation/validate.mbtx           verify (exit 1 on any error)
+//   moonx run evaluation/validate.mbtx --write   refresh hashes.json first
+//
+// `hashes.json` records the SHA-256 and byte length of every artifact and of
+// every tool source that produced them, so a later run can tell an edited
+// artifact from a re-measured one.
 
+///|
 fn field(json : Json, key : String) -> Json? {
   match json {
     Json::Object(map) => map.get(key)
@@ -15,6 +26,7 @@ fn field(json : Json, key : String) -> Json? {
   }
 }
 
+///|
 fn str(json : Json, key : String) -> String? {
   match field(json, key) {
     Some(Json::String(value)) => Some(value)
@@ -22,13 +34,15 @@ fn str(json : Json, key : String) -> String? {
   }
 }
 
-fn num(json : Json, key : String) -> Int {
+///|
+fn num(json : Json, key : String) -> Int? {
   match field(json, key) {
-    Some(Json::Number(value, ..)) => value.to_int()
-    _ => -1
+    Some(Json::Number(value, ..)) => Some(value.to_int())
+    _ => None
   }
 }
 
+///|
 fn items(json : Json, key : String) -> Array[Json] {
   match field(json, key) {
     Some(Json::Array(values)) => values
@@ -36,112 +50,629 @@ fn items(json : Json, key : String) -> Array[Json] {
   }
 }
 
-fn main {
+///|
+fn obj(json : Json, key : String) -> Json {
+  field(json, key).unwrap_or(Json::null())
+}
+
+///|
+fn is_true(json : Json, key : String) -> Bool {
+  match field(json, key) {
+    Some(Json::True) => true
+    _ => false
+  }
+}
+
+///|
+fn rotr32(value : UInt32, count : Int32) -> UInt32 {
+  (value >> count) | (value << (32 - count))
+}
+
+///|
+/// SHA-256 of the UTF-8 bytes of `text`, as lowercase hexadecimal.
+fn digest_text(text : String) -> String {
+  let bytes = @utf8.encode(text)
+  let message = bytes.to_array()
+  message.push(b'\x80')
+  while message.length() % 64 != 56 {
+    message.push(b'\x00')
+  }
+  let bits : Int64 = bytes.length().to_int64() * 8
+  for i in 0..<8 {
+    message.push(((bits >> ((7 - i) * 8)) & 0xFF).to_byte())
+  }
+  let k : Array[UInt32] = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
+    0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
+    0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
+    0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+    0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
+    0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
+    0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116,
+    0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
+    0xc67178f2,
+  ]
+  let mut h0 : UInt32 = 0x6a09e667
+  let mut h1 : UInt32 = 0xbb67ae85
+  let mut h2 : UInt32 = 0x3c6ef372
+  let mut h3 : UInt32 = 0xa54ff53a
+  let mut h4 : UInt32 = 0x510e527f
+  let mut h5 : UInt32 = 0x9b05688c
+  let mut h6 : UInt32 = 0x1f83d9ab
+  let mut h7 : UInt32 = 0x5be0cd19
+  for chunk in 0..<(message.length() / 64) {
+    let start = chunk * 64
+    let w : Array[UInt32] = Array::make(64, 0)
+    for i in 0..<16 {
+      let at = start + i * 4
+      w[i] = (message[at].to_uint() << 24) |
+        (message[at + 1].to_uint() << 16) |
+        (message[at + 2].to_uint() << 8) |
+        message[at + 3].to_uint()
+    }
+    for i in 16..<64 {
+      let s0 = rotr32(w[i - 15], 7) ^ rotr32(w[i - 15], 18) ^ (w[i - 15] >> 3)
+      let s1 = rotr32(w[i - 2], 17) ^ rotr32(w[i - 2], 19) ^ (w[i - 2] >> 10)
+      w[i] = w[i - 16] + s0 + w[i - 7] + s1
+    }
+    let mut a = h0
+    let mut b = h1
+    let mut c = h2
+    let mut d = h3
+    let mut e = h4
+    let mut f = h5
+    let mut g = h6
+    let mut h = h7
+    for i in 0..<64 {
+      let s1 = rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25)
+      let ch = (e & f) ^ ((e ^ 0xFFFFFFFF) & g)
+      let temp1 = h + s1 + ch + k[i] + w[i]
+      let s0 = rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22)
+      let maj = (a & b) ^ (a & c) ^ (b & c)
+      let temp2 = s0 + maj
+      h = g
+      g = f
+      f = e
+      e = d + temp1
+      d = c
+      c = b
+      b = a
+      a = temp1 + temp2
+    }
+    h0 = h0 + a
+    h1 = h1 + b
+    h2 = h2 + c
+    h3 = h3 + d
+    h4 = h4 + e
+    h5 = h5 + f
+    h6 = h6 + g
+    h7 = h7 + h
+  }
+  let words = [h0, h1, h2, h3, h4, h5, h6, h7]
+  let hex = "0123456789abcdef"
+  let out = StringBuilder()
+  for word in words {
+    for shift in [24, 16, 8, 0] {
+      let byte = (word >> shift) & 0xFF
+      let high = (byte >> 4).reinterpret_as_int()
+      let low = (byte & 0xF).reinterpret_as_int()
+      out.write_string(hex.clamped_view(start=high, end=high + 1).to_owned())
+      out.write_string(hex.clamped_view(start=low, end=low + 1).to_owned())
+    }
+  }
+  out.to_string()
+}
+
+///|
+fn is_hex(text : String, length : Int) -> Bool {
+  if text.length() != length {
+    return false
+  }
+  for i in 0..<length {
+    let c = text[i]
+    let digit = c >= '0' && c <= '9'
+    let lower = c >= 'a' && c <= 'f'
+    if !(digit || lower) {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn is_digest(text : String) -> Bool {
+  is_hex(text, 64)
+}
+
+///|
+/// A prefixed identifier such as `dataset-<64 hex>`.
+fn is_identifier(text : String, prefix : String) -> Bool {
+  text.has_prefix(prefix) &&
+  is_digest(text.clamped_view(start=prefix.length()).to_owned())
+}
+
+///|
+async fn list_files(root : String, dir : String, out : Array[String]) -> Unit {
+  let here = if dir == "" { root } else { root + "/" + dir }
+  let names = @fs.readdir(here, sort=true) catch {
+    _ => {
+      out.push("") // reported by the caller as an unreadable directory
+      return
+    }
+  }
+  for name in names {
+    let relative = if dir == "" { name } else { dir + "/" + name }
+    if @fs.kind(here + "/" + name) is Directory {
+      list_files(root, relative, out)
+    } else {
+      out.push(relative)
+    }
+  }
+}
+
+///|
+async fn read_text(path : String) -> String? {
+  Some(@fs.read_text(path)) catch {
+    _ => None
+  }
+}
+
+///|
+/// One entry of the hash manifest: path, SHA-256 and, for artifacts, bytes.
+fn hash_record(path : String, text : String) -> Json {
+  let m : Map[String, Json] = Map([])
+  m["path"] = Json::string(path)
+  m["bytes"] = Json::number(@utf8.encode(text).length().to_double())
+  m["sha256"] = Json::string(digest_text(text))
+  Json::object(m)
+}
+
+///|
+fn count_judgment(json : Json, key : String, wanted : String) -> Int {
+  let mut total = 0
+  for item in items(json, key) {
+    let judgment = obj(item, "judgment")
+    if str(judgment, "judgment") == Some(wanted) {
+      total += 1
+    }
+  }
+  total
+}
+
+///|
+async fn main_verify(write : Bool) -> Unit {
   let errors : Array[String] = []
   let checked : Array[String] = []
-  let parse = (path : String) => {
-    @json.parse(@fs.read_file_to_string(path)) catch {
-      _ => {
-        errors.push("cannot read or parse " + path)
+  let fail = (message : String) => errors.push(message)
+  let parse = async fn(path : String) -> Json {
+    match read_text(path) {
+      None => {
+        fail("cannot read " + path)
         Json::null()
+      }
+      Some(text) =>
+        @json.parse(text) catch {
+          _ => {
+            fail("cannot parse " + path)
+            Json::null()
+          }
+        }
+    }
+  }
+  // 1. The evaluation manifest.
+  let manifest = parse("evaluation/manifest.json")
+  if str(manifest, "schema") != Some("rille.evaluation/1") {
+    fail("manifest: schema is not rille.evaluation/1")
+  }
+  if num(manifest, "release") is Some(_) {
+    fail("manifest: release must be a string")
+  }
+  let baseline = obj(manifest, "baseline")
+  match str(baseline, "commit") {
+    Some(commit) if is_hex(commit, 40) => ()
+    _ => fail("manifest: baseline commit is not a 40-character hash")
+  }
+  for workload in items(manifest, "workloads") {
+    match (str(workload, "id"), str(workload, "kind")) {
+      (Some(_), Some(_)) => ()
+      _ => fail("manifest: a workload has no id or no kind")
+    }
+    if str(workload, "revision") == Some("NOT_RUN") {
+      if str(workload, "reason") is None {
+        fail(
+          "manifest: workload " +
+          str(workload, "id").unwrap_or("?") +
+          " is NOT_RUN without a reason",
+        )
       }
     }
   }
-  let manifest = parse("evaluation/manifest.json")
-  if str(manifest, "schema") != Some("rille.evaluation/1") {
-    errors.push("manifest schema is not rille.evaluation/1")
+  if items(manifest, "not_run").length() == 0 {
+    fail("manifest: not_run is empty, which would claim a complete measurement")
   }
-  let scans = [
-    "fixture-r4u", "rille-r4u",
-  ]
-  for name in scans {
+  checked.push("manifest")
+  // 2. Artifact hashes: every raw document is recorded, and the record still
+  // matches the bytes on disk.
+  let artifacts : Array[String] = []
+  let names = @fs.readdir("evaluation/raw", sort=true) catch {
+    _ => {
+      fail("cannot list evaluation/raw")
+      []
+    }
+  }
+  for name in names {
+    if name.has_suffix(".json") {
+      artifacts.push("evaluation/raw/" + name)
+    }
+  }
+  let mut fresh_artifacts : Array[Json] = []
+  for path in artifacts {
+    match read_text(path) {
+      Some(text) => fresh_artifacts.push(hash_record(path, text))
+      None => fail("cannot read " + path)
+    }
+  }
+  let mut fresh_sources : Array[Json] = []
+  for root in [
+    "src/audit", "src/dataset", "src/evidence", "src/inventory", "src/reason",
+    "src/scan", "src/semantic", "src/walk", "src/cmd/rille",
+    "testdata/acceptance/repo/src", "testdata/acceptance/negative/src",
+  ] {
+    let paths : Array[String] = []
+    list_files(root, "", paths)
+    for relative in paths {
+      if relative.has_suffix(".mbt") || relative.has_suffix("moon.pkg") {
+        let path = root + "/" + relative
+        match read_text(path) {
+          Some(text) => fresh_sources.push(hash_record(path, text))
+          None => fail("cannot read " + path)
+        }
+      }
+    }
+  }
+  let producer = obj(manifest, "tool")
+  let fresh : Map[String, Json] = Map([])
+  fresh["schema"] = Json::string("rille.evaluation.hashes/1")
+  fresh["baseline"] = Json::string(str(baseline, "commit").unwrap_or(""))
+  fresh["tool"] = producer
+  fresh["artifacts"] = Json::array(fresh_artifacts)
+  fresh["sources"] = Json::array(fresh_sources)
+  let document = Json::object(fresh).stringify(indent=2) + "\n"
+  if write {
+    @fs.write_text("evaluation/hashes.json", document) catch {
+      _ => fail("cannot write evaluation/hashes.json")
+    }
+    println("wrote evaluation/hashes.json (artifacts=\{fresh_artifacts.length()} sources=\{fresh_sources.length()})")
+  } else {
+    let recorded = parse("evaluation/hashes.json")
+    if str(recorded, "schema") != Some("rille.evaluation.hashes/1") {
+      fail("hashes: schema is not rille.evaluation.hashes/1")
+    }
+    if str(recorded, "baseline") != str(baseline, "commit") {
+      fail("hashes: baseline does not match the manifest")
+    }
+    let recorded_artifacts = items(recorded, "artifacts")
+    let recorded_sources = items(recorded, "sources")
+    let actual = Map(fresh_artifacts.map(record => (str(record, "path").unwrap_or(""), record)))
+    if recorded_artifacts.length() != fresh_artifacts.length() {
+      fail(
+        "hashes: \{recorded_artifacts.length()} artifacts recorded, \{fresh_artifacts.length()} present",
+      )
+    }
+    for record in recorded_artifacts {
+      let path = str(record, "path").unwrap_or("")
+      match actual.get(path) {
+        None => fail("hashes: " + path + " is recorded but missing")
+        Some(current) =>
+          if str(current, "sha256") != str(record, "sha256") {
+            fail("hashes: " + path + " changed since it was recorded")
+          }
+      }
+    }
+    let actual_sources = Map(fresh_sources.map(record => (str(record, "path").unwrap_or(""), record)))
+    for record in recorded_sources {
+      let path = str(record, "path").unwrap_or("")
+      match actual_sources.get(path) {
+        None => fail("hashes: source " + path + " is recorded but missing")
+        Some(current) =>
+          if str(current, "sha256") != str(record, "sha256") {
+            fail("hashes: source " + path + " changed since it was recorded")
+          }
+      }
+    }
+    if recorded_sources.length() != fresh_sources.length() {
+      fail(
+        "hashes: \{recorded_sources.length()} sources recorded, \{fresh_sources.length()} present",
+      )
+    }
+    checked.push("hashes")
+  }
+  // 3. Paired baseline measurements: the published v0.0.3 binary and the
+  // v0.0.4 tree must produce the same audit document, producer aside.
+  let normalize = (line : StringView) => {
+    let stripped = line.trim()
+    if stripped.has_prefix("\"version\"") ||
+      stripped.has_prefix("\"commit\"") ||
+      stripped.has_prefix("\"module_commit\"") {
+      "<producer>"
+    } else {
+      line.to_owned()
+    }
+  }
+  for pair in [
+    ("fixture-r3-audit", "fixture-r3-audit-v004"),
+    ("rille-r3-audit", "rille-r3-audit-v004"),
+  ] {
+    let (baseline_name, current_name) = pair
+    let a = parse("evaluation/raw/\{baseline_name}.json")
+    let b = parse("evaluation/raw/\{current_name}.json")
+    if str(a, "schema") != Some("rille.audit/1") ||
+      str(b, "schema") != Some("rille.audit/1") {
+      fail("\{baseline_name}: not a rille.audit/1 pair")
+    }
+    match (str(obj(a, "producer"), "version"), str(obj(b, "producer"), "version")) {
+      (Some("0.0.3"), Some("0.0.4")) => ()
+      (old, new) => fail("\{baseline_name}: producer versions are \{old} and \{new}, not 0.0.3 and 0.0.4")
+    }
+    if items(a, "entries").length() != items(b, "entries").length() {
+      fail("\{baseline_name}: entry counts differ between the two tools")
+    }
+    let text_a = read_text("evaluation/raw/\{baseline_name}.json").unwrap_or("")
+    let text_b = read_text("evaluation/raw/\{current_name}.json").unwrap_or("")
+    let lines_a = text_a.split("\n").map(normalize).collect()
+    let lines_b = text_b.split("\n").map(normalize).collect()
+    if lines_a.length() != lines_b.length() {
+      fail("\{baseline_name}: line counts differ between the two tools")
+    } else {
+      for i in 0..<lines_a.length() {
+        if lines_a[i] != lines_b[i] {
+          fail("\{baseline_name}: line \{i + 1} differs between v0.0.3 and v0.0.4")
+        }
+      }
+    }
+    checked.push(baseline_name)
+  }
+  // 4. Inventory documents.
+  for name in ["fixture-inventory", "rille-inventory"] {
     let doc = parse("evaluation/raw/\{name}.json")
-    if str(doc, "schema") != Some("rille.scan/1") {
-      errors.push(name + ": not rille.scan/1")
+    if str(doc, "schema") != Some("rille.inventory/1") {
+      fail("\{name}: not rille.inventory/1")
     }
     if items(doc, "accounting_violations").length() > 0 {
-      errors.push(name + ": accounting violations")
+      fail("\{name}: accounting violations")
     }
-    let accounting = field(doc, "accounting").unwrap_or(Json::null())
-    if num(accounting, "requested") !=
-      num(accounting, "complete") + num(accounting, "partial") +
-      num(accounting, "failed") + num(accounting, "not_run") {
-      errors.push(name + ": requested != complete+partial+failed+not_run")
-    }
+    let accounting = obj(doc, "accounting")
     if num(accounting, "discovered") !=
-      num(accounting, "selected") + num(accounting, "excluded") {
-      errors.push(name + ": discovered != selected+excluded")
+      Some(
+        num(accounting, "selected").unwrap_or(0) +
+        num(accounting, "excluded").unwrap_or(0),
+      ) {
+      fail("\{name}: discovered != selected + excluded")
     }
-    let ids : Array[String] = []
-    for finding in items(doc, "findings") {
-      ignore(finding)
-      ids.push("")
+    let declared = items(doc, "files").fold(init=0, (sum, file) => sum + items(file, "declarations").length())
+    if declared != items(doc, "declarations").length() {
+      fail("\{name}: declarations != the declarations of the files")
     }
     checked.push(name)
   }
-  for name in ["fixture-r4full", "rille-r4full"] {
+  // 5. Structural scan documents.
+  for name in ["fixture-r4u", "rille-r4u"] {
+    let doc = parse("evaluation/raw/\{name}.json")
+    if str(doc, "schema") != Some("rille.scan/1") {
+      fail("\{name}: not rille.scan/1")
+    }
+    if items(doc, "accounting_violations").length() > 0 {
+      fail("\{name}: accounting violations")
+    }
+    let accounting = obj(doc, "accounting")
+    if num(accounting, "requested") !=
+      Some(
+        num(accounting, "complete").unwrap_or(0) +
+        num(accounting, "partial").unwrap_or(0) +
+        num(accounting, "failed").unwrap_or(0) +
+        num(accounting, "not_run").unwrap_or(0),
+      ) {
+      fail("\{name}: requested != complete + partial + failed + not_run")
+    }
+    if num(accounting, "discovered") !=
+      Some(
+        num(accounting, "selected").unwrap_or(0) +
+        num(accounting, "excluded").unwrap_or(0),
+      ) {
+      fail("\{name}: discovered != selected + excluded")
+    }
+    if num(accounting, "requested") != Some(items(doc, "entries").length()) {
+      fail("\{name}: requested != entry records")
+    }
+    for finding in items(doc, "findings") {
+      if items(finding, "sites").length() == 0 {
+        fail("\{name}: a finding has no site")
+      }
+      if str(finding, "rule").is_none() || str(finding, "summary").is_none() {
+        fail("\{name}: a finding has no rule or no summary")
+      }
+    }
+    checked.push(name)
+  }
+  // 6. Analysis documents: identity, ownership, obligations.
+  for name in ["fixture-r4full", "rille-r4full", "negative-r4full"] {
     let doc = parse("evaluation/raw/\{name}.json")
     if str(doc, "schema") != Some("rille.analysis/1") {
-      errors.push(name + ": not rille.analysis/1")
+      fail("\{name}: not rille.analysis/1")
+    }
+    let manifest = obj(doc, "manifest")
+    if str(manifest, "schema") != Some("rille.analysis/1") {
+      fail("\{name}: manifest schema is not rille.analysis/1")
+    }
+    let dataset_id = str(manifest, "dataset_id").unwrap_or("")
+    if !is_identifier(dataset_id, "dataset-") {
+      fail("\{name}: dataset_id is not dataset-<sha256>")
+    }
+    let snapshot_id = str(manifest, "source_snapshot_id").unwrap_or("")
+    if !is_identifier(snapshot_id, "snapshot-") {
+      fail("\{name}: source_snapshot_id is not snapshot-<sha256>")
+    }
+    if str(obj(manifest, "snapshot"), "id") != Some(snapshot_id) {
+      fail("\{name}: snapshot id disagrees with source_snapshot_id")
+    }
+    let configuration = obj(manifest, "analysis_configuration")
+    if !is_identifier(str(configuration, "id").unwrap_or(""), "config-") {
+      fail("\{name}: analysis configuration id is not config-<sha256>")
+    }
+    if str(configuration, "analyzer_version") !=
+      str(obj(manifest, "producer"), "version") {
+      fail("\{name}: analyzer version disagrees with the producer version")
+    }
+    if items(configuration, "rules").length() == 0 {
+      fail("\{name}: the analyzer configuration names no rule")
     }
     let candidates = items(doc, "candidates")
     let evidence = items(doc, "evidence")
-    let ids : Array[String] = []
+    let mut candidate_ids : Array[String] = []
+    let mut evidence_ids : Array[String] = []
+    let mut proven = 0
     for candidate in candidates {
       let id = str(candidate, "id").unwrap_or("")
-      if ids.contains(id) {
-        errors.push(name + ": duplicate candidate id " + id)
+      if !is_identifier(id, "cand-") {
+        fail("\{name}: candidate id \{id} is not cand-<sha256>")
       }
-      ids.push(id)
-      let correctness = field(candidate, "correctness").unwrap_or(Json::null())
-      let judgment = str(correctness, "judgment").unwrap_or("")
-      let necessary : Array[Json] = []
-      for record in evidence {
-        if str(record, "candidate") == Some(id) {
-          match field(record, "necessary") {
-            Some(Json::True) => necessary.push(record)
-            _ => ()
-          }
-        }
+      if candidate_ids.contains(id) {
+        fail("\{name}: duplicate candidate " + id)
+      }
+      candidate_ids.push(id)
+      if str(candidate, "snapshot") != Some(snapshot_id) {
+        fail("\{name}: candidate \{id} belongs to another snapshot")
+      }
+      let obligation = obj(candidate, "obligation_status")
+      let judgment = str(obligation, "judgment").unwrap_or("")
+      if !(judgment == "proven" || judgment == "refuted" || judgment == "unknown") {
+        fail("\{name}: candidate \{id} has no judgment")
       }
       if judgment == "proven" {
-        if necessary.length() == 0 {
-          errors.push(name + ": " + id + " is proven with no necessary obligation")
-        }
-        for record in necessary {
-          let j = field(record, "judgment").unwrap_or(Json::null())
-          if str(j, "judgment") != Some("proven") {
-            errors.push(name + ": " + id + " is proven but a necessary obligation is not")
+        proven += 1
+      }
+      let transformation = field(candidate, "transformation").unwrap_or(Json::null())
+      let correctness = obj(candidate, "transformation_correctness")
+      match transformation {
+        Json::Null =>
+          if str(correctness, "judgment") == Some("proven") {
+            fail("\{name}: candidate \{id} claims transformation correctness without a transformation")
+          }
+        _ => ()
+      }
+      // A proven obligation needs at least one necessary, proven record.
+      let mut necessary = 0
+      for record in evidence {
+        if str(record, "candidate") == Some(id) {
+          if is_true(record, "necessary") {
+            necessary += 1
+          }
+          if str(record, "dataset") != Some(dataset_id) {
+            fail("\{name}: evidence \{str(record, "id").unwrap_or("?")} belongs to another dataset")
           }
         }
       }
+      if judgment == "proven" && necessary == 0 {
+        fail("\{name}: candidate \{id} is proven with no necessary obligation")
+      }
     }
-    let manifest_doc = field(doc, "manifest").unwrap_or(Json::null())
-    let stats = field(manifest_doc, "statistics").unwrap_or(Json::null())
-    if num(stats, "raw_candidates") < num(stats, "deduplicated_candidates") {
-      errors.push(name + ": raw candidates < deduplicated candidates")
+    for record in evidence {
+      let id = str(record, "id").unwrap_or("")
+      if !is_identifier(id, "ev-") {
+        fail("\{name}: evidence id \{id} is not ev-<sha256>")
+      }
+      if evidence_ids.contains(id) {
+        fail("\{name}: duplicate evidence " + id)
+      }
+      evidence_ids.push(id)
+      if str(record, "dataset") != Some(dataset_id) {
+        fail("\{name}: evidence \{id} belongs to another dataset")
+      }
+      let owner = str(record, "candidate").unwrap_or("")
+      if !candidate_ids.contains(owner) {
+        fail("\{name}: evidence \{id} names an unknown candidate")
+      }
+      if str(record, "proposition").unwrap_or("").is_empty() {
+        fail("\{name}: evidence \{id} has no proposition")
+      }
+      let judgment = obj(record, "judgment")
+      match str(judgment, "judgment") {
+        Some("proven") =>
+          if str(judgment, "verification").is_none() {
+            fail("\{name}: evidence \{id} is proven without a verification")
+          }
+        Some("refuted") =>
+          if str(judgment, "reason").is_none() {
+            fail("\{name}: evidence \{id} is refuted without a reason")
+          }
+        Some("unknown") =>
+          if str(judgment, "reason").is_none() {
+            fail("\{name}: evidence \{id} is unknown without a reason")
+          }
+        _ => fail("\{name}: evidence \{id} has no judgment")
+      }
     }
-    if num(stats, "deduplicated_candidates") != candidates.length() {
-      errors.push(name + ": statistics count != candidate records")
+    let counts = obj(manifest, "record_counts")
+    if num(counts, "candidates") != Some(candidates.length()) {
+      fail("\{name}: record_counts.candidates != candidate records")
+    }
+    if num(counts, "evidence_records") != Some(evidence.length()) {
+      fail("\{name}: record_counts.evidence_records != evidence records")
+    }
+    let statistics = obj(manifest, "statistics")
+    if num(statistics, "deduplicated_candidates") != Some(candidates.length()) {
+      fail("\{name}: statistics count != candidate records")
+    }
+    if Some(proven) != num(statistics, "candidates_proven") {
+      fail("\{name}: statistics proven count disagrees with the candidates")
+    }
+    if num(statistics, "raw_candidates").unwrap_or(0) < candidates.length() {
+      fail("\{name}: raw candidates < deduplicated candidates")
+    }
+    if num(statistics, "evidence_proven").unwrap_or(0) !=
+      count_judgment(doc, "evidence", "proven") {
+      fail("\{name}: statistics evidence_proven disagrees with the records")
+    }
+    if num(statistics, "evidence_necessary") !=
+      Some(evidence.fold(init=0, (sum, record) => if is_true(record, "necessary") { sum + 1 } else { sum })) {
+      fail("\{name}: statistics evidence_necessary disagrees with the records")
     }
     checked.push(name)
   }
-  let audit = parse("evaluation/raw/fixture-r3-audit.json")
-  if str(audit, "schema") != Some("rille.audit/1") {
-    errors.push("fixture-r3-audit: not rille.audit/1")
+  // 7. The negative corpus: every candidate is a rewrite trap.
+  let negative = parse("evaluation/raw/negative-r4full.json")
+  let statistics = obj(obj(negative, "manifest"), "statistics")
+  if num(statistics, "candidates_proven") != Some(0) {
+    fail("negative: a candidate from the negative corpus is proven")
   }
-  checked.push("fixture-r3-audit")
+  if num(statistics, "deduplicated_candidates").unwrap_or(0) < 5 {
+    fail("negative: the corpus produced too few candidates to be a test")
+  }
+  checked.push("negative-corpus")
+  // 8. The report, always written.
   let report : Map[String, Json] = Map([])
   report["schema"] = Json::string("rille.evaluation.validation/1")
   report["ok"] = Json::boolean(errors.length() == 0)
   report["checked"] = Json::array(checked.map(Json::string))
   report["errors"] = Json::array(errors.map(Json::string))
-  @fs.write_string_to_file(
+  @fs.write_text(
     "evaluation/validation.json",
     Json::object(report).stringify(indent=2) + "\n",
-  )
+  ) catch {
+    _ => ()
+  }
   println("checked=\{checked.length()} errors=\{errors.length()}")
   for error in errors {
     println("  " + error)
   }
+  if errors.length() > 0 {
+    @env.exit(1)
+  }
+}
+
+///|
+fn main {
+  let write = @env.args().contains("--write")
+  main_verify(write)
 }

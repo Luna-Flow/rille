@@ -6,6 +6,8 @@ fn two_variable_model(budget : Int32) -> Model raise ReasonError {
   Model::new(
     id="test",
     kind="test",
+    origin="test-origin",
+    configuration="test-configuration",
     assumptions=["a and b are independent Boolean parameters"],
     variable_names=["a", "b"],
     max_variables=12,
@@ -92,6 +94,8 @@ test "invalid domains and foreign atoms are rejected" {
     Model::new(
       id="too-large",
       kind="test",
+      origin="test-origin",
+      configuration="test-configuration",
       assumptions=[],
       variable_names=names,
       max_variables=12,
@@ -104,9 +108,58 @@ test "invalid domains and foreign atoms are rejected" {
   }
   assert_eq(rejected, None)
   let model = two_variable_model(1000)
-  let foreign = Formula::atom(VarId::new(index=7, name="foreign"))
+  let foreign = Formula::atom(
+    VarId::new(
+      index=7,
+      name="foreign",
+      model="test",
+      binding_function=0,
+      binding_ordinal=0,
+    ),
+  )
   match satisfiable(model, foreign) {
     Unknown(reason~) => assert_true(reason.contains("outside the domain"))
     other => fail("expected an unknown atom, got \{other.text()}")
   }
+}
+
+///|
+// oracle: A
+test "independently created program models are incompatible" {
+  let left = Model::new(
+    id="f#bool-params",
+    kind="immutable_bool_parameters",
+    origin="decl-a",
+    configuration="cfg",
+    assumptions=["a"],
+    variable_names=["x"],
+    max_variables=12,
+    budget=100,
+  )
+  let right = Model::new(
+    id="f#bool-params",
+    kind="immutable_bool_parameters",
+    origin="decl-b",
+    configuration="cfg",
+    assumptions=["a"],
+    variable_names=["x"],
+    max_variables=12,
+    budget=100,
+  )
+  let rejected = try left.compatible(right) catch {
+    _ => true
+  } noraise {
+    _ => false
+  }
+  assert_true(rejected)
+  let same = try left.compatible(left) catch {
+    _ => false
+  } noraise {
+    _ => true
+  }
+  assert_true(same)
+  let var_a = left.domain().variables()[0]
+  let var_b = right.domain().variables()[0]
+  assert_true(var_a != var_b)
+  assert_eq(var_a.model(), left.identity())
 }

@@ -91,6 +91,8 @@ pub struct ScanOccurrence {
   node : @graph.NodeId
   site : @graph.SiteId
   span : @source.Span
+  /// Exact declaration owning the site, when it is unambiguous.
+  declaration : @inventory.DeclarationId?
 }
 
 ///|
@@ -114,15 +116,52 @@ pub fn ScanOccurrence::span(self : ScanOccurrence) -> @source.Span {
 }
 
 ///|
+pub fn ScanOccurrence::declaration(
+  self : ScanOccurrence,
+) -> @inventory.DeclarationId? {
+  self.declaration
+}
+
+///|
 /// The identity used to deduplicate cross-entry structural findings. The
 /// sites are structured, and the summary is part of the identity so two
 /// rules that report the same site for different propositions stay apart.
-#derive(Eq, Hash)
-priv struct FindingKey {
+#derive(Eq, Hash, Debug)
+pub struct FindingKey {
   rule_id : String
   rule_version : String
   sites : Array[@graph.SiteId]
   summary : String
+}
+
+///|
+pub fn FindingKey::new(
+  rule_id~ : String,
+  rule_version~ : String,
+  sites~ : Array[@graph.SiteId],
+  summary~ : String,
+) -> FindingKey {
+  { rule_id, rule_version, sites: sites.copy(), summary, }
+}
+
+///|
+pub fn FindingKey::rule_id(self : FindingKey) -> String {
+  self.rule_id
+}
+
+///|
+pub fn FindingKey::rule_version(self : FindingKey) -> String {
+  self.rule_version
+}
+
+///|
+pub fn FindingKey::sites(self : FindingKey) -> Array[@graph.SiteId] {
+  self.sites.copy()
+}
+
+///|
+pub fn FindingKey::summary(self : FindingKey) -> String {
+  self.summary
 }
 
 ///|
@@ -165,6 +204,19 @@ pub fn ScanFinding::sites(self : ScanFinding) -> Iter[@graph.SiteId] {
 ///|
 pub fn ScanFinding::occurrences(self : ScanFinding) -> Iter[ScanOccurrence] {
   self.occurrences.iter()
+}
+
+///|
+/// The exact structural identity of this finding: rule id, rule version,
+/// exact sites and summary. Occurrence count is not part of it, so two
+/// findings with equal counts but different sites are different.
+pub fn ScanFinding::key(self : ScanFinding) -> FindingKey {
+  FindingKey::new(
+    rule_id=self.rule_id,
+    rule_version=self.rule_version,
+    sites=self.sites.copy(),
+    summary=self.summary,
+  )
 }
 
 ///|
@@ -219,6 +271,8 @@ pub struct ScanResult {
   depth : Int32
   entries : Array[ScannedEntry]
   findings : Array[ScanFinding]
+  /// The exact rule ids and versions used by this scan.
+  rule_configs : Array[(String, String)]
   /// Findings before cross-entry deduplication. The difference from
   /// `findings.length()` is the deduplication yield, not a quality claim.
   raw_findings : Int32
@@ -263,6 +317,11 @@ pub fn ScanResult::entries(self : ScanResult) -> Iter[ScannedEntry] {
 ///|
 pub fn ScanResult::raw_findings(self : ScanResult) -> Int32 {
   self.raw_findings
+}
+
+///|
+pub fn ScanResult::rule_configs(self : ScanResult) -> Array[(String, String)] {
+  self.rule_configs.copy()
 }
 
 ///|
@@ -323,7 +382,16 @@ fn finding_in_scope(
   finding : ScanFinding,
   scope : @inventory.SelectedScope,
 ) -> Bool {
-  finding.occurrences.iter().all(o => scope.contains_file(o.span.file))
+  for occurrence in finding.occurrences {
+    match occurrence.declaration {
+      Some(declaration) =>
+        if !scope.contains_declaration(declaration) {
+          return false
+        }
+      None => return false
+    }
+  }
+  true
 }
 
 ///|
@@ -414,6 +482,59 @@ fn file_has_parser_diagnostics(
 }
 
 ///|
+#derive(Eq, Hash)
+priv struct DeclarationLookup {
+  package_path : String
+  file : String
+  name : String
+}
+
+///|
+fn declaration_lookup(
+  inventory : @inventory.Inventory,
+) -> Map[DeclarationLookup, Array[@inventory.DeclarationId]] {
+  let map : Map[DeclarationLookup, Array[@inventory.DeclarationId]] = Map([])
+  for declaration in inventory.declaration_list() {
+    let id = declaration.id()
+    let key : DeclarationLookup = {
+      package_path: id.package_path(),
+      file: id.file(),
+      name: id.display_name(),
+    }
+    match map.get(key) {
+      Some(ids) => ids.push(id)
+      None => map[key] = [id]
+    }
+  }
+  map
+}
+
+///|
+fn lookup_declaration(
+  map : Map[DeclarationLookup, Array[@inventory.DeclarationId]],
+  package_path : String,
+  file : String,
+  name : String,
+) -> @inventory.DeclarationId? {
+  match map.get({ package_path, file, name, }) {
+    Some([id]) => Some(id)
+    _ => None
+  }
+}
+
+///|
+fn graph_belongs_to(
+  graph : @graph.Graph,
+  declaration : @inventory.Declaration,
+  full_package : String,
+) -> Bool {
+  let root = graph.root()
+  root.span == declaration.span() &&
+  root.site.function.package_path == full_package &&
+  root.site.function.name == declaration.id().display_name()
+}
+
+///|
 /// Runs a scoped scan. The resolver is created once and reused for every
 /// entry; resolution always sees the whole module.
 pub fn scan(
@@ -425,6 +546,7 @@ pub fn scan(
   producer~ : @graph.Producer,
 ) -> ScanResult raise {
   let inventory = @inventory.Inventory::build(repository)
+  let declarations = declaration_lookup(inventory)
   let scope = inventory.select(selection)
   let workspace = repository.workspace()
   let resolver = @resolve.Resolver::new(workspace)
@@ -472,7 +594,27 @@ pub fn scan(
         )
       }
       Ok(graph) => {
-        let entry_findings : Array[ScanFinding] = []
+        if !graph_belongs_to(graph, declaration, full_package) {
+          let reason = "the drawn graph does not belong to the requested declaration " +
+            declaration.id().reference()
+          entries.push({
+            id,
+            declaration,
+            status: @inventory.CoverageStatus::Failed,
+            reasons: [reason],
+            graph: None,
+            findings: [],
+          })
+          coverage.push(
+            @inventory.CoverageRecord::new(
+              scope_kind="entry",
+              scope_id=id.text(),
+              status=@inventory.CoverageStatus::Failed,
+              reasons=[reason],
+            ),
+          )
+          continue
+        }
         let subject = @audit.Subject::new(graph, producer)
         let report = rules.run(subject)
         let mut partial = false
@@ -493,11 +635,24 @@ pub fn scan(
             for occurrence_id in finding.occurrences() {
               match graph.node(occurrence_id) {
                 Some(node) => {
+                  let package_path = match
+                    repository.relative_package_path(
+                      node.site.function.package_path,
+                    ) {
+                    Some(path) => path
+                    None => node.site.function.package_path
+                  }
                   let occurrence : ScanOccurrence = {
                     entry: id,
                     node: node.id,
                     site: node.site,
                     span: node.span,
+                    declaration: lookup_declaration(
+                      declarations,
+                      package_path,
+                      node.span.file,
+                      node.site.function.name,
+                    ),
                   }
                   merge_finding(
                     all_findings,
@@ -532,24 +687,7 @@ pub fn scan(
         } else {
           @inventory.CoverageStatus::Complete
         }
-        let visible : Array[ScanFinding] = []
-        match findings {
-          Reachable =>
-            for finding in entry_findings {
-              visible.push(finding)
-            }
-          Selected =>
-            for finding in entry_findings {
-              if finding_in_scope(finding, scope) {
-                visible.push(finding)
-              }
-            }
-        }
-        // Move the visible findings into the result's shared list. The
-        // per-entry copy is kept for inspect.
-        for finding in visible {
-          all_findings.push(finding)
-        }
+
         entries.push({
           id,
           declaration,
@@ -595,6 +733,7 @@ pub fn scan(
     depth,
     entries: entries_with_findings,
     findings: global,
+    rule_configs: structural_rule_configs(),
     raw_findings,
     coverage,
   }
@@ -605,4 +744,15 @@ pub fn scan(
 /// exact same rules without duplicating thresholds.
 pub fn structural_rule_set() -> @audit.RuleSet raise {
   structural_rules()
+}
+
+///|
+fn structural_rule_configs() -> Array[(String, String)] {
+  [
+    ("structural/repeated_condition_text", "1;min_length=8"),
+    ("structural/deep_nesting", "1;min_depth=2"),
+    ("structural/decision_density", "1;min_decisions=10"),
+    ("structural/similar_branch_shape", "2"),
+    ("structural/similar_loop_shape", "2"),
+  ]
 }

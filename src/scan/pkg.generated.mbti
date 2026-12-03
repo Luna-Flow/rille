@@ -30,6 +30,19 @@ pub fn EntryId::new(package_path~ : String, name~ : String, depth~ : Int32) -> S
 pub fn EntryId::package_path(Self) -> String
 pub fn EntryId::text(Self) -> String
 
+#derive(Eq, Hash, @debug.Debug)
+pub struct FindingKey {
+  rule_id : String
+  rule_version : String
+  sites : Array[@graph.SiteId]
+  summary : String
+}
+pub fn FindingKey::new(rule_id~ : String, rule_version~ : String, sites~ : Array[@graph.SiteId], summary~ : String) -> Self
+pub fn FindingKey::rule_id(Self) -> String
+pub fn FindingKey::rule_version(Self) -> String
+pub fn FindingKey::sites(Self) -> Array[@graph.SiteId]
+pub fn FindingKey::summary(Self) -> String
+
 #derive(Eq, @debug.Debug)
 pub(all) enum FindingScope {
   Selected
@@ -54,6 +67,7 @@ pub struct ScanFinding {
   occurrences : Array[ScanOccurrence]
 }
 pub fn ScanFinding::evidence(Self) -> String
+pub fn ScanFinding::key(Self) -> FindingKey
 pub fn ScanFinding::occurrences(Self) -> Iter[ScanOccurrence]
 pub fn ScanFinding::rule_id(Self) -> String
 pub fn ScanFinding::rule_version(Self) -> String
@@ -66,7 +80,9 @@ pub struct ScanOccurrence {
   node : @graph.NodeId
   site : @graph.SiteId
   span : @source.Span
+  declaration : @inventory.DeclarationId?
 }
+pub fn ScanOccurrence::declaration(Self) -> @inventory.DeclarationId?
 pub fn ScanOccurrence::entry(Self) -> EntryId
 pub fn ScanOccurrence::node(Self) -> @graph.NodeId
 pub fn ScanOccurrence::site(Self) -> @graph.SiteId
@@ -81,6 +97,7 @@ pub struct ScanResult {
   depth : Int32
   entries : Array[ScannedEntry]
   findings : Array[ScanFinding]
+  rule_configs : Array[(String, String)]
   raw_findings : Int32
   coverage : Array[@inventory.CoverageRecord]
 }
@@ -94,6 +111,7 @@ pub fn ScanResult::inventory(Self) -> @inventory.Inventory
 pub fn ScanResult::producer(Self) -> @graph.Producer
 pub fn ScanResult::profile(Self) -> Profile
 pub fn ScanResult::raw_findings(Self) -> Int32
+pub fn ScanResult::rule_configs(Self) -> Array[(String, String)]
 pub fn ScanResult::scope(Self) -> @inventory.SelectedScope
 pub fn ScanResult::to_json(Self) -> @json.Json
 

@@ -9,11 +9,22 @@
 pub struct VarId {
   index : Int32
   name : String
+  /// The semantic model that owns this variable.
+  model : String
+  /// The lexical binding this variable names.
+  binding_function : Int32
+  binding_ordinal : Int32
 }
 
 ///|
-pub fn VarId::new(index~ : Int32, name~ : String) -> VarId {
-  { index, name, }
+pub fn VarId::new(
+  index~ : Int32,
+  name~ : String,
+  model~ : String,
+  binding_function~ : Int32,
+  binding_ordinal~ : Int32,
+) -> VarId {
+  { index, name, model, binding_function, binding_ordinal, }
 }
 
 ///|
@@ -24,6 +35,21 @@ pub fn VarId::index(self : VarId) -> Int32 {
 ///|
 pub fn VarId::name(self : VarId) -> String {
   self.name
+}
+
+///|
+pub fn VarId::model(self : VarId) -> String {
+  self.model
+}
+
+///|
+pub fn VarId::binding_function(self : VarId) -> Int32 {
+  self.binding_function
+}
+
+///|
+pub fn VarId::binding_ordinal(self : VarId) -> Int32 {
+  self.binding_ordinal
 }
 
 ///|
@@ -112,6 +138,10 @@ pub fn Domain::variable(self : Domain, name : String) -> VarId? {
 pub struct Model {
   id : String
   kind : String
+  /// Exact origin: source snapshot, target, declaration and configuration.
+  origin : String
+  /// The semantic-model configuration identity.
+  configuration : String
   assumptions : Array[String]
   domain : Domain
   max_variables : Int32
@@ -139,8 +169,11 @@ pub impl Show for ReasonError with fn output(self, logger) {
 pub fn Model::new(
   id~ : String,
   kind~ : String,
+  origin~ : String,
+  configuration~ : String,
   assumptions~ : Array[String],
   variable_names~ : Array[String],
+  variable_bindings~ : Array[(Int32, Int32)]? = None,
   max_variables~ : Int32,
   budget~ : Int32,
 ) -> Model raise ReasonError {
@@ -166,11 +199,25 @@ pub fn Model::new(
     if variables.iter().any(v => v.name == name) {
       raise InvalidDomain(message="duplicate variable \{name}")
     }
-    variables.push(VarId::new(index=i, name~))
+    let (binding_function, binding_ordinal) = match variable_bindings {
+      Some(bindings) if i < bindings.length() => bindings[i]
+      _ => (-1, i)
+    }
+    variables.push(
+      VarId::new(
+        index=i,
+        name~,
+        model=id + "|" + origin + "|" + configuration,
+        binding_function~,
+        binding_ordinal~,
+      ),
+    )
   }
   {
     id,
     kind,
+    origin,
+    configuration,
     assumptions: assumptions.copy(),
     domain: { variables, },
     max_variables,
@@ -206,12 +253,36 @@ pub fn Model::budget(self : Model) -> Int32 {
 ///|
 /// Rejects combining two models with different domains or assumptions.
 pub fn Model::compatible(self : Model, other : Model) -> Unit raise ReasonError {
+  if self.id != other.id {
+    raise IncompatibleModels(message="the model ids differ")
+  }
+  if self.origin != other.origin {
+    raise IncompatibleModels(message="the model origins differ")
+  }
+  if self.configuration != other.configuration {
+    raise IncompatibleModels(message="the model configurations differ")
+  }
   if self.domain != other.domain {
     raise IncompatibleModels(message="the finite domains differ")
   }
   if self.assumptions != other.assumptions {
     raise IncompatibleModels(message="the assumptions differ")
   }
+}
+
+///|
+pub fn Model::origin(self : Model) -> String {
+  self.origin
+}
+
+///|
+pub fn Model::configuration(self : Model) -> String {
+  self.configuration
+}
+
+///|
+pub fn Model::identity(self : Model) -> String {
+  self.id + "|" + self.origin + "|" + self.configuration
 }
 
 ///|

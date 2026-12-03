@@ -61,6 +61,11 @@ fn site_json(site : SiteRef) -> Json {
   m["function"] = Json::string(site.function_name)
   m["path"] = Json::string(site.path)
   m["site"] = Json::string(site.text())
+  match site.declaration {
+    Some(declaration) =>
+      m["declaration"] = Json::string(declaration.reference())
+    None => m["declaration"] = Json::null()
+  }
   Json::object(m)
 }
 
@@ -123,6 +128,7 @@ pub fn EvidenceRecord::to_json(self : EvidenceRecord) -> Json {
   let m : Map[String, Json] = Map([])
   m["id"] = Json::string(self.id.text())
   m["candidate"] = Json::string(self.candidate.text())
+  m["dataset"] = Json::string(self.dataset)
   m["proposition"] = Json::string(self.proposition)
   m["judgment"] = judgment_json(self.judgment)
   match self.model {
@@ -188,7 +194,15 @@ pub fn Candidate::to_json(self : Candidate) -> Json {
   m["evidence_ids"] = Json::array(
     self.evidence_records.map(e => Json::string(e.id.text())),
   )
+  m["obligation_status"] = judgment_json(self.correctness)
   m["correctness"] = judgment_json(self.correctness)
+  match self.transformation {
+    Some(transformation) => m["transformation"] = Json::string(transformation)
+    None => m["transformation"] = Json::null()
+  }
+  m["transformation_correctness"] = judgment_json(
+    self.transformation_correctness,
+  )
   m["benefit"] = benefit_json(self.benefit)
   Json::object(m)
 }
@@ -295,8 +309,44 @@ fn statistics_json(statistics : Statistics) -> Json {
 pub fn Dataset::manifest_json(self : Dataset) -> Json {
   let m : Map[String, Json] = Map([])
   m["schema"] = Json::string("rille.analysis/1")
+  m["dataset_id"] = Json::string(self.dataset_id)
+  m["source_snapshot_id"] = Json::string(self.snapshot.id())
   m["producer"] = producer_json(self.producer)
   m["snapshot"] = snapshot_json(self.snapshot)
+  let configuration : Map[String, Json] = Map([])
+  configuration["id"] = Json::string(self.configuration.id())
+  configuration["analyzer_version"] = Json::string(
+    self.configuration.analyzer_version,
+  )
+  configuration["profile"] = Json::string(self.configuration.profile)
+  configuration["finding_scope"] = Json::string(
+    self.configuration.finding_scope,
+  )
+  configuration["depth"] = Json::number(self.configuration.depth.to_double())
+  configuration["rules"] = Json::array(
+    self.configuration.rules.map(rule => {
+      Json::object(
+        Map([
+          ("id", Json::string(rule.id)),
+          ("version", Json::string(rule.version)),
+        ]),
+      )
+    }),
+  )
+  configuration["scope"] = Json::object(
+    Map([
+      (
+        "packages",
+        Json::array(self.configuration.scope_packages.map(Json::string)),
+      ),
+      ("files", Json::array(self.configuration.scope_files.map(Json::string))),
+      (
+        "entries",
+        Json::array(self.configuration.scope_entries.map(Json::string)),
+      ),
+    ]),
+  )
+  m["analysis_configuration"] = Json::object(configuration)
   m["profile"] = Json::string(self.profile)
   m["findings_scope"] = Json::string(self.finding_scope)
   m["compatibility"] = Json::array([

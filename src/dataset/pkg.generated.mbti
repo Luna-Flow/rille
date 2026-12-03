@@ -27,6 +27,23 @@ pub impl Show for DatasetError
 
 // Types and methods
 #derive(Eq, @debug.Debug)
+pub struct AnalysisConfiguration {
+  analyzer_version : String
+  profile : String
+  finding_scope : String
+  depth : Int32
+  rules : Array[RuleConfig]
+  scope_packages : Array[String]
+  scope_files : Array[String]
+  scope_entries : Array[String]
+}
+pub fn AnalysisConfiguration::depth(Self) -> Int32
+pub fn AnalysisConfiguration::finding_scope(Self) -> String
+pub fn AnalysisConfiguration::id(Self) -> String
+pub fn AnalysisConfiguration::new(analyzer_version~ : String, profile~ : String, finding_scope~ : String, depth~ : Int32, rules~ : Array[RuleConfig], scope_packages~ : Array[String], scope_files~ : Array[String], scope_entries~ : Array[String]) -> Self
+pub fn AnalysisConfiguration::profile(Self) -> String
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Benefit {
   OccurrenceCount(count~ : Int32)
   Unknown(reason~ : String)
@@ -43,6 +60,8 @@ pub struct Candidate {
   occurrences : Array[OccurrenceRef]
   evidence_records : Array[EvidenceRecord]
   mut correctness : Judgment
+  mut transformation : String?
+  mut transformation_correctness : Judgment
   mut benefit : Benefit
 }
 pub fn Candidate::benefit(Self) -> Benefit
@@ -50,12 +69,15 @@ pub fn Candidate::correctness(Self) -> Judgment
 pub fn Candidate::evidence_records(Self) -> Iter[EvidenceRecord]
 pub fn Candidate::id(Self) -> CandidateId
 pub fn Candidate::new(id~ : CandidateId, rule~ : RuleConfig, summary~ : String, evidence~ : String, sites~ : Array[SiteRef], occurrences~ : Array[OccurrenceRef]) -> Self
+pub fn Candidate::obligation_status(Self) -> Judgment
 pub fn Candidate::occurrences(Self) -> Iter[OccurrenceRef]
 pub fn Candidate::rule(Self) -> RuleConfig
 pub fn Candidate::sites(Self) -> Iter[SiteRef]
 pub fn Candidate::sort_key(Self) -> String
 pub fn Candidate::summary(Self) -> String
 pub fn Candidate::to_json(Self) -> @json.Json
+pub fn Candidate::transformation(Self) -> String?
+pub fn Candidate::transformation_correctness(Self) -> Judgment
 
 #derive(Eq, Hash, @debug.Debug)
 pub struct CandidateId {
@@ -69,12 +91,15 @@ pub fn CandidateId::text(Self) -> String
 
 pub struct Dataset {
   snapshot : SourceSnapshot
+  configuration : AnalysisConfiguration
+  dataset_id : String
   producer : @graph.Producer
   profile : String
   finding_scope : String
   inventory : @inventory.Inventory
   entries : Array[EntryRecord]
   candidates : Array[Candidate]
+  finding_keys : Map[CandidateId, @scan.FindingKey]
   diagnostics : Array[DiagnosticRecord]
   raw_candidates : Int32
   mut statistics : Statistics
@@ -83,10 +108,13 @@ pub fn Dataset::attach_evidence(Self, CandidateId, Array[EvidenceRecord]) -> Uni
 pub fn Dataset::build(@scan.ScanResult) -> Self
 pub fn Dataset::candidate_index(Self, CandidateId) -> Int32?
 pub fn Dataset::candidates(Self) -> Iter[Candidate]
+pub fn Dataset::configuration(Self) -> AnalysisConfiguration
+pub fn Dataset::dataset_id(Self) -> String
 pub fn Dataset::diagnostics(Self) -> Iter[DiagnosticRecord]
 pub fn Dataset::document(Self) -> @json.Json
 pub fn Dataset::entries(Self) -> Iter[EntryRecord]
 pub fn Dataset::files(Self) -> Array[(String, String)]
+pub fn Dataset::finding_key(Self, CandidateId) -> @scan.FindingKey?
 pub fn Dataset::finding_scope(Self) -> String
 pub fn Dataset::inventory(Self) -> @inventory.Inventory
 pub fn Dataset::manifest_json(Self) -> @json.Json
@@ -96,6 +124,7 @@ pub fn Dataset::raw_candidates(Self) -> Int32
 pub fn Dataset::refresh_statistics(Self) -> Unit
 pub fn Dataset::set_benefit(Self, CandidateId, Benefit) -> Unit
 pub fn Dataset::set_correctness(Self, CandidateId, Judgment) -> Unit
+pub fn Dataset::set_transformation(Self, CandidateId, transformation~ : String, judgment~ : Judgment) -> Unit
 pub fn Dataset::snapshot(Self) -> SourceSnapshot
 pub fn Dataset::statistics(Self) -> Statistics
 
@@ -109,6 +138,7 @@ pub struct DatasetView {
   graphs : Map[String, String]
 }
 pub fn DatasetView::candidates(Self) -> Array[@json.Json]
+pub fn DatasetView::dataset_id(Self) -> String raise DatasetError
 pub fn DatasetView::diagnostics(Self) -> Array[@json.Json]
 pub fn DatasetView::entries(Self) -> Array[@json.Json]
 pub fn DatasetView::findings(Self, filter~ : FindingFilter, limit~ : Int32, cursor~ : String?, max_output_bytes~ : Int32?) -> @json.Json raise DatasetError
@@ -117,6 +147,7 @@ pub fn DatasetView::manifest(Self) -> @json.Json
 pub fn DatasetView::new(manifest~ : @json.Json, entries~ : Array[@json.Json], candidates~ : Array[@json.Json], diagnostics~ : Array[@json.Json], statistics~ : @json.Json, evidence~ : Map[String, String], graphs~ : Map[String, String]) -> Self
 pub fn DatasetView::snapshot_id(Self) -> String raise DatasetError
 pub fn DatasetView::statistics(Self) -> @json.Json
+pub fn DatasetView::validate(Self, full~ : Bool) -> Array[String]
 
 #derive(@debug.Debug)
 pub struct DiagnosticRecord {
@@ -162,6 +193,7 @@ pub fn EvidenceId::text(Self) -> String
 pub struct EvidenceRecord {
   id : EvidenceId
   candidate : CandidateId
+  dataset : String
   proposition : String
   judgment : Judgment
   model : ModelRef?
@@ -171,12 +203,14 @@ pub struct EvidenceRecord {
   details : String
 }
 pub fn EvidenceRecord::assumptions(Self) -> Iter[String]
+pub fn EvidenceRecord::candidate(Self) -> CandidateId
+pub fn EvidenceRecord::dataset(Self) -> String
 pub fn EvidenceRecord::details(Self) -> String
 pub fn EvidenceRecord::id(Self) -> EvidenceId
 pub fn EvidenceRecord::judgment(Self) -> Judgment
 pub fn EvidenceRecord::model(Self) -> ModelRef?
 pub fn EvidenceRecord::necessary(Self) -> Bool
-pub fn EvidenceRecord::new(id~ : EvidenceId, candidate~ : CandidateId, proposition~ : String, judgment~ : Judgment, model~ : ModelRef?, assumptions~ : Array[String], verification_method~ : String, necessary~ : Bool, details~ : String) -> Self
+pub fn EvidenceRecord::new(id~ : EvidenceId, candidate~ : CandidateId, dataset? : String, proposition~ : String, judgment~ : Judgment, model~ : ModelRef?, assumptions~ : Array[String], verification_method~ : String, necessary~ : Bool, details~ : String) -> Self
 pub fn EvidenceRecord::proposition(Self) -> String
 pub fn EvidenceRecord::to_json(Self) -> @json.Json
 pub fn EvidenceRecord::verification_method(Self) -> String
@@ -238,8 +272,10 @@ pub struct SiteRef {
   function_package : String
   function_name : String
   path : String
+  declaration : @inventory.DeclarationId?
 }
-pub fn SiteRef::new(function_package~ : String, function_name~ : String, path~ : String) -> Self
+pub fn SiteRef::declaration(Self) -> @inventory.DeclarationId?
+pub fn SiteRef::new(function_package~ : String, function_name~ : String, path~ : String, declaration~ : @inventory.DeclarationId?) -> Self
 pub fn SiteRef::text(Self) -> String
 
 #derive(Eq, @debug.Debug)

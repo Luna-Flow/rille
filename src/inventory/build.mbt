@@ -94,6 +94,7 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
   let package_records : Array[InventoryPackage] = []
   let all_files : Array[InventoryFile] = []
   let declarations : Array[Declaration] = []
+  let seen_declarations : Map[DeclarationId, Unit] = Map([])
   let diagnostics : Array[InventoryDiagnostic] = []
   let coverage : Array[CoverageRecord] = []
   for pkg in packages {
@@ -185,6 +186,21 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
                           file.path,
                           def,
                         )
+                        if seen_declarations.contains(declaration.id) {
+                          package_diagnostics.push(
+                            diagnostic(
+                              DuplicateDeclaration,
+                              pkg.path,
+                              Some(declaration.id.file),
+                              Some(declaration.span),
+                              "declaration " +
+                              declaration.id.reference() +
+                              " occurs twice",
+                            ),
+                          )
+                        } else {
+                          seen_declarations[declaration.id] = ()
+                        }
                         file_declarations.push(declaration.id)
                         declarations.push(declaration)
                       }
@@ -208,23 +224,6 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
             declarations: file_declarations,
           })
         }
-    }
-    // An exact duplicate identity is preserved (both declarations stay) and
-    // diagnosed: an ambiguous name is never silently deduplicated.
-    for i in 0..<declarations.length() {
-      for j in (i + 1)..<declarations.length() {
-        if declarations[i].id == declarations[j].id {
-          package_diagnostics.push(
-            diagnostic(
-              DuplicateDeclaration,
-              pkg.path,
-              Some(declarations[i].id.file),
-              Some(declarations[i].span),
-              "declaration \{declarations[i].id.reference()} occurs twice",
-            ),
-          )
-        }
-      }
     }
     let selected_files = package_files.filter(f => f.selected)
     let (status, reasons) = match pkg.config_error {

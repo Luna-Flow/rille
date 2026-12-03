@@ -21,7 +21,7 @@
           "target": "known",
           "selected": true,
           "readable": true,
-          "digest": "7700945407603808988",
+          "digest": "99d5438851ddd542098e22b32c59cc82622feaa8f085a17ea66aef547f62c281",
           "declarations": [
             "beta:src/beta/beta.mbt:1:1 same_name",
             "beta:src/beta/beta.mbt:9:1 caller"
@@ -40,7 +40,7 @@
           "target": "known",
           "selected": true,
           "readable": true,
-          "digest": "4826241311113814367",
+          "digest": "34dcd8747a66cc2bd221016b0701b0254bd3263f5b3f9a8fbddf53ebd7c459ae",
           "declarations": [
             "alpha:src/alpha/alpha.mbt:1:1 same_name",
             "alpha:src/alpha/alpha.mbt:9:1 helper"
@@ -52,7 +52,7 @@
           "target": "known",
           "selected": true,
           "readable": true,
-          "digest": "-883726141483286574",
+          "digest": "7de369eccc51c4017a571be3731e15104ca289ec3756e20342c96627930f3b3e",
           "declarations": [
             "alpha:src/alpha/extra.mbt:1:1 extra"
           ]
@@ -73,7 +73,7 @@
           "selected": false,
           "excluded": "package_config_missing",
           "readable": true,
-          "digest": "4467434916660830181",
+          "digest": "96606cdd79e7821d0d14022a197a890ca75454f3b511ff952ab363a2f082bfd1",
           "declarations": []
         }
       ]
@@ -91,7 +91,7 @@
           "target": "known",
           "selected": true,
           "readable": true,
-          "digest": "-6697434898377710070",
+          "digest": "f9045f435ac102e82aaf6c2b4e39a10e25b25ace07063c22cf89313ded4a37ff",
           "declarations": [
             "broken:src/broken/broken.mbt:1:1 broken"
           ]
@@ -110,7 +110,7 @@
           "selected": false,
           "excluded": "target:native",
           "readable": true,
-          "digest": "-4281446689279784962",
+          "digest": "d1c9436d8edb7cee115af6b5a3a963656f7c88902493dd74692c6d3877d5ff8f",
           "declarations": []
         },
         {
@@ -119,7 +119,7 @@
           "target": "known",
           "selected": true,
           "readable": true,
-          "digest": "6575069442010998997",
+          "digest": "5d87ed8906a1e5049d957184f898d920c5d6306889f1748aa524e65611e7ac71",
           "declarations": [
             "targets:src/targets/native.mbt:1:1 target_value"
           ]
@@ -137,7 +137,7 @@
           "target": "known",
           "selected": true,
           "readable": true,
-          "digest": "-3685379567735745640",
+          "digest": "bb32b7df2c0b5fc1366ba92ce76962e959637205827ec46eecc64c0e8cc709ea",
           "declarations": [
             "semantics:src/semantics/semantics.mbt:1:1 stable_condition",
             "semantics:src/semantics/semantics.mbt:11:1 changed_state",
@@ -159,7 +159,7 @@
       "target": "known",
       "selected": true,
       "readable": true,
-      "digest": "7700945407603808988",
+      "digest": "99d5438851ddd542098e22b32c59cc82622feaa8f085a17ea66aef547f62c281",
       "declarations": [
         "beta:src/beta/beta.mbt:1:1 same_name",
         "beta:src/beta/beta.mbt:9:1 caller"
@@ -171,7 +171,7 @@
       "target": "known",
       "selected": true,
       "readable": true,
-      "digest": "4826241311113814367",
+      "digest": "34dcd8747a66cc2bd221016b0701b0254bd3263f5b3f9a8fbddf53ebd7c459ae",
       "declarations": [
         "alpha:src/alpha/alpha.mbt:1:1 same_name",
         "alpha:src/alpha/alpha.mbt:9:1 helper"
@@ -183,7 +183,7 @@
       "target": "known",
       "selected": true,
       "readable": true,
-      "digest": "-883726141483286574",
+      "digest": "7de369eccc51c4017a571be3731e15104ca289ec3756e20342c96627930f3b3e",
       "declarations": [
         "alpha:src/alpha/extra.mbt:1:1 extra"
       ]
@@ -195,7 +195,7 @@
       "selected": false,
       "excluded": "package_config_missing",
       "readable": true,
-      "digest": "4467434916660830181",
+      "digest": "96606cdd79e7821d0d14022a197a890ca75454f3b511ff952ab363a2f082bfd1",
       "declarations": []
     },
     {
@@ -204,7 +204,7 @@
       "target": "known",
       "selected": true,
       "readable": true,
-      "digest": "-6697434898377710070",
+      "digest": "f9045f435ac102e82aaf6c2b4e39a10e25b25ace07063c22cf89313ded4a37ff",
       "declarations": [
         "broken:src/broken/broken.mbt:1:1 broken"
       ]
@@ -216,7 +216,7 @@
       "selected": false,
       "excluded": "target:native",
       "readable": true,
-      "digest": "-4281446689279784962",
+      "digest": "d1c9436d8edb7cee115af6b5a3a963656f7c88902493dd74692c6d3877d5ff8f",
       "declarations": []
     },
     {
@@ -225,7 +225,7 @@
       "target": "known",
       "selected": true,
       "readable": true,
-      "digest": "6575069442010998997",
+      "digest": "5d87ed8906a1e5049d957184f898d920c5d6306889f1748aa524e65611e7ac71",
       "declarations": [
         "targets:src/targets/native.mbt:1:1 target_value"
       ]
@@ -236,7 +236,7 @@
       "target": "known",
       "selected": true,
       "readable": true,
-      "digest": "-3685379567735745640",
+      "digest": "bb32b7df2c0b5fc1366ba92ce76962e959637205827ec46eecc64c0e8cc709ea",
       "declarations": [
         "semantics:src/semantics/semantics.mbt:1:1 stable_condition",
         "semantics:src/semantics/semantics.mbt:11:1 changed_state",
@@ -696,6 +696,6 @@
     "version": "0.0.4",
     "commit": null,
     "commit_unknown": "not embedded: built from a source checkout",
-    "module_commit": "a8d0b0f71c9e38b2ab4b1f99cfdf0540d1f8c6f8"
+    "module_commit": "46dd6343df35f0d8dd62ad0cca986d92fb76ce7c"
   }
 }

@@ -76,17 +76,25 @@ test "an ambiguous entry is refused with candidates" {
 
 ///|
 // oracle: A
-test "evidence separates a proven, a refuted and an unknown candidate" {
+test "evidence separates a proven, a blocking and an unknown candidate" {
   let (status, output) = acceptance_status([
     "scan", "--module", "testdata/acceptance/repo", "--package", "semantics", "--profile",
     "evidence",
   ])
   assert_eq(status, 0)
+  // Exactly one candidate is proven; no candidate is refuted, because a
+  // different reaching definition is not a concrete value difference.
+  assert_true(output.contains("\"candidates_proven\": 1"))
+  assert_true(output.contains("\"candidates_refuted\": 0"))
+  assert_true(output.contains("\"candidates_unknown\": 2"))
   // stable_condition: all necessary obligations proven
   assert_true(output.contains("\"judgment\": \"proven\""))
-  // changed_state: a mutable value changes between occurrences
-  assert_true(output.contains("\"judgment\": \"refuted\""))
+  // changed_state: a mutable value changes between occurrences, and the
+  // reason block states what was *not* established
   assert_true(output.contains("a referenced value is assigned"))
+  assert_true(
+    output.contains("no concrete runtime value difference was established"),
+  )
   // similar_branches: shape and effects do not imply behavior
   assert_true(
     output.contains(
@@ -95,4 +103,34 @@ test "evidence separates a proven, a refuted and an unknown candidate" {
   )
   // unsupported syntax is recorded, never promoted to a proof
   assert_true(output.contains("unsupported"))
+  // no candidate claims a transformation it never specified
+  assert_true(output.contains("\"transformation\": null"))
+}
+
+///|
+// oracle: A
+test "the negative corpus proves no rewrite" {
+  let (status, output) = acceptance_status([
+    "scan", "--module", "testdata/acceptance/negative", "--profile", "evidence",
+  ])
+  assert_eq(status, 0)
+  // Every repeated condition in the corpus is a rewrite trap: a changed
+  // value, a shadowed binding, a loop join, an intervening call, an opaque
+  // predicate, or two regions with different definitions.
+  assert_true(output.contains("\"entries_total\": 6"))
+  assert_true(output.contains("\"deduplicated_candidates\": 7"))
+  assert_true(output.contains("\"candidates_proven\": 0"))
+  assert_true(output.contains("\"candidates_unknown\": 7"))
+  assert_true(output.contains("condition `current > threshold` repeats"))
+  assert_true(output.contains("condition `flag && other` repeats"))
+  assert_true(output.contains("the lexical bindings differ"))
+  assert_true(output.contains("outside the finitely supported Boolean subset"))
+  assert_true(
+    output.contains(
+      "equal shapes and equal effect categories do not imply equal behavior",
+    ),
+  )
+  // A blocked candidate never carries a transformation correctness claim.
+  assert_true(output.contains("\"transformation\": null"))
+  assert_true(output.contains("no transformation was specified"))
 }

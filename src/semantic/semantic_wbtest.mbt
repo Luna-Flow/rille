@@ -32,11 +32,19 @@ fn semantic_repository(source : String) -> @inventory.Repository {
 ///|
 fn model_of(source : String, name : String) -> SemanticModel raise {
   let repository = semantic_repository(source)
-  let key = FunctionKey::new(package_path="p", name~)
-  let index = SemanticIndex::build(repository, [key])
+  let inventory = @inventory.Inventory::build(repository)
+  let declarations = inventory
+    .declaration_list()
+    .filter(d => d.id().display_name() == name)
+  if declarations.length() != 1 {
+    fail("expected one declaration for " + name)
+  }
+  let declaration = declarations[0]
+  let key = FunctionKey::from_declaration(declaration.id())
+  let index = SemanticIndex::build(repository, [declaration])
   match index.model(key) {
     Some(model) => model
-    None => fail("no semantic model for \{name}")
+    None => fail("no semantic model for " + name)
   }
 }
 

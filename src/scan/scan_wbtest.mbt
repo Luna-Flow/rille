@@ -89,3 +89,87 @@ test "selected reporting does not restrict dependency resolution" {
   assert_eq(finding.rule_id(), "structural/repeated_condition_text")
   assert_eq(finding.occurrences().collect()[0].span().file, "src/p/b.mbt")
 }
+
+///|
+fn scope_repository(source : String) -> @inventory.Repository {
+  let packages = [
+    @inventory.RepositoryPackage::new(
+      path="p",
+      imports=Map([]),
+      config_error=None,
+      files=[scan_file("src/p/a.mbt", source)],
+      unknown_targets=[],
+    ),
+  ]
+  @inventory.Repository::new(
+    module_name="m",
+    source_dir="src",
+    target="native",
+    packages~,
+  )
+}
+
+///|
+// oracle: A
+test "selected reporting respects function-level scope" {
+  let source =
+    #|pub fn entry(value : Int, threshold : Int) -> Int { other(value, threshold) }
+    #|pub fn other(value : Int, threshold : Int) -> Int {
+    #|  if value > threshold { return 1 }
+    #|  if value > threshold { return 2 }
+    #|  0
+    #|}
+  let repository = scope_repository(source)
+  let selection = @inventory.Selection::new(
+    packages=[],
+    files=["src/p/a.mbt"],
+    entries=["entry"],
+  )
+  let selected = scan(
+    repository,
+    selection,
+    profile=Profile::Structural,
+    findings=FindingScope::Selected,
+    depth=1,
+    producer=scan_producer(),
+  )
+  let reachable = scan(
+    repository,
+    selection,
+    profile=Profile::Structural,
+    findings=FindingScope::Reachable,
+    depth=1,
+    producer=scan_producer(),
+  )
+  assert_eq(selected.findings().collect().length(), 0)
+  assert_true(reachable.findings().collect().length() >= 1)
+}
+
+///|
+// oracle: A
+test "a drawn graph is checked against the requested declaration" {
+  let source =
+    #|pub type T
+    #|pub fn T::output(self : T) -> Int { 1 }
+    #|impl Show for T with output(self, logger) { 2 }
+  let repository = scope_repository(source)
+  let inventory = @inventory.Inventory::build(repository)
+  let declarations = inventory
+    .declaration_list()
+    .filter(d => d.id().display_name() == "T::output")
+  assert_eq(declarations.length(), 2)
+  let inherent = declarations.filter(d => d.id().kind() is @inventory.Inherent)
+  let implementation = declarations.filter(d => {
+    d.id().kind() is @inventory.TraitImpl
+  })
+  assert_eq(inherent.length(), 1)
+  assert_eq(implementation.length(), 1)
+  let graph = @walk.draw(
+    repository.workspace(),
+    package_path="m/p",
+    entry="T::output",
+    depth=0,
+  )
+  assert_true(graph_belongs_to(graph, inherent[0], "m/p"))
+  assert_true(!graph_belongs_to(graph, implementation[0], "m/p"))
+}

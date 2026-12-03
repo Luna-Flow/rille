@@ -40,11 +40,16 @@ fn relative_package(module_name : String, full_path : String) -> String {
 }
 
 ///|
-fn site_ref(module_name : String, site : @graph.SiteId) -> SiteRef {
+fn site_ref(
+  module_name : String,
+  site : @graph.SiteId,
+  declaration : @inventory.DeclarationId?,
+) -> SiteRef {
   SiteRef::new(
     function_package=relative_package(module_name, site.function.package_path),
     function_name=site.function.name,
     path=site.path,
+    declaration~,
   )
 }
 
@@ -71,6 +76,10 @@ fn candidate_digest(
     append_field(buffer, site.function_package)
     append_field(buffer, site.function_name)
     append_field(buffer, site.path)
+    match site.declaration {
+      Some(declaration) => append_field(buffer, declaration.reference())
+      None => append_field(buffer, "<unknown-declaration>")
+    }
   }
   @inventory.digest_text(buffer.to_string())
 }
@@ -82,7 +91,13 @@ fn candidate_of_finding(
 ) -> Candidate {
   let sites : Array[SiteRef] = []
   for site in finding.sites() {
-    let site_value = site_ref(snapshot.module_name, site)
+    let mut declaration : @inventory.DeclarationId? = None
+    for occurrence in finding.occurrences() {
+      if occurrence.site() == site {
+        declaration = occurrence.declaration()
+      }
+    }
+    let site_value = site_ref(snapshot.module_name, site, declaration)
     if !sites.contains(site_value) {
       sites.push(site_value)
     }
@@ -99,7 +114,11 @@ fn candidate_of_finding(
       OccurrenceRef::new(
         entry=entry_ref(occurrence.entry()),
         node=occurrence.node().to_string(),
-        site=site_ref(snapshot.module_name, occurrence.site()),
+        site=site_ref(
+          snapshot.module_name,
+          occurrence.site(),
+          occurrence.declaration(),
+        ),
         span=occurrence.span(),
       ),
     )
@@ -244,12 +263,31 @@ pub fn Dataset::build(scan : @scan.ScanResult) -> Dataset {
     module_commit=scan.producer().module_commit,
     digest=snapshot_digest(scan),
   )
+  let configuration = AnalysisConfiguration::new(
+    analyzer_version=scan.producer().version,
+    profile=scan.profile().text(),
+    finding_scope=scan.finding_scope().text(),
+    depth=scan.depth(),
+    rules=scan
+      .rule_configs()
+      .map(pair => RuleConfig::new(id=pair.0, version=pair.1)),
+    scope_packages=scan.scope().packages().collect(),
+    scope_files=scan.scope().files().collect(),
+    scope_entries=scan
+      .scope()
+      .entries()
+      .map(declaration => declaration.id().reference())
+      .collect(),
+  )
+  let dataset_id = "dataset-" +
+    @inventory.digest_text(snapshot.id() + "|" + configuration.id())
   let entries : Array[EntryRecord] = []
   for entry in scan.entries() {
     entries.push(entry_record(entry))
   }
   let candidates : Array[Candidate] = []
   let by_id : Map[CandidateId, Int32] = Map([])
+  let finding_keys : Map[CandidateId, @scan.FindingKey] = Map([])
   for finding in scan.findings() {
     let candidate = candidate_of_finding(snapshot, finding)
     match by_id.get(candidate.id) {
@@ -267,6 +305,7 @@ pub fn Dataset::build(scan : @scan.ScanResult) -> Dataset {
       }
       None => {
         by_id[candidate.id] = candidates.length()
+        finding_keys[candidate.id] = finding.key()
         candidates.push(candidate)
       }
     }
@@ -275,12 +314,15 @@ pub fn Dataset::build(scan : @scan.ScanResult) -> Dataset {
   let statistics = statistics_of(entries, candidates, scan.raw_findings())
   {
     snapshot,
+    configuration,
+    dataset_id,
     producer: scan.producer(),
     profile: scan.profile().text(),
     finding_scope: scan.finding_scope().text(),
     inventory: scan.inventory(),
     entries,
     candidates,
+    finding_keys,
     diagnostics,
     raw_candidates: scan.raw_findings(),
     statistics,

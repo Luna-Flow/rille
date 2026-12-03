@@ -235,6 +235,7 @@ pub struct SelectedScope {
   files : Array[String]
   entries : Array[Declaration]
 }
+pub fn SelectedScope::contains_declaration(Self, DeclarationId) -> Bool
 pub fn SelectedScope::contains_file(Self, String) -> Bool
 pub fn SelectedScope::contains_package(Self, String) -> Bool
 pub fn SelectedScope::entries(Self) -> Iter[Declaration]

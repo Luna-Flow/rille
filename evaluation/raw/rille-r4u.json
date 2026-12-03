@@ -5,7 +5,7 @@
     "version": "0.0.4",
     "commit": null,
     "commit_unknown": "not embedded: built from a source checkout",
-    "module_commit": "a8d0b0f71c9e38b2ab4b1f99cfdf0540d1f8c6f8"
+    "module_commit": "46dd6343df35f0d8dd62ad0cca986d92fb76ce7c"
   },
   "module": "Luna-Flow/rille",
   "target": "native",
@@ -26,46 +26,48 @@
     "entries": [
       "inventory:src/inventory/json.mbt:47:1 file_json",
       "inventory:src/inventory/json.mbt:6:1 span_json",
-      "inventory:src/inventory/json.mbt:75:1 package_json",
-      "inventory:src/inventory/json.mbt:102:1 accounting_json",
-      "inventory:src/inventory/json.mbt:85:1 diagnostic_json",
+      "inventory:src/inventory/json.mbt:72:1 package_json",
+      "inventory:src/inventory/json.mbt:99:1 accounting_json",
+      "inventory:src/inventory/json.mbt:82:1 diagnostic_json",
       "inventory:src/inventory/json.mbt:36:1 declaration_json",
       "inventory:src/inventory/json.mbt:21:1 declaration_id_json",
-      "inventory:src/inventory/json.mbt:118:1 Inventory::to_json",
+      "inventory:src/inventory/json.mbt:115:1 Inventory::to_json",
       "inventory:src/inventory/build.mbt:6:1 diagnostic",
       "inventory:src/inventory/build.mbt:53:1 package_status",
       "inventory:src/inventory/build.mbt:44:1 unreadable_message",
       "inventory:src/inventory/build.mbt:17:1 declaration_of_function",
       "inventory:src/inventory/build.mbt:91:1 Inventory::build",
-      "inventory:src/inventory/inventory.mbt:508:1 kind_rank",
-      "inventory:src/inventory/inventory.mbt:606:1 digest_text",
-      "inventory:src/inventory/inventory.mbt:458:1 normalize_parts",
-      "inventory:src/inventory/inventory.mbt:497:1 normalize_source_path",
-      "inventory:src/inventory/inventory.mbt:519:1 compare_declaration_id",
-      "inventory:src/inventory/inventory.mbt:504:1 normalize_package_path",
-      "inventory:src/inventory/inventory.mbt:405:1 Inventory::files",
-      "inventory:src/inventory/inventory.mbt:395:1 Inventory::target",
-      "inventory:src/inventory/inventory.mbt:431:1 Inventory::entries",
-      "inventory:src/inventory/inventory.mbt:420:1 Inventory::coverage",
-      "inventory:src/inventory/inventory.mbt:400:1 Inventory::packages",
-      "inventory:src/inventory/inventory.mbt:554:1 Inventory::file_list",
-      "inventory:src/inventory/inventory.mbt:425:1 Inventory::accounting",
-      "inventory:src/inventory/inventory.mbt:390:1 Inventory::source_dir",
-      "inventory:src/inventory/inventory.mbt:415:1 Inventory::diagnostics",
-      "inventory:src/inventory/inventory.mbt:385:1 Inventory::module_name",
-      "inventory:src/inventory/inventory.mbt:410:1 Inventory::declarations",
-      "inventory:src/inventory/inventory.mbt:548:1 Inventory::package_list",
-      "inventory:src/inventory/inventory.mbt:451:1 Inventory::selected_files",
-      "inventory:src/inventory/inventory.mbt:566:1 Inventory::diagnostic_list",
-      "inventory:src/inventory/inventory.mbt:560:1 Inventory::declaration_list",
-      "inventory:src/inventory/inventory.mbt:438:1 Inventory::selected_packages",
-      "inventory:src/inventory/inventory.mbt:615:1 Inventory::find_package_record",
-      "inventory:src/inventory/inventory.mbt:293:1 Accounting::new",
-      "inventory:src/inventory/inventory.mbt:325:1 Accounting::violations",
-      "inventory:src/inventory/inventory.mbt:279:1 Accounting::file_counts",
-      "inventory:src/inventory/inventory.mbt:92:1 Declaration::id",
-      "inventory:src/inventory/inventory.mbt:97:1 Declaration::span",
-      "inventory:src/inventory/inventory.mbt:102:1 Declaration::has_body",
+      "inventory:src/inventory/inventory.mbt:605:1 rotr32",
+      "inventory:src/inventory/inventory.mbt:504:1 kind_rank",
+      "inventory:src/inventory/inventory.mbt:610:1 sha256_hex",
+      "inventory:src/inventory/inventory.mbt:705:1 digest_text",
+      "inventory:src/inventory/inventory.mbt:453:1 normalize_parts",
+      "inventory:src/inventory/inventory.mbt:492:1 normalize_source_path",
+      "inventory:src/inventory/inventory.mbt:515:1 compare_declaration_id",
+      "inventory:src/inventory/inventory.mbt:499:1 normalize_package_path",
+      "inventory:src/inventory/inventory.mbt:400:1 Inventory::files",
+      "inventory:src/inventory/inventory.mbt:390:1 Inventory::target",
+      "inventory:src/inventory/inventory.mbt:426:1 Inventory::entries",
+      "inventory:src/inventory/inventory.mbt:415:1 Inventory::coverage",
+      "inventory:src/inventory/inventory.mbt:395:1 Inventory::packages",
+      "inventory:src/inventory/inventory.mbt:551:1 Inventory::file_list",
+      "inventory:src/inventory/inventory.mbt:420:1 Inventory::accounting",
+      "inventory:src/inventory/inventory.mbt:385:1 Inventory::source_dir",
+      "inventory:src/inventory/inventory.mbt:410:1 Inventory::diagnostics",
+      "inventory:src/inventory/inventory.mbt:380:1 Inventory::module_name",
+      "inventory:src/inventory/inventory.mbt:405:1 Inventory::declarations",
+      "inventory:src/inventory/inventory.mbt:545:1 Inventory::package_list",
+      "inventory:src/inventory/inventory.mbt:446:1 Inventory::selected_files",
+      "inventory:src/inventory/inventory.mbt:563:1 Inventory::diagnostic_list",
+      "inventory:src/inventory/inventory.mbt:557:1 Inventory::declaration_list",
+      "inventory:src/inventory/inventory.mbt:433:1 Inventory::selected_packages",
+      "inventory:src/inventory/inventory.mbt:711:1 Inventory::find_package_record",
+      "inventory:src/inventory/inventory.mbt:289:1 Accounting::new",
+      "inventory:src/inventory/inventory.mbt:321:1 Accounting::violations",
+      "inventory:src/inventory/inventory.mbt:275:1 Accounting::file_counts",
+      "inventory:src/inventory/inventory.mbt:88:1 Declaration::id",
+      "inventory:src/inventory/inventory.mbt:93:1 Declaration::span",
+      "inventory:src/inventory/inventory.mbt:98:1 Declaration::has_body",
       "inventory:src/inventory/inventory.mbt:46:1 DeclarationId::new",
       "inventory:src/inventory/inventory.mbt:575:1 DeclarationId::file",
       "inventory:src/inventory/inventory.mbt:580:1 DeclarationId::kind",
@@ -76,53 +78,54 @@
       "inventory:src/inventory/inventory.mbt:595:1 DeclarationId::start_line",
       "inventory:src/inventory/inventory.mbt:60:1 DeclarationId::display_name",
       "inventory:src/inventory/inventory.mbt:570:1 DeclarationId::package_path",
-      "inventory:src/inventory/inventory.mbt:147:1 InventoryFile::path",
-      "inventory:src/inventory/inventory.mbt:167:1 InventoryFile::target",
-      "inventory:src/inventory/inventory.mbt:162:1 InventoryFile::readable",
-      "inventory:src/inventory/inventory.mbt:157:1 InventoryFile::selected",
-      "inventory:src/inventory/inventory.mbt:172:1 InventoryFile::declarations",
-      "inventory:src/inventory/inventory.mbt:152:1 InventoryFile::package_path",
-      "inventory:src/inventory/inventory.mbt:255:1 CoverageRecord::new",
-      "inventory:src/inventory/inventory.mbt:234:1 CoverageStatus::text",
+      "inventory:src/inventory/inventory.mbt:143:1 InventoryFile::path",
+      "inventory:src/inventory/inventory.mbt:163:1 InventoryFile::target",
+      "inventory:src/inventory/inventory.mbt:158:1 InventoryFile::readable",
+      "inventory:src/inventory/inventory.mbt:153:1 InventoryFile::selected",
+      "inventory:src/inventory/inventory.mbt:168:1 InventoryFile::declarations",
+      "inventory:src/inventory/inventory.mbt:148:1 InventoryFile::package_path",
+      "inventory:src/inventory/inventory.mbt:251:1 CoverageRecord::new",
+      "inventory:src/inventory/inventory.mbt:230:1 CoverageStatus::text",
       "inventory:src/inventory/inventory.mbt:21:1 DeclarationKind::name",
-      "inventory:src/inventory/inventory.mbt:122:1 ExclusionReason::text",
-      "inventory:src/inventory/inventory.mbt:356:1 InventoryPackage::path",
-      "inventory:src/inventory/inventory.mbt:361:1 InventoryPackage::files",
-      "inventory:src/inventory/inventory.mbt:366:1 InventoryPackage::status",
-      "inventory:src/inventory/inventory.mbt:214:1 InventoryDiagnostic::kind",
-      "inventory:src/inventory/inventory.mbt:219:1 InventoryDiagnostic::message",
-      "inventory:src/inventory/inventory.mbt:190:1 InventoryDiagnosticKind::text",
-      "inventory:src/inventory/selection.mbt:143:1 near_paths",
-      "inventory:src/inventory/selection.mbt:160:1 package_files",
-      "inventory:src/inventory/selection.mbt:131:1 unique_sorted",
-      "inventory:src/inventory/selection.mbt:174:1 declaration_in_files",
-      "inventory:src/inventory/selection.mbt:184:1 Inventory::select",
-      "inventory:src/inventory/selection.mbt:63:1 Selection::new",
-      "inventory:src/inventory/selection.mbt:72:1 Selection::none",
-      "inventory:src/inventory/selection.mbt:82:1 Selection::files",
-      "inventory:src/inventory/selection.mbt:87:1 Selection::entries",
-      "inventory:src/inventory/selection.mbt:77:1 Selection::packages",
-      "inventory:src/inventory/selection.mbt:108:1 SelectedScope::files",
-      "inventory:src/inventory/selection.mbt:113:1 SelectedScope::entries",
-      "inventory:src/inventory/selection.mbt:103:1 SelectedScope::packages",
-      "inventory:src/inventory/selection.mbt:118:1 SelectedScope::contains_file",
-      "inventory:src/inventory/selection.mbt:123:1 SelectedScope::contains_package",
+      "inventory:src/inventory/inventory.mbt:118:1 ExclusionReason::text",
+      "inventory:src/inventory/inventory.mbt:351:1 InventoryPackage::path",
+      "inventory:src/inventory/inventory.mbt:356:1 InventoryPackage::files",
+      "inventory:src/inventory/inventory.mbt:361:1 InventoryPackage::status",
+      "inventory:src/inventory/inventory.mbt:208:1 InventoryDiagnostic::kind",
+      "inventory:src/inventory/inventory.mbt:215:1 InventoryDiagnostic::message",
+      "inventory:src/inventory/inventory.mbt:186:1 InventoryDiagnosticKind::text",
+      "inventory:src/inventory/selection.mbt:148:1 near_paths",
+      "inventory:src/inventory/selection.mbt:165:1 package_files",
+      "inventory:src/inventory/selection.mbt:136:1 unique_sorted",
+      "inventory:src/inventory/selection.mbt:179:1 declaration_in_files",
+      "inventory:src/inventory/selection.mbt:189:1 Inventory::select",
+      "inventory:src/inventory/selection.mbt:65:1 Selection::new",
+      "inventory:src/inventory/selection.mbt:74:1 Selection::none",
+      "inventory:src/inventory/selection.mbt:84:1 Selection::files",
+      "inventory:src/inventory/selection.mbt:89:1 Selection::entries",
+      "inventory:src/inventory/selection.mbt:79:1 Selection::packages",
+      "inventory:src/inventory/selection.mbt:110:1 SelectedScope::files",
+      "inventory:src/inventory/selection.mbt:115:1 SelectedScope::entries",
+      "inventory:src/inventory/selection.mbt:105:1 SelectedScope::packages",
+      "inventory:src/inventory/selection.mbt:120:1 SelectedScope::contains_file",
+      "inventory:src/inventory/selection.mbt:128:1 SelectedScope::contains_package",
+      "inventory:src/inventory/selection.mbt:321:1 SelectedScope::contains_declaration",
       "inventory:src/inventory/selection.mbt:24:1 SelectorError::output",
-      "inventory:src/inventory/repository.mbt:221:1 package_dir",
+      "inventory:src/inventory/repository.mbt:225:1 package_dir",
       "inventory:src/inventory/repository.mbt:147:1 file_is_test",
       "inventory:src/inventory/repository.mbt:138:1 target_state",
       "inventory:src/inventory/repository.mbt:152:1 file_included",
-      "inventory:src/inventory/repository.mbt:231:1 package_file_path",
+      "inventory:src/inventory/repository.mbt:235:1 package_file_path",
       "inventory:src/inventory/repository.mbt:74:1 Repository::new",
       "inventory:src/inventory/repository.mbt:89:1 Repository::target",
-      "inventory:src/inventory/repository.mbt:194:1 Repository::workspace",
+      "inventory:src/inventory/repository.mbt:198:1 Repository::workspace",
       "inventory:src/inventory/repository.mbt:84:1 Repository::module_name",
       "inventory:src/inventory/repository.mbt:125:1 Repository::find_package",
       "inventory:src/inventory/repository.mbt:96:1 Repository::full_package_path",
       "inventory:src/inventory/repository.mbt:110:1 Repository::relative_package_path",
       "inventory:src/inventory/repository.mbt:21:1 RepositoryFile::new",
       "inventory:src/inventory/repository.mbt:46:1 RepositoryPackage::new",
-      "inventory:src/inventory/repository.mbt:169:1 RepositoryPackage::resolver_files"
+      "inventory:src/inventory/repository.mbt:173:1 RepositoryPackage::resolver_files"
     ]
   },
   "entries": [
@@ -262,7 +265,7 @@
             },
             {
               "entry": "inventory::Inventory::build",
-              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body7/arm1/body0/call0/body3/else0/else0",
+              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body6/arm1/body0/call0/body3/else0/else0",
               "site": "Luna-Flow/rille/inventory::package_status#body3/else0/else0",
               "span": {
                 "file": "src/inventory/build.mbt",
@@ -310,7 +313,7 @@
       "file": "src/inventory/build.mbt",
       "status": "complete",
       "reasons": [],
-      "nodes": 148,
+      "nodes": 142,
       "findings": [
         {
           "rule": "structural/deep_nesting",
@@ -339,7 +342,7 @@
             },
             {
               "entry": "inventory::Inventory::build",
-              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body7/arm1/body0/call0/body3/else0/else0",
+              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body6/arm1/body0/call0/body3/else0/else0",
               "site": "Luna-Flow/rille/inventory::package_status#body3/else0/else0",
               "span": {
                 "file": "src/inventory/build.mbt",
@@ -358,7 +361,7 @@
         {
           "rule": "structural/deep_nesting",
           "rule_version": "1;min_depth=2",
-          "summary": "15 tests nested >= 2 deep in Inventory::build",
+          "summary": "14 tests nested >= 2 deep in Inventory::build",
           "evidence": "nesting depth counts the test nodes between the body and the test",
           "sites": [
             "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm0/body2",
@@ -373,27 +376,10 @@
             "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3",
             "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0",
             "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0",
-            "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body3",
-            "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0",
-            "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0/body0"
+            "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0/then1",
+            "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body3"
           ],
           "occurrences": [
-            {
-              "entry": "inventory::Inventory::build",
-              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4/body0",
-              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0",
-              "span": {
-                "file": "src/inventory/build.mbt",
-                "start": [
-                  216,
-                  7
-                ],
-                "end": [
-                  228,
-                  8
-                ]
-              }
-            },
             {
               "entry": "inventory::Inventory::build",
               "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm0/body2",
@@ -401,11 +387,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  115,
+                  116,
                   9
                 ],
                 "end": [
-                  129,
+                  130,
                   10
                 ]
               }
@@ -417,27 +403,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  132,
+                  133,
                   9
                 ],
                 "end": [
-                  210,
-                  10
-                ]
-              }
-            },
-            {
-              "entry": "inventory::Inventory::build",
-              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4/body0/body0",
-              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0/body0",
-              "span": {
-                "file": "src/inventory/build.mbt",
-                "start": [
-                  217,
-                  9
-                ],
-                "end": [
-                  227,
+                  226,
                   10
                 ]
               }
@@ -449,11 +419,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  123,
+                  124,
                   21
                 ],
                 "end": [
-                  126,
+                  127,
                   14
                 ]
               }
@@ -465,11 +435,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  133,
+                  134,
                   45
                 ],
                 "end": [
-                  139,
+                  140,
                   12
                 ]
               }
@@ -481,11 +451,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  143,
+                  144,
                   11
                 ],
                 "end": [
-                  196,
+                  212,
                   12
                 ]
               }
@@ -497,11 +467,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  204,
+                  220,
                   21
                 ],
                 "end": [
-                  207,
+                  223,
                   14
                 ]
               }
@@ -513,11 +483,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  135,
+                  136,
                   18
                 ],
                 "end": [
-                  139,
+                  140,
                   12
                 ]
               }
@@ -529,11 +499,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  144,
+                  145,
                   13
                 ],
                 "end": [
-                  195,
+                  211,
                   14
                 ]
               }
@@ -545,11 +515,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  157,
+                  158,
                   17
                 ],
                 "end": [
-                  167,
+                  168,
                   18
                 ]
               }
@@ -561,11 +531,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  168,
+                  169,
                   17
                 ],
                 "end": [
-                  178,
+                  179,
                   18
                 ]
               }
@@ -577,11 +547,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  179,
+                  180,
                   17
                 ],
                 "end": [
-                  193,
+                  209,
                   18
                 ]
               }
@@ -593,11 +563,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  180,
+                  181,
                   19
                 ],
                 "end": [
-                  192,
+                  208,
                   20
                 ]
               }
@@ -609,12 +579,28 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  182,
+                  183,
                   23
                 ],
                 "end": [
-                  190,
+                  206,
                   24
+                ]
+              }
+            },
+            {
+              "entry": "inventory::Inventory::build",
+              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0/then1",
+              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0/then1",
+              "span": {
+                "file": "src/inventory/build.mbt",
+                "start": [
+                  189,
+                  25
+                ],
+                "end": [
+                  203,
+                  26
                 ]
               }
             }
@@ -623,7 +609,7 @@
         {
           "rule": "structural/decision_density",
           "rule_version": "1;min_decisions=10",
-          "summary": "Inventory::build makes 21 decisions",
+          "summary": "Inventory::build makes 19 decisions",
           "evidence": "counts the function's own tests, not expanded callees",
           "sites": [
             "Luna-Flow/rille/inventory::Inventory::build#body3",
@@ -640,13 +626,11 @@
             "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3",
             "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0",
             "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0",
+            "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0/then1",
             "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body3",
-            "Luna-Flow/rille/inventory::Inventory::build#body3/body4",
-            "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0",
-            "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0/body0",
-            "Luna-Flow/rille/inventory::Inventory::build#body3/body7",
-            "Luna-Flow/rille/inventory::Inventory::build#body3/body9",
-            "Luna-Flow/rille/inventory::Inventory::build#body3/body10"
+            "Luna-Flow/rille/inventory::Inventory::build#body3/body6",
+            "Luna-Flow/rille/inventory::Inventory::build#body3/body8",
+            "Luna-Flow/rille/inventory::Inventory::build#body3/body9"
           ],
           "occurrences": [
             {
@@ -656,11 +640,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  99,
+                  100,
                   3
                 ],
                 "end": [
-                  255,
+                  253,
                   4
                 ]
               }
@@ -672,43 +656,43 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  104,
+                  105,
                   5
                 ],
                 "end": [
-                  212,
+                  227,
                   6
                 ]
               }
             },
             {
               "entry": "inventory::Inventory::build",
-              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4",
-              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body4",
+              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body6",
+              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body6",
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  215,
-                  5
-                ],
-                "end": [
                   229,
-                  6
-                ]
-              }
-            },
-            {
-              "entry": "inventory::Inventory::build",
-              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body7",
-              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body7",
-              "span": {
-                "file": "src/inventory/build.mbt",
-                "start": [
-                  231,
                   29
                 ],
                 "end": [
-                  234,
+                  232,
+                  6
+                ]
+              }
+            },
+            {
+              "entry": "inventory::Inventory::build",
+              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body8",
+              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body8",
+              "span": {
+                "file": "src/inventory/build.mbt",
+                "start": [
+                  239,
+                  5
+                ],
+                "end": [
+                  241,
                   6
                 ]
               }
@@ -720,44 +704,12 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  241,
+                  242,
                   5
                 ],
                 "end": [
-                  243,
-                  6
-                ]
-              }
-            },
-            {
-              "entry": "inventory::Inventory::build",
-              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body10",
-              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body10",
-              "span": {
-                "file": "src/inventory/build.mbt",
-                "start": [
                   244,
-                  5
-                ],
-                "end": [
-                  246,
                   6
-                ]
-              }
-            },
-            {
-              "entry": "inventory::Inventory::build",
-              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4/body0",
-              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0",
-              "span": {
-                "file": "src/inventory/build.mbt",
-                "start": [
-                  216,
-                  7
-                ],
-                "end": [
-                  228,
-                  8
                 ]
               }
             },
@@ -768,11 +720,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  115,
+                  116,
                   9
                 ],
                 "end": [
-                  129,
+                  130,
                   10
                 ]
               }
@@ -784,27 +736,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  132,
+                  133,
                   9
                 ],
                 "end": [
-                  210,
-                  10
-                ]
-              }
-            },
-            {
-              "entry": "inventory::Inventory::build",
-              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4/body0/body0",
-              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0/body0",
-              "span": {
-                "file": "src/inventory/build.mbt",
-                "start": [
-                  217,
-                  9
-                ],
-                "end": [
-                  227,
+                  226,
                   10
                 ]
               }
@@ -816,11 +752,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  123,
+                  124,
                   21
                 ],
                 "end": [
-                  126,
+                  127,
                   14
                 ]
               }
@@ -832,11 +768,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  133,
+                  134,
                   45
                 ],
                 "end": [
-                  139,
+                  140,
                   12
                 ]
               }
@@ -848,11 +784,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  143,
+                  144,
                   11
                 ],
                 "end": [
-                  196,
+                  212,
                   12
                 ]
               }
@@ -864,11 +800,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  204,
+                  220,
                   21
                 ],
                 "end": [
-                  207,
+                  223,
                   14
                 ]
               }
@@ -880,11 +816,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  135,
+                  136,
                   18
                 ],
                 "end": [
-                  139,
+                  140,
                   12
                 ]
               }
@@ -896,11 +832,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  144,
+                  145,
                   13
                 ],
                 "end": [
-                  195,
+                  211,
                   14
                 ]
               }
@@ -912,11 +848,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  157,
+                  158,
                   17
                 ],
                 "end": [
-                  167,
+                  168,
                   18
                 ]
               }
@@ -928,11 +864,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  168,
+                  169,
                   17
                 ],
                 "end": [
-                  178,
+                  179,
                   18
                 ]
               }
@@ -944,11 +880,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  179,
+                  180,
                   17
                 ],
                 "end": [
-                  193,
+                  209,
                   18
                 ]
               }
@@ -960,11 +896,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  180,
+                  181,
                   19
                 ],
                 "end": [
-                  192,
+                  208,
                   20
                 ]
               }
@@ -976,12 +912,28 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  182,
+                  183,
                   23
                 ],
                 "end": [
-                  190,
+                  206,
                   24
+                ]
+              }
+            },
+            {
+              "entry": "inventory::Inventory::build",
+              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0/then1",
+              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0/then1",
+              "span": {
+                "file": "src/inventory/build.mbt",
+                "start": [
+                  189,
+                  25
+                ],
+                "end": [
+                  203,
+                  26
                 ]
               }
             }
@@ -993,10 +945,26 @@
           "summary": "2 loops share a body shape",
           "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
           "sites": [
-            "Luna-Flow/rille/inventory::Inventory::build#body3/body9",
-            "Luna-Flow/rille/inventory::Inventory::build#body3/body10"
+            "Luna-Flow/rille/inventory::Inventory::build#body3/body8",
+            "Luna-Flow/rille/inventory::Inventory::build#body3/body9"
           ],
           "occurrences": [
+            {
+              "entry": "inventory::Inventory::build",
+              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body8",
+              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body8",
+              "span": {
+                "file": "src/inventory/build.mbt",
+                "start": [
+                  239,
+                  5
+                ],
+                "end": [
+                  241,
+                  6
+                ]
+              }
+            },
             {
               "entry": "inventory::Inventory::build",
               "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body9",
@@ -1004,27 +972,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  241,
+                  242,
                   5
                 ],
                 "end": [
-                  243,
-                  6
-                ]
-              }
-            },
-            {
-              "entry": "inventory::Inventory::build",
-              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body10",
-              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body10",
-              "span": {
-                "file": "src/inventory/build.mbt",
-                "start": [
                   244,
-                  5
-                ],
-                "end": [
-                  246,
                   6
                 ]
               }
@@ -1049,11 +1001,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  123,
+                  124,
                   21
                 ],
                 "end": [
-                  126,
+                  127,
                   14
                 ]
               }
@@ -1065,11 +1017,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  204,
+                  220,
                   21
                 ],
                 "end": [
-                  207,
+                  223,
                   14
                 ]
               }
@@ -1081,11 +1033,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  144,
+                  145,
                   13
                 ],
                 "end": [
-                  195,
+                  211,
                   14
                 ]
               }
@@ -1109,11 +1061,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  115,
+                  116,
                   9
                 ],
                 "end": [
-                  129,
+                  130,
                   10
                 ]
               }
@@ -1125,11 +1077,11 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  132,
+                  133,
                   9
                 ],
                 "end": [
-                  210,
+                  226,
                   10
                 ]
               }
@@ -1143,7 +1095,7 @@
           "evidence": "identical normalized condition text, not binding equality",
           "sites": [
             "Luna-Flow/rille/inventory::Inventory::build#body3/body3",
-            "Luna-Flow/rille/inventory::Inventory::build#body3/body7"
+            "Luna-Flow/rille/inventory::Inventory::build#body3/body6"
           ],
           "occurrences": [
             {
@@ -1153,27 +1105,27 @@
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  104,
+                  105,
                   5
                 ],
                 "end": [
-                  212,
+                  227,
                   6
                 ]
               }
             },
             {
               "entry": "inventory::Inventory::build",
-              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body7",
-              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body7",
+              "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body6",
+              "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body6",
               "span": {
                 "file": "src/inventory/build.mbt",
                 "start": [
-                  231,
+                  229,
                   29
                 ],
                 "end": [
-                  234,
+                  232,
                   6
                 ]
               }
@@ -1181,6 +1133,17 @@
           ]
         }
       ]
+    },
+    {
+      "package": "inventory",
+      "name": "rotr32",
+      "entry": "inventory::rotr32",
+      "depth": 1,
+      "file": "src/inventory/inventory.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 1,
+      "findings": []
     },
     {
       "package": "inventory",
@@ -1195,14 +1158,179 @@
     },
     {
       "package": "inventory",
+      "name": "sha256_hex",
+      "entry": "inventory::sha256_hex",
+      "depth": 1,
+      "file": "src/inventory/inventory.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 52,
+      "findings": [
+        {
+          "rule": "structural/similar_loop_shape",
+          "rule_version": "2",
+          "summary": "2 loops share a body shape",
+          "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+          "sites": [
+            "Luna-Flow/rille/inventory::sha256_hex#body6/body1",
+            "Luna-Flow/rille/inventory::sha256_hex#body6/body2"
+          ],
+          "occurrences": [
+            {
+              "entry": "inventory::sha256_hex",
+              "node": "Luna-Flow/rille/inventory::sha256_hex/body6/body1",
+              "site": "Luna-Flow/rille/inventory::sha256_hex#body6/body1",
+              "span": {
+                "file": "src/inventory/inventory.mbt",
+                "start": [
+                  643,
+                  5
+                ],
+                "end": [
+                  649,
+                  6
+                ]
+              }
+            },
+            {
+              "entry": "inventory::sha256_hex",
+              "node": "Luna-Flow/rille/inventory::sha256_hex/body6/body2",
+              "site": "Luna-Flow/rille/inventory::sha256_hex#body6/body2",
+              "span": {
+                "file": "src/inventory/inventory.mbt",
+                "start": [
+                  650,
+                  5
+                ],
+                "end": [
+                  654,
+                  6
+                ]
+              }
+            },
+            {
+              "entry": "inventory::digest_text",
+              "node": "Luna-Flow/rille/inventory::digest_text/body1/call0/body6/body1",
+              "site": "Luna-Flow/rille/inventory::sha256_hex#body6/body1",
+              "span": {
+                "file": "src/inventory/inventory.mbt",
+                "start": [
+                  643,
+                  5
+                ],
+                "end": [
+                  649,
+                  6
+                ]
+              }
+            },
+            {
+              "entry": "inventory::digest_text",
+              "node": "Luna-Flow/rille/inventory::digest_text/body1/call0/body6/body2",
+              "site": "Luna-Flow/rille/inventory::sha256_hex#body6/body2",
+              "span": {
+                "file": "src/inventory/inventory.mbt",
+                "start": [
+                  650,
+                  5
+                ],
+                "end": [
+                  654,
+                  6
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "inventory",
       "name": "digest_text",
       "entry": "inventory::digest_text",
       "depth": 1,
       "file": "src/inventory/inventory.mbt",
       "status": "complete",
       "reasons": [],
-      "nodes": 5,
-      "findings": []
+      "nodes": 45,
+      "findings": [
+        {
+          "rule": "structural/similar_loop_shape",
+          "rule_version": "2",
+          "summary": "2 loops share a body shape",
+          "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+          "sites": [
+            "Luna-Flow/rille/inventory::sha256_hex#body6/body1",
+            "Luna-Flow/rille/inventory::sha256_hex#body6/body2"
+          ],
+          "occurrences": [
+            {
+              "entry": "inventory::sha256_hex",
+              "node": "Luna-Flow/rille/inventory::sha256_hex/body6/body1",
+              "site": "Luna-Flow/rille/inventory::sha256_hex#body6/body1",
+              "span": {
+                "file": "src/inventory/inventory.mbt",
+                "start": [
+                  643,
+                  5
+                ],
+                "end": [
+                  649,
+                  6
+                ]
+              }
+            },
+            {
+              "entry": "inventory::sha256_hex",
+              "node": "Luna-Flow/rille/inventory::sha256_hex/body6/body2",
+              "site": "Luna-Flow/rille/inventory::sha256_hex#body6/body2",
+              "span": {
+                "file": "src/inventory/inventory.mbt",
+                "start": [
+                  650,
+                  5
+                ],
+                "end": [
+                  654,
+                  6
+                ]
+              }
+            },
+            {
+              "entry": "inventory::digest_text",
+              "node": "Luna-Flow/rille/inventory::digest_text/body1/call0/body6/body1",
+              "site": "Luna-Flow/rille/inventory::sha256_hex#body6/body1",
+              "span": {
+                "file": "src/inventory/inventory.mbt",
+                "start": [
+                  643,
+                  5
+                ],
+                "end": [
+                  649,
+                  6
+                ]
+              }
+            },
+            {
+              "entry": "inventory::digest_text",
+              "node": "Luna-Flow/rille/inventory::digest_text/body1/call0/body6/body2",
+              "site": "Luna-Flow/rille/inventory::sha256_hex#body6/body2",
+              "span": {
+                "file": "src/inventory/inventory.mbt",
+                "start": [
+                  650,
+                  5
+                ],
+                "end": [
+                  654,
+                  6
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "package": "inventory",
@@ -1230,11 +1358,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -1246,11 +1374,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -1262,11 +1390,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -1298,11 +1426,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  459,
+                  454,
                   3
                 ],
                 "end": [
-                  461,
+                  456,
                   4
                 ]
               }
@@ -1314,11 +1442,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  462,
+                  457,
                   3
                 ],
                 "end": [
-                  464,
+                  459,
                   4
                 ]
               }
@@ -1330,11 +1458,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  465,
+                  460,
                   3
                 ],
                 "end": [
-                  467,
+                  462,
                   4
                 ]
               }
@@ -1346,11 +1474,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  468,
+                  463,
                   3
                 ],
                 "end": [
-                  470,
+                  465,
                   4
                 ]
               }
@@ -1362,11 +1490,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  472,
+                  467,
                   3
                 ],
                 "end": [
-                  484,
+                  479,
                   4
                 ]
               }
@@ -1378,11 +1506,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  486,
+                  481,
                   3
                 ],
                 "end": [
-                  490,
+                  485,
                   4
                 ]
               }
@@ -1394,11 +1522,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  473,
+                  468,
                   5
                 ],
                 "end": [
-                  475,
+                  470,
                   6
                 ]
               }
@@ -1410,11 +1538,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  476,
+                  471,
                   5
                 ],
                 "end": [
-                  482,
+                  477,
                   6
                 ]
               }
@@ -1426,11 +1554,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -1442,11 +1570,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  460,
+                  455,
                   12
                 ],
                 "end": [
-                  460,
+                  455,
                   67
                 ]
               }
@@ -1458,11 +1586,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  459,
+                  454,
                   3
                 ],
                 "end": [
-                  461,
+                  456,
                   4
                 ]
               }
@@ -1474,11 +1602,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  462,
+                  457,
                   3
                 ],
                 "end": [
-                  464,
+                  459,
                   4
                 ]
               }
@@ -1490,11 +1618,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  465,
+                  460,
                   3
                 ],
                 "end": [
-                  467,
+                  462,
                   4
                 ]
               }
@@ -1506,11 +1634,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  468,
+                  463,
                   3
                 ],
                 "end": [
-                  470,
+                  465,
                   4
                 ]
               }
@@ -1522,11 +1650,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  472,
+                  467,
                   3
                 ],
                 "end": [
-                  484,
+                  479,
                   4
                 ]
               }
@@ -1538,11 +1666,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  486,
+                  481,
                   3
                 ],
                 "end": [
-                  490,
+                  485,
                   4
                 ]
               }
@@ -1554,11 +1682,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  473,
+                  468,
                   5
                 ],
                 "end": [
-                  475,
+                  470,
                   6
                 ]
               }
@@ -1570,11 +1698,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  476,
+                  471,
                   5
                 ],
                 "end": [
-                  482,
+                  477,
                   6
                 ]
               }
@@ -1586,11 +1714,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -1602,11 +1730,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  460,
+                  455,
                   12
                 ],
                 "end": [
-                  460,
+                  455,
                   67
                 ]
               }
@@ -1618,11 +1746,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  459,
+                  454,
                   3
                 ],
                 "end": [
-                  461,
+                  456,
                   4
                 ]
               }
@@ -1634,11 +1762,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  462,
+                  457,
                   3
                 ],
                 "end": [
-                  464,
+                  459,
                   4
                 ]
               }
@@ -1650,11 +1778,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  465,
+                  460,
                   3
                 ],
                 "end": [
-                  467,
+                  462,
                   4
                 ]
               }
@@ -1666,11 +1794,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  468,
+                  463,
                   3
                 ],
                 "end": [
-                  470,
+                  465,
                   4
                 ]
               }
@@ -1682,11 +1810,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  472,
+                  467,
                   3
                 ],
                 "end": [
-                  484,
+                  479,
                   4
                 ]
               }
@@ -1698,11 +1826,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  486,
+                  481,
                   3
                 ],
                 "end": [
-                  490,
+                  485,
                   4
                 ]
               }
@@ -1714,11 +1842,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  473,
+                  468,
                   5
                 ],
                 "end": [
-                  475,
+                  470,
                   6
                 ]
               }
@@ -1730,11 +1858,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  476,
+                  471,
                   5
                 ],
                 "end": [
-                  482,
+                  477,
                   6
                 ]
               }
@@ -1746,11 +1874,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -1762,11 +1890,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  460,
+                  455,
                   12
                 ],
                 "end": [
-                  460,
+                  455,
                   67
                 ]
               }
@@ -1801,11 +1929,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -1817,11 +1945,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -1833,11 +1961,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -1869,11 +1997,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  459,
+                  454,
                   3
                 ],
                 "end": [
-                  461,
+                  456,
                   4
                 ]
               }
@@ -1885,11 +2013,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  462,
+                  457,
                   3
                 ],
                 "end": [
-                  464,
+                  459,
                   4
                 ]
               }
@@ -1901,11 +2029,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  465,
+                  460,
                   3
                 ],
                 "end": [
-                  467,
+                  462,
                   4
                 ]
               }
@@ -1917,11 +2045,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  468,
+                  463,
                   3
                 ],
                 "end": [
-                  470,
+                  465,
                   4
                 ]
               }
@@ -1933,11 +2061,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  472,
+                  467,
                   3
                 ],
                 "end": [
-                  484,
+                  479,
                   4
                 ]
               }
@@ -1949,11 +2077,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  486,
+                  481,
                   3
                 ],
                 "end": [
-                  490,
+                  485,
                   4
                 ]
               }
@@ -1965,11 +2093,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  473,
+                  468,
                   5
                 ],
                 "end": [
-                  475,
+                  470,
                   6
                 ]
               }
@@ -1981,11 +2109,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  476,
+                  471,
                   5
                 ],
                 "end": [
-                  482,
+                  477,
                   6
                 ]
               }
@@ -1997,11 +2125,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -2013,11 +2141,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  460,
+                  455,
                   12
                 ],
                 "end": [
-                  460,
+                  455,
                   67
                 ]
               }
@@ -2029,11 +2157,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  459,
+                  454,
                   3
                 ],
                 "end": [
-                  461,
+                  456,
                   4
                 ]
               }
@@ -2045,11 +2173,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  462,
+                  457,
                   3
                 ],
                 "end": [
-                  464,
+                  459,
                   4
                 ]
               }
@@ -2061,11 +2189,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  465,
+                  460,
                   3
                 ],
                 "end": [
-                  467,
+                  462,
                   4
                 ]
               }
@@ -2077,11 +2205,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  468,
+                  463,
                   3
                 ],
                 "end": [
-                  470,
+                  465,
                   4
                 ]
               }
@@ -2093,11 +2221,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  472,
+                  467,
                   3
                 ],
                 "end": [
-                  484,
+                  479,
                   4
                 ]
               }
@@ -2109,11 +2237,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  486,
+                  481,
                   3
                 ],
                 "end": [
-                  490,
+                  485,
                   4
                 ]
               }
@@ -2125,11 +2253,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  473,
+                  468,
                   5
                 ],
                 "end": [
-                  475,
+                  470,
                   6
                 ]
               }
@@ -2141,11 +2269,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  476,
+                  471,
                   5
                 ],
                 "end": [
-                  482,
+                  477,
                   6
                 ]
               }
@@ -2157,11 +2285,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -2173,11 +2301,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  460,
+                  455,
                   12
                 ],
                 "end": [
-                  460,
+                  455,
                   67
                 ]
               }
@@ -2189,11 +2317,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  459,
+                  454,
                   3
                 ],
                 "end": [
-                  461,
+                  456,
                   4
                 ]
               }
@@ -2205,11 +2333,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  462,
+                  457,
                   3
                 ],
                 "end": [
-                  464,
+                  459,
                   4
                 ]
               }
@@ -2221,11 +2349,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  465,
+                  460,
                   3
                 ],
                 "end": [
-                  467,
+                  462,
                   4
                 ]
               }
@@ -2237,11 +2365,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  468,
+                  463,
                   3
                 ],
                 "end": [
-                  470,
+                  465,
                   4
                 ]
               }
@@ -2253,11 +2381,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  472,
+                  467,
                   3
                 ],
                 "end": [
-                  484,
+                  479,
                   4
                 ]
               }
@@ -2269,11 +2397,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  486,
+                  481,
                   3
                 ],
                 "end": [
-                  490,
+                  485,
                   4
                 ]
               }
@@ -2285,11 +2413,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  473,
+                  468,
                   5
                 ],
                 "end": [
-                  475,
+                  470,
                   6
                 ]
               }
@@ -2301,11 +2429,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  476,
+                  471,
                   5
                 ],
                 "end": [
-                  482,
+                  477,
                   6
                 ]
               }
@@ -2317,11 +2445,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -2333,11 +2461,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  460,
+                  455,
                   12
                 ],
                 "end": [
-                  460,
+                  455,
                   67
                 ]
               }
@@ -2383,11 +2511,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -2399,11 +2527,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -2415,11 +2543,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -2451,11 +2579,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  459,
+                  454,
                   3
                 ],
                 "end": [
-                  461,
+                  456,
                   4
                 ]
               }
@@ -2467,11 +2595,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  462,
+                  457,
                   3
                 ],
                 "end": [
-                  464,
+                  459,
                   4
                 ]
               }
@@ -2483,11 +2611,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  465,
+                  460,
                   3
                 ],
                 "end": [
-                  467,
+                  462,
                   4
                 ]
               }
@@ -2499,11 +2627,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  468,
+                  463,
                   3
                 ],
                 "end": [
-                  470,
+                  465,
                   4
                 ]
               }
@@ -2515,11 +2643,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  472,
+                  467,
                   3
                 ],
                 "end": [
-                  484,
+                  479,
                   4
                 ]
               }
@@ -2531,11 +2659,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  486,
+                  481,
                   3
                 ],
                 "end": [
-                  490,
+                  485,
                   4
                 ]
               }
@@ -2547,11 +2675,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  473,
+                  468,
                   5
                 ],
                 "end": [
-                  475,
+                  470,
                   6
                 ]
               }
@@ -2563,11 +2691,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  476,
+                  471,
                   5
                 ],
                 "end": [
-                  482,
+                  477,
                   6
                 ]
               }
@@ -2579,11 +2707,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -2595,11 +2723,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  460,
+                  455,
                   12
                 ],
                 "end": [
-                  460,
+                  455,
                   67
                 ]
               }
@@ -2611,11 +2739,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  459,
+                  454,
                   3
                 ],
                 "end": [
-                  461,
+                  456,
                   4
                 ]
               }
@@ -2627,11 +2755,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  462,
+                  457,
                   3
                 ],
                 "end": [
-                  464,
+                  459,
                   4
                 ]
               }
@@ -2643,11 +2771,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  465,
+                  460,
                   3
                 ],
                 "end": [
-                  467,
+                  462,
                   4
                 ]
               }
@@ -2659,11 +2787,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  468,
+                  463,
                   3
                 ],
                 "end": [
-                  470,
+                  465,
                   4
                 ]
               }
@@ -2675,11 +2803,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  472,
+                  467,
                   3
                 ],
                 "end": [
-                  484,
+                  479,
                   4
                 ]
               }
@@ -2691,11 +2819,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  486,
+                  481,
                   3
                 ],
                 "end": [
-                  490,
+                  485,
                   4
                 ]
               }
@@ -2707,11 +2835,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  473,
+                  468,
                   5
                 ],
                 "end": [
-                  475,
+                  470,
                   6
                 ]
               }
@@ -2723,11 +2851,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  476,
+                  471,
                   5
                 ],
                 "end": [
-                  482,
+                  477,
                   6
                 ]
               }
@@ -2739,11 +2867,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -2755,11 +2883,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  460,
+                  455,
                   12
                 ],
                 "end": [
-                  460,
+                  455,
                   67
                 ]
               }
@@ -2771,11 +2899,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  459,
+                  454,
                   3
                 ],
                 "end": [
-                  461,
+                  456,
                   4
                 ]
               }
@@ -2787,11 +2915,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  462,
+                  457,
                   3
                 ],
                 "end": [
-                  464,
+                  459,
                   4
                 ]
               }
@@ -2803,11 +2931,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  465,
+                  460,
                   3
                 ],
                 "end": [
-                  467,
+                  462,
                   4
                 ]
               }
@@ -2819,11 +2947,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  468,
+                  463,
                   3
                 ],
                 "end": [
-                  470,
+                  465,
                   4
                 ]
               }
@@ -2835,11 +2963,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  472,
+                  467,
                   3
                 ],
                 "end": [
-                  484,
+                  479,
                   4
                 ]
               }
@@ -2851,11 +2979,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  486,
+                  481,
                   3
                 ],
                 "end": [
-                  490,
+                  485,
                   4
                 ]
               }
@@ -2867,11 +2995,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  473,
+                  468,
                   5
                 ],
                 "end": [
-                  475,
+                  470,
                   6
                 ]
               }
@@ -2883,11 +3011,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  476,
+                  471,
                   5
                 ],
                 "end": [
-                  482,
+                  477,
                   6
                 ]
               }
@@ -2899,11 +3027,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  477,
+                  472,
                   7
                 ],
                 "end": [
-                  479,
+                  474,
                   8
                 ]
               }
@@ -2915,11 +3043,11 @@
               "span": {
                 "file": "src/inventory/inventory.mbt",
                 "start": [
-                  460,
+                  455,
                   12
                 ],
                 "end": [
-                  460,
+                  455,
                   67
                 ]
               }
@@ -3542,11 +3670,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  244,
+                  246,
                   7
                 ],
                 "end": [
-                  246,
+                  248,
                   8
                 ]
               }
@@ -3558,11 +3686,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  238,
+                  240,
                   7
                 ],
                 "end": [
-                  240,
+                  242,
                   8
                 ]
               }
@@ -3574,11 +3702,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  279,
+                  284,
                   7
                 ],
                 "end": [
-                  299,
+                  304,
                   8
                 ]
               }
@@ -3590,11 +3718,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  266,
+                  271,
                   7
                 ],
                 "end": [
-                  268,
+                  273,
                   8
                 ]
               }
@@ -3606,11 +3734,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  220,
+                  222,
                   9
                 ],
                 "end": [
-                  228,
+                  230,
                   10
                 ]
               }
@@ -3622,11 +3750,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  223,
+                  225,
                   20
                 ],
                 "end": [
-                  226,
+                  228,
                   14
                 ]
               }
@@ -3671,11 +3799,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  191,
+                  196,
                   3
                 ],
                 "end": [
-                  203,
+                  208,
                   4
                 ]
               }
@@ -3687,11 +3815,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  207,
+                  212,
                   3
                 ],
                 "end": [
-                  231,
+                  233,
                   4
                 ]
               }
@@ -3703,11 +3831,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  236,
+                  238,
                   3
                 ],
                 "end": [
-                  251,
+                  253,
                   4
                 ]
               }
@@ -3719,11 +3847,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  254,
+                  256,
                   3
                 ],
                 "end": [
-                  259,
+                  262,
                   4
                 ]
               }
@@ -3735,11 +3863,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  264,
+                  269,
                   3
                 ],
                 "end": [
-                  301,
+                  306,
                   4
                 ]
               }
@@ -3751,11 +3879,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  304,
+                  309,
                   3
                 ],
                 "end": [
-                  309,
+                  314,
                   4
                 ]
               }
@@ -3767,11 +3895,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  192,
+                  197,
                   16
                 ],
                 "end": [
-                  195,
+                  200,
                   6
                 ]
               }
@@ -3783,11 +3911,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  196,
+                  201,
                   5
                 ],
                 "end": [
-                  201,
+                  206,
                   6
                 ]
               }
@@ -3799,11 +3927,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  208,
+                  213,
                   16
                 ],
                 "end": [
-                  211,
+                  216,
                   6
                 ]
               }
@@ -3815,11 +3943,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  213,
+                  218,
                   5
                 ],
                 "end": [
-                  229,
+                  231,
                   6
                 ]
               }
@@ -3831,11 +3959,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  243,
+                  245,
                   5
                 ],
                 "end": [
-                  247,
+                  249,
                   6
                 ]
               }
@@ -3847,11 +3975,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  248,
+                  250,
                   5
                 ],
                 "end": [
-                  250,
+                  252,
                   6
                 ]
               }
@@ -3863,11 +3991,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  237,
+                  239,
                   5
                 ],
                 "end": [
-                  241,
+                  243,
                   6
                 ]
               }
@@ -3879,11 +4007,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  255,
+                  257,
                   5
                 ],
                 "end": [
-                  258,
+                  261,
                   6
                 ]
               }
@@ -3895,11 +4023,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  271,
+                  276,
                   5
                 ],
                 "end": [
-                  300,
+                  305,
                   6
                 ]
               }
@@ -3911,11 +4039,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  265,
+                  270,
                   5
                 ],
                 "end": [
-                  269,
+                  274,
                   6
                 ]
               }
@@ -3927,11 +4055,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  305,
+                  310,
                   5
                 ],
                 "end": [
-                  308,
+                  313,
                   6
                 ]
               }
@@ -3943,11 +4071,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  244,
+                  246,
                   7
                 ],
                 "end": [
-                  246,
+                  248,
                   8
                 ]
               }
@@ -3959,11 +4087,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  238,
+                  240,
                   7
                 ],
                 "end": [
-                  240,
+                  242,
                   8
                 ]
               }
@@ -3975,11 +4103,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  279,
+                  284,
                   7
                 ],
                 "end": [
-                  299,
+                  304,
                   8
                 ]
               }
@@ -3991,11 +4119,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  266,
+                  271,
                   7
                 ],
                 "end": [
-                  268,
+                  273,
                   8
                 ]
               }
@@ -4007,11 +4135,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  220,
+                  222,
                   9
                 ],
                 "end": [
-                  228,
+                  230,
                   10
                 ]
               }
@@ -4023,11 +4151,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  223,
+                  225,
                   20
                 ],
                 "end": [
-                  226,
+                  228,
                   14
                 ]
               }
@@ -4051,11 +4179,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  237,
+                  239,
                   5
                 ],
                 "end": [
-                  241,
+                  243,
                   6
                 ]
               }
@@ -4067,11 +4195,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  265,
+                  270,
                   5
                 ],
                 "end": [
-                  269,
+                  274,
                   6
                 ]
               }
@@ -4095,11 +4223,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  248,
+                  250,
                   5
                 ],
                 "end": [
-                  250,
+                  252,
                   6
                 ]
               }
@@ -4111,11 +4239,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  244,
+                  246,
                   7
                 ],
                 "end": [
-                  246,
+                  248,
                   8
                 ]
               }
@@ -4139,11 +4267,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  254,
+                  256,
                   3
                 ],
                 "end": [
-                  259,
+                  262,
                   4
                 ]
               }
@@ -4155,11 +4283,11 @@
               "span": {
                 "file": "src/inventory/selection.mbt",
                 "start": [
-                  237,
+                  239,
                   5
                 ],
                 "end": [
-                  241,
+                  243,
                   6
                 ]
               }
@@ -4276,6 +4404,17 @@
       "status": "complete",
       "reasons": [],
       "nodes": 2,
+      "findings": []
+    },
+    {
+      "package": "inventory",
+      "name": "SelectedScope::contains_declaration",
+      "entry": "inventory::SelectedScope::contains_declaration",
+      "depth": 1,
+      "file": "src/inventory/selection.mbt",
+      "status": "complete",
+      "reasons": [],
+      "nodes": 4,
       "findings": []
     },
     {
@@ -4483,7 +4622,7 @@
         },
         {
           "entry": "inventory::Inventory::build",
-          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body7/arm1/body0/call0/body3/else0/else0",
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body6/arm1/body0/call0/body3/else0/else0",
           "site": "Luna-Flow/rille/inventory::package_status#body3/else0/else0",
           "span": {
             "file": "src/inventory/build.mbt",
@@ -4515,11 +4654,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              477,
+              472,
               7
             ],
             "end": [
-              479,
+              474,
               8
             ]
           }
@@ -4531,11 +4670,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              477,
+              472,
               7
             ],
             "end": [
-              479,
+              474,
               8
             ]
           }
@@ -4547,11 +4686,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              477,
+              472,
               7
             ],
             "end": [
-              479,
+              474,
               8
             ]
           }
@@ -4561,7 +4700,7 @@
     {
       "rule": "structural/deep_nesting",
       "rule_version": "1;min_depth=2",
-      "summary": "15 tests nested >= 2 deep in Inventory::build",
+      "summary": "14 tests nested >= 2 deep in Inventory::build",
       "evidence": "nesting depth counts the test nodes between the body and the test",
       "sites": [
         "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm0/body2",
@@ -4576,27 +4715,10 @@
         "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3",
         "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0",
         "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0",
-        "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body3",
-        "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0",
-        "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0/body0"
+        "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0/then1",
+        "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body3"
       ],
       "occurrences": [
-        {
-          "entry": "inventory::Inventory::build",
-          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4/body0",
-          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0",
-          "span": {
-            "file": "src/inventory/build.mbt",
-            "start": [
-              216,
-              7
-            ],
-            "end": [
-              228,
-              8
-            ]
-          }
-        },
         {
           "entry": "inventory::Inventory::build",
           "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm0/body2",
@@ -4604,11 +4726,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              115,
+              116,
               9
             ],
             "end": [
-              129,
+              130,
               10
             ]
           }
@@ -4620,27 +4742,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              132,
+              133,
               9
             ],
             "end": [
-              210,
-              10
-            ]
-          }
-        },
-        {
-          "entry": "inventory::Inventory::build",
-          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4/body0/body0",
-          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0/body0",
-          "span": {
-            "file": "src/inventory/build.mbt",
-            "start": [
-              217,
-              9
-            ],
-            "end": [
-              227,
+              226,
               10
             ]
           }
@@ -4652,11 +4758,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              123,
+              124,
               21
             ],
             "end": [
-              126,
+              127,
               14
             ]
           }
@@ -4668,11 +4774,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              133,
+              134,
               45
             ],
             "end": [
-              139,
+              140,
               12
             ]
           }
@@ -4684,11 +4790,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              143,
+              144,
               11
             ],
             "end": [
-              196,
+              212,
               12
             ]
           }
@@ -4700,11 +4806,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              204,
+              220,
               21
             ],
             "end": [
-              207,
+              223,
               14
             ]
           }
@@ -4716,11 +4822,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              135,
+              136,
               18
             ],
             "end": [
-              139,
+              140,
               12
             ]
           }
@@ -4732,11 +4838,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              144,
+              145,
               13
             ],
             "end": [
-              195,
+              211,
               14
             ]
           }
@@ -4748,11 +4854,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              157,
+              158,
               17
             ],
             "end": [
-              167,
+              168,
               18
             ]
           }
@@ -4764,11 +4870,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              168,
+              169,
               17
             ],
             "end": [
-              178,
+              179,
               18
             ]
           }
@@ -4780,11 +4886,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              179,
+              180,
               17
             ],
             "end": [
-              193,
+              209,
               18
             ]
           }
@@ -4796,11 +4902,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              180,
+              181,
               19
             ],
             "end": [
-              192,
+              208,
               20
             ]
           }
@@ -4812,12 +4918,28 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              182,
+              183,
               23
             ],
             "end": [
-              190,
+              206,
               24
+            ]
+          }
+        },
+        {
+          "entry": "inventory::Inventory::build",
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0/then1",
+          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0/then1",
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              189,
+              25
+            ],
+            "end": [
+              203,
+              26
             ]
           }
         }
@@ -4844,11 +4966,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              244,
+              246,
               7
             ],
             "end": [
-              246,
+              248,
               8
             ]
           }
@@ -4860,11 +4982,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              238,
+              240,
               7
             ],
             "end": [
-              240,
+              242,
               8
             ]
           }
@@ -4876,11 +4998,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              279,
+              284,
               7
             ],
             "end": [
-              299,
+              304,
               8
             ]
           }
@@ -4892,11 +5014,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              266,
+              271,
               7
             ],
             "end": [
-              268,
+              273,
               8
             ]
           }
@@ -4908,11 +5030,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              220,
+              222,
               9
             ],
             "end": [
-              228,
+              230,
               10
             ]
           }
@@ -4924,11 +5046,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              223,
+              225,
               20
             ],
             "end": [
-              226,
+              228,
               14
             ]
           }
@@ -4960,11 +5082,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              459,
+              454,
               3
             ],
             "end": [
-              461,
+              456,
               4
             ]
           }
@@ -4976,11 +5098,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              462,
+              457,
               3
             ],
             "end": [
-              464,
+              459,
               4
             ]
           }
@@ -4992,11 +5114,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              465,
+              460,
               3
             ],
             "end": [
-              467,
+              462,
               4
             ]
           }
@@ -5008,11 +5130,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              468,
+              463,
               3
             ],
             "end": [
-              470,
+              465,
               4
             ]
           }
@@ -5024,11 +5146,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              472,
+              467,
               3
             ],
             "end": [
-              484,
+              479,
               4
             ]
           }
@@ -5040,11 +5162,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              486,
+              481,
               3
             ],
             "end": [
-              490,
+              485,
               4
             ]
           }
@@ -5056,11 +5178,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              473,
+              468,
               5
             ],
             "end": [
-              475,
+              470,
               6
             ]
           }
@@ -5072,11 +5194,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              476,
+              471,
               5
             ],
             "end": [
-              482,
+              477,
               6
             ]
           }
@@ -5088,11 +5210,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              477,
+              472,
               7
             ],
             "end": [
-              479,
+              474,
               8
             ]
           }
@@ -5104,11 +5226,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              460,
+              455,
               12
             ],
             "end": [
-              460,
+              455,
               67
             ]
           }
@@ -5120,11 +5242,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              459,
+              454,
               3
             ],
             "end": [
-              461,
+              456,
               4
             ]
           }
@@ -5136,11 +5258,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              462,
+              457,
               3
             ],
             "end": [
-              464,
+              459,
               4
             ]
           }
@@ -5152,11 +5274,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              465,
+              460,
               3
             ],
             "end": [
-              467,
+              462,
               4
             ]
           }
@@ -5168,11 +5290,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              468,
+              463,
               3
             ],
             "end": [
-              470,
+              465,
               4
             ]
           }
@@ -5184,11 +5306,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              472,
+              467,
               3
             ],
             "end": [
-              484,
+              479,
               4
             ]
           }
@@ -5200,11 +5322,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              486,
+              481,
               3
             ],
             "end": [
-              490,
+              485,
               4
             ]
           }
@@ -5216,11 +5338,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              473,
+              468,
               5
             ],
             "end": [
-              475,
+              470,
               6
             ]
           }
@@ -5232,11 +5354,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              476,
+              471,
               5
             ],
             "end": [
-              482,
+              477,
               6
             ]
           }
@@ -5248,11 +5370,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              477,
+              472,
               7
             ],
             "end": [
-              479,
+              474,
               8
             ]
           }
@@ -5264,11 +5386,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              460,
+              455,
               12
             ],
             "end": [
-              460,
+              455,
               67
             ]
           }
@@ -5280,11 +5402,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              459,
+              454,
               3
             ],
             "end": [
-              461,
+              456,
               4
             ]
           }
@@ -5296,11 +5418,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              462,
+              457,
               3
             ],
             "end": [
-              464,
+              459,
               4
             ]
           }
@@ -5312,11 +5434,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              465,
+              460,
               3
             ],
             "end": [
-              467,
+              462,
               4
             ]
           }
@@ -5328,11 +5450,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              468,
+              463,
               3
             ],
             "end": [
-              470,
+              465,
               4
             ]
           }
@@ -5344,11 +5466,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              472,
+              467,
               3
             ],
             "end": [
-              484,
+              479,
               4
             ]
           }
@@ -5360,11 +5482,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              486,
+              481,
               3
             ],
             "end": [
-              490,
+              485,
               4
             ]
           }
@@ -5376,11 +5498,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              473,
+              468,
               5
             ],
             "end": [
-              475,
+              470,
               6
             ]
           }
@@ -5392,11 +5514,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              476,
+              471,
               5
             ],
             "end": [
-              482,
+              477,
               6
             ]
           }
@@ -5408,11 +5530,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              477,
+              472,
               7
             ],
             "end": [
-              479,
+              474,
               8
             ]
           }
@@ -5424,11 +5546,11 @@
           "span": {
             "file": "src/inventory/inventory.mbt",
             "start": [
-              460,
+              455,
               12
             ],
             "end": [
-              460,
+              455,
               67
             ]
           }
@@ -5438,7 +5560,7 @@
     {
       "rule": "structural/decision_density",
       "rule_version": "1;min_decisions=10",
-      "summary": "Inventory::build makes 21 decisions",
+      "summary": "Inventory::build makes 19 decisions",
       "evidence": "counts the function's own tests, not expanded callees",
       "sites": [
         "Luna-Flow/rille/inventory::Inventory::build#body3",
@@ -5455,13 +5577,11 @@
         "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3",
         "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0",
         "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0",
+        "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0/then1",
         "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body3",
-        "Luna-Flow/rille/inventory::Inventory::build#body3/body4",
-        "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0",
-        "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0/body0",
-        "Luna-Flow/rille/inventory::Inventory::build#body3/body7",
-        "Luna-Flow/rille/inventory::Inventory::build#body3/body9",
-        "Luna-Flow/rille/inventory::Inventory::build#body3/body10"
+        "Luna-Flow/rille/inventory::Inventory::build#body3/body6",
+        "Luna-Flow/rille/inventory::Inventory::build#body3/body8",
+        "Luna-Flow/rille/inventory::Inventory::build#body3/body9"
       ],
       "occurrences": [
         {
@@ -5471,11 +5591,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              99,
+              100,
               3
             ],
             "end": [
-              255,
+              253,
               4
             ]
           }
@@ -5487,43 +5607,43 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              104,
+              105,
               5
             ],
             "end": [
-              212,
+              227,
               6
             ]
           }
         },
         {
           "entry": "inventory::Inventory::build",
-          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4",
-          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body4",
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body6",
+          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body6",
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              215,
-              5
-            ],
-            "end": [
               229,
-              6
-            ]
-          }
-        },
-        {
-          "entry": "inventory::Inventory::build",
-          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body7",
-          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body7",
-          "span": {
-            "file": "src/inventory/build.mbt",
-            "start": [
-              231,
               29
             ],
             "end": [
-              234,
+              232,
+              6
+            ]
+          }
+        },
+        {
+          "entry": "inventory::Inventory::build",
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body8",
+          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body8",
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              239,
+              5
+            ],
+            "end": [
+              241,
               6
             ]
           }
@@ -5535,44 +5655,12 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              241,
+              242,
               5
             ],
             "end": [
-              243,
-              6
-            ]
-          }
-        },
-        {
-          "entry": "inventory::Inventory::build",
-          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body10",
-          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body10",
-          "span": {
-            "file": "src/inventory/build.mbt",
-            "start": [
               244,
-              5
-            ],
-            "end": [
-              246,
               6
-            ]
-          }
-        },
-        {
-          "entry": "inventory::Inventory::build",
-          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4/body0",
-          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0",
-          "span": {
-            "file": "src/inventory/build.mbt",
-            "start": [
-              216,
-              7
-            ],
-            "end": [
-              228,
-              8
             ]
           }
         },
@@ -5583,11 +5671,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              115,
+              116,
               9
             ],
             "end": [
-              129,
+              130,
               10
             ]
           }
@@ -5599,27 +5687,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              132,
+              133,
               9
             ],
             "end": [
-              210,
-              10
-            ]
-          }
-        },
-        {
-          "entry": "inventory::Inventory::build",
-          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body4/body0/body0",
-          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body4/body0/body0",
-          "span": {
-            "file": "src/inventory/build.mbt",
-            "start": [
-              217,
-              9
-            ],
-            "end": [
-              227,
+              226,
               10
             ]
           }
@@ -5631,11 +5703,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              123,
+              124,
               21
             ],
             "end": [
-              126,
+              127,
               14
             ]
           }
@@ -5647,11 +5719,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              133,
+              134,
               45
             ],
             "end": [
-              139,
+              140,
               12
             ]
           }
@@ -5663,11 +5735,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              143,
+              144,
               11
             ],
             "end": [
-              196,
+              212,
               12
             ]
           }
@@ -5679,11 +5751,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              204,
+              220,
               21
             ],
             "end": [
-              207,
+              223,
               14
             ]
           }
@@ -5695,11 +5767,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              135,
+              136,
               18
             ],
             "end": [
-              139,
+              140,
               12
             ]
           }
@@ -5711,11 +5783,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              144,
+              145,
               13
             ],
             "end": [
-              195,
+              211,
               14
             ]
           }
@@ -5727,11 +5799,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              157,
+              158,
               17
             ],
             "end": [
-              167,
+              168,
               18
             ]
           }
@@ -5743,11 +5815,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              168,
+              169,
               17
             ],
             "end": [
-              178,
+              179,
               18
             ]
           }
@@ -5759,11 +5831,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              179,
+              180,
               17
             ],
             "end": [
-              193,
+              209,
               18
             ]
           }
@@ -5775,11 +5847,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              180,
+              181,
               19
             ],
             "end": [
-              192,
+              208,
               20
             ]
           }
@@ -5791,12 +5863,28 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              182,
+              183,
               23
             ],
             "end": [
-              190,
+              206,
               24
+            ]
+          }
+        },
+        {
+          "entry": "inventory::Inventory::build",
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0/then1",
+          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body3/arm1/body0/body1/then0/arm1/body3/body0/arm0/body0/then1",
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              189,
+              25
+            ],
+            "end": [
+              203,
+              26
             ]
           }
         }
@@ -5840,11 +5928,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              191,
+              196,
               3
             ],
             "end": [
-              203,
+              208,
               4
             ]
           }
@@ -5856,11 +5944,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              207,
+              212,
               3
             ],
             "end": [
-              231,
+              233,
               4
             ]
           }
@@ -5872,11 +5960,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              236,
+              238,
               3
             ],
             "end": [
-              251,
+              253,
               4
             ]
           }
@@ -5888,11 +5976,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              254,
+              256,
               3
             ],
             "end": [
-              259,
+              262,
               4
             ]
           }
@@ -5904,11 +5992,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              264,
+              269,
               3
             ],
             "end": [
-              301,
+              306,
               4
             ]
           }
@@ -5920,11 +6008,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              304,
+              309,
               3
             ],
             "end": [
-              309,
+              314,
               4
             ]
           }
@@ -5936,11 +6024,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              192,
+              197,
               16
             ],
             "end": [
-              195,
+              200,
               6
             ]
           }
@@ -5952,11 +6040,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              196,
+              201,
               5
             ],
             "end": [
-              201,
+              206,
               6
             ]
           }
@@ -5968,11 +6056,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              208,
+              213,
               16
             ],
             "end": [
-              211,
+              216,
               6
             ]
           }
@@ -5984,11 +6072,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              213,
+              218,
               5
             ],
             "end": [
-              229,
+              231,
               6
             ]
           }
@@ -6000,11 +6088,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              243,
+              245,
               5
             ],
             "end": [
-              247,
+              249,
               6
             ]
           }
@@ -6016,11 +6104,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              248,
+              250,
               5
             ],
             "end": [
-              250,
+              252,
               6
             ]
           }
@@ -6032,11 +6120,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              237,
+              239,
               5
             ],
             "end": [
-              241,
+              243,
               6
             ]
           }
@@ -6048,11 +6136,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              255,
+              257,
               5
             ],
             "end": [
-              258,
+              261,
               6
             ]
           }
@@ -6064,11 +6152,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              271,
+              276,
               5
             ],
             "end": [
-              300,
+              305,
               6
             ]
           }
@@ -6080,11 +6168,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              265,
+              270,
               5
             ],
             "end": [
-              269,
+              274,
               6
             ]
           }
@@ -6096,11 +6184,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              305,
+              310,
               5
             ],
             "end": [
-              308,
+              313,
               6
             ]
           }
@@ -6112,11 +6200,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              244,
+              246,
               7
             ],
             "end": [
-              246,
+              248,
               8
             ]
           }
@@ -6128,11 +6216,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              238,
+              240,
               7
             ],
             "end": [
-              240,
+              242,
               8
             ]
           }
@@ -6144,11 +6232,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              279,
+              284,
               7
             ],
             "end": [
-              299,
+              304,
               8
             ]
           }
@@ -6160,11 +6248,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              266,
+              271,
               7
             ],
             "end": [
-              268,
+              273,
               8
             ]
           }
@@ -6176,11 +6264,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              220,
+              222,
               9
             ],
             "end": [
-              228,
+              230,
               10
             ]
           }
@@ -6192,11 +6280,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              223,
+              225,
               20
             ],
             "end": [
-              226,
+              228,
               14
             ]
           }
@@ -6209,10 +6297,102 @@
       "summary": "2 loops share a body shape",
       "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
       "sites": [
-        "Luna-Flow/rille/inventory::Inventory::build#body3/body9",
-        "Luna-Flow/rille/inventory::Inventory::build#body3/body10"
+        "Luna-Flow/rille/inventory::sha256_hex#body6/body1",
+        "Luna-Flow/rille/inventory::sha256_hex#body6/body2"
       ],
       "occurrences": [
+        {
+          "entry": "inventory::sha256_hex",
+          "node": "Luna-Flow/rille/inventory::sha256_hex/body6/body1",
+          "site": "Luna-Flow/rille/inventory::sha256_hex#body6/body1",
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              643,
+              5
+            ],
+            "end": [
+              649,
+              6
+            ]
+          }
+        },
+        {
+          "entry": "inventory::sha256_hex",
+          "node": "Luna-Flow/rille/inventory::sha256_hex/body6/body2",
+          "site": "Luna-Flow/rille/inventory::sha256_hex#body6/body2",
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              650,
+              5
+            ],
+            "end": [
+              654,
+              6
+            ]
+          }
+        },
+        {
+          "entry": "inventory::digest_text",
+          "node": "Luna-Flow/rille/inventory::digest_text/body1/call0/body6/body1",
+          "site": "Luna-Flow/rille/inventory::sha256_hex#body6/body1",
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              643,
+              5
+            ],
+            "end": [
+              649,
+              6
+            ]
+          }
+        },
+        {
+          "entry": "inventory::digest_text",
+          "node": "Luna-Flow/rille/inventory::digest_text/body1/call0/body6/body2",
+          "site": "Luna-Flow/rille/inventory::sha256_hex#body6/body2",
+          "span": {
+            "file": "src/inventory/inventory.mbt",
+            "start": [
+              650,
+              5
+            ],
+            "end": [
+              654,
+              6
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rule": "structural/similar_loop_shape",
+      "rule_version": "2",
+      "summary": "2 loops share a body shape",
+      "evidence": "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
+      "sites": [
+        "Luna-Flow/rille/inventory::Inventory::build#body3/body8",
+        "Luna-Flow/rille/inventory::Inventory::build#body3/body9"
+      ],
+      "occurrences": [
+        {
+          "entry": "inventory::Inventory::build",
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body8",
+          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body8",
+          "span": {
+            "file": "src/inventory/build.mbt",
+            "start": [
+              239,
+              5
+            ],
+            "end": [
+              241,
+              6
+            ]
+          }
+        },
         {
           "entry": "inventory::Inventory::build",
           "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body9",
@@ -6220,27 +6400,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              241,
+              242,
               5
             ],
             "end": [
-              243,
-              6
-            ]
-          }
-        },
-        {
-          "entry": "inventory::Inventory::build",
-          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body10",
-          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body10",
-          "span": {
-            "file": "src/inventory/build.mbt",
-            "start": [
               244,
-              5
-            ],
-            "end": [
-              246,
               6
             ]
           }
@@ -6264,11 +6428,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              237,
+              239,
               5
             ],
             "end": [
-              241,
+              243,
               6
             ]
           }
@@ -6280,11 +6444,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              265,
+              270,
               5
             ],
             "end": [
-              269,
+              274,
               6
             ]
           }
@@ -6308,11 +6472,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              248,
+              250,
               5
             ],
             "end": [
-              250,
+              252,
               6
             ]
           }
@@ -6324,11 +6488,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              244,
+              246,
               7
             ],
             "end": [
-              246,
+              248,
               8
             ]
           }
@@ -6353,11 +6517,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              123,
+              124,
               21
             ],
             "end": [
-              126,
+              127,
               14
             ]
           }
@@ -6369,11 +6533,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              204,
+              220,
               21
             ],
             "end": [
-              207,
+              223,
               14
             ]
           }
@@ -6385,11 +6549,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              144,
+              145,
               13
             ],
             "end": [
-              195,
+              211,
               14
             ]
           }
@@ -6413,11 +6577,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              115,
+              116,
               9
             ],
             "end": [
-              129,
+              130,
               10
             ]
           }
@@ -6429,11 +6593,11 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              132,
+              133,
               9
             ],
             "end": [
-              210,
+              226,
               10
             ]
           }
@@ -6447,7 +6611,7 @@
       "evidence": "identical normalized condition text, not binding equality",
       "sites": [
         "Luna-Flow/rille/inventory::Inventory::build#body3/body3",
-        "Luna-Flow/rille/inventory::Inventory::build#body3/body7"
+        "Luna-Flow/rille/inventory::Inventory::build#body3/body6"
       ],
       "occurrences": [
         {
@@ -6457,27 +6621,27 @@
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              104,
+              105,
               5
             ],
             "end": [
-              212,
+              227,
               6
             ]
           }
         },
         {
           "entry": "inventory::Inventory::build",
-          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body7",
-          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body7",
+          "node": "Luna-Flow/rille/inventory::Inventory::build/body3/body6",
+          "site": "Luna-Flow/rille/inventory::Inventory::build#body3/body6",
           "span": {
             "file": "src/inventory/build.mbt",
             "start": [
-              231,
+              229,
               29
             ],
             "end": [
-              234,
+              232,
               6
             ]
           }
@@ -6501,11 +6665,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              254,
+              256,
               3
             ],
             "end": [
-              259,
+              262,
               4
             ]
           }
@@ -6517,11 +6681,11 @@
           "span": {
             "file": "src/inventory/selection.mbt",
             "start": [
-              237,
+              239,
               5
             ],
             "end": [
-              241,
+              243,
               6
             ]
           }
@@ -6610,7 +6774,19 @@
     },
     {
       "scope": "entry",
+      "id": "inventory::rotr32",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
       "id": "inventory::kind_rank",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
+      "id": "inventory::sha256_hex",
       "status": "complete",
       "reasons": []
     },
@@ -7030,6 +7206,12 @@
     },
     {
       "scope": "entry",
+      "id": "inventory::SelectedScope::contains_declaration",
+      "status": "complete",
+      "reasons": []
+    },
+    {
+      "scope": "entry",
       "id": "inventory::SelectorError::output",
       "status": "complete",
       "reasons": []
@@ -7126,11 +7308,11 @@
     }
   ],
   "accounting": {
-    "discovered": 77,
+    "discovered": 79,
     "selected": 48,
-    "excluded": 29,
-    "requested": 99,
-    "complete": 99,
+    "excluded": 31,
+    "requested": 102,
+    "complete": 102,
     "partial": 0,
     "failed": 0,
     "not_run": 0

@@ -23,7 +23,8 @@ pub fn Dataset::attach_evidence(
   match self.candidate_index(id) {
     Some(i) => {
       let candidate = self.candidates[i]
-      for record in records {
+      for record_value in records {
+        let record = { ..record_value, dataset: self.dataset_id, }
         if !candidate.evidence_records.iter().any(r => r.id == record.id) {
           candidate.evidence_records.push(record)
         }
@@ -66,4 +67,37 @@ pub fn Dataset::refresh_statistics(self : Dataset) -> Unit {
     self.candidates,
     self.raw_candidates,
   )
+}
+
+///|
+pub fn Candidate::obligation_status(self : Candidate) -> Judgment {
+  self.correctness
+}
+
+///|
+pub fn Candidate::transformation(self : Candidate) -> String? {
+  self.transformation
+}
+
+///|
+pub fn Candidate::transformation_correctness(self : Candidate) -> Judgment {
+  self.transformation_correctness
+}
+
+///|
+/// Attaches a transformation only when its correctness can be evaluated
+/// separately from the abstract obligations.
+pub fn Dataset::set_transformation(
+  self : Dataset,
+  id : CandidateId,
+  transformation~ : String,
+  judgment~ : Judgment,
+) -> Unit {
+  match self.candidate_index(id) {
+    Some(i) => {
+      self.candidates[i].transformation = Some(transformation)
+      self.candidates[i].transformation_correctness = judgment
+    }
+    None => ()
+  }
 }

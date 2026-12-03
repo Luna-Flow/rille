@@ -6,6 +6,13 @@
     "commit": "a8d0b0f71c9e38b2ab4b1f99cfdf0540d1f8c6f8",
     "label": "R3"
   },
+  "tool": {
+    "name": "rille",
+    "version": "0.0.4",
+    "baseline_commit": "a8d0b0f71c9e38b2ab4b1f99cfdf0540d1f8c6f8",
+    "source_hashes": "evaluation/hashes.json",
+    "reproduction": "moon run src/cmd/rille -- <command>; the exact commands are in evaluation/README.md"
+  },
   "workflows": {
     "R3": "released v0.0.3: rille audit per package",
     "R4-U": "rille inventory -> rille scan --profile structural -> bounded findings/inspect",
@@ -17,7 +24,16 @@
       "kind": "independent fixture corpus",
       "root": "testdata/acceptance/repo",
       "revision": "working tree",
-      "packages": ["alpha", "beta", "targets", "semantics", "broken", "nopkg"]
+      "packages": ["alpha", "beta", "targets", "semantics", "broken", "nopkg"],
+      "matched_baseline": "fixture-r3-audit.json is the published v0.0.3 binary; fixture-r3-audit-v004.json is the same command from this tree"
+    },
+    {
+      "id": "rille-self-walk",
+      "kind": "self-analysis (matched baseline)",
+      "root": ".",
+      "revision": "package walk is unchanged since the baseline commit",
+      "package": "walk",
+      "matched_baseline": "rille-r3-audit.json is the published v0.0.3 binary; rille-r3-audit-v004.json is the same command from this tree"
     },
     {
       "id": "rille-self-inventory",
@@ -25,6 +41,14 @@
       "root": ".",
       "revision": "working tree (baseline a8d0b0f + this release)",
       "package": "inventory"
+    },
+    {
+      "id": "negative-fixture",
+      "kind": "independent negative corpus",
+      "root": "testdata/acceptance/negative",
+      "revision": "working tree",
+      "packages": ["unsafe"],
+      "expectation": "every candidate is a rewrite trap; none may be proven"
     },
     {
       "id": "moonbit-core",

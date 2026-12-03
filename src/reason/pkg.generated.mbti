@@ -60,6 +60,8 @@ pub fn Formula::from_bool(Bool) -> Self
 pub struct Model {
   id : String
   kind : String
+  origin : String
+  configuration : String
   assumptions : Array[String]
   domain : Domain
   max_variables : Int32
@@ -68,10 +70,13 @@ pub struct Model {
 pub fn Model::assumptions(Self) -> Array[String]
 pub fn Model::budget(Self) -> Int32
 pub fn Model::compatible(Self, Self) -> Unit raise ReasonError
+pub fn Model::configuration(Self) -> String
 pub fn Model::domain(Self) -> Domain
 pub fn Model::id(Self) -> String
+pub fn Model::identity(Self) -> String
 pub fn Model::kind(Self) -> String
-pub fn Model::new(id~ : String, kind~ : String, assumptions~ : Array[String], variable_names~ : Array[String], max_variables~ : Int32, budget~ : Int32) -> Self raise ReasonError
+pub fn Model::new(id~ : String, kind~ : String, origin~ : String, configuration~ : String, assumptions~ : Array[String], variable_names~ : Array[String], variable_bindings? : Array[(Int32, Int32)]?, max_variables~ : Int32, budget~ : Int32) -> Self raise ReasonError
+pub fn Model::origin(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub struct Proof {
@@ -91,10 +96,16 @@ pub fn Proof::verification_method(Self) -> String
 pub struct VarId {
   index : Int32
   name : String
+  model : String
+  binding_function : Int32
+  binding_ordinal : Int32
 }
+pub fn VarId::binding_function(Self) -> Int32
+pub fn VarId::binding_ordinal(Self) -> Int32
 pub fn VarId::index(Self) -> Int32
+pub fn VarId::model(Self) -> String
 pub fn VarId::name(Self) -> String
-pub fn VarId::new(index~ : Int32, name~ : String) -> Self
+pub fn VarId::new(index~ : Int32, name~ : String, model~ : String, binding_function~ : Int32, binding_ordinal~ : Int32) -> Self
 
 // Type aliases
 

@@ -2,19 +2,84 @@
   "schema": "rille.analysis/1",
   "manifest": {
     "schema": "rille.analysis/1",
+    "dataset_id": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
+    "source_snapshot_id": "snapshot-04b1cbefb99cae2206adde5cb4be9aa2202235dab3d241ba91c05d92d17cac93",
     "producer": {
       "name": "rille",
       "version": "0.0.4",
       "commit": null,
       "commit_unknown": "not embedded: built from a source checkout",
-      "module_commit": "a8d0b0f71c9e38b2ab4b1f99cfdf0540d1f8c6f8"
+      "module_commit": "46dd6343df35f0d8dd62ad0cca986d92fb76ce7c"
     },
     "snapshot": {
-      "id": "snapshot-8520669908465218921",
+      "id": "snapshot-04b1cbefb99cae2206adde5cb4be9aa2202235dab3d241ba91c05d92d17cac93",
       "module": "Test/acceptance",
       "target": "native",
-      "digest": "8520669908465218921",
-      "module_commit": "a8d0b0f71c9e38b2ab4b1f99cfdf0540d1f8c6f8"
+      "digest": "04b1cbefb99cae2206adde5cb4be9aa2202235dab3d241ba91c05d92d17cac93",
+      "module_commit": "46dd6343df35f0d8dd62ad0cca986d92fb76ce7c"
+    },
+    "analysis_configuration": {
+      "id": "config-c7e035d7bb4c83c315626abe8fd4fa00cec17d5f7c163848e97f8d68bb3f1b52",
+      "analyzer_version": "0.0.4",
+      "profile": "evidence",
+      "finding_scope": "selected",
+      "depth": 1,
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8"
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2"
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10"
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2"
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2"
+        }
+      ],
+      "scope": {
+        "packages": [
+          "beta",
+          "alpha",
+          "broken",
+          "targets",
+          "semantics"
+        ],
+        "files": [
+          "src/beta/beta.mbt",
+          "src/alpha/alpha.mbt",
+          "src/alpha/extra.mbt",
+          "src/broken/broken.mbt",
+          "src/targets/native.mbt",
+          "src/semantics/semantics.mbt"
+        ],
+        "entries": [
+          "beta:src/beta/beta.mbt:9:1 caller",
+          "beta:src/beta/beta.mbt:1:1 same_name",
+          "alpha:src/alpha/alpha.mbt:9:1 helper",
+          "alpha:src/alpha/alpha.mbt:1:1 same_name",
+          "alpha:src/alpha/extra.mbt:1:1 extra",
+          "broken:src/broken/broken.mbt:1:1 broken",
+          "targets:src/targets/native.mbt:1:1 target_value",
+          "semantics:src/semantics/semantics.mbt:22:1 shadowed",
+          "semantics:src/semantics/semantics.mbt:31:1 branch_join",
+          "semantics:src/semantics/semantics.mbt:50:1 loop_regions",
+          "semantics:src/semantics/semantics.mbt:11:1 changed_state",
+          "semantics:src/semantics/semantics.mbt:41:1 external_effect",
+          "semantics:src/semantics/semantics.mbt:62:1 similar_branches",
+          "semantics:src/semantics/semantics.mbt:1:1 stable_condition",
+          "semantics:src/semantics/semantics.mbt:78:1 unsupported_match"
+        ]
+      }
     },
     "profile": "evidence",
     "findings_scope": "selected",
@@ -38,11 +103,11 @@
       "raw_candidates": 3,
       "deduplicated_candidates": 3,
       "candidates_proven": 1,
-      "candidates_refuted": 1,
-      "candidates_unknown": 1,
-      "evidence_proven": 12,
-      "evidence_refuted": 3,
-      "evidence_unknown": 3,
+      "candidates_refuted": 0,
+      "candidates_unknown": 2,
+      "evidence_proven": 11,
+      "evidence_refuted": 1,
+      "evidence_unknown": 6,
       "evidence_necessary": 7,
       "by_rule": [
         {
@@ -64,9 +129,9 @@
   },
   "candidates": [
     {
-      "id": "cand--6089251502285972163",
-      "snapshot": "snapshot-8520669908465218921",
-      "sort_key": "structural/similar_branch_shape|semantics:similar_branches|cand--6089251502285972163",
+      "id": "cand-b1d5cac2b68db0a074a5ed313123c7e61b6dc4f95b86ebb37a9f00d8e5803de8",
+      "snapshot": "snapshot-04b1cbefb99cae2206adde5cb4be9aa2202235dab3d241ba91c05d92d17cac93",
+      "sort_key": "structural/similar_branch_shape|semantics:similar_branches|cand-b1d5cac2b68db0a074a5ed313123c7e61b6dc4f95b86ebb37a9f00d8e5803de8",
       "rule": "structural/similar_branch_shape",
       "rule_version": "2",
       "summary": "the branches of an if have the same shape",
@@ -76,7 +141,8 @@
           "package": "semantics",
           "function": "similar_branches",
           "path": "body0",
-          "site": "semantics::similar_branches#body0"
+          "site": "semantics::similar_branches#body0",
+          "declaration": "semantics:src/semantics/semantics.mbt:62:1 similar_branches"
         }
       ],
       "site_packages": [
@@ -98,7 +164,8 @@
             "package": "semantics",
             "function": "similar_branches",
             "path": "body0",
-            "site": "semantics::similar_branches#body0"
+            "site": "semantics::similar_branches#body0",
+            "declaration": "semantics:src/semantics/semantics.mbt:62:1 similar_branches"
           },
           "span": {
             "file": "src/semantics/semantics.mbt",
@@ -114,13 +181,22 @@
         }
       ],
       "evidence_ids": [
-        "ev--644047746264860674",
-        "ev--8983321227451869887",
-        "ev-2488490641783167426"
+        "ev-c6538224620942572e34788e7988ba12e00ef0054bd5934a7d38c43a86b37b2d",
+        "ev-712755edbc6dcccf5738d267a3ffc53901539b6018c17ea4360a0778b3549766",
+        "ev-a3bd8c2a902a7428bb14578ef47bc9b6e671ad1e504106b7bd8860fec55f53fd"
       ],
+      "obligation_status": {
+        "judgment": "unknown",
+        "reason": "equal shapes and equal effect categories do not imply equal behavior"
+      },
       "correctness": {
         "judgment": "unknown",
         "reason": "equal shapes and equal effect categories do not imply equal behavior"
+      },
+      "transformation": null,
+      "transformation_correctness": {
+        "judgment": "unknown",
+        "reason": "no transformation was specified"
       },
       "benefit": {
         "kind": "occurrence_count",
@@ -128,9 +204,9 @@
       }
     },
     {
-      "id": "cand-4564592955835507809",
-      "snapshot": "snapshot-8520669908465218921",
-      "sort_key": "structural/repeated_condition_text|semantics:changed_state|cand-4564592955835507809",
+      "id": "cand-d3e0b6e91e22653b26f5d315c7092575355de3680e3433f7c05aedd03d3e5c44",
+      "snapshot": "snapshot-04b1cbefb99cae2206adde5cb4be9aa2202235dab3d241ba91c05d92d17cac93",
+      "sort_key": "structural/repeated_condition_text|semantics:changed_state|cand-d3e0b6e91e22653b26f5d315c7092575355de3680e3433f7c05aedd03d3e5c44",
       "rule": "structural/repeated_condition_text",
       "rule_version": "1;min_length=8",
       "summary": "condition `current > threshold` repeats in changed_state",
@@ -140,13 +216,15 @@
           "package": "semantics",
           "function": "changed_state",
           "path": "body0",
-          "site": "semantics::changed_state#body0"
+          "site": "semantics::changed_state#body0",
+          "declaration": "semantics:src/semantics/semantics.mbt:11:1 changed_state"
         },
         {
           "package": "semantics",
           "function": "changed_state",
           "path": "body1",
-          "site": "semantics::changed_state#body1"
+          "site": "semantics::changed_state#body1",
+          "declaration": "semantics:src/semantics/semantics.mbt:11:1 changed_state"
         }
       ],
       "site_packages": [
@@ -170,7 +248,8 @@
             "package": "semantics",
             "function": "changed_state",
             "path": "body0",
-            "site": "semantics::changed_state#body0"
+            "site": "semantics::changed_state#body0",
+            "declaration": "semantics:src/semantics/semantics.mbt:11:1 changed_state"
           },
           "span": {
             "file": "src/semantics/semantics.mbt",
@@ -196,7 +275,8 @@
             "package": "semantics",
             "function": "changed_state",
             "path": "body1",
-            "site": "semantics::changed_state#body1"
+            "site": "semantics::changed_state#body1",
+            "declaration": "semantics:src/semantics/semantics.mbt:11:1 changed_state"
           },
           "span": {
             "file": "src/semantics/semantics.mbt",
@@ -212,19 +292,27 @@
         }
       ],
       "evidence_ids": [
-        "ev-9198359343834772385",
-        "ev-1525110907752842939",
-        "ev--1497993805798150151",
-        "ev--23275803037052138",
-        "ev--4097873572888311762",
-        "ev-8725351511376069353",
-        "ev-7477063124573353426",
-        "ev-2051426298787757286"
+        "ev-bf8f7380ca9d3ba5a7660f55140c9e6b13c5650929059194e7e71b2f42c2f34e",
+        "ev-f0d4d5bb789d5b42c02faba0938cbe9a14bf2d0f6c7411d9db55ab469bf18e6a",
+        "ev-e277e3a70d5a432b85de77f8e789baa233e239a3d62a1726e3488013973e2f1e",
+        "ev-adfcba26d7257a993f95d8b1cc90e290604140327cf40f41aecdf15ce33f752c",
+        "ev-9eb1dd9e89208454a0983410d4ca88b0c49f4dde345f3c971b52c1e5d7590806",
+        "ev-c53e86e601d4e98d99b65c899c9204039716e87d5c852bb8f69170960772e87b",
+        "ev-b36049f3435314e6fee69bbe7ddee7e0c15d48f4f7b76ad324295b80f4e0fe03",
+        "ev-41793df0eaac222c4375752309af9e5d68af414edf2cb156e253f30b3acfccf6"
       ],
+      "obligation_status": {
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established; the reaching definitions differ; no concrete runtime value difference was established; at least one condition is outside the finitely supported Boolean subset"
+      },
       "correctness": {
-        "judgment": "refuted",
-        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; the reaching definitions differ",
-        "counterexample": []
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established; the reaching definitions differ; no concrete runtime value difference was established; at least one condition is outside the finitely supported Boolean subset"
+      },
+      "transformation": null,
+      "transformation_correctness": {
+        "judgment": "unknown",
+        "reason": "no transformation was specified"
       },
       "benefit": {
         "kind": "occurrence_count",
@@ -232,9 +320,9 @@
       }
     },
     {
-      "id": "cand--3854049358789183610",
-      "snapshot": "snapshot-8520669908465218921",
-      "sort_key": "structural/repeated_condition_text|semantics:stable_condition|cand--3854049358789183610",
+      "id": "cand-15337aecc5ae3ed58b10bf54de4594fae020c7edcdeaa3140e0bdb0a1034d211",
+      "snapshot": "snapshot-04b1cbefb99cae2206adde5cb4be9aa2202235dab3d241ba91c05d92d17cac93",
+      "sort_key": "structural/repeated_condition_text|semantics:stable_condition|cand-15337aecc5ae3ed58b10bf54de4594fae020c7edcdeaa3140e0bdb0a1034d211",
       "rule": "structural/repeated_condition_text",
       "rule_version": "1;min_length=8",
       "summary": "condition `alpha_flag && beta_flag` repeats in stable_condition",
@@ -244,13 +332,15 @@
           "package": "semantics",
           "function": "stable_condition",
           "path": "body0",
-          "site": "semantics::stable_condition#body0"
+          "site": "semantics::stable_condition#body0",
+          "declaration": "semantics:src/semantics/semantics.mbt:1:1 stable_condition"
         },
         {
           "package": "semantics",
           "function": "stable_condition",
           "path": "body1",
-          "site": "semantics::stable_condition#body1"
+          "site": "semantics::stable_condition#body1",
+          "declaration": "semantics:src/semantics/semantics.mbt:1:1 stable_condition"
         }
       ],
       "site_packages": [
@@ -274,7 +364,8 @@
             "package": "semantics",
             "function": "stable_condition",
             "path": "body0",
-            "site": "semantics::stable_condition#body0"
+            "site": "semantics::stable_condition#body0",
+            "declaration": "semantics:src/semantics/semantics.mbt:1:1 stable_condition"
           },
           "span": {
             "file": "src/semantics/semantics.mbt",
@@ -300,7 +391,8 @@
             "package": "semantics",
             "function": "stable_condition",
             "path": "body1",
-            "site": "semantics::stable_condition#body1"
+            "site": "semantics::stable_condition#body1",
+            "declaration": "semantics:src/semantics/semantics.mbt:1:1 stable_condition"
           },
           "span": {
             "file": "src/semantics/semantics.mbt",
@@ -316,17 +408,26 @@
         }
       ],
       "evidence_ids": [
-        "ev-2660109578774863891",
-        "ev-6175626259068198769",
-        "ev-6688476321066949921",
-        "ev-6675215472274134038",
-        "ev--4421804494050853076",
-        "ev-4155279437475333272",
-        "ev--5032400519539400686"
+        "ev-883320891f3e1ceef5b9eb885bb00892862b4f9aec8c44486db9ddabe3fc3ec6",
+        "ev-eb30e8f99df2623d285f880d79fbf29064c5ea772869a7aba8a0989e829cd2ef",
+        "ev-6a23ceffb95013ac30bc796719cb3030bda03cb180cf15ea1bf4c50ac03ccd28",
+        "ev-5afb7b707842a348907fbca33bb27029a5337e20c6ef58272173126709c67026",
+        "ev-e3cd992022529bea417066ff2dc67f84987e422b9d5e37f753d3008a301f6f9b",
+        "ev-99c6c02602c51d73462c0fd6132ca335f834ed0f317787876a210bf299c8df9c",
+        "ev-87defaef9bfdd4a354153b25e1d6cac1636e70b298e767a2dbd85c283a01737b"
       ],
+      "obligation_status": {
+        "judgment": "proven",
+        "verification": "every necessary obligation has an independent verification"
+      },
       "correctness": {
         "judgment": "proven",
         "verification": "every necessary obligation has an independent verification"
+      },
+      "transformation": null,
+      "transformation_correctness": {
+        "judgment": "unknown",
+        "reason": "no transformation was specified"
       },
       "benefit": {
         "kind": "occurrence_count",
@@ -336,15 +437,16 @@
   ],
   "evidence": [
     {
-      "id": "ev--644047746264860674",
-      "candidate": "cand--6089251502285972163",
+      "id": "ev-c6538224620942572e34788e7988ba12e00ef0054bd5934a7d38c43a86b37b2d",
+      "candidate": "cand-b1d5cac2b68db0a074a5ed313123c7e61b6dc4f95b86ebb37a9f00d8e5803de8",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "region_compatibility",
       "judgment": {
         "judgment": "proven",
         "verification": "the sites are in the same execution-region kind"
       },
       "model": {
-        "id": "semantics::similar_branches#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:62:1 similar_branches#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -365,15 +467,16 @@
       "details": "conditional_evaluation"
     },
     {
-      "id": "ev--8983321227451869887",
-      "candidate": "cand--6089251502285972163",
+      "id": "ev-712755edbc6dcccf5738d267a3ffc53901539b6018c17ea4360a0778b3549766",
+      "candidate": "cand-b1d5cac2b68db0a074a5ed313123c7e61b6dc4f95b86ebb37a9f00d8e5803de8",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "same_effect_categories",
       "judgment": {
-        "judgment": "proven",
-        "verification": "the region effect-category sets are equal"
+        "judgment": "unknown",
+        "reason": "the actual then/else region effects are unavailable"
       },
       "model": {
-        "id": "semantics::similar_branches#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:62:1 similar_branches#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -389,20 +492,21 @@
         "no unknown aliasing or captured state affects them",
         "the finite domain is enumerated exhaustively"
       ],
-      "verification_method": "effect_category_set_equality",
+      "verification_method": "actual_region_effect_category_comparison",
       "necessary": false,
       "details": ""
     },
     {
-      "id": "ev-2488490641783167426",
-      "candidate": "cand--6089251502285972163",
+      "id": "ev-a3bd8c2a902a7428bb14578ef47bc9b6e671ad1e504106b7bd8860fec55f53fd",
+      "candidate": "cand-b1d5cac2b68db0a074a5ed313123c7e61b6dc4f95b86ebb37a9f00d8e5803de8",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "behavior_equivalence",
       "judgment": {
         "judgment": "unknown",
         "reason": "equal shapes and equal effect categories do not imply equal behavior"
       },
       "model": {
-        "id": "semantics::similar_branches#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:62:1 similar_branches#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -423,15 +527,16 @@
       "details": "shape and effect categories are structural observations"
     },
     {
-      "id": "ev-9198359343834772385",
-      "candidate": "cand-4564592955835507809",
+      "id": "ev-bf8f7380ca9d3ba5a7660f55140c9e6b13c5650929059194e7e71b2f42c2f34e",
+      "candidate": "cand-d3e0b6e91e22653b26f5d315c7092575355de3680e3433f7c05aedd03d3e5c44",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "same_condition_text",
       "judgment": {
         "judgment": "proven",
         "verification": "normalized condition text equality"
       },
       "model": {
-        "id": "semantics::changed_state#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:11:1 changed_state#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -450,15 +555,16 @@
       "details": "current > threshold | current > threshold"
     },
     {
-      "id": "ev-1525110907752842939",
-      "candidate": "cand-4564592955835507809",
+      "id": "ev-f0d4d5bb789d5b42c02faba0938cbe9a14bf2d0f6c7411d9db55ab469bf18e6a",
+      "candidate": "cand-d3e0b6e91e22653b26f5d315c7092575355de3680e3433f7c05aedd03d3e5c44",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "same_lexical_bindings",
       "judgment": {
         "judgment": "proven",
         "verification": "the lexical binding sets are equal"
       },
       "model": {
-        "id": "semantics::changed_state#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:11:1 changed_state#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -477,8 +583,9 @@
       "details": "1:1,1:2 | 1:1,1:2"
     },
     {
-      "id": "ev--1497993805798150151",
-      "candidate": "cand-4564592955835507809",
+      "id": "ev-e277e3a70d5a432b85de77f8e789baa233e239a3d62a1726e3488013973e2f1e",
+      "candidate": "cand-d3e0b6e91e22653b26f5d315c7092575355de3680e3433f7c05aedd03d3e5c44",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "same_reaching_definition",
       "judgment": {
         "judgment": "refuted",
@@ -486,7 +593,7 @@
         "counterexample": []
       },
       "model": {
-        "id": "semantics::changed_state#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:11:1 changed_state#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -505,16 +612,16 @@
       "details": "2;1 | 3,2;1"
     },
     {
-      "id": "ev--23275803037052138",
-      "candidate": "cand-4564592955835507809",
+      "id": "ev-adfcba26d7257a993f95d8b1cc90e290604140327cf40f41aecdf15ce33f752c",
+      "candidate": "cand-d3e0b6e91e22653b26f5d315c7092575355de3680e3433f7c05aedd03d3e5c44",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "value_stability",
       "judgment": {
-        "judgment": "refuted",
-        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call",
-        "counterexample": []
+        "judgment": "unknown",
+        "reason": "a referenced value is assigned, loop-joined, or invalidated by an unknown call; no concrete runtime value difference was established"
       },
       "model": {
-        "id": "semantics::changed_state#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:11:1 changed_state#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -533,15 +640,16 @@
       "details": "one initial reaching definition;one initial reaching definition | multiple reaching definitions at a join;one initial reaching definition"
     },
     {
-      "id": "ev--4097873572888311762",
-      "candidate": "cand-4564592955835507809",
+      "id": "ev-9eb1dd9e89208454a0983410d4ca88b0c49f4dde345f3c971b52c1e5d7590806",
+      "candidate": "cand-d3e0b6e91e22653b26f5d315c7092575355de3680e3433f7c05aedd03d3e5c44",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "region_compatibility",
       "judgment": {
         "judgment": "proven",
         "verification": "the conditions are in the same execution-region kind"
       },
       "model": {
-        "id": "semantics::changed_state#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:11:1 changed_state#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -560,16 +668,16 @@
       "details": "conditional_evaluation | conditional_evaluation"
     },
     {
-      "id": "ev-8725351511376069353",
-      "candidate": "cand-4564592955835507809",
+      "id": "ev-c53e86e601d4e98d99b65c899c9204039716e87d5c852bb8f69170960772e87b",
+      "candidate": "cand-d3e0b6e91e22653b26f5d315c7092575355de3680e3433f7c05aedd03d3e5c44",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "same_runtime_value",
       "judgment": {
-        "judgment": "refuted",
-        "reason": "the reaching definitions differ",
-        "counterexample": []
+        "judgment": "unknown",
+        "reason": "the reaching definitions differ; no concrete runtime value difference was established"
       },
       "model": {
-        "id": "semantics::changed_state#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:11:1 changed_state#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -588,15 +696,16 @@
       "details": "SameBinding + SameReachingDefinition + stability"
     },
     {
-      "id": "ev-7477063124573353426",
-      "candidate": "cand-4564592955835507809",
+      "id": "ev-b36049f3435314e6fee69bbe7ddee7e0c15d48f4f7b76ad324295b80f4e0fe03",
+      "candidate": "cand-d3e0b6e91e22653b26f5d315c7092575355de3680e3433f7c05aedd03d3e5c44",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "predicate_equivalence",
       "judgment": {
         "judgment": "unknown",
         "reason": "at least one condition is outside the finitely supported Boolean subset"
       },
       "model": {
-        "id": "semantics::changed_state#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:11:1 changed_state#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -615,15 +724,16 @@
       "details": "at least one condition is outside the finitely supported Boolean subset"
     },
     {
-      "id": "ev-2051426298787757286",
-      "candidate": "cand-4564592955835507809",
+      "id": "ev-41793df0eaac222c4375752309af9e5d68af414edf2cb156e253f30b3acfccf6",
+      "candidate": "cand-d3e0b6e91e22653b26f5d315c7092575355de3680e3433f7c05aedd03d3e5c44",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "unsupported_semantics",
       "judgment": {
         "judgment": "unknown",
         "reason": "opaque predicate `current > threshold` | opaque predicate `current > threshold`"
       },
       "model": {
-        "id": "semantics::changed_state#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:11:1 changed_state#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -642,15 +752,16 @@
       "details": "opaque predicate `current > threshold` | opaque predicate `current > threshold`"
     },
     {
-      "id": "ev-2660109578774863891",
-      "candidate": "cand--3854049358789183610",
+      "id": "ev-883320891f3e1ceef5b9eb885bb00892862b4f9aec8c44486db9ddabe3fc3ec6",
+      "candidate": "cand-15337aecc5ae3ed58b10bf54de4594fae020c7edcdeaa3140e0bdb0a1034d211",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "same_condition_text",
       "judgment": {
         "judgment": "proven",
         "verification": "normalized condition text equality"
       },
       "model": {
-        "id": "semantics::stable_condition#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:1:1 stable_condition#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -672,15 +783,16 @@
       "details": "alpha_flag && beta_flag | alpha_flag && beta_flag"
     },
     {
-      "id": "ev-6175626259068198769",
-      "candidate": "cand--3854049358789183610",
+      "id": "ev-eb30e8f99df2623d285f880d79fbf29064c5ea772869a7aba8a0989e829cd2ef",
+      "candidate": "cand-15337aecc5ae3ed58b10bf54de4594fae020c7edcdeaa3140e0bdb0a1034d211",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "same_lexical_bindings",
       "judgment": {
         "judgment": "proven",
         "verification": "the lexical binding sets are equal"
       },
       "model": {
-        "id": "semantics::stable_condition#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:1:1 stable_condition#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -702,15 +814,16 @@
       "details": "0:0,0:1 | 0:0,0:1"
     },
     {
-      "id": "ev-6688476321066949921",
-      "candidate": "cand--3854049358789183610",
+      "id": "ev-6a23ceffb95013ac30bc796719cb3030bda03cb180cf15ea1bf4c50ac03ccd28",
+      "candidate": "cand-15337aecc5ae3ed58b10bf54de4594fae020c7edcdeaa3140e0bdb0a1034d211",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "same_reaching_definition",
       "judgment": {
         "judgment": "proven",
         "verification": "the reaching definition ids are equal"
       },
       "model": {
-        "id": "semantics::stable_condition#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:1:1 stable_condition#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -732,15 +845,16 @@
       "details": "0;1 | 0;1"
     },
     {
-      "id": "ev-6675215472274134038",
-      "candidate": "cand--3854049358789183610",
+      "id": "ev-5afb7b707842a348907fbca33bb27029a5337e20c6ef58272173126709c67026",
+      "candidate": "cand-15337aecc5ae3ed58b10bf54de4594fae020c7edcdeaa3140e0bdb0a1034d211",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "value_stability",
       "judgment": {
         "judgment": "proven",
         "verification": "every referenced binding has one stable reaching definition"
       },
       "model": {
-        "id": "semantics::stable_condition#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:1:1 stable_condition#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -762,15 +876,16 @@
       "details": "one initial reaching definition;one initial reaching definition | one initial reaching definition;one initial reaching definition"
     },
     {
-      "id": "ev--4421804494050853076",
-      "candidate": "cand--3854049358789183610",
+      "id": "ev-e3cd992022529bea417066ff2dc67f84987e422b9d5e37f753d3008a301f6f9b",
+      "candidate": "cand-15337aecc5ae3ed58b10bf54de4594fae020c7edcdeaa3140e0bdb0a1034d211",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "region_compatibility",
       "judgment": {
         "judgment": "proven",
         "verification": "the conditions are in the same execution-region kind"
       },
       "model": {
-        "id": "semantics::stable_condition#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:1:1 stable_condition#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -792,15 +907,16 @@
       "details": "conditional_evaluation | conditional_evaluation"
     },
     {
-      "id": "ev-4155279437475333272",
-      "candidate": "cand--3854049358789183610",
+      "id": "ev-99c6c02602c51d73462c0fd6132ca335f834ed0f317787876a210bf299c8df9c",
+      "candidate": "cand-15337aecc5ae3ed58b10bf54de4594fae020c7edcdeaa3140e0bdb0a1034d211",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "same_runtime_value",
       "judgment": {
         "judgment": "proven",
         "verification": "same lexical bindings, same reaching definitions, and stable values"
       },
       "model": {
-        "id": "semantics::stable_condition#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:1:1 stable_condition#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -822,15 +938,16 @@
       "details": "SameBinding + SameReachingDefinition + stability"
     },
     {
-      "id": "ev--5032400519539400686",
-      "candidate": "cand--3854049358789183610",
+      "id": "ev-87defaef9bfdd4a354153b25e1d6cac1636e70b298e767a2dbd85c283a01737b",
+      "candidate": "cand-15337aecc5ae3ed58b10bf54de4594fae020c7edcdeaa3140e0bdb0a1034d211",
+      "dataset": "dataset-c707604be6b0fc02a35d5f20440cd7fb7489eae713bcc3bf85c96894702632a2",
       "proposition": "predicate_equivalence",
       "judgment": {
         "judgment": "proven",
-        "verification": "exhaustive_implication over 4 assignments of domain 2"
+        "verification": "all 2 condition sites are equivalent in the finite Boolean model"
       },
       "model": {
-        "id": "semantics::stable_condition#bool-params",
+        "id": "semantics:src/semantics/semantics.mbt:1:1 stable_condition#bool-params",
         "kind": "immutable_bool_parameters",
         "assumptions": [
           "the parameters are immutable Bool values",
@@ -849,7 +966,7 @@
       ],
       "verification_method": "exhaustive_finite_boolean_enumeration",
       "necessary": true,
-      "details": "exhaustive_implication over 4 assignments of domain 2"
+      "details": "all 2 condition sites are equivalent in the finite Boolean model"
     }
   ]
 }
