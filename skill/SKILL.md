@@ -84,6 +84,69 @@ inventory -> scoped scan -> bounded findings -> inspect evidence
 Candidate ids are source-snapshot-bound. Do not assume an id from one snapshot
 identifies the same candidate after the source changes.
 
+## Investigation protocol (v0.0.5 working tree)
+
+The commands in this section exist in the v0.0.5 working tree, not in the
+published `@0.0.4`. Read `references/commands.md` for what each one prints.
+They reduce mechanical queries; they do not prove anything by themselves.
+
+1. **Orient with summaries.** `inventory --format summary` counts a package
+   scope in a few hundred bytes; `scan --format summary --out <db>` persists
+   the dataset and prints its identity and counts instead of the manifest.
+2. **List candidates, do not inspect them.** `findings --format compact`
+   gives each candidate one exact first site (file, span, entry, node),
+   distinct site and occurrence counts, unique packages and files, the
+   evidence count and a `next_action`. That is enough to choose what to read.
+3. **Group before paging.** `findings --group-by rule` shows the size of each
+   rule family. Investigate across rules; do not spend the budget on one
+   family because it is first.
+4. **Fetch evidence only for chosen candidates.** `--with-evidence` adds a
+   bounded summary with at most three exact propositions. `inspect --id A --id
+   B` reads several candidates in one request.
+5. **Touch source last.** Only after a candidate survives its evidence, read
+   the span and then the graph excerpt.
+6. **Record what you did.** `rille ledger` keeps investigation state, claims,
+   evidence submissions and decisions next to the dataset, so a restarted
+   process resumes instead of re-reading. The ledger never changes the
+   dataset.
+
+`unknown` stays `unknown`: no summary, grouping or `next_action` promotes it,
+and the ledger's `proven` records a reviewed claim under its own assumptions,
+never a machine proof.
+
+Triage table, safeguards and what never to infer: `references/triage.md`.
+
+## Claims and independent verification
+
+Separate five things in every report:
+
+| Thing | Where it comes from | What it supports |
+| --- | --- | --- |
+| structural candidate | a rule matched | a hypothesis to read |
+| analyzer atomic evidence | `inspect --view evidence` | one proposition, under a model |
+| submitted claim | your own reading | a falsifiable statement |
+| decision | the reviewer | what to do about it |
+| transformation correctness | a named, independently verified patch | the rewrite |
+
+The oracle ladder, from cheapest to most expensive: documented contract, then
+existing tests, then a source trace or bounded proof, then a compile probe or
+differential test against a reference, then a paired benchmark when the claim
+is about measured benefit. Choose the cheapest method that is adequate for the
+claim. Details and the negative examples: `references/verification.md` and
+`references/claims.md`.
+
+## Budget, coverage and stopping
+
+- Phase budget: 10% orient, 15% triage, 50% investigation, 25% verification
+  and reporting. The percentages guide attention; they are not a wall clock.
+- Stop when the budget is enforced externally, when the defined queue is
+  exhausted, or on a genuine blocker. "I ran out of candidates to inspect" is
+  saturation only if the queue really is empty or every remaining candidate is
+  deferred with a recorded limitation.
+- Report investigated, deferred and unexamined distinct sites and candidates,
+  the remaining queue, unvisited files and why. A file read is not behavior
+  coverage. See `references/coverage.md`.
+
 ## Commands
 
 ```text
@@ -147,6 +210,12 @@ Do **not**:
 
 ## Where to read more
 
+- Triage table, sampling and safeguards: `references/triage.md`
+- Oracles, fixtures and benchmark discipline: `references/verification.md`
+- Claims, evidence and decisions in the ledger: `references/claims.md`
+- Obligations to name before a rewrite: `references/transformations.md`
+- Accounting, failures and saturation: `references/coverage.md`
+- A tested ledger session: `examples/ledger-session.md`
 - Agent workflows (review / audit / file / repository / refactor):
   `references/workflow.md`
 - Evidence propositions and interpretation: `references/evidence.md`

@@ -38,6 +38,58 @@ rille version
 rille help
 ```
 
+## v0.0.5 working-tree commands
+
+These exist in the v0.0.5 working tree and are not in the published `@0.0.4`.
+Until v0.0.5 is released, run them from a checkout
+(`moon run src/cmd/rille -- <command>`) and pin the version in any report.
+
+```text
+rille inventory --module <root> [--target T]
+                [--format full|summary] [--package <path>...]
+
+rille scan --module <root> [--package <path>...] [--file <path>...]
+           [--entry <name>...] [--depth N] [--target T]
+           [--profile structural|evidence] [--findings selected|reachable]
+           [--out <dir>] [--format full|summary]
+
+rille findings --db <dir> [--rule R] [--package P] [--file F]
+               [--limit N] [--cursor C] [--max-output-bytes B]
+               [--format full|compact] [--with-evidence] [--group-by rule]
+
+rille inspect --db <dir> --id <candidate> [--id <candidate>...]
+              [--view summary|evidence|graph]
+              [--max-nodes N] [--max-output-bytes B]
+
+rille ledger init --db <dir> --out <ledger>
+rille ledger annotate --db <dir> --ledger <dir> --id <id> --state <state> [--note T]
+rille ledger claim --db <dir> --ledger <dir> --input <file>
+rille ledger record --db <dir> --ledger <dir> --input <file>
+rille ledger decide --db <dir> --ledger <dir> --input <file>
+rille ledger query --db <dir> --ledger <dir>
+                   [--state S] [--kind K] [--id I]
+                   [--limit N] [--cursor C] [--max-output-bytes B]
+rille ledger validate --db <dir> --ledger <dir>
+```
+
+What they add, in one line each:
+
+| Command | Prints | Reads |
+| --- | --- | --- |
+| `inventory --format summary` | `rille.inventory-summary/1` counts for the selected packages | the module |
+| `scan --format summary` | `rille.scan-summary/1`, after writing the dataset | the module, and writes `--out` |
+| `findings --format compact` | `rille.findings/2`: one exact first site per candidate, counts, unique packages/files, `next_action` | dataset metadata only |
+| `findings --with-evidence` | the same plus a bounded evidence summary per listed candidate | the listed candidates' evidence files |
+| `findings --group-by rule` | `rille.finding-groups/1` | dataset metadata only |
+| `inspect --id A --id B` | `rille.inspect-batch/1` in request order | the union of the planned artifacts, once each |
+| `ledger ...` | `rille.ledger-*` documents | the dataset (read-only) and the ledger |
+
+`--group-by` rejects `--cursor`, `--limit` and evidence. A compact cursor is
+`v2` and is never interpreted as the legacy `v1` cursor. A policy for the
+ledger must read the dataset, read and write the ledger, and read only the
+input files named explicitly: `policy.ledger.example.json`.
+
+
 ## moonx examples
 
 ```bash
