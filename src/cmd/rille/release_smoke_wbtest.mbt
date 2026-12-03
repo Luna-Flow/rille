@@ -57,7 +57,6 @@ fn smoke_dataset_dir() -> String raise {
 }
 
 ///|
-// oracle: T5
 test "release smoke: inventory, scan, dataset, validate, findings and inspect" {
   // inventory
   let (inv_status, inv_out) = smoke_status([
@@ -128,7 +127,6 @@ test "release smoke: inventory, scan, dataset, validate, findings and inspect" {
 }
 
 ///|
-// oracle: T5
 test "the policy files grant the documented permissions" {
   for
     policy in [

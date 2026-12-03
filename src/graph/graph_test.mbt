@@ -35,7 +35,7 @@ fn sample() -> @graph.Graph raise @graph.GraphError {
 }
 
 ///|
-// oracle: A (ids and sites written by hand from the shape of the sample)
+// (ids and sites written by hand from the shape of the sample)
 test "ids and sites come from the shape" {
   let graph = sample()
   inspect(
@@ -58,7 +58,7 @@ test "ids and sites come from the shape" {
 }
 
 ///|
-// oracle: A (hand-written structure of the sample)
+// (hand-written structure of the sample)
 test "lookups, children, tests" {
   let graph = sample()
   assert_eq(graph.length(), 9)
@@ -84,7 +84,7 @@ test "lookups, children, tests" {
 }
 
 ///|
-// oracle: A (pre-order rule: a closed node takes no more children)
+// (pre-order rule: a closed node takes no more children)
 test "builder keeps pre-order and rejects foreign parents" {
   let (b, root) = @graph.GraphBuilder::new(
     module_name="m",
@@ -129,7 +129,7 @@ test "builder keeps pre-order and rejects foreign parents" {
 }
 
 ///|
-// oracle: A (hand-written JSON document)
+// (hand-written JSON document)
 test "json document" {
   json_inspect(sample(), content={
     "schema": "rille.graph/1",
@@ -226,7 +226,7 @@ test "json document" {
 }
 
 ///|
-// oracle: A (hand-written names and messages)
+// (hand-written names and messages)
 test "kinds, resolutions and reasons in json" {
   let kinds : Array[@graph.NodeKind] = [
     Function(@graph.FnKey::new("m", "f")),
@@ -299,7 +299,7 @@ test "kinds, resolutions and reasons in json" {
 }
 
 ///|
-// oracle: A (hand-written JSON of one marked call)
+// (hand-written JSON of one marked call)
 test "a call into a file of unknown target condition" {
   let key = @graph.FnKey::new("m", "g")
   let span : @source.Span = {
@@ -337,7 +337,7 @@ test "a call into a file of unknown target condition" {
 }
 
 ///|
-// oracle: A (hand-written fields of the producer object)
+// (hand-written fields of the producer object)
 test "document names its producer" {
   let producer : @graph.Producer = {
     name: "rille",
@@ -366,7 +366,7 @@ test "document names its producer" {
 }
 
 ///|
-// oracle: A (the text is the one given; JSON never cuts)
+// (the text is the one given; JSON never cuts)
 test "json carries the full text" {
   let cond = "x > 0 && ".repeat(30) + "y"
   let (b, root) = @graph.GraphBuilder::new(

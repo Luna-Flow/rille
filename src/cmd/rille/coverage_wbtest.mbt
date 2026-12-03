@@ -1,4 +1,4 @@
-// R2-3: discovery failures are recorded instead of disappearing, the coverage
+// Discovery failures are recorded instead of disappearing, the coverage
 // claim is computed against the recorded selection, and every non-complete
 // entry is reachable through a bounded, exact page.
 
@@ -78,7 +78,6 @@ fn cw_text(json : Json, key : String) -> String {
 }
 
 ///|
-// oracle: A
 test "discovery: an unlisted directory is a recorded failure, not an empty package" {
   let normal = repository_from_disk(cw_root, "native")
   assert_true(normal.inputs().discovery_complete())
@@ -112,7 +111,6 @@ test "discovery: an unlisted directory is a recorded failure, not an empty packa
 }
 
 ///|
-// oracle: A
 test "discovery: an entry that cannot be classified is recorded, and the root fails" {
   let repository = repository_from_disk(
     cw_root,
@@ -153,7 +151,6 @@ test "discovery: an entry that cannot be classified is recorded, and the root fa
 }
 
 ///|
-// oracle: A
 test "discovery: an unreadable source file or package config leaves a declaration gap" {
   let repository = repository_from_disk(
     cw_root,
@@ -202,7 +199,6 @@ test "discovery: an unreadable source file or package config leaves a declaratio
 }
 
 ///|
-// oracle: A
 test "discovery: failures round-trip through the stored manifest and are checked" {
   let inputs = repository_from_disk(
     cw_root,
@@ -292,7 +288,6 @@ fn cw_many_module() -> String raise {
 }
 
 ///|
-// oracle: A
 test "coverage: more than 20 non-complete entries are all reachable by page" {
   let root = cw_many_module()
   let db = "_build/coverage-many/db"
@@ -397,7 +392,6 @@ test "coverage: more than 20 non-complete entries are all reachable by page" {
 }
 
 ///|
-// oracle: A
 test "coverage: a failed entry is rerun from its printed selector in a fresh dataset" {
   let db = "_build/coverage-rerun/db"
   let fresh = "_build/coverage-rerun/fresh"
@@ -450,7 +444,6 @@ test "coverage: a failed entry is rerun from its printed selector in a fresh dat
 }
 
 ///|
-// oracle: A
 test "coverage: a dataset without a recorded selection or stages claims nothing" {
   let db = "_build/coverage-rerun-old/db"
   test_remove_tree("_build/coverage-rerun-old")

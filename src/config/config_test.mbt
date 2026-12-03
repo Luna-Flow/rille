@@ -1,5 +1,5 @@
 ///|
-// oracle: A (hand-written moon.pkg and the conditions read from its text)
+// (hand-written moon.pkg and the conditions read from its text)
 test "imports and target conditions" {
   let config = @config.package_config(
     (
@@ -43,7 +43,7 @@ test "imports and target conditions" {
 }
 
 ///|
-// oracle: A (hand-written file names)
+// (hand-written file names)
 test "code files" {
   assert_true(@config.is_code_file("a.mbt"))
   assert_false(@config.is_code_file("a_test.mbt"))
@@ -52,7 +52,7 @@ test "code files" {
 }
 
 ///|
-// oracle: A (hand-written moon.mod texts)
+// (hand-written moon.mod texts)
 test "module info" {
   let info = @config.module_info(
     "name = \"Luna-Flow/floating\"\nversion = \"0.12.0\"\nsource = \"src\"\n",

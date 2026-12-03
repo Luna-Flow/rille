@@ -1,4 +1,4 @@
-// R2-1: the global predicate quantifier over exact sites, its structured
+// The global predicate quantifier over exact sites, its structured
 // subjects and models, and the local path records of each exact site.
 
 ///|
@@ -142,7 +142,6 @@ let two_models : String =
   #|}
 
 ///|
-// oracle: A
 test "an incompatible model does not hide a same-model refutation, in any order" {
   let all = scoped_contexts(two_models)
   let f = scoped_by_text(all, "alpha_flag && beta_flag")
@@ -181,7 +180,6 @@ test "an incompatible model does not hide a same-model refutation, in any order"
 }
 
 ///|
-// oracle: A
 test "incompatible models alone, or one site twice, are unknown" {
   let all = scoped_contexts(two_models)
   let f = scoped_by_text(all, "alpha_flag && beta_flag")
@@ -204,7 +202,6 @@ test "incompatible models alone, or one site twice, are unknown" {
 }
 
 ///|
-// oracle: A
 test "a missing context does not suppress a supported-pair refutation" {
   let all = scoped_contexts(two_models)
   let g = scoped_by_text(all, "local_value")
@@ -231,7 +228,6 @@ test "a missing context does not suppress a supported-pair refutation" {
 }
 
 ///|
-// oracle: A
 test "three equal supported sites are proven over exactly all three sites" {
   let (dataset, _) = prop_dataset(
     (
@@ -274,7 +270,6 @@ test "three equal supported sites are proven over exactly all three sites" {
 }
 
 ///|
-// oracle: A
 test "a refutation names its exact pair and model, a proof never a subset" {
   let (dataset, _) = prop_dataset(
     (
@@ -314,7 +309,6 @@ test "a refutation names its exact pair and model, a proof never a subset" {
 }
 
 ///|
-// oracle: A
 test "each exact site has its own path records with distinct identities" {
   let (dataset, _) = prop_dataset(
     (
@@ -380,7 +374,6 @@ test "each exact site has its own path records with distinct identities" {
 }
 
 ///|
-// oracle: A
 test "an unreachable inner site stores unsat proven and two unknown implications" {
   let (dataset, _) = prop_dataset(
     (
@@ -419,7 +412,6 @@ test "an unreachable inner site stores unsat proven and two unknown implications
 }
 
 ///|
-// oracle: B
 test "evidence identity frames every field, so delimiters cannot collide" {
   let (dataset, _) = prop_dataset(
     prop_source(

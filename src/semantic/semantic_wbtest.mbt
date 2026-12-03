@@ -53,7 +53,6 @@ fn model_of(source : String, name : String) -> SemanticModel raise {
 }
 
 ///|
-// oracle: A
 test "bool parameters form a finite domain and conditions have formulas" {
   let source =
     #|fn f(alpha : Bool, beta : Bool) -> Int {
@@ -72,7 +71,6 @@ test "bool parameters form a finite domain and conditions have formulas" {
 }
 
 ///|
-// oracle: A
 test "mutable reassignment and branch joins are conservative" {
   let source =
     #|fn f(flag : Bool) -> Int {
@@ -91,7 +89,6 @@ test "mutable reassignment and branch joins are conservative" {
 }
 
 ///|
-// oracle: A
 test "lexical shadowing gives distinct binding ids" {
   let source =
     #|fn f(flag : Bool) -> Int {
@@ -105,7 +102,6 @@ test "lexical shadowing gives distinct binding ids" {
 }
 
 ///|
-// oracle: A
 test "unknown calls and unsupported constructs invalidate facts" {
   let source =
     #|fn f(value : Int) -> Int {
@@ -119,7 +115,6 @@ test "unknown calls and unsupported constructs invalidate facts" {
 }
 
 ///|
-// oracle: A
 test "loop regions are classified and loops may diverge" {
   let source =
     #|fn f(flag : Bool, value : Int) -> Int {
@@ -138,7 +133,6 @@ test "loop regions are classified and loops may diverge" {
 }
 
 ///|
-// oracle: A
 test "an unsupported match is not lowered to an empty step" {
   let source =
     #|fn f(value : Int) -> Int {
@@ -152,7 +146,6 @@ test "an unsupported match is not lowered to an empty step" {
 }
 
 ///|
-// oracle: A
 test "state copy and join keep every reaching definition" {
   let id = @syntax.BindingId::new(function_ordinal=0, binder_ordinal=0)
   let left : State = {
@@ -178,7 +171,6 @@ test "state copy and join keep every reaching definition" {
 }
 
 ///|
-// oracle: A
 test "a local Bool alias is analyzed through its definition" {
   let source =
     #|fn f(alpha : Bool, beta : Bool) -> Int {
@@ -202,7 +194,6 @@ test "a local Bool alias is analyzed through its definition" {
 }
 
 ///|
-// oracle: B
 test "an alias chain longer than the bound is refused, not followed" {
   let short =
     #|fn f(alpha : Bool, beta : Bool) -> Int {
@@ -236,7 +227,6 @@ test "an alias chain longer than the bound is refused, not followed" {
 }
 
 ///|
-// oracle: A
 test "a condition records the branch decisions that reach it" {
   let source =
     #|fn f(alpha : Bool, beta : Bool) -> Int {
@@ -277,7 +267,6 @@ test "a condition records the branch decisions that reach it" {
 }
 
 ///|
-// oracle: A
 test "a function without parameters still has a one-valuation domain" {
   // `if true` is a Boolean condition in a function with no parameters. The
   // empty domain is one valuation, not a missing model, and nothing may index
@@ -298,7 +287,6 @@ test "a function without parameters still has a one-valuation domain" {
 }
 
 ///|
-// oracle: B
 test "a condition wider than the node budget is refused, a narrower one is not" {
   // 130 atoms and 129 connectives visit 259 nodes: over the 256-node budget.
   let mut wide_body = "alpha"

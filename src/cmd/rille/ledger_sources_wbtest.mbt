@@ -1,12 +1,12 @@
-// R2-4 at the command line: source references, the one analyzer evidence
-// reader, and a re-sealed event chain. Every refusal leaves the ledger bytes
+// The ledger at the command line, continued: source references, the one
+// analyzer evidence reader, and a re-sealed event chain. Every refusal leaves the ledger bytes
 // unchanged.
 
 ///|
-/// A dataset, a ledger and one valid claim `claim-r24` over the first
+/// A dataset, a ledger and one valid claim `claim-src` over the first
 /// candidate. `before_init` may change the dataset before the ledger binds to
 /// it.
-fn r24_setup(
+fn src_setup(
   name : String,
   before_init~ : (String, String) -> Unit raise = (_, _) => (),
 ) -> (String, String, String) raise {
@@ -32,7 +32,7 @@ fn r24_setup(
   let claim = ledger_write(
     name + "-claim.json",
     ledger_claim_at(
-      "claim-r24", candidate, "src/semantics/semantics.mbt", 13, 3, 15, 4,
+      "claim-src", candidate, "src/semantics/semantics.mbt", 13, 3, 15, 4,
     ),
   )
   let (claimed, message) = ledger_status([
@@ -45,7 +45,7 @@ fn r24_setup(
 }
 
 ///|
-fn r24_analyzer(
+fn src_analyzer(
   evidence_id : String,
   relation : String,
   analyzer_id : String,
@@ -53,7 +53,7 @@ fn r24_analyzer(
 ) -> String {
   let text =
     $|{
-    $|  "claim_id": "claim-r24",
+    $|  "claim_id": "claim-src",
     $|  "evidence_id": "\{evidence_id}",
     $|  "method": "analyzer_fact",
     $|  "relation": "\{relation}",
@@ -68,7 +68,7 @@ fn r24_analyzer(
 }
 
 ///|
-fn r24_record(
+fn src_record(
   db : String,
   ledger : String,
   name : String,
@@ -81,14 +81,14 @@ fn r24_record(
 }
 
 ///|
-fn r24_evidence_path(candidate : String) -> String {
+fn src_evidence_path(candidate : String) -> String {
   "evidence/" + candidate.clamped_view(start=5).to_owned() + ".jsonl"
 }
 
 ///|
 /// The stored evidence lines of a candidate, in file order.
-fn r24_evidence_lines(db : String, candidate : String) -> Array[String] raise {
-  let text = @fs.read_file_to_string(db + "/" + r24_evidence_path(candidate))
+fn src_evidence_lines(db : String, candidate : String) -> Array[String] raise {
+  let text = @fs.read_file_to_string(db + "/" + src_evidence_path(candidate))
   text
   .split("\n")
   .filter(line => line != "")
@@ -98,7 +98,7 @@ fn r24_evidence_lines(db : String, candidate : String) -> Array[String] raise {
 
 ///|
 /// The record id and machine judgment of one stored evidence line.
-fn r24_judgment(line : String) -> (String, String) raise {
+fn src_judgment(line : String) -> (String, String) raise {
   let record = @dataset.parse_json(line)
   let id = match @frame.json_string_field(record, "id") {
     Some(id) => id
@@ -118,7 +118,7 @@ fn r24_judgment(line : String) -> (String, String) raise {
 /// Replaces one artifact of the dataset and re-seals its manifest entry, so
 /// the bytes, digest and record count all check: only the reader's own
 /// validation can refuse the content.
-fn r24_reseal(db : String, path : String, lines : Array[String]) -> Unit raise {
+fn src_reseal(db : String, path : String, lines : Array[String]) -> Unit raise {
   let text = lines.join("\n") + "\n"
   @fs.write_string_to_file(db + "/" + path, text)
   let manifest_path = db + "/manifest.json"
@@ -151,10 +151,9 @@ fn r24_reseal(db : String, path : String, lines : Array[String]) -> Unit raise {
 }
 
 ///|
-// oracle: A
 test "ledger: a cited analyzer fact keeps its exact machine judgment" {
-  let (db, ledger, candidate) = r24_setup("r24-judgment")
-  let judged = r24_evidence_lines(db, candidate).map(r24_judgment)
+  let (db, ledger, candidate) = src_setup("src-judgment")
+  let judged = src_evidence_lines(db, candidate).map(src_judgment)
   let first = (label : String) => {
     for pair in judged {
       if pair.1 == label {
@@ -171,19 +170,19 @@ test "ledger: a cited analyzer fact keeps its exact machine judgment" {
   }
   let before = ledger_digest_of_tree(ledger)
   // An unknown record supports nothing, and a proven one contradicts nothing.
-  let (raised, raised_message) = r24_record(
+  let (raised, raised_message) = src_record(
     db,
     ledger,
-    "r24-unknown-supports.json",
-    r24_analyzer("ev-unknown-supports", "supports", unknown),
+    "src-unknown-supports.json",
+    src_analyzer("ev-unknown-supports", "supports", unknown),
   )
   assert_true(raised != 0)
   assert_true(raised_message.contains("whose machine judgment is unknown"))
-  let (flipped, flipped_message) = r24_record(
+  let (flipped, flipped_message) = src_record(
     db,
     ledger,
-    "r24-proven-contradicts.json",
-    r24_analyzer(
+    "src-proven-contradicts.json",
+    src_analyzer(
       "ev-proven-contradicts",
       "contradicts",
       proven,
@@ -197,24 +196,23 @@ test "ledger: a cited analyzer fact keeps its exact machine judgment" {
   )
   assert_eq(ledger_digest_of_tree(ledger), before)
   // The exact judgments are accepted as they stand.
-  let (cited, cited_message) = r24_record(
+  let (cited, cited_message) = src_record(
     db,
     ledger,
-    "r24-unknown-inconclusive.json",
-    r24_analyzer("ev-unknown-inconclusive", "inconclusive", unknown),
+    "src-unknown-inconclusive.json",
+    src_analyzer("ev-unknown-inconclusive", "inconclusive", unknown),
   )
   assert_eq(cited, 0, msg=cited_message)
-  let (supported, supported_message) = r24_record(
+  let (supported, supported_message) = src_record(
     db,
     ledger,
-    "r24-proven-supports.json",
-    r24_analyzer("ev-proven-supports", "supports", proven),
+    "src-proven-supports.json",
+    src_analyzer("ev-proven-supports", "supports", proven),
   )
   assert_eq(supported, 0, msg=supported_message)
 }
 
 ///|
-// oracle: A
 test "ledger: re-sealed analyzer records are validated, not trusted" {
   let cases : Array[(String, (Array[String], String) -> Array[String] raise)] = [
     ("duplicate", (lines, _) => lines + [lines[0]]),
@@ -253,23 +251,23 @@ test "ledger: re-sealed analyzer records are validated, not trusted" {
   for case in cases {
     let (label, tamper) = case
     let cited_id : Ref[String] = Ref("")
-    let (db, ledger, _) = r24_setup("r24-reseal-" + label, before_init=(
+    let (db, ledger, _) = src_setup("src-reseal-" + label, before_init=(
       db,
       candidate,
     ) => {
-      let lines = r24_evidence_lines(db, candidate)
-      cited_id.val = r24_judgment(lines[1]).0
+      let lines = src_evidence_lines(db, candidate)
+      cited_id.val = src_judgment(lines[1]).0
       let tampered = tamper(lines, candidate)
       assert_true(tampered != lines, msg="the \{label} case changes nothing")
-      r24_reseal(db, r24_evidence_path(candidate), tampered)
+      src_reseal(db, src_evidence_path(candidate), tampered)
     })
     let cited = cited_id.val
     let before = ledger_digest_of_tree(ledger)
-    let (status, message) = r24_record(
+    let (status, message) = src_record(
       db,
       ledger,
-      "r24-reseal-" + label + ".json",
-      r24_analyzer("ev-reseal-" + label, "inconclusive", cited),
+      "src-reseal-" + label + ".json",
+      src_analyzer("ev-reseal-" + label, "inconclusive", cited),
     )
     assert_true(status != 0, msg="the \{label} artifact was accepted")
     assert_true(
@@ -285,9 +283,8 @@ test "ledger: re-sealed analyzer records are validated, not trusted" {
 }
 
 ///|
-// oracle: A
 test "ledger: coordinates below 1 and unknown sources are refused" {
-  let (db, ledger, candidate) = r24_setup("r24-coordinates")
+  let (db, ledger, candidate) = src_setup("src-coordinates")
   let before = ledger_digest_of_tree(ledger)
   let refused = (
     name : String,
@@ -315,13 +312,13 @@ test "ledger: coordinates below 1 and unknown sources are refused" {
   let semantics = "src/semantics/semantics.mbt"
   for
     case in [
-      ("r24-line0", semantics, (0, 1), (2, 1), "below 1"),
-      ("r24-col0", semantics, (1, 0), (2, 1), "below 1"),
-      ("r24-endcol0", semantics, (1, 1), (2, 0), "below 1"),
-      ("r24-negative", semantics, (-3, 1), (2, 1), "non-negative"),
-      ("r24-reversed-col", semantics, (4, 9), (4, 2), "reversed"),
+      ("src-line0", semantics, (0, 1), (2, 1), "below 1"),
+      ("src-col0", semantics, (1, 0), (2, 1), "below 1"),
+      ("src-endcol0", semantics, (1, 1), (2, 0), "below 1"),
+      ("src-negative", semantics, (-3, 1), (2, 1), "non-negative"),
+      ("src-reversed-col", semantics, (4, 9), (4, 2), "reversed"),
       (
-        "r24-nofile",
+        "src-nofile",
         "src/semantics/absent.mbt",
         (1, 1),
         (1, 2),
@@ -337,9 +334,8 @@ test "ledger: coordinates below 1 and unknown sources are refused" {
 }
 
 ///|
-// oracle: A
 test "ledger validate: source bounds are verified only with --module" {
-  let (db, ledger, _) = r24_setup("r24-assurance")
+  let (db, ledger, _) = src_setup("src-assurance")
   let (plain, plain_output) = ledger_status([
     "ledger", "validate", "--db", db, "--ledger", ledger,
   ])
@@ -369,12 +365,11 @@ test "ledger validate: source bounds are verified only with --module" {
 }
 
 ///|
-// oracle: A
 test "ledger validate --module: out-of-range positions fail, an empty range holds" {
   let cases : Array[(String, (Int32, Int32), (Int32, Int32), String?)] = [
-    ("r24-past-end", (900, 1), (901, 1), Some("the file has")),
-    ("r24-wide", (13, 500), (13, 501), Some("column 500")),
-    ("r24-empty", (13, 1), (13, 1), None),
+    ("src-past-end", (900, 1), (901, 1), Some("the file has")),
+    ("src-wide", (13, 500), (13, 501), Some("column 500")),
+    ("src-empty", (13, 1), (13, 1), None),
   ]
   for case in cases {
     let (name, start, end, expected) = case
@@ -411,10 +406,9 @@ test "ledger validate --module: out-of-range positions fail, an empty range hold
 }
 
 ///|
-// oracle: A
 test "ledger validate --module: a changed, missing or non-UTF-8 source fails" {
-  let (db, ledger, _) = r24_setup("r24-root")
-  let root = "_build/ledger-tests/r24-root/module"
+  let (db, ledger, _) = src_setup("src-root")
+  let root = "_build/ledger-tests/src-root/module"
   let source = "testdata/acceptance/repo"
   let cited = "src/semantics/semantics.mbt"
   let mod_text = @fs.read_file_to_string(source + "/moon.mod")
@@ -465,7 +459,7 @@ test "ledger validate --module: a changed, missing or non-UTF-8 source fails" {
 /// Rewrites every event of a ledger after `edit` changes one payload, and
 /// re-seals the chain: each `prev` and `event_id` is recomputed, so only a
 /// check against the dataset can find the forgery.
-fn r24_reseal_chain(
+fn src_reseal_chain(
   ledger : String,
   seq : Int32,
   edit : (Json) -> Json,
@@ -496,11 +490,10 @@ fn r24_reseal_chain(
 }
 
 ///|
-// oracle: A
 test "ledger: a re-sealed chain with a forged reference is refused" {
-  let (db, ledger) = ledger_investigated("r24-forged-chain")
+  let (db, ledger) = ledger_investigated("src-forged-chain")
   // Event 1 annotates the first candidate; point it at one the dataset lacks.
-  r24_reseal_chain(ledger, 1, payload => {
+  src_reseal_chain(ledger, 1, payload => {
     guard payload is Json::Object(map) else { return payload }
     let copy = Map::from_array(map.to_array())
     copy["candidate_id"] = Json::string("cand-" + "f".repeat(64))

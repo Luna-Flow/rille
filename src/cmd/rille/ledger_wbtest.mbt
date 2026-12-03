@@ -175,7 +175,6 @@ fn ledger_investigated(name : String) -> (String, String) raise {
 }
 
 ///|
-// oracle: A
 test "ledger: init, append, replay, query and validate" {
   let (db, ledger) = ledger_investigated("happy")
   let (status, output) = ledger_status([
@@ -195,7 +194,6 @@ test "ledger: init, append, replay, query and validate" {
 }
 
 ///|
-// oracle: A
 test "ledger: init refuses an existing ledger and one inside the dataset" {
   let (db, ledger) = ledger_setup("init")
   let (again, message) = ledger_status([
@@ -216,7 +214,6 @@ test "ledger: init refuses an existing ledger and one inside the dataset" {
 }
 
 ///|
-// oracle: A
 test "ledger: the dataset bytes are unchanged by ledger writes" {
   let (db, ledger) = ledger_setup("immutable")
   let before = ledger_digest_of_tree(db)
@@ -267,7 +264,6 @@ fn ledger_collect(
 }
 
 ///|
-// oracle: A
 test "ledger: a tampered event is refused" {
   let (db, ledger) = ledger_investigated("tamper")
   let path = ledger + "/events/000000000001.json"
@@ -284,7 +280,6 @@ test "ledger: a tampered event is refused" {
 }
 
 ///|
-// oracle: A
 test "ledger: a missing sequence breaks the chain" {
   let (db, ledger) = ledger_investigated("gap")
   @fs.remove_file(ledger + "/events/000000000002.json")
@@ -296,7 +291,6 @@ test "ledger: a missing sequence breaks the chain" {
 }
 
 ///|
-// oracle: A
 test "ledger: a decision over unknown evidence is refused" {
   let (db, ledger) = ledger_setup("unknown-evidence")
   let candidate = ledger_first_candidate(db)
@@ -321,7 +315,6 @@ test "ledger: a decision over unknown evidence is refused" {
 }
 
 ///|
-// oracle: A
 test "ledger: a duplicated claim id is refused" {
   let (db, ledger) = ledger_setup("duplicate")
   let candidate = ledger_first_candidate(db)
@@ -338,7 +331,6 @@ test "ledger: a duplicated claim id is refused" {
 }
 
 ///|
-// oracle: A
 test "ledger: a copied ledger names the wrong dataset" {
   let (_, ledger) = ledger_investigated("copied")
   let other_db = "_build/ledger-tests/copied/other-db"
@@ -355,7 +347,6 @@ test "ledger: a copied ledger names the wrong dataset" {
 }
 
 ///|
-// oracle: A
 test "ledger: the latest decision is effective and history is kept" {
   let (db, ledger) = ledger_investigated("redecision")
   // A refutation needs a concrete contradicting record, not a method label.
@@ -391,7 +382,6 @@ test "ledger: the latest decision is effective and history is kept" {
 }
 
 ///|
-// oracle: A
 test "ledger: a cursor from before an append is stale" {
   let (db, ledger) = ledger_investigated("stale")
   let (_, page) = ledger_status([
@@ -442,7 +432,6 @@ fn ledger_escape_evidence() -> String {
 }
 
 ///|
-// oracle: A
 test "ledger: an artifact path outside artifacts/ is refused" {
   let (db, ledger) = ledger_setup("escape")
   let candidate = ledger_first_candidate(db)
@@ -482,7 +471,6 @@ fn ledger_source_claim_json() -> String {
 }
 
 ///|
-// oracle: A
 test "ledger: a source-only claim appears as a claim record" {
   let (db, ledger) = ledger_setup("source-claim")
   let path = ledger_write("source-claim.json", ledger_source_claim_json())
@@ -505,7 +493,6 @@ test "ledger: a source-only claim appears as a claim record" {
 }
 
 ///|
-// oracle: A
 test "ledger: an interrupted event write is detected" {
   let (db, ledger) = ledger_investigated("interrupted")
   let path = ledger + "/events/000000000003.json"
@@ -519,7 +506,6 @@ test "ledger: an interrupted event write is detected" {
 }
 
 ///|
-// oracle: A
 test "ledger: a query page respects its byte budget" {
   let (db, ledger) = ledger_investigated("budget")
   let (refused, message) = ledger_status([
@@ -549,7 +535,7 @@ fn ledger_claim_at(
     $|{
     $|  "claim_id": "\{claim_id}",
     $|  "candidate_ids": ["\{candidate}"],
-    $|  "root_cause_key": "review-1",
+    $|  "root_cause_key": "root-cause-1",
     $|  "kind": "correctness",
     $|  "proposition": "a testable statement",
     $|  "locations": [
@@ -623,7 +609,6 @@ fn ledger_snapshot_of(text : String) -> String raise {
 }
 
 ///|
-// oracle: A
 test "ledger: a different dataset is refused on query and on append" {
   let (_, ledger) = ledger_investigated("r1b-foreign")
   let other_db = "_build/ledger-tests/r1b-foreign/other-db"
@@ -660,7 +645,6 @@ test "ledger: a different dataset is refused on query and on append" {
 }
 
 ///|
-// oracle: A
 test "ledger: a forged snapshot is refused" {
   let (db, ledger) = ledger_investigated("r1b-forged")
   let path = ledger + "/ledger.json"
@@ -679,7 +663,6 @@ test "ledger: a forged snapshot is refused" {
 }
 
 ///|
-// oracle: A
 test "ledger: unknown candidates, source paths and coordinates are refused" {
   let (db, ledger) = ledger_setup("r1b-references")
   let candidate = ledger_first_candidate(db)
@@ -726,7 +709,6 @@ test "ledger: unknown candidates, source paths and coordinates are refused" {
 }
 
 ///|
-// oracle: A
 test "ledger: analyzer evidence must resolve to real records" {
   let (db, ledger) = ledger_setup("r1b-analyzer")
   let candidate = ledger_first_candidate(db)
@@ -802,7 +784,6 @@ fn ledger_artifact_evidence(
 }
 
 ///|
-// oracle: A
 test "ledger: every path alias and overlap is refused before writing" {
   let root = "_build/ledger-tests/r1c-paths"
   test_remove_tree(root)
@@ -852,7 +833,6 @@ test "ledger: every path alias and overlap is refused before writing" {
 }
 
 ///|
-// oracle: A
 test "ledger: an event file must carry its own sequence in its name" {
   let (db, ledger) = ledger_investigated("r1c-event-name")
   let from = ledger + "/events/000000000001.json"
@@ -886,7 +866,6 @@ test "ledger: an event file must carry its own sequence in its name" {
 }
 
 ///|
-// oracle: A
 test "ledger: artifacts are read exactly, by path and digest" {
   let (db, ledger) = ledger_setup("r1c-artifacts")
   let candidate = ledger_first_candidate(db)
@@ -977,7 +956,6 @@ test "ledger: artifacts are read exactly, by path and digest" {
 }
 
 ///|
-// oracle: A
 test "ledger: a duplicate artifact reference is refused" {
   let (db, ledger) = ledger_setup("r1c-duplicate")
   let candidate = ledger_first_candidate(db)
@@ -1024,7 +1002,6 @@ test "ledger: a duplicate artifact reference is refused" {
 }
 
 ///|
-// oracle: A
 test "ledger: an uppercase digest is refused" {
   let (db, ledger) = ledger_setup("r1c-uppercase")
   let candidate = ledger_first_candidate(db)
@@ -1112,7 +1089,6 @@ fn ledger_fields_without(
 }
 
 ///|
-// oracle: A
 test "ledger: the evidence relation and its required arrays are enforced" {
   let (db, ledger) = ledger_setup("r1d-shape")
   let candidate = ledger_first_candidate(db)
@@ -1209,7 +1185,6 @@ test "ledger: the evidence relation and its required arrays are enforced" {
 }
 
 ///|
-// oracle: A
 test "ledger: a witness with a null expected value is a valid mismatch" {
   let (db, ledger) = ledger_setup("r1d-witness")
   let candidate = ledger_first_candidate(db)
@@ -1257,7 +1232,6 @@ test "ledger: a witness with a null expected value is a valid mismatch" {
 }
 
 ///|
-// oracle: A
 test "ledger: a decision needs the matching relation, not a method label" {
   let (db, ledger) = ledger_setup("r1d-decisions")
   let candidate = ledger_first_candidate(db)
@@ -1327,7 +1301,6 @@ test "ledger: a decision needs the matching relation, not a method label" {
 }
 
 ///|
-// oracle: A
 test "ledger: a compile check without its result artifact is refused" {
   let (db, ledger) = ledger_setup("r1d-compile")
   let candidate = ledger_first_candidate(db)
@@ -1362,7 +1335,6 @@ test "ledger: a compile check without its result artifact is refused" {
 }
 
 ///|
-// oracle: A
 test "ledger: an event id is stable under reordered object keys" {
   let first : Json = { "a": 1, "b": [true, { "c": "x", "d": 2 }] }
   let second : Json = { "b": [true, { "d": 2, "c": "x" }], "a": 1 }

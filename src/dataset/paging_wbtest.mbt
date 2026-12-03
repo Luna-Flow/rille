@@ -50,7 +50,7 @@ fn pg_dataset() -> Dataset raise {
     depth=0,
     producer={
       name: "rille",
-      version: "0.0.4-review",
+      version: "0.0.4",
       commit: @graph.Known("abc"),
       module_commit: @graph.Known("def"),
     },
@@ -111,7 +111,6 @@ fn pg_collect(
 }
 
 ///|
-// oracle: A
 test "every budget enumerates the same ordered candidates" {
   let dataset = pg_dataset()
   let view = ds_view(dataset)
@@ -133,7 +132,6 @@ test "every budget enumerates the same ordered candidates" {
 }
 
 ///|
-// oracle: A
 test "a cursor belongs to one dataset" {
   let first = ds_view(pg_dataset())
   let second = ds_view(Dataset::build(ds_scan()))
@@ -168,7 +166,6 @@ test "a cursor belongs to one dataset" {
 }
 
 ///|
-// oracle: A
 test "an inspect plan names only the artifacts the view needs" {
   let dataset = pg_dataset()
   let view = ds_view(dataset)
@@ -230,7 +227,6 @@ fn pg_expect_budget_error(
 }
 
 ///|
-// oracle: B
 test "every inspect view respects the byte budget" {
   let dataset = pg_dataset()
   let view = ds_view(dataset)
@@ -262,7 +258,6 @@ test "every inspect view respects the byte budget" {
 }
 
 ///|
-// oracle: B
 test "a tiny inspect budget is an explicit error, never a truncated page" {
   let dataset = pg_dataset()
   let view = ds_view(dataset)
@@ -288,7 +283,6 @@ fn pg_check_budget_raises(response : Json, budget : Int32) -> Bool {
 }
 
 ///|
-// oracle: B
 test "inspect byte budgets count UTF-8 bytes, not code units" {
   let m : Map[String, Json] = Map([])
   m["text"] = Json::string("éé")

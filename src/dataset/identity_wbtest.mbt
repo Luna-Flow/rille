@@ -96,7 +96,6 @@ fn sid_hex(text : String) -> Bool {
 }
 
 ///|
-// oracle: A
 test "the snapshot id covers the package configuration" {
   // Only the package's imports differ; the source and the selection are equal.
   let before = Dataset::build(
@@ -120,7 +119,6 @@ test "the snapshot id covers the package configuration" {
 }
 
 ///|
-// oracle: A
 test "the snapshot id covers inputs outside the selected scope" {
   // Package `q` is never selected, but it is part of the module that was read.
   let quiet = sid_repository(imports=Map([]), source=sid_source("f"), extra_package=[
@@ -138,7 +136,6 @@ test "the snapshot id covers inputs outside the selected scope" {
 }
 
 ///|
-// oracle: A
 test "the snapshot id covers a broken package configuration" {
   let fine = sid_repository(imports=Map([]), source=sid_source("f"), extra_package=[
     sid_package("q", Map([]), []),
@@ -164,7 +161,6 @@ test "the snapshot id covers a broken package configuration" {
 }
 
 ///|
-// oracle: A
 test "the snapshot id is stable across repeated builds of the same inputs" {
   let repository = sid_repository(
     imports=Map([("x", "m/x")]),
@@ -179,7 +175,6 @@ test "the snapshot id is stable across repeated builds of the same inputs" {
 }
 
 ///|
-// oracle: A
 test "the configuration id covers the analyzer build" {
   let repository = sid_repository(imports=Map([]), source=sid_source("f"), extra_package=[])
   let honest = Dataset::build(
@@ -217,7 +212,6 @@ test "the configuration id covers the analyzer build" {
 }
 
 ///|
-// oracle: A
 test "the configuration id covers target, profile, finding scope and depth" {
   let repository = sid_repository(imports=Map([]), source=sid_source("f"), extra_package=[])
   let base = Dataset::build(sid_scan(repository)).configuration().id()
@@ -240,7 +234,6 @@ test "the configuration id covers target, profile, finding scope and depth" {
 }
 
 ///|
-// oracle: A
 test "the configuration id covers the selected declarations" {
   let repository = sid_repository(
     imports=Map([]),
@@ -317,7 +310,6 @@ fn sid_config(
 }
 
 ///|
-// oracle: A
 test "a package selector and a file selector with the same string differ" {
   let as_package = sid_config(packages=["a.mbt"]).id()
   let as_file = sid_config(files=["a.mbt"]).id()
@@ -325,7 +317,6 @@ test "a package selector and a file selector with the same string differ" {
 }
 
 ///|
-// oracle: A
 test "set-like scope fields ignore their order" {
   let forward = sid_config(packages=["a", "b"], files=["f1", "f2"], declarations=[
     sid_declaration("x"),
@@ -339,7 +330,6 @@ test "set-like scope fields ignore their order" {
 }
 
 ///|
-// oracle: A
 test "the rule order is part of the configuration id" {
   let first = sid_config(
     rules=Some([
@@ -365,7 +355,6 @@ test "the rule order is part of the configuration id" {
 }
 
 ///|
-// oracle: A
 test "the semantic model version and its limits are part of the configuration id" {
   let base = sid_config().id()
   // Any different version changes the id; the default is the model's own
@@ -383,7 +372,6 @@ test "the semantic model version and its limits are part of the configuration id
 }
 
 ///|
-// oracle: A
 test "a declaration is encoded structurally, not by its reference text" {
   // Two declarations that share a display name but differ in position are
   // different configurations; one declaration described twice is not.

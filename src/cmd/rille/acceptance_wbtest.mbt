@@ -12,7 +12,6 @@ fn acceptance_status(args : Array[String]) -> (Int32, String) {
 }
 
 ///|
-// oracle: A
 test "acceptance inventory accounts for every file and package" {
   let (status, output) = acceptance_status([
     "inventory", "--module", "testdata/acceptance/repo",
@@ -29,7 +28,6 @@ test "acceptance inventory accounts for every file and package" {
 }
 
 ///|
-// oracle: A
 test "target-specific files are selected by target" {
   let (_, native) = acceptance_status([
     "inventory", "--module", "testdata/acceptance/repo", "--target", "native",
@@ -44,7 +42,6 @@ test "target-specific files are selected by target" {
 }
 
 ///|
-// oracle: A
 test "a file scan resolves a callee from another file" {
   let (status, output) = acceptance_status([
     "scan", "--module", "testdata/acceptance/repo", "--file", "src/alpha/extra.mbt",
@@ -63,7 +60,6 @@ test "a file scan resolves a callee from another file" {
 }
 
 ///|
-// oracle: A
 test "an ambiguous entry is refused with candidates" {
   let (status, message) = acceptance_status([
     "scan", "--module", "testdata/acceptance/repo", "--entry", "same_name",
@@ -75,7 +71,6 @@ test "an ambiguous entry is refused with candidates" {
 }
 
 ///|
-// oracle: A
 test "evidence separates proven atomic claims from blocked candidates" {
   let (status, output) = acceptance_status([
     "scan", "--module", "testdata/acceptance/repo", "--package", "semantics", "--profile",
@@ -116,7 +111,6 @@ test "evidence separates proven atomic claims from blocked candidates" {
 }
 
 ///|
-// oracle: A
 test "the negative corpus proves no rewrite" {
   let (status, output) = acceptance_status([
     "scan", "--module", "testdata/acceptance/negative", "--profile", "evidence",
@@ -160,7 +154,6 @@ fn compact_fixture(name : String) -> String raise {
 }
 
 ///|
-// oracle: A
 test "scan summary is one bounded object without the manifest" {
   let dir = "_build/compact-cli/summary"
   test_remove_tree(dir)
@@ -185,7 +178,6 @@ test "scan summary is one bounded object without the manifest" {
 }
 
 ///|
-// oracle: A
 test "scan summary requires --out" {
   let (status, message) = acceptance_status([
     "scan", "--module", "testdata/acceptance/repo", "--format", "summary",
@@ -195,7 +187,6 @@ test "scan summary requires --out" {
 }
 
 ///|
-// oracle: A
 test "inventory summary counts a selected scope without dumping declarations" {
   let (status, output) = acceptance_status([
     "inventory", "--module", "testdata/acceptance/repo", "--format", "summary", "--package",
@@ -212,7 +203,6 @@ test "inventory summary counts a selected scope without dumping declarations" {
 }
 
 ///|
-// oracle: A
 test "an unknown package selector is a usage error" {
   let (status, message) = acceptance_status([
     "inventory", "--module", "testdata/acceptance/repo", "--format", "summary", "--package",
@@ -223,7 +213,6 @@ test "an unknown package selector is a usage error" {
 }
 
 ///|
-// oracle: A
 test "compact findings carry one exact first site and unique packages" {
   let dir = compact_fixture("compact")
   let (status, output) = acceptance_status([
@@ -242,7 +231,6 @@ test "compact findings carry one exact first site and unique packages" {
 }
 
 ///|
-// oracle: A
 test "grouped findings agree with the compact page" {
   let dir = compact_fixture("groups")
   let (_, compact) = acceptance_status([
@@ -263,7 +251,6 @@ test "grouped findings agree with the compact page" {
 }
 
 ///|
-// oracle: A
 test "group mode rejects a limit" {
   let dir = compact_fixture("group-limit")
   let (status, message) = acceptance_status([
@@ -274,7 +261,6 @@ test "group mode rejects a limit" {
 }
 
 ///|
-// oracle: A
 test "batch inspect returns one envelope and refuses an unknown id" {
   let dir = compact_fixture("batch")
   let (_, compact) = acceptance_status([
@@ -307,7 +293,6 @@ test "batch inspect returns one envelope and refuses an unknown id" {
 }
 
 ///|
-// oracle: A
 test "a compact page never exceeds its byte budget" {
   let dir = compact_fixture("budget")
   let (status, output) = acceptance_status([
@@ -329,7 +314,6 @@ test "a compact page never exceeds its byte budget" {
 }
 
 ///|
-// oracle: A
 test "the legacy findings page is unchanged" {
   let dir = compact_fixture("legacy")
   let (status, output) = acceptance_status([
@@ -375,7 +359,6 @@ fn compact_cli_bytes(text : String) -> Int32 {
 }
 
 ///|
-// oracle: A
 test "inspect budgets: one id, every view, exact bytes" {
   let dir = compact_fixture("inspect-budget")
   let (_, page) = acceptance_status([
@@ -442,7 +425,6 @@ test "inspect budgets: one id, every view, exact bytes" {
 }
 
 ///|
-// oracle: A
 test "inspect budgets: two ids are held to one envelope budget" {
   let dir = compact_fixture("inspect-batch-budget")
   let (_, page) = acceptance_status([
@@ -493,7 +475,6 @@ test "inspect budgets: two ids are held to one envelope budget" {
 }
 
 ///|
-// oracle: A
 test "inspect budgets: an invalid budget is refused" {
   let dir = compact_fixture("inspect-budget-invalid")
   let (_, page) = acceptance_status([
@@ -517,7 +498,6 @@ test "inspect budgets: an invalid budget is refused" {
 }
 
 ///|
-// oracle: A
 test "scan: a declaration id selects exactly one entry" {
   let dir = "_build/compact-cli/declaration-id"
   test_remove_tree(dir)
@@ -539,7 +519,6 @@ test "scan: a declaration id selects exactly one entry" {
 }
 
 ///|
-// oracle: A
 test "scan: a malformed or unknown declaration id is refused" {
   let (malformed, malformed_message) = acceptance_status([
     "scan", "--module", "testdata/acceptance/repo", "--declaration-id", "semantics:src/semantics/semantics.mbt:11:1 changed_state",
@@ -559,7 +538,6 @@ test "scan: a malformed or unknown declaration id is refused" {
 }
 
 ///|
-// oracle: A
 test "scan: partial and failed entries are accounted for, not hidden" {
   let dir = "_build/compact-cli/coverage"
   test_remove_tree(dir)
@@ -582,7 +560,6 @@ test "scan: partial and failed entries are accounted for, not hidden" {
 }
 
 ///|
-// oracle: A
 test "scan: an entry name and its declaration id select the same entry" {
   let by_name = "_build/compact-cli/select-name"
   let by_id = "_build/compact-cli/select-id"
@@ -629,7 +606,6 @@ fn obligation_fixture(name : String, entry : String) -> (String, String) raise {
 }
 
 ///|
-// oracle: A
 test "obligations: a plan states what holds and what was never established" {
   let (dir, id) = obligation_fixture("obligations-stable", "stable_condition")
   let (status, plan) = acceptance_status([
@@ -672,7 +648,6 @@ test "obligations: a plan states what holds and what was never established" {
 }
 
 ///|
-// oracle: B
 test "obligations: a changing-state candidate is never certified" {
   let (dir, id) = obligation_fixture("obligations-changed", "changed_state")
   let (status, plan) = acceptance_status([
@@ -696,7 +671,6 @@ test "obligations: a changing-state candidate is never certified" {
 }
 
 ///|
-// oracle: B
 test "obligations: a shape finding can never discharge behaviour equivalence" {
   let (dir, id) = obligation_fixture("obligations-shape", "similar_branches")
   let (status, plan) = acceptance_status([
@@ -732,7 +706,6 @@ test "obligations: a shape finding can never discharge behaviour equivalence" {
 }
 
 ///|
-// oracle: A
 test "obligations: a kind, an id, a profile and a budget are refused" {
   let (dir, id) = obligation_fixture("obligations-refusals", "stable_condition")
   let (unknown_kind, unknown_kind_message) = acceptance_status([
@@ -796,7 +769,6 @@ test "obligations: a kind, an id, a profile and a budget are refused" {
 }
 
 ///|
-// oracle: B
 test "a structural dataset reports no evidence rather than a zero" {
   let dir = "_build/compact-cli/structural-evidence"
   test_remove_tree(dir)
@@ -869,11 +841,10 @@ fn disagree_3(
 }
 
 ///|
-// oracle: A
 // Global Boolean equivalence is a universal statement over the model. A path
 // that reaches a site never changes it: two conditions that agree on the
 // intersection of their paths, or on an empty intersection, are still not
-// equivalent. This test pins both cases the review reproduced.
+// equivalent. This test pins both cases.
 test "boolean evidence: equivalence is global, not path-conditioned" {
   // `disjoint_alias`: the two `local_value` sites project to `alpha_flag` and
   // `beta_flag`, under the paths `branch_flag` and `!branch_flag`. The
@@ -916,8 +887,7 @@ test "boolean evidence: equivalence is global, not path-conditioned" {
 }
 
 ///|
-// oracle: A
-// R2-1.4: a stored evidence dataset carries typed subjects that the full
+// A stored evidence dataset carries typed subjects that the full
 // validator accepts; global predicate records are about all sites, local path
 // records about one exact site each, and no transformation is certified.
 test "boolean evidence: stored subjects are typed, scoped and validated" {
@@ -962,8 +932,7 @@ test "boolean evidence: stored subjects are typed, scoped and validated" {
 }
 
 ///|
-// oracle: A
-// R2-2: the public plan takes only the reader's validated set, and refuses a
+// The public plan takes only the reader's validated set, and refuses a
 // set read for another candidate; `--site` resolves one exact site.
 test "obligations: direct library calls cannot plan with a foreign evidence set" {
   let (dir, id) = obligation_fixture("obligations-direct", "stable_condition")
@@ -1003,7 +972,6 @@ test "obligations: direct library calls cannot plan with a foreign evidence set"
 }
 
 ///|
-// oracle: A
 test "obligations: remove_unreachable_branch needs one exact site" {
   let (dir, id) = obligation_fixture("obligations-site", "stable_condition")
   let (status, plan) = acceptance_status([
@@ -1053,7 +1021,6 @@ test "obligations: remove_unreachable_branch needs one exact site" {
 }
 
 ///|
-// oracle: A
 // The budget is the exact UTF-8 + LF size of the final document: one byte
 // short refuses the whole plan, the exact size prints it.
 test "obligations: the output budget is exact and all-or-nothing" {

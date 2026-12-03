@@ -1,4 +1,4 @@
-// R2-1 scoped Boolean evidence. The oracle here is independent of the reason
+// Scoped Boolean evidence. The oracle here is independent of the reason
 // engine: a native evaluator over plain `Bool` values, enumerating every
 // assignment of the function's Bool parameters, and native closures written
 // from the source text.
@@ -58,7 +58,6 @@ fn oracle_agrees(
 }
 
 ///|
-// oracle: A
 test "truth tables: repeated a && b, an alias of it, and shadowed aliases" {
   let source =
     #|fn f(a : Bool, b : Bool, c : Bool) -> Int {
@@ -93,7 +92,6 @@ test "truth tables: repeated a && b, an alias of it, and shadowed aliases" {
 }
 
 ///|
-// oracle: A
 test "truth tables: a literal alias in a function with no parameters" {
   let source =
     #|fn f() -> Int {
@@ -116,7 +114,6 @@ test "truth tables: a literal alias in a function with no parameters" {
 }
 
 ///|
-// oracle: B
 test "an alias expansion is charged its full size against the node budget" {
   // `q` is 64 atoms joined by `&&`: 127 nodes.
   let mut q = "a"
@@ -139,7 +136,6 @@ test "an alias expansion is charged its full size against the node budget" {
 }
 
 ///|
-// oracle: A
 test "mutable, annotated, captured, opaque and arithmetic locals are not aliases" {
   let source =
     #|fn f(a : Bool, b : Bool) -> Int {
@@ -173,7 +169,6 @@ test "mutable, annotated, captured, opaque and arithmetic locals are not aliases
 }
 
 ///|
-// oracle: A
 test "a parameter whose type is not the builtin Bool is outside the domain" {
   let source =
     #|fn f(a : MyBool, b : @other.Bool) -> Int {
@@ -189,7 +184,6 @@ test "a parameter whose type is not the builtin Bool is outside the domain" {
 }
 
 ///|
-// oracle: A
 test "loop condition, body, update and exit carry no path facts or aliases" {
   let source =
     #|fn f(a : Bool, b : Bool) -> Int {
@@ -225,7 +219,6 @@ test "loop condition, body, update and exit carry no path facts or aliases" {
 }
 
 ///|
-// oracle: A
 test "a guard records its own identity, not one of a nested condition" {
   let source =
     #|fn f(a : Bool, b : Bool) -> Int {
@@ -245,7 +238,6 @@ test "a guard records its own identity, not one of a nested condition" {
 }
 
 ///|
-// oracle: A
 test "a terminating guard narrows the rest; an unproven else does not" {
   let terminating =
     #|fn f(a : Bool, b : Bool) -> Int {
@@ -279,7 +271,6 @@ test "a terminating guard narrows the rest; an unproven else does not" {
 }
 
 ///|
-// oracle: A
 test "a join with an unknown incoming path is unknown, a known one is the disjunction" {
   let source =
     #|fn f(a : Bool, b : Bool) -> Int {
@@ -305,7 +296,6 @@ test "a join with an unknown incoming path is unknown, a known one is the disjun
 }
 
 ///|
-// oracle: A
 test "path decisions under another model or without a model are unknown" {
   let source =
     #|fn f(a : Bool) -> Int {
@@ -335,7 +325,6 @@ test "path decisions under another model or without a model are unknown" {
 }
 
 ///|
-// oracle: A
 test "an oversized Bool domain has no model and no path decision" {
   let mut params = "p0 : Bool"
   for i in 1..<13 {
@@ -355,7 +344,6 @@ test "an oversized Bool domain has no model and no path decision" {
 }
 
 ///|
-// oracle: A
 test "positive and negative controls for local implication" {
   let source =
     #|fn f(a : Bool, b : Bool) -> Int {

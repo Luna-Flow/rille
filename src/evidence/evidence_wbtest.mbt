@@ -1,4 +1,4 @@
-// Evidence ownership and soundness regressions for the review round.
+// Evidence ownership and soundness regressions.
 
 ///|
 fn ev_file(path : String, text : String) -> @inventory.RepositoryFile {
@@ -40,7 +40,7 @@ fn ev_scan(repository : @inventory.Repository) -> @scan.ScanResult raise {
     depth=0,
     producer={
       name: "rille",
-      version: "0.0.4-review",
+      version: "0.0.4",
       commit: @graph.Known("abc"),
       module_commit: @graph.Known("def"),
     },
@@ -76,7 +76,6 @@ fn ev_judgment(
 }
 
 ///|
-// oracle: A
 test "two findings with equal rule, summary and count keep their own evidence" {
   let source =
     #|pub fn f(alpha_flag : Bool, beta_flag : Bool) -> Int {
@@ -136,7 +135,6 @@ test "two findings with equal rule, summary and count keep their own evidence" {
 }
 
 ///|
-// oracle: A
 test "exact spans distinguish identical conditions on one line" {
   let source =
     #|pub fn f(alpha_flag : Bool, beta_flag : Bool) -> Int { let mut current = 0; if alpha_flag && beta_flag && current >= 0 { current = 1 }; if alpha_flag && beta_flag && current >= 0 { return current }; 0 }
@@ -158,7 +156,6 @@ test "exact spans distinguish identical conditions on one line" {
 }
 
 ///|
-// oracle: A
 test "shadowing is not treated as the same binding" {
   let source =
     #|pub fn f(alpha_flag : Bool, beta_flag : Bool) -> Int {
@@ -176,7 +173,6 @@ test "shadowing is not treated as the same binding" {
 }
 
 ///|
-// oracle: A
 test "a candidate without a transformation claims no obligation contract" {
   let source =
     #|pub fn f(alpha_flag : Bool, beta_flag : Bool) -> Int {

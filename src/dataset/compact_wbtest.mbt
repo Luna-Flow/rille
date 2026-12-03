@@ -217,7 +217,6 @@ fn cw_refused(action : () -> Unit raise DatasetError) -> Bool {
 }
 
 ///|
-// oracle: A
 test "compact: a repeated occurrence from two roots counts once per site" {
   let site = cw_site("p", "f", "body0")
   let occurrences = [
@@ -240,7 +239,6 @@ test "compact: a repeated occurrence from two roots counts once per site" {
 }
 
 ///|
-// oracle: A
 test "compact: a numeric line order puts 2 before 10" {
   let site = cw_site("p", "f", "body0")
   let occurrences = [
@@ -266,7 +264,6 @@ test "compact: a numeric line order puts 2 before 10" {
 }
 
 ///|
-// oracle: A
 test "compact: one display name in two packages stays two sites" {
   let left = cw_site("a/x", "f", "body0")
   let right = cw_site("b/x", "f", "body0")
@@ -286,7 +283,6 @@ test "compact: one display name in two packages stays two sites" {
 }
 
 ///|
-// oracle: A
 test "compact: a candidate with no occurrence reports no location" {
   let view = cw_view(
     [cw_candidate("cand-1", "r", [], [], [])],
@@ -302,7 +298,6 @@ test "compact: a candidate with no occurrence reports no location" {
 }
 
 ///|
-// oracle: A
 test "compact: a malformed span is a dataset error" {
   let site = cw_site("p", "f", "body0")
   let broken = cw_occurrence("entry-a", "n", site, "p/f.mbt", 1, 1, 2, 2, "f")
@@ -325,7 +320,6 @@ test "compact: a malformed span is a dataset error" {
 }
 
 ///|
-// oracle: A
 test "compact: the metadata-only page reads no artifact" {
   let site = cw_site("p", "f", "body0")
   let occurrences = [
@@ -342,7 +336,6 @@ test "compact: the metadata-only page reads no artifact" {
 }
 
 ///|
-// oracle: A
 test "compact: evidence is read once per listed candidate" {
   let site = cw_site("p", "f", "body0")
   let occurrences = [
@@ -367,7 +360,6 @@ test "compact: evidence is read once per listed candidate" {
 }
 
 ///|
-// oracle: A
 test "compact: a declared evidence id with no record is an error" {
   let site = cw_site("p", "f", "body0")
   let occurrences = [
@@ -386,7 +378,6 @@ test "compact: a declared evidence id with no record is an error" {
 }
 
 ///|
-// oracle: A
 test "compact: the budget accepts exactly B bytes and refuses B-1" {
   let site = cw_site("p", "f", "body0")
   let occurrences = [
@@ -409,7 +400,6 @@ test "compact: the budget accepts exactly B bytes and refuses B-1" {
 }
 
 ///|
-// oracle: A
 test "compact: a v1 cursor is not reinterpreted as compact" {
   let site = cw_site("p", "f", "body0")
   let occurrences = [
@@ -438,7 +428,6 @@ test "compact: a v1 cursor is not reinterpreted as compact" {
 }
 
 ///|
-// oracle: A
 test "compact: an overflowing cursor offset is invalid" {
   let view = cw_view([], Map([]), "evidence")
   let io = QueryIo::new(loader=cw_no_reads)
@@ -462,7 +451,6 @@ test "compact: an overflowing cursor offset is invalid" {
 }
 
 ///|
-// oracle: A
 test "groups: the aggregation equals an independent reference" {
   let site_a = cw_site("p", "f", "body0")
   let site_b = cw_site("p", "f", "body1")
@@ -508,7 +496,6 @@ test "groups: the aggregation equals an independent reference" {
 }
 
 ///|
-// oracle: A
 test "groups: an empty selection is a zero total, not an error" {
   let view = cw_view([], Map([]), "evidence")
   let groups = view.finding_groups(
@@ -520,7 +507,6 @@ test "groups: an empty selection is a zero total, not an error" {
 }
 
 ///|
-// oracle: A
 test "batch: one id keeps the single inspect shape" {
   let site = cw_site("p", "f", "body0")
   let occurrences = [
@@ -544,7 +530,6 @@ test "batch: one id keeps the single inspect shape" {
 }
 
 ///|
-// oracle: A
 test "batch: an unknown id fails before any read" {
   let view = cw_view([], Map([]), "evidence")
   let io = QueryIo::new(loader=cw_no_reads)
@@ -565,7 +550,6 @@ test "batch: an unknown id fails before any read" {
 }
 
 ///|
-// oracle: A
 test "batch: each planned artifact is read once for several ids" {
   let site = cw_site("p", "f", "body0")
   let occurrences = [
@@ -601,7 +585,6 @@ test "batch: each planned artifact is read once for several ids" {
 }
 
 ///|
-// oracle: A
 test "batch: a node budget too small for every id fails" {
   let site = cw_site("p", "f", "body0")
   let occurrences = [
@@ -663,7 +646,6 @@ test "batch: a node budget too small for every id fails" {
 }
 
 ///|
-// oracle: A
 test "compact: a structural dataset reports evidence as not requested" {
   let site = cw_site("p", "f", "body0")
   let occurrences = [
@@ -711,7 +693,6 @@ fn cw_utf8_view() -> DatasetView {
 }
 
 ///|
-// oracle: A
 test "inspect budget: one id is held to the exact emitted byte budget" {
   let view = cw_utf8_view()
   let io = QueryIo::new(loader=cw_no_reads)
@@ -757,7 +738,6 @@ test "inspect budget: one id is held to the exact emitted byte budget" {
 }
 
 ///|
-// oracle: A
 test "inspect budget: the batch envelope is held to the byte budget" {
   let site = cw_site("p", "f", "body0")
   let occurrences = [
@@ -806,7 +786,6 @@ test "inspect budget: the batch envelope is held to the byte budget" {
 }
 
 ///|
-// oracle: A
 test "inspect budget: invalid limits are refused before any read" {
   let view = cw_utf8_view()
   let io = QueryIo::new(loader=cw_no_reads)
@@ -853,7 +832,6 @@ test "inspect budget: invalid limits are refused before any read" {
 }
 
 ///|
-// oracle: A
 test "inspect budget: more than 32 ids is refused" {
   let view = cw_utf8_view()
   let io = QueryIo::new(loader=cw_no_reads)
@@ -879,7 +857,6 @@ test "inspect budget: more than 32 ids is refused" {
 }
 
 ///|
-// oracle: A
 test "inspect budget: an unknown id fails before any artifact read" {
   let view = cw_utf8_view()
   let io = QueryIo::new(loader=cw_no_reads)
@@ -900,7 +877,6 @@ test "inspect budget: an unknown id fails before any artifact read" {
 }
 
 ///|
-// oracle: A
 test "compact: a reversed span is a dataset error" {
   let site = cw_site("p", "f", "body0")
   let occurrence = cw_occurrence(
@@ -918,7 +894,6 @@ test "compact: a reversed span is a dataset error" {
 }
 
 ///|
-// oracle: A
 test "compact: a missing occurrence array is a dataset error" {
   let candidate = cw_candidate("cand-1", "r", [], [], [])
   let broken = match candidate {
@@ -936,7 +911,6 @@ test "compact: a missing occurrence array is a dataset error" {
 }
 
 ///|
-// oracle: A
 test "compact: an evidence record from another dataset is an error" {
   let site = cw_site("p", "f", "body0")
   let occurrences = [
@@ -963,7 +937,6 @@ test "compact: an evidence record from another dataset is an error" {
 }
 
 ///|
-// oracle: A
 test "query: a findings cursor offset past Int32 is invalid, never wrapped" {
   let filter = FindingFilter::none()
   let cursor = (offset : String) => {

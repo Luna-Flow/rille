@@ -1,12 +1,12 @@
-// Compact pagination after the R2-4 rewrite: the page is built from the page
-// window only, yet it must equal, byte for byte, the page the previous
-// exhaustive algorithm produced for every budget.
+// Compact pagination is built from the page window only, yet it must equal,
+// byte for byte, the page the previous exhaustive algorithm produced for every
+// budget.
 
 ///|
 /// The previous algorithm, kept as an independent reference: project every
 /// selected candidate, then shrink `n` from `limit` until the whole document
 /// fits.
-fn pr_reference_page(
+fn pw_reference_page(
   view : DatasetView,
   offset : Int32,
   limit : Int32,
@@ -78,7 +78,7 @@ fn pr_reference_page(
 ///|
 /// `count` candidates with Unicode names and summaries of varied length, one
 /// evidence record each; candidate `wide` (if any) has a very long summary.
-fn pr_fixture(
+fn pw_fixture(
   count : Int32,
   wide : Int32?,
 ) -> (DatasetView, Map[String, String]) {
@@ -127,7 +127,7 @@ fn pr_fixture(
 }
 
 ///|
-fn pr_outcome(action : () -> Json raise DatasetError) -> String {
+fn pw_outcome(action : () -> Json raise DatasetError) -> String {
   try action() catch {
     BudgetTooSmall(blocked~, ..) => "too-small:" + blocked.unwrap_or("none")
     e => "error:\{e}"
@@ -137,7 +137,7 @@ fn pr_outcome(action : () -> Json raise DatasetError) -> String {
 }
 
 ///|
-fn pr_page(
+fn pw_page(
   view : DatasetView,
   cursor : String?,
   limit : Int32,
@@ -156,11 +156,10 @@ fn pr_page(
 }
 
 ///|
-// oracle: B
 test "compact paging: the window build equals the exhaustive reference for every budget" {
-  let (view, evidence) = pr_fixture(12, None)
+  let (view, evidence) = pw_fixture(12, None)
   for with_evidence in [false, true] {
-    let full = pr_page(
+    let full = pw_page(
       view,
       None,
       5,
@@ -170,8 +169,8 @@ test "compact paging: the window build equals the exhaustive reference for every
     )
     let top = serialized_length(full) + 3
     for budget in 1..<top {
-      let actual = pr_outcome(() => {
-        pr_page(
+      let actual = pw_outcome(() => {
+        pw_page(
           view,
           None,
           5,
@@ -180,8 +179,8 @@ test "compact paging: the window build equals the exhaustive reference for every
           QueryIo::new(loader=cw_loader(evidence)),
         )
       })
-      let expected = pr_outcome(() => {
-        pr_reference_page(
+      let expected = pw_outcome(() => {
+        pw_reference_page(
           view,
           0,
           5,
@@ -196,16 +195,15 @@ test "compact paging: the window build equals the exhaustive reference for every
 }
 
 ///|
-// oracle: A
 test "compact paging: ten or more pages return every id once, in order" {
-  let (view, evidence) = pr_fixture(37, None)
+  let (view, evidence) = pw_fixture(37, None)
   let budget = 2600
   let seen : Array[String] = []
   let mut cursor : String? = None
   let mut pages = 0
   while true {
     let io = QueryIo::new(loader=cw_loader(evidence))
-    let page = pr_page(view, cursor, 4, Some(budget), true, io)
+    let page = pw_page(view, cursor, 4, Some(budget), true, io)
     let items = cw_items(page)
     assert_true(items.length() > 0)
     assert_true(serialized_length(page) <= budget)
@@ -233,60 +231,57 @@ test "compact paging: ten or more pages return every id once, in order" {
 }
 
 ///|
-// oracle: A
 test "compact paging: an oversized record is refused, never skipped" {
-  let (view, evidence) = pr_fixture(8, Some(3))
+  let (view, evidence) = pw_fixture(8, Some(3))
   let budget = 3000
   // The first page stops before the wide record and points at it.
   let io = QueryIo::new(loader=cw_loader(evidence))
-  let first = pr_page(view, None, 10, Some(budget), false, io)
+  let first = pw_page(view, None, 10, Some(budget), false, io)
   let ids = cw_items(first).map(item => cw_string(item, "id"))
   assert_eq(ids, ["cand-1000", "cand-1001", "cand-1002"])
   let next = json_string_field(first, "next_cursor")
   assert_true(next is Some(_))
   // The next page cannot hold it: the refusal names it.
-  let blocked = pr_outcome(() => {
-    pr_page(view, next, 10, Some(budget), false, QueryIo::none())
+  let blocked = pw_outcome(() => {
+    pw_page(view, next, 10, Some(budget), false, QueryIo::none())
   })
   assert_eq(blocked, "too-small:cand-1003")
   // An oversized first record is refused the same way.
-  let (wide_first, _) = pr_fixture(3, Some(0))
+  let (wide_first, _) = pw_fixture(3, Some(0))
   assert_eq(
-    pr_outcome(() => {
-      pr_page(wide_first, None, 10, Some(budget), false, QueryIo::none())
+    pw_outcome(() => {
+      pw_page(wide_first, None, 10, Some(budget), false, QueryIo::none())
     }),
     "too-small:cand-1000",
   )
 }
 
 ///|
-// oracle: A
 test "compact paging: an unbounded page reads exactly its records, once" {
-  let (view, evidence) = pr_fixture(9, None)
+  let (view, evidence) = pw_fixture(9, None)
   let io = QueryIo::new(loader=cw_loader(evidence))
-  let page = pr_page(view, None, 4, None, true, io)
+  let page = pw_page(view, None, 4, None, true, io)
   assert_eq(cw_items(page).length(), 4)
   assert_eq(io.reads(), 4)
   // A second page over the same invocation cache reads only new records.
   let next = json_string_field(page, "next_cursor")
-  ignore(pr_page(view, next, 4, None, true, io))
+  ignore(pw_page(view, next, 4, None, true, io))
   assert_eq(io.reads(), 8)
-  ignore(pr_page(view, None, 4, None, true, io))
+  ignore(pw_page(view, None, 4, None, true, io))
   assert_eq(io.reads(), 8)
 }
 
 ///|
-// oracle: A
 test "compact paging: a cursor from another dataset or mode is stale" {
-  let (view, evidence) = pr_fixture(6, None)
+  let (view, evidence) = pw_fixture(6, None)
   let io = QueryIo::new(loader=cw_loader(evidence))
-  let page = pr_page(view, None, 2, None, false, io)
+  let page = pw_page(view, None, 2, None, false, io)
   guard json_string_field(page, "next_cursor") is Some(cursor) else {
     fail("no next cursor")
   }
   // The same cursor with evidence requested is another listing.
   assert_true(
-    cw_refused(() => ignore(pr_page(view, Some(cursor), 2, None, true, io))),
+    cw_refused(() => ignore(pw_page(view, Some(cursor), 2, None, true, io))),
   )
   let other = DatasetView::new(
     manifest=cw_manifest("dataset-y", "evidence"),
@@ -298,6 +293,6 @@ test "compact paging: a cursor from another dataset or mode is stale" {
     graphs=Map([]),
   )
   assert_true(
-    cw_refused(() => ignore(pr_page(other, Some(cursor), 2, None, false, io))),
+    cw_refused(() => ignore(pw_page(other, Some(cursor), 2, None, false, io))),
   )
 }

@@ -209,7 +209,6 @@ fn ob_row_status(text : String, kind : RewriteKind, key : String) -> String {
 }
 
 ///|
-// oracle: A
 test "the table enumerates seven kinds with their exact ordered rows" {
   assert_eq(RewriteKind::names(), [
     "remove_repeated_condition", "hoist_condition", "merge_branches", "extract_function",
@@ -263,7 +262,6 @@ test "the table enumerates seven kinds with their exact ordered rows" {
 }
 
 ///|
-// oracle: A
 test "aliases map to the canonical kind only; no fuzzy parse" {
   assert_true(
     RewriteKind::alias_of("merge_repeated_condition")
@@ -280,7 +278,6 @@ test "aliases map to the canonical kind only; no fuzzy parse" {
 }
 
 ///|
-// oracle: A
 test "a rule maps to the kinds that apply and a metric to none" {
   let names = RewriteKind::for_rule("structural/repeated_condition_text").map(kind => {
     kind.name()
@@ -309,7 +306,6 @@ test "a rule maps to the kinds that apply and a metric to none" {
 }
 
 ///|
-// oracle: B
 test "a typed, modelled, all-site proof discharges the global predicate; nothing less does" {
   let ok = ob_text(RemoveRepeatedCondition, [ob_proof("ev-1")])
   assert_eq(
@@ -394,7 +390,6 @@ test "a typed, modelled, all-site proof discharges the global predicate; nothing
 }
 
 ///|
-// oracle: B
 test "a witness pair refutes; conflicts are never resolved by a label" {
   let refuted = ob_text(RemoveRepeatedCondition, [ob_refutation("ev-1")])
   assert_true(refuted.contains("\"status\":\"blocked\""))
@@ -451,7 +446,6 @@ test "a witness pair refutes; conflicts are never resolved by a label" {
 }
 
 ///|
-// oracle: B
 test "legacy and unknown semantic models cannot discharge the global predicate" {
   for
     version in ["semantic-local/2", "semantic-local/3", "", "semantic-local/9"] {
@@ -511,7 +505,6 @@ fn ob_unsat(
 }
 
 ///|
-// oracle: A
 test "an exact-site obligation needs one named site and that site's record" {
   let records = [
     ob_unsat(ob_sites[0], "proven"),
@@ -586,7 +579,6 @@ test "an exact-site obligation needs one named site and that site's record" {
 }
 
 ///|
-// oracle: A
 test "proposal-dependent rows are unknown and table-only rows are missing" {
   let text = ob_text(RemoveRepeatedCondition, [ob_proof("ev-1")])
   assert_eq(
@@ -615,7 +607,6 @@ test "proposal-dependent rows are unknown and table-only rows are missing" {
 }
 
 ///|
-// oracle: A
 test "a plan never certifies a rewrite" {
   for kind in rewrite_kinds() {
     let text = ob_text(kind, [ob_proof("ev-1")])
@@ -633,7 +624,6 @@ test "a plan never certifies a rewrite" {
 }
 
 ///|
-// oracle: B
 test "a necessary record the table does not plan keeps the plan open" {
   let records = [
     ob_proof("ev-0"),
@@ -667,7 +657,6 @@ test "a necessary record the table does not plan keeps the plan open" {
 }
 
 ///|
-// oracle: A
 test "a shared model is written once with its kind and assumptions" {
   let text = ob_text(RemoveRepeatedCondition, [
     ob_proof("ev-1"),
@@ -680,7 +669,6 @@ test "a shared model is written once with its kind and assumptions" {
 }
 
 ///|
-// oracle: A
 test "the byte budget covers the printed document and one newline" {
   let document = ob_plan(RemoveRepeatedCondition, []) catch {
     e => fail("\{e}")

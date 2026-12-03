@@ -15,7 +15,6 @@ fn sw_decl(package_path : String, file : String) -> DeclarationId {
 }
 
 ///|
-// oracle: A
 test "a selector round-trips paths with spaces, colons and non-ASCII text" {
   for
     id in [
@@ -46,7 +45,6 @@ test "a selector round-trips paths with spaces, colons and non-ASCII text" {
 }
 
 ///|
-// oracle: A
 test "a malformed or non-canonical selector is refused" {
   let good = sw_decl("p", "p/a.mbt").selector(
     source_snapshot="s",
@@ -115,7 +113,6 @@ fn colliding_inventory() -> Inventory {
 }
 
 ///|
-// oracle: A
 test "an ambiguous display text is refused; the framed selector is exact" {
   let inventory = colliding_inventory()
   let first = sw_decl("p", "q:r.mbt")

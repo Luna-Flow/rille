@@ -39,7 +39,6 @@ fn selection_repository() -> Repository {
 }
 
 ///|
-// oracle: A
 test "no selector means every eligible entry" {
   let inventory = Inventory::build(selection_repository())
   let scope = inventory.select(Selection::none())
@@ -48,7 +47,6 @@ test "no selector means every eligible entry" {
 }
 
 ///|
-// oracle: A
 test "package and file selectors compose by union" {
   let inventory = Inventory::build(selection_repository())
   let selection = Selection::new(packages=["a"], files=["src/b/b.mbt"], entries=[])
@@ -58,7 +56,6 @@ test "package and file selectors compose by union" {
 }
 
 ///|
-// oracle: A
 test "an entry selector refines the selected scope" {
   let inventory = Inventory::build(selection_repository())
   let scope = inventory.select(
@@ -70,7 +67,6 @@ test "an entry selector refines the selected scope" {
 }
 
 ///|
-// oracle: A
 test "an ambiguous entry is an error with candidates" {
   let inventory = Inventory::build(selection_repository())
   let ambiguous = try
@@ -89,7 +85,6 @@ test "an ambiguous entry is an error with candidates" {
 }
 
 ///|
-// oracle: A
 test "unknown and excluded files are explicit" {
   let inventory = Inventory::build(selection_repository())
   let excluded = try
@@ -117,7 +112,6 @@ test "unknown and excluded files are explicit" {
 }
 
 ///|
-// oracle: A
 test "an unknown entry names its candidates" {
   let inventory = Inventory::build(selection_repository())
   let unknown = try

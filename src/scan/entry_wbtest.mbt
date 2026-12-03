@@ -78,7 +78,6 @@ fn entry_declaration() -> @inventory.DeclarationId {
 }
 
 ///|
-// oracle: A
 test "one declaration at two depths is two entries" {
   let declaration = entry_declaration()
   let zero = EntryId::new(declaration~, depth=0)
@@ -92,7 +91,6 @@ test "one declaration at two depths is two entries" {
 }
 
 ///|
-// oracle: A
 test "the same node id in two entries is two occurrences" {
   let declaration = entry_declaration()
   let zero = EntryId::new(declaration~, depth=0)
@@ -104,7 +102,6 @@ test "the same node id in two entries is two occurrences" {
 }
 
 ///|
-// oracle: A
 test "two declarations with one display name stay two entries" {
   // The same function name in two files of one package: display text cannot
   // tell them apart, the declaration identity can.
@@ -147,7 +144,6 @@ test "two declarations with one display name stay two entries" {
 }
 
 ///|
-// oracle: A
 test "a finding keeps the declaration that owns each site" {
   let repository = entry_repository([entry_file("src/p/a.mbt", entry_body())])
   let result = entry_scan(repository)

@@ -93,7 +93,6 @@ fn ds_view(dataset : Dataset) -> DatasetView raise {
 }
 
 ///|
-// oracle: A
 test "candidate ids are deterministic within a snapshot" {
   let first = Dataset::build(ds_scan())
   let second = Dataset::build(ds_scan())
@@ -106,7 +105,6 @@ test "candidate ids are deterministic within a snapshot" {
 }
 
 ///|
-// oracle: A
 test "bounded findings paginate with a snapshot-bound cursor" {
   let dataset = Dataset::build(ds_scan())
   let view = ds_view(dataset)
@@ -148,7 +146,6 @@ test "bounded findings paginate with a snapshot-bound cursor" {
 }
 
 ///|
-// oracle: A
 test "a byte bound is never exceeded and shrinks the page" {
   let dataset = Dataset::build(ds_scan())
   let view = ds_view(dataset)
@@ -181,7 +178,6 @@ test "a byte bound is never exceeded and shrinks the page" {
 }
 
 ///|
-// oracle: A
 test "inspect returns a bounded local graph" {
   let dataset = Dataset::build(ds_scan())
   let view = ds_view(dataset)
@@ -213,7 +209,6 @@ test "inspect returns a bounded local graph" {
 }
 
 ///|
-// oracle: A
 test "dataset, source and configuration identities are distinct" {
   let dataset = Dataset::build(ds_scan())
   // The analysis key names the inputs; the dataset id names the bytes.
@@ -232,7 +227,6 @@ test "dataset, source and configuration identities are distinct" {
 }
 
 ///|
-// oracle: A
 test "byte-limited cursors reconstruct the ordered candidate set" {
   let dataset = Dataset::build(ds_scan())
   let view = ds_view(dataset)
@@ -270,7 +264,6 @@ test "byte-limited cursors reconstruct the ordered candidate set" {
 }
 
 ///|
-// oracle: A
 test "a tiny byte budget is an explicit error, never an empty success" {
   let dataset = Dataset::build(ds_scan())
   let view = ds_view(dataset)
@@ -294,14 +287,12 @@ test "a tiny byte budget is an explicit error, never an empty success" {
 }
 
 ///|
-// oracle: A
 test "serialized length counts UTF-8 bytes and the newline" {
   assert_eq(serialized_length(Json::string("é")), 5)
   assert_eq(serialized_length(Json::string("a")), 4)
 }
 
 ///|
-// oracle: A
 test "inspect applies a global node budget" {
   let dataset = Dataset::build(ds_scan())
   let view = ds_view(dataset)
@@ -324,7 +315,6 @@ test "inspect applies a global node budget" {
 }
 
 ///|
-// oracle: E
 test "candidate identity encodes the declaration kind, not its reference" {
   let free = @inventory.DeclarationId::new(
     package_path="p",
@@ -373,7 +363,6 @@ test "candidate identity encodes the declaration kind, not its reference" {
 }
 
 ///|
-// oracle: E
 test "candidate identity binds to the source snapshot" {
   let declaration = @inventory.DeclarationId::new(
     package_path="p",

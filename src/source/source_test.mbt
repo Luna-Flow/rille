@@ -1,5 +1,5 @@
 ///|
-// oracle: A (hand-written position text)
+// (hand-written position text)
 test "start text" {
   let span : @source.Span = {
     file: "src/a.mbt",

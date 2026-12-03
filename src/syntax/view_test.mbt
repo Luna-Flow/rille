@@ -1,5 +1,5 @@
 ///|
-// oracle: A (items and texts read by hand from the literal source)
+// (items and texts read by hand from the literal source)
 test "items of a file" {
   let text =
     #|// 𝔸 before the code: one code point, two UTF-16 units
@@ -56,7 +56,7 @@ test "items of a file" {
 }
 
 ///|
-// oracle: A (receiver paths and callee texts read by hand)
+// (receiver paths and callee texts read by hand)
 test "calls and receivers" {
   let text = "fn f(a : A) -> Unit { a.lo_.is_zero(); (a).m(1); @p.g(2); T::h(3) }\n"
   let parsed = @syntax.parse({ path: "a.mbt", text, })

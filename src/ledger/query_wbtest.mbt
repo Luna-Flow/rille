@@ -165,7 +165,6 @@ fn lq_claim_ids(record : Json) -> Array[String] {
 }
 
 ///|
-// oracle: A
 test "ledger query: a kind filter keeps only that claim and its rows" {
   let state = lq_state()
   lq_claim(state, "claim-perf", ["cand-a"], Performance)
@@ -213,7 +212,6 @@ test "ledger query: a kind filter keeps only that claim and its rows" {
 }
 
 ///|
-// oracle: A
 test "ledger query: a state filter excludes source-only claims" {
   let state = lq_state()
   lq_claim(state, "claim-linked", ["cand-a"], Correctness)
@@ -249,7 +247,6 @@ test "ledger query: a state filter excludes source-only claims" {
 }
 
 ///|
-// oracle: A
 test "ledger query: an id selects a candidate, a linked claim or a source claim" {
   let state = lq_state()
   lq_claim(state, "claim-one", ["cand-a"], Correctness)
@@ -281,7 +278,6 @@ test "ledger query: an id selects a candidate, a linked claim or a source claim"
 }
 
 ///|
-// oracle: A
 test "ledger query: an ambiguous id is refused" {
   let state = lq_state()
   lq_claim(state, "cand-a", ["cand-a"], Correctness)
@@ -296,7 +292,6 @@ test "ledger query: an ambiguous id is refused" {
 }
 
 ///|
-// oracle: A
 test "ledger query: two claim judgments never become candidate correctness" {
   let state = lq_state()
   lq_claim(state, "claim-one", ["cand-a"], Correctness)
@@ -340,7 +335,6 @@ test "ledger query: two claim judgments never become candidate correctness" {
 }
 
 ///|
-// oracle: A
 test "ledger query: cursors bind to head, dataset and the exact filter" {
   let state = lq_state()
   lq_claim(state, "claim-one", ["cand-a"], Correctness)
@@ -418,7 +412,6 @@ test "ledger query: cursors bind to head, dataset and the exact filter" {
 }
 
 ///|
-// oracle: A
 test "ledger query: the page respects the byte budget" {
   let state = lq_state()
   lq_claim(state, "claim-one", ["cand-a"], Correctness)
@@ -471,7 +464,6 @@ test "ledger query: the page respects the byte budget" {
 }
 
 ///|
-// oracle: A
 test "ledger query: a thousand candidates are paged without losing records" {
   let state = lq_state()
   let candidates : Array[String] = []

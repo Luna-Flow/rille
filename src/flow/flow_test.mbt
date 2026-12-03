@@ -24,7 +24,7 @@ fn all_effects() -> Array[@flow.Effect] {
 }
 
 ///|
-// oracle: A (hand-written memberships of the empty and unknown summaries)
+// (hand-written memberships of the empty and unknown summaries)
 test "empty, unknown and singleton" {
   let empty = @flow.Effect::empty()
   let unknown = @flow.Effect::unknown()
@@ -48,7 +48,7 @@ test "empty, unknown and singleton" {
 }
 
 ///|
-// oracle: A (the five laws, checked over all 256 summaries)
+// (the five laws, checked over all 256 summaries)
 test "join is commutative, idempotent, with empty unit and unknown absorbing" {
   let all = all_effects()
   for a in all {
@@ -64,7 +64,7 @@ test "join is commutative, idempotent, with empty unit and unknown absorbing" {
 }
 
 ///|
-// oracle: A (union is associative, verified bit-by-bit on the extremes and
+// (union is associative, verified bit-by-bit on the extremes and
 // every singleton)
 test "join is associative" {
   let base = [@flow.Effect::empty(), @flow.Effect::unknown()]
@@ -81,7 +81,7 @@ test "join is associative" {
 }
 
 ///|
-// oracle: A (subset is antisymmetric and monotone)
+// (subset is antisymmetric and monotone)
 test "subset_of is a partial order" {
   let write = @flow.Effect::singleton(WriteState)
   let raise_effect = @flow.Effect::singleton(Raise)
@@ -128,7 +128,7 @@ fn oracle_subset(a : Array[Bool], b : Array[Bool]) -> Bool {
 }
 
 ///|
-// oracle: A (the mathematical definition, checked against the independent
+// (the mathematical definition, checked against the independent
 // finite-set model over every pair of the 256 summaries)
 test "Effect agrees with the finite-set oracle" {
   let effects = all_effects()

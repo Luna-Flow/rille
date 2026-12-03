@@ -116,7 +116,6 @@ fn gw_root_name(graph_text : String) -> String? raise {
 }
 
 ///|
-// oracle: A
 test "each entry owns its own graph artifact" {
   let dataset = Dataset::build(gw_scan())
   let entries = dataset.entries().collect()
@@ -156,7 +155,6 @@ test "each entry owns its own graph artifact" {
 }
 
 ///|
-// oracle: A
 test "a graph artifact id is scoped by the exact entry" {
   let declaration = @inventory.DeclarationId::new(
     package_path="p",
@@ -179,7 +177,6 @@ test "a graph artifact id is scoped by the exact entry" {
 }
 
 ///|
-// oracle: A
 test "reading a graph excerpt does not rewrite the stored graph" {
   let dataset = Dataset::build(gw_scan())
   let before = gw_graph_files(dataset)
@@ -214,7 +211,6 @@ test "reading a graph excerpt does not rewrite the stored graph" {
 }
 
 ///|
-// oracle: A
 test "an entry without a graph has no artifact" {
   // A declaration that the resolver cannot draw still yields an entry, but no
   // graph artifact and no reference to one.
@@ -288,7 +284,6 @@ fn gw_excerpt_root_file(excerpt : Json) -> String? {
 }
 
 ///|
-// oracle: A
 test "inspect resolves each occurrence's graph by exact entry identity" {
   let dataset = Dataset::build(gw_scan())
   let view = ds_view(dataset)

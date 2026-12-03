@@ -11,7 +11,7 @@ fn status_of(args : Array[String]) -> (Int32, String) {
 }
 
 ///|
-// oracle: A (exit statuses and fixtures written by hand)
+// (exit statuses and fixtures written by hand)
 test "success and help exit 0" {
   let (status, output) = status_of([
     "graph", "--module", "testdata/cli/ok", "--entry", "f", "--format", "tests",
@@ -41,7 +41,6 @@ test "success and help exit 0" {
 }
 
 ///|
-// oracle: A
 test "usage errors exit 2" {
   assert_eq(status_of(["graph", "--entry", "f"]).0, 2)
   assert_eq(status_of(["frobnicate"]).0, 2)
@@ -49,7 +48,6 @@ test "usage errors exit 2" {
 }
 
 ///|
-// oracle: A
 test "unreadable input exits 3" {
   let (status, message) = status_of([
     "graph", "--module", "testdata/cli/missing", "--entry", "f",
@@ -68,7 +66,6 @@ test "unreadable input exits 3" {
 }
 
 ///|
-// oracle: A
 test "broken configuration and sources exit 4" {
   assert_eq(
     status_of(["graph", "--module", "testdata/cli/bad_mod", "--entry", "f"]).0,
@@ -89,7 +86,6 @@ test "broken configuration and sources exit 4" {
 }
 
 ///|
-// oracle: A
 test "an entry that cannot be drawn exits 5" {
   let entry = (name : String) => {
     let (status, message) = status_of([
@@ -113,7 +109,7 @@ test "an entry that cannot be drawn exits 5" {
 }
 
 ///|
-// oracle: A (the statuses as documented)
+// (the statuses as documented)
 test "exit statuses" {
   let errors : Array[CliError] = [
     Internal(""),

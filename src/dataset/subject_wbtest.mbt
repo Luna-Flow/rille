@@ -90,7 +90,6 @@ fn sw_with(record : Json, edit : (Map[String, Json]) -> Unit) -> Json {
 }
 
 ///|
-// oracle: A
 test "a record without a subject is an older observation, not an error" {
   let candidate = sw_candidate([sw_site("if0"), sw_site("if1")])
   let record = sw_record(None)
@@ -99,7 +98,6 @@ test "a record without a subject is an older observation, not an error" {
 }
 
 ///|
-// oracle: A
 test "exact, pair and all-site subjects round-trip with spaces and colons" {
   let a = sw_site("if0")
   let b = sw_site("if1")
@@ -133,7 +131,6 @@ test "exact, pair and all-site subjects round-trip with spaces and colons" {
 }
 
 ///|
-// oracle: A
 test "foreign, partial, duplicated or rebound subjects are rejected" {
   let a = sw_site("if0")
   let b = sw_site("if1")
@@ -246,7 +243,6 @@ test "foreign, partial, duplicated or rebound subjects are rejected" {
 }
 
 ///|
-// oracle: A
 test "a malformed subject schema, scope or declaration is rejected" {
   let a = sw_site("if0")
   let candidate = sw_candidate([a])

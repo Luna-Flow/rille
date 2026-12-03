@@ -79,7 +79,6 @@ fn integrity_assert_rejected(
 }
 
 ///|
-// oracle: T1
 test "a modified candidate judgment with unchanged record count is rejected" {
   let dir = integrity_dataset("judgment")
   integrity_mutate_first_jsonl(dir, "candidates.jsonl", map => {
@@ -102,7 +101,6 @@ test "a modified candidate judgment with unchanged record count is rejected" {
 }
 
 ///|
-// oracle: T1
 test "a modified candidate summary is rejected" {
   let dir = integrity_dataset("summary")
   integrity_mutate_first_jsonl(dir, "candidates.jsonl", map => {
@@ -112,7 +110,6 @@ test "a modified candidate summary is rejected" {
 }
 
 ///|
-// oracle: T1
 test "modified entry metadata is rejected" {
   let dir = integrity_dataset("entry")
   integrity_mutate_first_jsonl(dir, "entries.jsonl", map => {
@@ -124,7 +121,6 @@ test "modified entry metadata is rejected" {
 }
 
 ///|
-// oracle: T1
 test "modified statistics are rejected" {
   let dir = integrity_dataset("statistics")
   let path = dir + "/statistics.json"
@@ -147,7 +143,6 @@ test "modified statistics are rejected" {
 }
 
 ///|
-// oracle: T1
 test "a missing metadata artifact reference is rejected" {
   let dir = integrity_dataset("missing-ref")
   let path = dir + "/manifest.json"
@@ -180,7 +175,6 @@ test "a missing metadata artifact reference is rejected" {
 }
 
 ///|
-// oracle: T1
 test "valid metadata queries work when graph artifacts are unavailable" {
   let dir = integrity_dataset("valid-no-graphs")
   test_remove_tree(dir + "/graphs")
