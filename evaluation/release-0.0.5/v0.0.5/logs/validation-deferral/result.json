@@ -1,0 +1,1537 @@
+{
+ "schema": "rille.validation-deferral/1",
+ "workloads": [
+  {
+   "name": "fixtures",
+   "package": "p10",
+   "target": "native",
+   "scenarios": {
+    "A": {
+     "eager": {
+      "commands": 7,
+      "validates": 1,
+      "stdout_bytes": 41560,
+      "artifact_bytes": 88820,
+      "cited_dataset": "dataset-02d92262bd1507138fae74e12f96269419694578f4e3612c53f5cd04982f40f8",
+      "cited_tree_sha256": "992b65de17b8d0f1d6927d59bd70d7468bec3aa9fdc297e783d2ada09f016619",
+      "elapsed_s": [
+       0.023,
+       0.023,
+       0.024
+      ],
+      "elapsed_median_s": 0.023,
+      "validate_elapsed_s": [
+       0.0037,
+       0.0032,
+       0.0035
+      ],
+      "commands_run": [
+       {
+        "args": [
+         "scan",
+         "--module",
+         "<repo>/skill/examples/procedures",
+         "--package",
+         "p10",
+         "--target",
+         "native",
+         "--profile",
+         "evidence",
+         "--findings",
+         "selected",
+         "--out",
+         "<scratch>/fixtures-A-EAGER-db",
+         "--format",
+         "summary"
+        ],
+        "status": 0,
+        "stdout_bytes": 1833,
+        "elapsed_s": 0.007
+       },
+       {
+        "args": [
+         "validate",
+         "--db",
+         "<scratch>/fixtures-A-EAGER-db"
+        ],
+        "status": 0,
+        "stdout_bytes": 148,
+        "elapsed_s": 0.0037
+       },
+       {
+        "args": [
+         "coverage",
+         "--db",
+         "<scratch>/fixtures-A-EAGER-db",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 3287,
+        "elapsed_s": 0.0026
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/fixtures-A-EAGER-db",
+         "--group-by",
+         "rule",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 285,
+        "elapsed_s": 0.0025
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/fixtures-A-EAGER-db",
+         "--format",
+         "compact",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 1980,
+        "elapsed_s": 0.0026
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/fixtures-A-EAGER-db",
+         "--id",
+         "cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8",
+         "--view",
+         "summary",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 3568,
+        "elapsed_s": 0.0026
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/fixtures-A-EAGER-db",
+         "--id",
+         "cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8",
+         "--view",
+         "evidence",
+         "--max-output-bytes",
+         "48000"
+        ],
+        "status": 0,
+        "stdout_bytes": 30459,
+        "elapsed_s": 0.0031
+       }
+      ]
+     },
+     "deferred": {
+      "commands": 7,
+      "validates": 1,
+      "stdout_bytes": 41560,
+      "artifact_bytes": 88820,
+      "cited_dataset": "dataset-02d92262bd1507138fae74e12f96269419694578f4e3612c53f5cd04982f40f8",
+      "cited_tree_sha256": "992b65de17b8d0f1d6927d59bd70d7468bec3aa9fdc297e783d2ada09f016619",
+      "elapsed_s": [
+       0.022,
+       0.023,
+       0.023
+      ],
+      "elapsed_median_s": 0.023,
+      "validate_elapsed_s": [
+       0.0031,
+       0.0033,
+       0.0035
+      ],
+      "commands_run": [
+       {
+        "args": [
+         "scan",
+         "--module",
+         "<repo>/skill/examples/procedures",
+         "--package",
+         "p10",
+         "--target",
+         "native",
+         "--profile",
+         "evidence",
+         "--findings",
+         "selected",
+         "--out",
+         "<scratch>/fixtures-A-DEFER-db",
+         "--format",
+         "summary"
+        ],
+        "status": 0,
+        "stdout_bytes": 1833,
+        "elapsed_s": 0.0059
+       },
+       {
+        "args": [
+         "coverage",
+         "--db",
+         "<scratch>/fixtures-A-DEFER-db",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 3287,
+        "elapsed_s": 0.0025
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/fixtures-A-DEFER-db",
+         "--group-by",
+         "rule",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 285,
+        "elapsed_s": 0.0025
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/fixtures-A-DEFER-db",
+         "--format",
+         "compact",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 1980,
+        "elapsed_s": 0.0025
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/fixtures-A-DEFER-db",
+         "--id",
+         "cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8",
+         "--view",
+         "summary",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 3568,
+        "elapsed_s": 0.0027
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/fixtures-A-DEFER-db",
+         "--id",
+         "cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8",
+         "--view",
+         "evidence",
+         "--max-output-bytes",
+         "48000"
+        ],
+        "status": 0,
+        "stdout_bytes": 30459,
+        "elapsed_s": 0.0028
+       },
+       {
+        "args": [
+         "validate",
+         "--db",
+         "<scratch>/fixtures-A-DEFER-db"
+        ],
+        "status": 0,
+        "stdout_bytes": 148,
+        "elapsed_s": 0.0031
+       }
+      ]
+     },
+     "same_cited_dataset": true
+    },
+    "B": {
+     "eager": {
+      "commands": 15,
+      "validates": 2,
+      "stdout_bytes": 123170,
+      "artifact_bytes": 139135,
+      "cited_dataset": "dataset-17b4527a40d1a0c6b917ad9d16cb71a8b8de23b9b6ef0afd92f51320ee947c96",
+      "cited_tree_sha256": "3f049166762e3895faf2e3f721c346d5739948d0796e6adb11e25c65f4d107ce",
+      "elapsed_s": [
+       0.048,
+       0.048,
+       0.049
+      ],
+      "elapsed_median_s": 0.048,
+      "validate_elapsed_s": [
+       0.0033,
+       0.0033,
+       0.0034,
+       0.0028,
+       0.0033,
+       0.0029
+      ],
+      "commands_run": [
+       {
+        "args": [
+         "scan",
+         "--module",
+         "<repo>/skill/examples/procedures",
+         "--package",
+         "p10",
+         "--target",
+         "native",
+         "--profile",
+         "evidence",
+         "--findings",
+         "selected",
+         "--out",
+         "<scratch>/fixtures-B-EAGER-db",
+         "--format",
+         "summary"
+        ],
+        "status": 0,
+        "stdout_bytes": 1833,
+        "elapsed_s": 0.0058
+       },
+       {
+        "args": [
+         "validate",
+         "--db",
+         "<scratch>/fixtures-B-EAGER-db"
+        ],
+        "status": 0,
+        "stdout_bytes": 148,
+        "elapsed_s": 0.0033
+       },
+       {
+        "args": [
+         "coverage",
+         "--db",
+         "<scratch>/fixtures-B-EAGER-db",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 3287,
+        "elapsed_s": 0.0026
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/fixtures-B-EAGER-db",
+         "--group-by",
+         "rule",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 285,
+        "elapsed_s": 0.0026
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/fixtures-B-EAGER-db",
+         "--format",
+         "compact",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 1980,
+        "elapsed_s": 0.0032
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/fixtures-B-EAGER-db",
+         "--id",
+         "cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8",
+         "--view",
+         "summary",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 3568,
+        "elapsed_s": 0.0026
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/fixtures-B-EAGER-db",
+         "--id",
+         "cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8",
+         "--view",
+         "evidence",
+         "--max-output-bytes",
+         "48000"
+        ],
+        "status": 0,
+        "stdout_bytes": 30459,
+        "elapsed_s": 0.0027
+       },
+       {
+        "args": [
+         "inventory",
+         "--module",
+         "<repo>/skill/examples/procedures",
+         "--target",
+         "native"
+        ],
+        "status": 0,
+        "stdout_bytes": 42560,
+        "elapsed_s": 0.0041
+       },
+       {
+        "args": [
+         "scan",
+         "--module",
+         "<repo>/skill/examples/procedures",
+         "--package",
+         "p10",
+         "--target",
+         "native",
+         "--profile",
+         "evidence",
+         "--findings",
+         "selected",
+         "--declaration-id",
+         "rille.declaration/1:73:snapshot-50454105ded99838992105c01ece7feb69538add0ed605ef4a7c243d6ce311b86:native3:p1015:src/p10/p10.mbt2:fn0:13:twice_mutable2:291:1",
+         "--out",
+         "<scratch>/fixtures-B-EAGER-db2",
+         "--format",
+         "summary"
+        ],
+        "status": 0,
+        "stdout_bytes": 1834,
+        "elapsed_s": 0.0058
+       },
+       {
+        "args": [
+         "validate",
+         "--db",
+         "<scratch>/fixtures-B-EAGER-db2"
+        ],
+        "status": 0,
+        "stdout_bytes": 149,
+        "elapsed_s": 0.0033
+       },
+       {
+        "args": [
+         "coverage",
+         "--db",
+         "<scratch>/fixtures-B-EAGER-db2",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 1643,
+        "elapsed_s": 0.0024
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/fixtures-B-EAGER-db2",
+         "--group-by",
+         "rule",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 285,
+        "elapsed_s": 0.0025
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/fixtures-B-EAGER-db2",
+         "--format",
+         "compact",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 1112,
+        "elapsed_s": 0.0024
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/fixtures-B-EAGER-db2",
+         "--id",
+         "cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8",
+         "--view",
+         "summary",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 3568,
+        "elapsed_s": 0.0023
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/fixtures-B-EAGER-db2",
+         "--id",
+         "cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8",
+         "--view",
+         "evidence",
+         "--max-output-bytes",
+         "48000"
+        ],
+        "status": 0,
+        "stdout_bytes": 30459,
+        "elapsed_s": 0.003
+       }
+      ]
+     },
+     "deferred": {
+      "commands": 14,
+      "validates": 1,
+      "stdout_bytes": 123022,
+      "artifact_bytes": 139135,
+      "cited_dataset": "dataset-17b4527a40d1a0c6b917ad9d16cb71a8b8de23b9b6ef0afd92f51320ee947c96",
+      "cited_tree_sha256": "3f049166762e3895faf2e3f721c346d5739948d0796e6adb11e25c65f4d107ce",
+      "elapsed_s": [
+       0.044,
+       0.044,
+       0.048
+      ],
+      "elapsed_median_s": 0.044,
+      "validate_elapsed_s": [
+       0.0029,
+       0.0028,
+       0.0029
+      ],
+      "commands_run": [
+       {
+        "args": [
+         "scan",
+         "--module",
+         "<repo>/skill/examples/procedures",
+         "--package",
+         "p10",
+         "--target",
+         "native",
+         "--profile",
+         "evidence",
+         "--findings",
+         "selected",
+         "--out",
+         "<scratch>/fixtures-B-DEFER-db",
+         "--format",
+         "summary"
+        ],
+        "status": 0,
+        "stdout_bytes": 1833,
+        "elapsed_s": 0.0059
+       },
+       {
+        "args": [
+         "coverage",
+         "--db",
+         "<scratch>/fixtures-B-DEFER-db",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 3287,
+        "elapsed_s": 0.0025
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/fixtures-B-DEFER-db",
+         "--group-by",
+         "rule",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 285,
+        "elapsed_s": 0.0025
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/fixtures-B-DEFER-db",
+         "--format",
+         "compact",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 1980,
+        "elapsed_s": 0.0026
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/fixtures-B-DEFER-db",
+         "--id",
+         "cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8",
+         "--view",
+         "summary",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 3568,
+        "elapsed_s": 0.0025
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/fixtures-B-DEFER-db",
+         "--id",
+         "cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8",
+         "--view",
+         "evidence",
+         "--max-output-bytes",
+         "48000"
+        ],
+        "status": 0,
+        "stdout_bytes": 30459,
+        "elapsed_s": 0.0026
+       },
+       {
+        "args": [
+         "inventory",
+         "--module",
+         "<repo>/skill/examples/procedures",
+         "--target",
+         "native"
+        ],
+        "status": 0,
+        "stdout_bytes": 42560,
+        "elapsed_s": 0.0041
+       },
+       {
+        "args": [
+         "scan",
+         "--module",
+         "<repo>/skill/examples/procedures",
+         "--package",
+         "p10",
+         "--target",
+         "native",
+         "--profile",
+         "evidence",
+         "--findings",
+         "selected",
+         "--declaration-id",
+         "rille.declaration/1:73:snapshot-50454105ded99838992105c01ece7feb69538add0ed605ef4a7c243d6ce311b86:native3:p1015:src/p10/p10.mbt2:fn0:13:twice_mutable2:291:1",
+         "--out",
+         "<scratch>/fixtures-B-DEFER-db2",
+         "--format",
+         "summary"
+        ],
+        "status": 0,
+        "stdout_bytes": 1834,
+        "elapsed_s": 0.0051
+       },
+       {
+        "args": [
+         "coverage",
+         "--db",
+         "<scratch>/fixtures-B-DEFER-db2",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 1643,
+        "elapsed_s": 0.0026
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/fixtures-B-DEFER-db2",
+         "--group-by",
+         "rule",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 285,
+        "elapsed_s": 0.0028
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/fixtures-B-DEFER-db2",
+         "--format",
+         "compact",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 1112,
+        "elapsed_s": 0.0024
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/fixtures-B-DEFER-db2",
+         "--id",
+         "cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8",
+         "--view",
+         "summary",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 3568,
+        "elapsed_s": 0.0023
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/fixtures-B-DEFER-db2",
+         "--id",
+         "cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8",
+         "--view",
+         "evidence",
+         "--max-output-bytes",
+         "48000"
+        ],
+        "status": 0,
+        "stdout_bytes": 30459,
+        "elapsed_s": 0.0026
+       },
+       {
+        "args": [
+         "validate",
+         "--db",
+         "<scratch>/fixtures-B-DEFER-db2"
+        ],
+        "status": 0,
+        "stdout_bytes": 149,
+        "elapsed_s": 0.0029
+       }
+      ]
+     },
+     "same_cited_dataset": true
+    }
+   }
+  },
+  {
+   "name": "core",
+   "package": "builtin",
+   "target": "native",
+   "scenarios": {
+    "A": {
+     "eager": {
+      "commands": 7,
+      "validates": 1,
+      "stdout_bytes": 31631,
+      "artifact_bytes": 18060023,
+      "cited_dataset": "dataset-810e442714ed2d880148215272c797a01bbc5cb140cd906160f258ba59b6127d",
+      "cited_tree_sha256": "42c0da76127165e3959c97731c11e6e0561827d2464e4c21e2b4e8d572833fbb",
+      "elapsed_s": [
+       1.081,
+       1.141,
+       1.153
+      ],
+      "elapsed_median_s": 1.141,
+      "validate_elapsed_s": [
+       0.1469,
+       0.1506,
+       0.1524
+      ],
+      "commands_run": [
+       {
+        "args": [
+         "scan",
+         "--module",
+         "<scratch>/core889",
+         "--package",
+         "builtin",
+         "--target",
+         "native",
+         "--profile",
+         "evidence",
+         "--findings",
+         "selected",
+         "--out",
+         "<scratch>/core-A-EAGER-db",
+         "--format",
+         "summary"
+        ],
+        "status": 0,
+        "stdout_bytes": 2262,
+        "elapsed_s": 0.786
+       },
+       {
+        "args": [
+         "validate",
+         "--db",
+         "<scratch>/core-A-EAGER-db"
+        ],
+        "status": 0,
+        "stdout_bytes": 144,
+        "elapsed_s": 0.1469
+       },
+       {
+        "args": [
+         "coverage",
+         "--db",
+         "<scratch>/core-A-EAGER-db",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 7068,
+        "elapsed_s": 0.0301
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/core-A-EAGER-db",
+         "--group-by",
+         "rule",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 817,
+        "elapsed_s": 0.0297
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/core-A-EAGER-db",
+         "--format",
+         "compact",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 8714,
+        "elapsed_s": 0.03
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/core-A-EAGER-db",
+         "--id",
+         "cand-d995c86c8ce90af53c7c5a55b886d0ef53f386f77074689fc839bfb587966610",
+         "--view",
+         "summary",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 2,
+        "stdout_bytes": 64,
+        "elapsed_s": 0.0293
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/core-A-EAGER-db",
+         "--id",
+         "cand-d995c86c8ce90af53c7c5a55b886d0ef53f386f77074689fc839bfb587966610",
+         "--view",
+         "evidence",
+         "--max-output-bytes",
+         "48000"
+        ],
+        "status": 0,
+        "stdout_bytes": 12562,
+        "elapsed_s": 0.0291
+       }
+      ]
+     },
+     "deferred": {
+      "commands": 7,
+      "validates": 1,
+      "stdout_bytes": 31631,
+      "artifact_bytes": 18060023,
+      "cited_dataset": "dataset-810e442714ed2d880148215272c797a01bbc5cb140cd906160f258ba59b6127d",
+      "cited_tree_sha256": "42c0da76127165e3959c97731c11e6e0561827d2464e4c21e2b4e8d572833fbb",
+      "elapsed_s": [
+       1.082,
+       1.147,
+       1.152
+      ],
+      "elapsed_median_s": 1.147,
+      "validate_elapsed_s": [
+       0.148,
+       0.1502,
+       0.1499
+      ],
+      "commands_run": [
+       {
+        "args": [
+         "scan",
+         "--module",
+         "<scratch>/core889",
+         "--package",
+         "builtin",
+         "--target",
+         "native",
+         "--profile",
+         "evidence",
+         "--findings",
+         "selected",
+         "--out",
+         "<scratch>/core-A-DEFER-db",
+         "--format",
+         "summary"
+        ],
+        "status": 0,
+        "stdout_bytes": 2262,
+        "elapsed_s": 0.784
+       },
+       {
+        "args": [
+         "coverage",
+         "--db",
+         "<scratch>/core-A-DEFER-db",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 7068,
+        "elapsed_s": 0.0305
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/core-A-DEFER-db",
+         "--group-by",
+         "rule",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 817,
+        "elapsed_s": 0.0302
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/core-A-DEFER-db",
+         "--format",
+         "compact",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 8714,
+        "elapsed_s": 0.0297
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/core-A-DEFER-db",
+         "--id",
+         "cand-d995c86c8ce90af53c7c5a55b886d0ef53f386f77074689fc839bfb587966610",
+         "--view",
+         "summary",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 2,
+        "stdout_bytes": 64,
+        "elapsed_s": 0.0298
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/core-A-DEFER-db",
+         "--id",
+         "cand-d995c86c8ce90af53c7c5a55b886d0ef53f386f77074689fc839bfb587966610",
+         "--view",
+         "evidence",
+         "--max-output-bytes",
+         "48000"
+        ],
+        "status": 0,
+        "stdout_bytes": 12562,
+        "elapsed_s": 0.0299
+       },
+       {
+        "args": [
+         "validate",
+         "--db",
+         "<scratch>/core-A-DEFER-db"
+        ],
+        "status": 0,
+        "stdout_bytes": 144,
+        "elapsed_s": 0.148
+       }
+      ]
+     },
+     "same_cited_dataset": true
+    },
+    "B": {
+     "eager": {
+      "commands": 15,
+      "validates": 2,
+      "stdout_bytes": 7916459,
+      "artifact_bytes": 19609971,
+      "cited_dataset": "dataset-35bd6994c42368199d4867ae47a9fdb2b17914b0b1c78e372ddbee27072d7aaf",
+      "cited_tree_sha256": "dc377fa71426ef816e001c47bf6770a893eaafbfff99112b955dca2cbcc89738",
+      "elapsed_s": [
+       2.027,
+       2.117,
+       2.132
+      ],
+      "elapsed_median_s": 2.117,
+      "validate_elapsed_s": [
+       0.1517,
+       0.0139,
+       0.1516,
+       0.0144,
+       0.1509,
+       0.0145
+      ],
+      "commands_run": [
+       {
+        "args": [
+         "scan",
+         "--module",
+         "<scratch>/core889",
+         "--package",
+         "builtin",
+         "--target",
+         "native",
+         "--profile",
+         "evidence",
+         "--findings",
+         "selected",
+         "--out",
+         "<scratch>/core-B-EAGER-db",
+         "--format",
+         "summary"
+        ],
+        "status": 0,
+        "stdout_bytes": 2262,
+        "elapsed_s": 0.7869
+       },
+       {
+        "args": [
+         "validate",
+         "--db",
+         "<scratch>/core-B-EAGER-db"
+        ],
+        "status": 0,
+        "stdout_bytes": 144,
+        "elapsed_s": 0.1517
+       },
+       {
+        "args": [
+         "coverage",
+         "--db",
+         "<scratch>/core-B-EAGER-db",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 7068,
+        "elapsed_s": 0.0305
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/core-B-EAGER-db",
+         "--group-by",
+         "rule",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 817,
+        "elapsed_s": 0.0308
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/core-B-EAGER-db",
+         "--format",
+         "compact",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 8714,
+        "elapsed_s": 0.0305
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/core-B-EAGER-db",
+         "--id",
+         "cand-d995c86c8ce90af53c7c5a55b886d0ef53f386f77074689fc839bfb587966610",
+         "--view",
+         "summary",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 2,
+        "stdout_bytes": 64,
+        "elapsed_s": 0.0299
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/core-B-EAGER-db",
+         "--id",
+         "cand-d995c86c8ce90af53c7c5a55b886d0ef53f386f77074689fc839bfb587966610",
+         "--view",
+         "evidence",
+         "--max-output-bytes",
+         "48000"
+        ],
+        "status": 0,
+        "stdout_bytes": 12562,
+        "elapsed_s": 0.0302
+       },
+       {
+        "args": [
+         "inventory",
+         "--module",
+         "<scratch>/core889",
+         "--target",
+         "native"
+        ],
+        "status": 0,
+        "stdout_bytes": 7857787,
+        "elapsed_s": 0.4035
+       },
+       {
+        "args": [
+         "scan",
+         "--module",
+         "<scratch>/core889",
+         "--package",
+         "builtin",
+         "--target",
+         "native",
+         "--profile",
+         "evidence",
+         "--findings",
+         "selected",
+         "--declaration-id",
+         "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin28:builtin/double_ryu_nonjs.mbt2:fn0:3:d2d3:3511:1",
+         "--out",
+         "<scratch>/core-B-EAGER-db2",
+         "--format",
+         "summary"
+        ],
+        "status": 0,
+        "stdout_bytes": 2120,
+        "elapsed_s": 0.455
+       },
+       {
+        "args": [
+         "validate",
+         "--db",
+         "<scratch>/core-B-EAGER-db2"
+        ],
+        "status": 0,
+        "stdout_bytes": 145,
+        "elapsed_s": 0.0139
+       },
+       {
+        "args": [
+         "coverage",
+         "--db",
+         "<scratch>/core-B-EAGER-db2",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 4997,
+        "elapsed_s": 0.0098
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/core-B-EAGER-db2",
+         "--group-by",
+         "rule",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 665,
+        "elapsed_s": 0.0094
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/core-B-EAGER-db2",
+         "--format",
+         "compact",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 4500,
+        "elapsed_s": 0.0094
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/core-B-EAGER-db2",
+         "--id",
+         "cand-d995c86c8ce90af53c7c5a55b886d0ef53f386f77074689fc839bfb587966610",
+         "--view",
+         "summary",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 7300,
+        "elapsed_s": 0.0096
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/core-B-EAGER-db2",
+         "--id",
+         "cand-d995c86c8ce90af53c7c5a55b886d0ef53f386f77074689fc839bfb587966610",
+         "--view",
+         "evidence",
+         "--max-output-bytes",
+         "48000"
+        ],
+        "status": 0,
+        "stdout_bytes": 7314,
+        "elapsed_s": 0.0096
+       }
+      ]
+     },
+     "deferred": {
+      "commands": 14,
+      "validates": 1,
+      "stdout_bytes": 7916315,
+      "artifact_bytes": 19609971,
+      "cited_dataset": "dataset-35bd6994c42368199d4867ae47a9fdb2b17914b0b1c78e372ddbee27072d7aaf",
+      "cited_tree_sha256": "dc377fa71426ef816e001c47bf6770a893eaafbfff99112b955dca2cbcc89738",
+      "elapsed_s": [
+       1.877,
+       1.969,
+       1.985
+      ],
+      "elapsed_median_s": 1.969,
+      "validate_elapsed_s": [
+       0.0131,
+       0.0138,
+       0.0135
+      ],
+      "commands_run": [
+       {
+        "args": [
+         "scan",
+         "--module",
+         "<scratch>/core889",
+         "--package",
+         "builtin",
+         "--target",
+         "native",
+         "--profile",
+         "evidence",
+         "--findings",
+         "selected",
+         "--out",
+         "<scratch>/core-B-DEFER-db",
+         "--format",
+         "summary"
+        ],
+        "status": 0,
+        "stdout_bytes": 2262,
+        "elapsed_s": 0.7795
+       },
+       {
+        "args": [
+         "coverage",
+         "--db",
+         "<scratch>/core-B-DEFER-db",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 7068,
+        "elapsed_s": 0.0316
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/core-B-DEFER-db",
+         "--group-by",
+         "rule",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 817,
+        "elapsed_s": 0.0311
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/core-B-DEFER-db",
+         "--format",
+         "compact",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 8714,
+        "elapsed_s": 0.0307
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/core-B-DEFER-db",
+         "--id",
+         "cand-d995c86c8ce90af53c7c5a55b886d0ef53f386f77074689fc839bfb587966610",
+         "--view",
+         "summary",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 2,
+        "stdout_bytes": 64,
+        "elapsed_s": 0.0314
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/core-B-DEFER-db",
+         "--id",
+         "cand-d995c86c8ce90af53c7c5a55b886d0ef53f386f77074689fc839bfb587966610",
+         "--view",
+         "evidence",
+         "--max-output-bytes",
+         "48000"
+        ],
+        "status": 0,
+        "stdout_bytes": 12562,
+        "elapsed_s": 0.0303
+       },
+       {
+        "args": [
+         "inventory",
+         "--module",
+         "<scratch>/core889",
+         "--target",
+         "native"
+        ],
+        "status": 0,
+        "stdout_bytes": 7857787,
+        "elapsed_s": 0.4075
+       },
+       {
+        "args": [
+         "scan",
+         "--module",
+         "<scratch>/core889",
+         "--package",
+         "builtin",
+         "--target",
+         "native",
+         "--profile",
+         "evidence",
+         "--findings",
+         "selected",
+         "--declaration-id",
+         "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin28:builtin/double_ryu_nonjs.mbt2:fn0:3:d2d3:3511:1",
+         "--out",
+         "<scratch>/core-B-DEFER-db2",
+         "--format",
+         "summary"
+        ],
+        "status": 0,
+        "stdout_bytes": 2120,
+        "elapsed_s": 0.4557
+       },
+       {
+        "args": [
+         "coverage",
+         "--db",
+         "<scratch>/core-B-DEFER-db2",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 4997,
+        "elapsed_s": 0.0104
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/core-B-DEFER-db2",
+         "--group-by",
+         "rule",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 665,
+        "elapsed_s": 0.0095
+       },
+       {
+        "args": [
+         "findings",
+         "--db",
+         "<scratch>/core-B-DEFER-db2",
+         "--format",
+         "compact",
+         "--limit",
+         "10",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 4500,
+        "elapsed_s": 0.0098
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/core-B-DEFER-db2",
+         "--id",
+         "cand-d995c86c8ce90af53c7c5a55b886d0ef53f386f77074689fc839bfb587966610",
+         "--view",
+         "summary",
+         "--max-output-bytes",
+         "12000"
+        ],
+        "status": 0,
+        "stdout_bytes": 7300,
+        "elapsed_s": 0.0098
+       },
+       {
+        "args": [
+         "inspect",
+         "--db",
+         "<scratch>/core-B-DEFER-db2",
+         "--id",
+         "cand-d995c86c8ce90af53c7c5a55b886d0ef53f386f77074689fc839bfb587966610",
+         "--view",
+         "evidence",
+         "--max-output-bytes",
+         "48000"
+        ],
+        "status": 0,
+        "stdout_bytes": 7314,
+        "elapsed_s": 0.0097
+       },
+       {
+        "args": [
+         "validate",
+         "--db",
+         "<scratch>/core-B-DEFER-db2"
+        ],
+        "status": 0,
+        "stdout_bytes": 145,
+        "elapsed_s": 0.0131
+       }
+      ]
+     },
+     "same_cited_dataset": true
+    }
+   }
+  }
+ ]
+}

@@ -51,6 +51,8 @@ Terminal dispositions, each written at G6:
 | G5 | baseline and patch were not run on the same target, build mode or inputs | G5 (rerun matched) |
 | G5 | a required target cannot be run matched: it is NOT_RUN | G6 `deferred` (the patch is not kept) |
 | G5 | a required obligation turns out unresolved | G6 `deferred` (the patch is not kept) |
+| G6 | every dataset the record cites passes `validate` | end, with the disposition |
+| G6 | a cited dataset fails `validate` | G1 (the evidence drawn from it is void: rebuild the dataset and redo the gates that used it) |
 
 No other transition exists. In particular: G2 never goes to G4 (a patch is
 never made before the claim is distinguished), G3 never goes to G5, and no
@@ -88,12 +90,12 @@ Mandatory actions and their conditions:
 | Gate | Input | Action | Expected output | Pass if | Fail if | Next on pass / fail | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | G0 | the task | record task, mode, target, revision and dirty state; `rille_run readonly help`; baseline test command and its result | help lists `obligations`, `coverage`, `ledger`; a baseline status | every item recorded; the executable is the pinned build | the build or revision cannot be identified, or the baseline cannot be run and no source-only scope is authorized | G1 / `blocked` | help output, `git` revision, baseline log |
-| G1 | G0 record | P01 §A (inventory, scan, validate, coverage) or a direct source read for one site; read the contract | exact site keys, source spans, `complete_claim`, failed/partial entries | the site is exact and its entry complete, or its gap is recorded | no exact site after P01 §B | G2 / `deferred` | scan summary, coverage pages, source excerpt |
+| G1 | G0 record | P01 §A (inventory, scan, coverage; `validate` now or deferred per P01 step 3) or a direct source read for one site; read the contract | exact site keys, source spans, `complete_claim`, failed/partial entries | the site is exact and its entry complete, or its gap is recorded | no exact site after P01 §B | G2 / `deferred` | scan summary, coverage pages, source excerpt |
 | G2 | G1 record | write the claim, the before/after rewrite, the obligations; `rille_run query obligations` for a supported kind and rule | one claim that one input could refute; an obligation list | the claim, rewrite and obligations are written | no falsifiable claim | G3 / `deferred` | the claim text (ledger `claim` event when a ledger is used), the plan |
 | G3 | G2 record | P02 probe (with its faulty alternative) or a source proof, strongest counterexample first | the expected value of each probe, written before running it | each required obligation resolved and the probe discriminates | a counterexample; an unresolved required obligation; a non-discriminating probe | G4 or `supported_not_applied` / `rejected`, G2, `deferred` or G3 | probe source and log, the proof text, ledger `record` events |
 | G4 | G3 record | the one minimal change in an authorized location | the change compiles; the oracle and controls are unchanged | the patch exists and nothing else changed | an unauthorized change would be needed | G5 / `supported_not_applied` | the diff |
 | G5 | G4 record | run the oracle, the controls and the regression suite on baseline and patch, on every required target | equal observables; suite passes | all compared observables equal; no obligation unresolved | any difference, a suite failure, or an unresolved obligation | `accepted` / `rejected`, G2 or `deferred` | test logs for both trees |
-| G6 | the last record | write the disposition, the evidence list and the remaining queue; rescan after a source change | a disposition from the terminal list | written | — | end | ledger `decide`/`annotate` events, the report |
+| G6 | the last record | `rille_run query validate` on every dataset the record cites, unless already validated (P01 step 3); write the disposition, the evidence list and the remaining queue; rescan after a source change | `ok: true` for each cited dataset; a disposition from the terminal list | validated and written | a cited dataset fails validation | end / G1 | `validate` output, ledger `decide`/`annotate` events, the report |
 
 A gate's record is written even when its result is `fail`: a rejected or
 deferred proposal is a result, not a gap. Worked traces of every procedure,
