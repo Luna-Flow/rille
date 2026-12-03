@@ -9,6 +9,9 @@ version; if a version already exists, stop and report it.
 
 - [ ] `moon login` has produced a valid `credentials.json` (Mooncakes API
       token, not a login JWT) in `${MOON_HOME:-$HOME/.moon}`.
+- [ ] `moon publish --dry-run` passes the server identity check. A `403 User
+      mismatch` means the module owner does not match the authenticated user;
+      stop and resolve the namespace before publishing.
 - [ ] The authenticated account owns the `Luna-Flow` namespace on
       mooncakes.io. Verify the account name before publishing; do not infer
       ownership.
@@ -25,9 +28,13 @@ moon test --target wasm-gc --deny-warn
 moon test --target js --deny-warn
 moon build --target wasm --release src/cmd/rille
 moon package --list
+# real WASM CLI smoke test under moonrun policies, analysis dir outside the module root
+mbtx evaluation/release-0.0.4/wasm-smoke.mbtx
 ```
 
 - [ ] `moon info` runs (or is recorded `NOT_RUN` with the exact refusal).
+- [ ] The WASM policy smoke test exits 0: permitted reads and the permitted
+      write pass, and the denied write and denied read both exit with code 3.
 - [ ] `moon package --list` shows no `skill/`, `evaluation/`, `testdata/`,
       `scripts/`, `review-*.md`, `Rille-*.md`, `implementation-report.md`, or
       `justfile` (they are excluded by `.moonignore`).
