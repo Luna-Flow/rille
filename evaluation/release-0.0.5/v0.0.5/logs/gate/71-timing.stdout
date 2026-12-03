@@ -1,0 +1,73 @@
+{
+  "note": "warm runs only (no page-cache flush); release native build; workload = this repository's own module",
+  "runs": {
+    "scan-self-evidence": [
+      {
+        "seconds": 0.693,
+        "exit": 0,
+        "stdout_bytes": 3161
+      },
+      {
+        "seconds": 0.688,
+        "exit": 0,
+        "stdout_bytes": 3161
+      },
+      {
+        "seconds": 0.7,
+        "exit": 0,
+        "stdout_bytes": 3161
+      }
+    ],
+    "findings-compact-evidence-limit-50": [
+      {
+        "seconds": 0.045,
+        "exit": 0,
+        "stdout_bytes": 49239
+      },
+      {
+        "seconds": 0.044,
+        "exit": 0,
+        "stdout_bytes": 49239
+      },
+      {
+        "seconds": 0.044,
+        "exit": 0,
+        "stdout_bytes": 49239
+      }
+    ],
+    "findings-compact-evidence-budget-20000": [
+      {
+        "seconds": 0.044,
+        "exit": 0,
+        "stdout_bytes": 19686
+      },
+      {
+        "seconds": 0.044,
+        "exit": 0,
+        "stdout_bytes": 19686
+      },
+      {
+        "seconds": 0.044,
+        "exit": 0,
+        "stdout_bytes": 19686
+      }
+    ],
+    "validate-self": [
+      {
+        "seconds": 0.255,
+        "exit": 0,
+        "stdout_bytes": 135
+      },
+      {
+        "seconds": 0.254,
+        "exit": 0,
+        "stdout_bytes": 135
+      },
+      {
+        "seconds": 0.253,
+        "exit": 0,
+        "stdout_bytes": 135
+      }
+    ]
+  }
+}

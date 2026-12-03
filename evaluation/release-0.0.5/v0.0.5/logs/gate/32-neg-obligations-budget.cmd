@@ -1,0 +1,1 @@
+$ <repo>/_build/native/release/build/cmd/rille/rille.exe obligations --db <scratch>/motivating --id cand-922f1dd13a54885e1b5181b73f88fac03ae814c885413801e1d3fc51915024fb --kind remove_repeated_condition --max-output-bytes 100

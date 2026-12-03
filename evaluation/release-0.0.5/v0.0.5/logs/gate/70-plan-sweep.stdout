@@ -1,0 +1,9 @@
+{
+  "counts": {
+    "plans": 38,
+    "status:incomplete": 35,
+    "refused (rule does not admit kind)": 39,
+    "status:blocked": 3
+  },
+  "violations": []
+}

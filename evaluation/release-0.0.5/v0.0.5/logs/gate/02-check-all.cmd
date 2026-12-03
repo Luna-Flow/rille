@@ -1,0 +1,1 @@
+$ moon check --target all

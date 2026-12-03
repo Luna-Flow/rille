@@ -1,0 +1,1 @@
+rille.declaration/1:73:snapshot-1f90e7321410de26f88aadc4800bf65e75bb3c8c52eabf04f1cf282e10bfc24f6:native4:beta17:src/beta/beta.mbt2:fn0:6:caller1:91:1

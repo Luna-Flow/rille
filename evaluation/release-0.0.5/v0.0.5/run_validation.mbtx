@@ -6,9 +6,12 @@
 // Reads only the repository's fixtures and writes only into a scratch
 // directory, so it runs against any checkout. From the repository root:
 //
-//   mbtx evaluation/release-0.0.5/v0.0.5/run_validation.mbtx
+//   moon run evaluation/release-0.0.5/v0.0.5/run_validation.mbtx
 //
-// The printed JSON is `measurements.json` next to this file. Every number is
+// (or `mbtx <file>` where that launcher is installed).
+//
+// The printed JSON is `measurements.json` next to this file (schema
+// `rille.validation/2`: plans parsed per row, coverage and a ledger session). Every number is
 // the byte length or the parsed field of one CLI response; nothing here
 // recomputes an analysis by hand.
 import {
@@ -118,22 +121,6 @@ fn int_of(digits : String) -> Int32 {
 }
 
 ///|
-/// The value of `"key":"value"` in a document, or "".
-fn string_field(text : String, key : String) -> String {
-  let needle = "\"" + key + "\":\""
-  match text.find(needle) {
-    Some(index) => {
-      let tail = text.clamped_view(start=index + needle.length()).to_owned()
-      match tail.find("\"") {
-        Some(end) => tail[:end].to_owned()
-        None => ""
-      }
-    }
-    None => ""
-  }
-}
-
-///|
 /// The size and exit status of one CLI surface.
 fn surface(name : String, status : Int32, text : String) -> (String, Json) {
   let m : Map[String, Json] = Map([])
@@ -143,38 +130,47 @@ fn surface(name : String, status : Int32, text : String) -> (String, Json) {
 }
 
 ///|
-/// The aggregate status of a plan, read after its `counts`: the rows
-/// themselves also carry a `status`, so the first one in the document is not
-/// the plan's.
-fn plan_status(text : String) -> String {
-  match text.find("\"counts\":") {
-    Some(index) => string_field(text.clamped_view(start=index).to_owned(), "status")
-    None => ""
+fn field(json : Json, key : String) -> Json {
+  match json {
+    Json::Object(map) => map.get(key).unwrap_or(Json::null())
+    _ => Json::null()
   }
 }
 
 ///|
-/// One obligation plan reduced to what the release promises about it.
-fn plan_json(
-  id : String,
-  rule : String,
-  text : String,
-) -> Json {
-  let m : Map[String, Json] = Map([])
-  let counts : Map[String, Json] = Map([])
-  for key in ["total", "proven", "refuted", "unknown", "missing"] {
-    counts[key] = Json::number(number_field(text, key).to_double())
+/// One obligation plan reduced to what the release promises about it: the
+/// aggregate status and counts, every row's status, and the two fields that
+/// must never claim a certified transformation.
+fn plan_json(id : String, rule : String, kind : String, text : String) -> Json {
+  let plan = @json.parse(text) catch { _ => Json::null() }
+  let rows : Array[Json] = []
+  match field(plan, "obligations") {
+    Json::Array(items) =>
+      for item in items {
+        rows.push({
+          "kind": field(item, "kind"),
+          "subject": field(item, "subject"),
+          "status": field(item, "status"),
+        })
+      }
+    _ => ()
   }
-  m["candidate"] = Json::string(id)
-  m["rule"] = Json::string(rule)
-  m["status"] = Json::string(plan_status(text))
-  // The one field that must never be true in a plan.
-  m["certifies_transformation"] = Json::boolean(
-    text.contains("\"certifies_transformation\":true"),
-  )
-  m["counts"] = Json::object(counts)
-  m["bytes"] = Json::number(bytes(text).to_double())
-  Json::object(m)
+  {
+    "candidate": Json::string(id),
+    "rule": Json::string(rule),
+    "kind": Json::string(kind),
+    "semantic_model_version": field(plan, "semantic_model_version"),
+    "status": field(plan, "status"),
+    "counts": field(plan, "counts"),
+    "rows": Json::array(rows),
+    "necessary_not_planned": field(plan, "necessary_not_planned"),
+    "transformation_correctness": field(
+      field(plan, "transformation_correctness"),
+      "judgment",
+    ),
+    "certifies_transformation": field(plan, "certifies_transformation"),
+    "bytes": Json::number(bytes(text).to_double()),
+  }
 }
 
 ///|
@@ -242,9 +238,9 @@ fn main {
   for index in 0..<motivating_ids.length() {
     let rule = motivating_rules[index]
     let kind = if rule == "structural/similar_branch_shape" {
-      "merge_similar_branches"
+      "merge_branches"
     } else {
-      "merge_repeated_condition"
+      "remove_repeated_condition"
     }
     let (status, text, err) = rille([
       "obligations", "--db", motivating, "--id", motivating_ids[index], "--kind",
@@ -253,10 +249,49 @@ fn main {
     if status != 0 {
       fail("obligations exited \{status}: \{err}\{text}")
     }
-    plans.push(plan_json(motivating_ids[index], rule, text))
+    plans.push(plan_json(motivating_ids[index], rule, kind, text))
   }
+  // Coverage accounting of the fixture scan.
+  let (coverage_status, coverage_text, _) = rille([
+    "coverage", "--db", repo, "--limit", "20",
+  ])
+  let (name, value) = surface("coverage", coverage_status, coverage_text)
+  surfaces[name] = value
+  let coverage = @json.parse(scan_text) catch { _ => Json::null() }
+  let accounting = field(coverage, "coverage")
+  // A ledger session over the fixture dataset, validated against the source.
+  let ledger = "\{root}/ledger"
+  let (init_status, _, _) = rille(["ledger", "init", "--db", repo, "--out", ledger])
+  let (annotate_status, _, _) = rille([
+    "ledger", "annotate", "--db", repo, "--ledger", ledger, "--id", ids[0], "--state",
+    "investigating",
+  ])
+  let (plain_status, plain_text, _) = rille([
+    "ledger", "validate", "--db", repo, "--ledger", ledger,
+  ])
+  let (bounded_status, bounded_text, _) = rille([
+    "ledger", "validate", "--db", repo, "--ledger", ledger, "--module", "testdata/acceptance/repo",
+  ])
+  let plain = @json.parse(plain_text) catch { _ => Json::null() }
+  let bounded = @json.parse(bounded_text) catch { _ => Json::null() }
+  let ledger_summary : Json = {
+    "init_exit": Json::number(init_status.to_double()),
+    "annotate_exit": Json::number(annotate_status.to_double()),
+    "validate_exit": Json::number(plain_status.to_double()),
+    "validate_module_exit": Json::number(bounded_status.to_double()),
+    "events": field(bounded, "events"),
+    "source_bounds_verified": field(plain, "source_bounds_verified"),
+    "source_reference_validation": field(plain, "source_reference_validation"),
+    "module_source_bounds_verified": field(bounded, "source_bounds_verified"),
+    "module_source_reference_validation": field(
+      bounded, "source_reference_validation",
+    ),
+  }
+  let (validate_status, validate_text, _) = rille(["validate", "--db", repo])
+  let (name, value) = surface("validate", validate_status, validate_text)
+  surfaces[name] = value
   let summary : Map[String, Json] = Map([])
-  summary["schema"] = Json::string("rille.validation/1")
+  summary["schema"] = Json::string("rille.validation/2")
   summary["workload"] = Json::string(
     "testdata/acceptance/repo (package semantics) and docs/examples/motivating",
   )
@@ -269,5 +304,15 @@ fn main {
   summary["entries_complete"] = Json::number(
     number_field(scan_text, "entries_complete").to_double(),
   )
+  summary["coverage"] = {
+    "selected": field(accounting, "selected"),
+    "complete": field(accounting, "complete"),
+    "partial": field(accounting, "partial"),
+    "failed": field(accounting, "failed"),
+    "not_run": field(accounting, "not_run"),
+    "complete_claim": field(accounting, "complete_claim"),
+    "discovery_complete": field(accounting, "discovery_complete"),
+  }
+  summary["ledger"] = ledger_summary
   println(Json::object(summary).stringify(indent=2))
 }
