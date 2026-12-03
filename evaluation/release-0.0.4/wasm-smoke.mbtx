@@ -1,0 +1,123 @@
+---
+import {
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+---
+
+// Real WASM CLI smoke test. Runs the compiled rille CLI through the moonrun
+// policy mechanism (`moon run --wasm-policy`), using an analysis directory
+// OUTSIDE the module root. Verifies permitted reads and writes, and that a
+// policy without write permission denies writes.
+//
+// Environment:
+//   RILLE_SMOKE_MODULE    absolute module root (a directory with moon.mod)
+//   RILLE_SMOKE_ANALYSIS  absolute analysis directory outside the module root
+
+async fn moon_cli(policy : String, args : Array[String]) -> (Int32, String, String) {
+  let full = ["run", "--wasm-policy", policy, "src/cmd/rille", ..args]
+  let r = @process.run("moon", full, stdin=Empty, stdout=Collect, stderr=Collect)
+  (r.exit_code, r.stdout_text(), r.stderr_text())
+}
+
+fn expect(desc : String, want : Int32, got : Int32) -> Unit raise {
+  let ok = want == got
+  println("\{if ok { "PASS" } else { "FAIL" }} \{desc}: exit=\{got}")
+  if !ok {
+    fail("\{desc}: expected exit \{want}, got \{got}")
+  }
+}
+
+async fn first_candidate_id(db : String) -> String {
+  let text = @fs.read_text(db + "/candidates.jsonl") catch { _ => return "" }
+  for line in text.split("\n") {
+    if line.trim() == "" {
+      continue
+    }
+    let json = @json.parse(line.trim().to_owned()) catch { _ => return "" }
+    match json {
+      { "id": String(id), .. } => return id
+      _ => ()
+    }
+  }
+  ""
+}
+
+fn main {
+  let module_root = @env.get_env_var("RILLE_SMOKE_MODULE").unwrap_or("")
+  let analysis = @env.get_env_var("RILLE_SMOKE_ANALYSIS").unwrap_or("")
+  guard module_root != "" && analysis != "" else {
+    fail("set RILLE_SMOKE_MODULE and RILLE_SMOKE_ANALYSIS to absolute paths")
+  }
+  let policies = analysis + "-policies"
+  @fs.mkdir(policies, recursive=true) catch { _ => () }
+  let ro = policies + "/readonly.json"
+  let query = policies + "/query.json"
+  let artifact = policies + "/artifact.json"
+  @fs.write_text(ro, "{ \"fs\": { \"read\": [ \"\{module_root}\" ] } }")
+  @fs.write_text(query, "{ \"fs\": { \"read\": [ \"\{analysis}\" ] } }")
+  @fs.write_text(
+    artifact,
+    "{ \"fs\": { \"read\": [ \"\{module_root}\", \"\{analysis}\" ], \"write\": [ \"\{analysis}\" ] } }",
+  )
+
+  // Read-only commands under the readonly policy.
+  let (v_code, v_out, _) = moon_cli(ro, ["version"])
+  expect("version (readonly)", 0, v_code)
+  println("  \{v_out.trim()}")
+
+  let (i_code, _, _) = moon_cli(ro, ["inventory", "--module", module_root])
+  expect("inventory (readonly)", 0, i_code)
+
+  let (s_code, _, _) = moon_cli(
+    ro,
+    ["scan", "--module", module_root, "--package", "semantics", "--profile", "structural"],
+  )
+  expect("scan structural, no --out (readonly)", 0, s_code)
+
+  // Persistence under the artifact policy (write permitted). The moonrun
+  // sandbox resolves the write root from the policy, so the analysis directory
+  // must already exist (empty).
+  @fs.mkdir(analysis, recursive=true) catch { _ => () }
+  let (w_code, _, _) = moon_cli(
+    artifact,
+    ["scan", "--module", module_root, "--package", "semantics", "--profile", "evidence", "--out", analysis],
+  )
+  expect("scan evidence --out (artifact)", 0, w_code)
+
+  // Queries under the query policy (read the dataset, no write).
+  let (val_code, _, _) = moon_cli(query, ["validate", "--db", analysis])
+  expect("validate (query)", 0, val_code)
+
+  let (f_code, _, _) = moon_cli(query, ["findings", "--db", analysis, "--limit", "2"])
+  expect("findings (query)", 0, f_code)
+  let id = first_candidate_id(analysis)
+  guard id != "" else { fail("no candidate id in the dataset") }
+  println("  candidate id: \{id}")
+
+  for view in ["summary", "evidence", "graph"] {
+    let (iv_code, _, _) = moon_cli(
+      query,
+      ["inspect", "--db", analysis, "--id", id, "--view", view],
+    )
+    expect("inspect --view \{view} (query)", 0, iv_code)
+  }
+
+  // Denied write: the readonly policy grants reads but no writes.
+  let deny_dir = analysis + "-denied"
+  let (dw_code, _, dw_err) = moon_cli(
+    ro,
+    ["scan", "--module", module_root, "--out", deny_dir],
+  )
+  expect("scan --out under readonly (denied write)", 3, dw_code)
+  println("  \{dw_err.trim()[:160]}")
+
+  // Denied read: the query policy reads only the dataset, not the module.
+  let (dr_code, _, dr_err) = moon_cli(query, ["inventory", "--module", module_root])
+  expect("inventory under query (denied read)", 3, dr_code)
+  println("  \{dr_err.trim()[:160]}")
+
+  println("wasm smoke: all checks passed")
+}
