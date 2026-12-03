@@ -14,6 +14,17 @@ fn diagnostic(
 }
 
 ///|
+/// The resolution name of a declaration: its package, the name a call uses
+/// and the kind that decides precedence (inherent over trait impl). Two
+/// declarations sharing this key are ambiguous to a resolver.
+#derive(Eq, Hash)
+priv struct ResolutionKey {
+  package_path : String
+  display_name : String
+  kind : DeclarationKind
+}
+
+///|
 fn declaration_of_function(
   package_path : String,
   file : String,
@@ -94,7 +105,7 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
   let package_records : Array[InventoryPackage] = []
   let all_files : Array[InventoryFile] = []
   let declarations : Array[Declaration] = []
-  let seen_declarations : Map[DeclarationId, Unit] = Map([])
+  let seen_declarations : Map[ResolutionKey, Unit] = Map([])
   let diagnostics : Array[InventoryDiagnostic] = []
   let coverage : Array[CoverageRecord] = []
   for pkg in packages {
@@ -186,7 +197,12 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
                           file.path,
                           def,
                         )
-                        if seen_declarations.contains(declaration.id) {
+                        let key : ResolutionKey = {
+                          package_path: declaration.id.package_path(),
+                          display_name: declaration.id.display_name(),
+                          kind: declaration.id.kind(),
+                        }
+                        if seen_declarations.contains(key) {
                           package_diagnostics.push(
                             diagnostic(
                               DuplicateDeclaration,
@@ -195,11 +211,11 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
                               Some(declaration.span),
                               "declaration " +
                               declaration.id.reference() +
-                              " occurs twice",
+                              " has the same resolution name as another declaration",
                             ),
                           )
                         } else {
-                          seen_declarations[declaration.id] = ()
+                          seen_declarations[key] = ()
                         }
                         file_declarations.push(declaration.id)
                         declarations.push(declaration)
@@ -246,6 +262,7 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
       CoverageRecord::new(
         scope_kind="package",
         scope_id=pkg.path,
+        dimension="inventory",
         status~,
         reasons~,
       ),

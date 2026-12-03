@@ -146,6 +146,7 @@ pub fn ScanResult::to_json(self : ScanResult) -> Json {
     self.coverage.map(record => {
       let c : Map[String, Json] = Map([])
       c["scope"] = Json::string(record.scope_kind)
+      c["dimension"] = Json::string(record.dimension)
       c["id"] = Json::string(record.scope_id)
       c["status"] = Json::string(record.status.text())
       c["reasons"] = Json::array(record.reasons.map(Json::string))

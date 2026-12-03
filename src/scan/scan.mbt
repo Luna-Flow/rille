@@ -416,7 +416,10 @@ pub fn ScanResult::coverage(
 /// The accounting of the scan: file counters from the inventory and entry
 /// counters from the scan's own coverage records.
 pub fn ScanResult::accounting(self : ScanResult) -> @inventory.Accounting {
-  @inventory.Accounting::new(self.inventory.file_list(), self.coverage)
+  @inventory.Accounting::new(
+    self.inventory.file_list(),
+    self.coverage.filter(record => record.dimension == "structural"),
+  )
 }
 
 ///|
@@ -605,6 +608,98 @@ fn graph_belongs_to(
 }
 
 ///|
+/// The semantic coverage of one entry: it is not requested for a structural
+/// profile, and otherwise reflects the source-level diagnostics (parser
+/// problems) that keep the local semantic model from being complete. Model
+/// budget exhaustion and unsupported syntax are recorded on evidence records.
+fn semantic_coverage(
+  profile : Profile,
+  reason : String?,
+) -> (@inventory.CoverageStatus, Array[String]) {
+  match profile {
+    Structural =>
+      (
+        @inventory.CoverageStatus::NotRequested,
+        ["not requested for a structural profile"],
+      )
+    Evidence =>
+      match reason {
+        Some(text) => (@inventory.CoverageStatus::Partial, [text])
+        None => (@inventory.CoverageStatus::Complete, [])
+      }
+  }
+}
+
+///|
+/// Pushes the three coverage records of one entry. The structural dimension
+/// drives the accounting; resolution and semantic are reported without ever
+/// claiming that a drawn graph is semantically complete.
+fn push_entry_coverage(
+  coverage : Array[@inventory.CoverageRecord],
+  id : EntryId,
+  structural~ : @inventory.CoverageStatus,
+  structural_reasons~ : Array[String],
+  resolution~ : @inventory.CoverageStatus,
+  resolution_reasons~ : Array[String],
+  semantic~ : @inventory.CoverageStatus,
+  semantic_reasons~ : Array[String],
+) -> Unit {
+  coverage.push(
+    @inventory.CoverageRecord::new(
+      scope_kind="entry",
+      scope_id=id.text(),
+      dimension="structural",
+      status=structural,
+      reasons=structural_reasons,
+    ),
+  )
+  coverage.push(
+    @inventory.CoverageRecord::new(
+      scope_kind="entry",
+      scope_id=id.text(),
+      dimension="resolution",
+      status=resolution,
+      reasons=resolution_reasons,
+    ),
+  )
+  coverage.push(
+    @inventory.CoverageRecord::new(
+      scope_kind="entry",
+      scope_id=id.text(),
+      dimension="semantic",
+      status=semantic,
+      reasons=semantic_reasons,
+    ),
+  )
+}
+
+///|
+/// The unresolved calls and unknown targets of a drawn graph. Resolution
+/// coverage is complete only when every call resolved and every target is
+/// known.
+fn graph_resolution_reasons(graph : @graph.Graph) -> Array[String] {
+  let reasons : Array[String] = []
+  for node in graph.nodes() {
+    match node.kind() {
+      @graph.NodeKind::Call(callee~, resolution~, target~) => {
+        match resolution {
+          @graph.Resolution::Unresolved(reason) =>
+            reasons.push("unresolved call \{callee}: \{reason.message()}")
+          _ => ()
+        }
+        match target {
+          @graph.TargetChoice::Unknown(file~) =>
+            reasons.push("unknown target for \{callee}: \{file}")
+          _ => ()
+        }
+      }
+      _ => ()
+    }
+  }
+  reasons
+}
+
+///|
 /// Runs a scoped scan. The resolver is created once and reused for every
 /// entry; resolution always sees the whole module.
 pub fn scan(
@@ -654,13 +749,19 @@ pub fn scan(
           graph: None,
           findings: [],
         })
-        coverage.push(
-          @inventory.CoverageRecord::new(
-            scope_kind="entry",
-            scope_id=id.text(),
-            status=@inventory.CoverageStatus::Failed,
-            reasons=[reason],
-          ),
+        let (semantic_status, semantic_reasons) = semantic_coverage(
+          profile,
+          Some("the graph could not be drawn"),
+        )
+        push_entry_coverage(
+          coverage,
+          id,
+          structural=@inventory.CoverageStatus::Failed,
+          structural_reasons=[reason],
+          resolution=@inventory.CoverageStatus::NotRun,
+          resolution_reasons=["the graph could not be drawn"],
+          semantic=semantic_status,
+          semantic_reasons~,
         )
       }
       Ok(graph) => {
@@ -675,13 +776,21 @@ pub fn scan(
             graph: None,
             findings: [],
           })
-          coverage.push(
-            @inventory.CoverageRecord::new(
-              scope_kind="entry",
-              scope_id=id.text(),
-              status=@inventory.CoverageStatus::Failed,
-              reasons=[reason],
-            ),
+          let (semantic_status, semantic_reasons) = semantic_coverage(
+            profile,
+            Some("the drawn graph does not belong to the requested declaration"),
+          )
+          push_entry_coverage(
+            coverage,
+            id,
+            structural=@inventory.CoverageStatus::Failed,
+            structural_reasons=[reason],
+            resolution=@inventory.CoverageStatus::NotRun,
+            resolution_reasons=[
+              "the drawn graph does not belong to the requested declaration",
+            ],
+            semantic=semantic_status,
+            semantic_reasons~,
           )
           continue
         }
@@ -785,13 +894,29 @@ pub fn scan(
           graph: Some(graph),
           findings: [],
         })
-        coverage.push(
-          @inventory.CoverageRecord::new(
-            scope_kind="entry",
-            scope_id=id.text(),
-            status~,
-            reasons~,
-          ),
+        let resolution_reasons = graph_resolution_reasons(graph)
+        let resolution_status = if resolution_reasons.length() > 0 {
+          @inventory.CoverageStatus::Partial
+        } else {
+          @inventory.CoverageStatus::Complete
+        }
+        let (semantic_status, semantic_reasons) = semantic_coverage(
+          profile,
+          if parser_partial {
+            Some("the declaration's file has parser diagnostics")
+          } else {
+            None
+          },
+        )
+        push_entry_coverage(
+          coverage,
+          id,
+          structural=status,
+          structural_reasons=reasons,
+          resolution=resolution_status,
+          resolution_reasons~,
+          semantic=semantic_status,
+          semantic_reasons~,
         )
       }
     }
@@ -806,12 +931,27 @@ pub fn scan(
     }
   }
   sort_findings(global)
+  // Index findings by entry once; a per-entry scan of the global finding list
+  // would be quadratic in the number of entries and findings.
+  let findings_by_entry : Map[EntryId, Array[ScanFinding]] = Map([])
+  for finding in global {
+    let seen : Map[EntryId, Unit] = Map([])
+    for occurrence in finding.occurrences {
+      if !seen.contains(occurrence.entry) {
+        seen[occurrence.entry] = ()
+        match findings_by_entry.get(occurrence.entry) {
+          Some(list) => list.push(finding)
+          None => findings_by_entry[occurrence.entry] = [finding]
+        }
+      }
+    }
+  }
   let entries_with_findings : Array[ScannedEntry] = []
   for entry in entries {
-    let visible = global.filter(finding => {
-      finding.occurrences.iter().any(occurrence => occurrence.entry == entry.id)
+    entries_with_findings.push({
+      ..entry,
+      findings: findings_by_entry.get(entry.id).unwrap_or([]),
     })
-    entries_with_findings.push({ ..entry, findings: visible, })
   }
   {
     inventory,

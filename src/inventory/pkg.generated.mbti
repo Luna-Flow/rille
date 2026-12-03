@@ -57,10 +57,11 @@ pub fn Accounting::violations(Self) -> Array[String]
 pub struct CoverageRecord {
   scope_kind : String
   scope_id : String
+  dimension : String
   status : CoverageStatus
   reasons : Array[String]
 }
-pub fn CoverageRecord::new(scope_kind~ : String, scope_id~ : String, status~ : CoverageStatus, reasons~ : Array[String]) -> Self
+pub fn CoverageRecord::new(scope_kind~ : String, scope_id~ : String, dimension~ : String, status~ : CoverageStatus, reasons~ : Array[String]) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum CoverageStatus {
@@ -68,6 +69,7 @@ pub(all) enum CoverageStatus {
   Partial
   Failed
   NotRun
+  NotRequested
 }
 pub fn CoverageStatus::text(Self) -> String
 

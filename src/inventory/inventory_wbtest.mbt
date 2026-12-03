@@ -118,3 +118,61 @@ test "identity digests are SHA-256" {
     "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
   )
 }
+
+///|
+// oracle: S6
+test "ambiguous resolution names are flagged, not silently merged" {
+  let packages = [
+    RepositoryPackage::new(
+      path="p",
+      imports=Map([]),
+      config_error=None,
+      files=[
+        inv_file("src/p/a.mbt", Some("pub fn f() -> Int { 1 }\n")),
+        inv_file("src/p/b.mbt", Some("pub fn f() -> Int { 2 }\n")),
+      ],
+      unknown_targets=[],
+    ),
+  ]
+  let inventory = Inventory::build(
+    Repository::new(
+      module_name="m",
+      source_dir="src",
+      target="native",
+      packages~,
+    ),
+  )
+  // Both declarations are retained, but the shared resolution name is flagged.
+  assert_eq(inventory.declaration_list().length(), 2)
+  let duplicates = inventory
+    .diagnostic_list()
+    .filter(d => d.kind is DuplicateDeclaration)
+  assert_eq(duplicates.length(), 1)
+}
+
+///|
+// oracle: S6
+test "inherent and trait-impl methods do not share a resolution name" {
+  let inherent : ResolutionKey = {
+    package_path: "p",
+    display_name: "T::f",
+    kind: Inherent,
+  }
+  let trait_impl : ResolutionKey = {
+    package_path: "p",
+    display_name: "T::f",
+    kind: TraitImpl,
+  }
+  assert_true(inherent != trait_impl)
+  let first_free : ResolutionKey = {
+    package_path: "p",
+    display_name: "f",
+    kind: Free,
+  }
+  let second_free : ResolutionKey = {
+    package_path: "p",
+    display_name: "f",
+    kind: Free,
+  }
+  assert_true(first_free == second_free)
+}

@@ -173,3 +173,26 @@ test "a drawn graph is checked against the requested declaration" {
   assert_true(graph_belongs_to(graph, inherent[0], "m/p"))
   assert_true(!graph_belongs_to(graph, implementation[0], "m/p"))
 }
+
+///|
+// oracle: S6
+test "coverage reports structural, resolution and semantic dimensions" {
+  let result = run_scoped_scan(FindingScope::Reachable)
+  let coverage = result.coverage().collect()
+  let entries = result.entries().collect()
+  // Three records per entry.
+  assert_eq(coverage.length(), entries.length() * 3)
+  let structural = coverage.filter(c => c.dimension == "structural")
+  let resolution = coverage.filter(c => c.dimension == "resolution")
+  let semantic = coverage.filter(c => c.dimension == "semantic")
+  assert_eq(structural.length(), entries.length())
+  assert_eq(resolution.length(), entries.length())
+  assert_eq(semantic.length(), entries.length())
+  // A structural profile never claims semantic coverage.
+  for record in semantic {
+    assert_eq(record.status.text(), "not_requested")
+  }
+  // The accounting counts only the structural dimension, one per entry.
+  assert_eq(result.accounting().requested, entries.length())
+  assert_eq(result.accounting().violations(), [])
+}

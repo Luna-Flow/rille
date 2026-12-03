@@ -224,6 +224,9 @@ pub(all) enum CoverageStatus {
   Partial
   Failed
   NotRun
+  /// The analysis was not requested for this dimension (e.g. semantic
+  /// coverage under a structural-only profile).
+  NotRequested
 }
 
 ///|
@@ -233,6 +236,7 @@ pub fn CoverageStatus::text(self : CoverageStatus) -> String {
     Partial => "partial"
     Failed => "failed"
     NotRun => "not_run"
+    NotRequested => "not_requested"
   }
 }
 
@@ -243,6 +247,7 @@ pub fn CoverageStatus::text(self : CoverageStatus) -> String {
 pub struct CoverageRecord {
   scope_kind : String
   scope_id : String
+  dimension : String
   status : CoverageStatus
   reasons : Array[String]
 }
@@ -251,10 +256,11 @@ pub struct CoverageRecord {
 pub fn CoverageRecord::new(
   scope_kind~ : String,
   scope_id~ : String,
+  dimension~ : String,
   status~ : CoverageStatus,
   reasons~ : Array[String],
 ) -> CoverageRecord {
-  { scope_kind, scope_id, status, reasons: reasons.copy(), }
+  { scope_kind, scope_id, dimension, status, reasons: reasons.copy(), }
 }
 
 ///|
@@ -301,6 +307,7 @@ pub fn Accounting::new(
       Partial => partial += 1
       Failed => failed += 1
       NotRun => not_run += 1
+      NotRequested => ()
     }
   }
   {

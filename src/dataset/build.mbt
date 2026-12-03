@@ -203,6 +203,7 @@ fn statistics_of(
       @inventory.CoverageStatus::Partial => entries_partial += 1
       @inventory.CoverageStatus::Failed => entries_failed += 1
       @inventory.CoverageStatus::NotRun => entries_not_run += 1
+      @inventory.CoverageStatus::NotRequested => ()
     }
   }
   let mut candidates_proven = 0
