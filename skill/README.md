@@ -1,14 +1,39 @@
-# rille skill: sandbox policies
+# rille skill
 
-`policy.readonly.example.json` allows reading one module and nothing else.
-Use it for `inventory`, `scan` without `--out`, `findings`, `inspect`,
-`graph`, `audit` and `parse`.
+An operational contract for using `rille` as an LLM tool: decision graphs,
+scoped static analysis, bounded candidate queries and local semantic evidence
+over MoonBit repositories.
 
-`policy.artifact.example.json` additionally allows writing one explicit
-analysis directory. Persistent analysis requires both an explicit `--out
-<dir>` on `scan` and a write permission in the policy. Replace the absolute
-paths before use.
+`SKILL.md` is the concise contract. `references/` holds the detailed
+specifications.
 
-The policies turn every other capability off: no network, environment or
-process access. A denied read is reported as an unreadable input (exit 3),
-never hidden.
+## Policies
+
+Replace the absolute paths before use. Every policy turns off capabilities it
+does not name: no network, environment or process access.
+
+| Policy | Reads | Writes | For |
+| --- | --- | --- | --- |
+| `policy.readonly.example.json` | the module | — | `inventory`, stdout `scan`, `findings`, `inspect`, `graph`, `audit`, `parse` |
+| `policy.query.example.json` | one analysis directory | — | `findings`, `inspect`, `validate` over a stored dataset |
+| `policy.artifact.example.json` | the module and the analysis directory | one analysis directory | `scan --out <dir>` |
+
+The `query` policy deliberately does **not** grant write access: querying a
+dataset is read-only. The `artifact` policy grants write access only to the
+analysis directory, never to the module.
+
+A scan writes persistent artifacts only with an explicit `--out <dir>` and a
+policy that allows that write.
+
+## Invocation
+
+```bash
+moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 \
+  <command> [args...]
+```
+
+Use absolute paths in the policy file. Prefer a pinned version (`@0.0.4`) over
+`@latest`.
+
+Test a dataset that lives outside the module root with the `query` policy: the
+policy reads the analysis directory, not the module.

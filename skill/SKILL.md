@@ -1,100 +1,85 @@
 ---
 name: rille
-description: "Inventory a MoonBit module, scan a repository/package/file/function scope, query bounded structural candidates, inspect semantic evidence, and repair with independent verification. Use it before reviewing, rewriting or testing a function's branches."
+description: Analyze MoonBit repositories with decision graphs, scoped static analysis, bounded candidate queries and local semantic evidence. Use for code review, repository audits, branch simplification, duplicate conditions, refactoring and regression investigation.
 ---
 
 # rille
 
-`rille` is a repository and evidence analyzer for MoonBit. It answers three
-different questions, and never confuses them:
+`rille` analyzes MoonBit modules. It answers three separate questions and never
+conflates them:
 
-1. **What exists?** A target-aware inventory of packages, files,
-   declarations, exclusions and diagnostics.
-2. **What is structurally suspicious?** The five existing structural rules
-   over a selected scope (repository, package, file or function).
-3. **What can be established locally?** Parser-free semantic facts —
-   bindings, conservative reaching definitions, execution regions, effects,
-   and finite Boolean judgments — attached to a structural candidate as
-   separate evidence.
+1. **What exists?** A target-aware inventory of packages, files, declarations,
+   exclusions and diagnostics.
+2. **What is structurally suspicious?** Five structural rules run over a chosen
+   scope (repository, package, file or function), producing *candidates*.
+3. **What can be established locally?** Parser-free semantic facts — bindings,
+   reaching definitions, regions, effects and finite Boolean judgments —
+   attached to a candidate as *atomic evidence*.
 
-A structural candidate is a hypothesis to read. It is not a verified defect,
-a semantic equivalence or a safe rewrite. Only a candidate whose necessary
-obligations are all `proven`, under the recorded model and assumptions, has a
-proven correctness claim; `unknown` never becomes proven.
+## Four things you must keep apart
 
-## When to use it
+| Term | Meaning | Can it prove a rewrite? |
+| --- | --- | --- |
+| **structural candidate** | A rule matched: repeated condition text, deep nesting, decision density, similar branch/loop shape. | No. It is a hypothesis to read. |
+| **atomic evidence** | One proposition with a `proven` / `refuted` / `unknown` judgment, under a recorded model and assumptions. | No, by itself. |
+| `obligation_status` | The judgment over the full set of rewrite obligations. `unknown` unless every necessary obligation is `proven`. | Only when `proven`. |
+| `transformation_correctness` | The judgment of a *named* transformation. This release never attaches one, so it stays `unknown`. | Only when a transformation exists and is `proven`. |
 
-Use it when you need:
+Rules that always hold:
 
-- the packages, files and declarations of a module for one target;
-- one function's decision graph, or the tests of every entry in a scope;
-- a bounded list of structural candidates, with semantic evidence for the
-  ones worth reading;
-- a deterministic, resumable query over a stored analysis dataset.
-
-Do not use it for run-time values, inferred types, traits, aliasing across
-functions, or general SMT. Those are outside the supported subset and stay
-`unknown` or `unresolved` by design.
-
-## Workflow
-
-Follow this order. Each step is bounded.
-
-```text
-inventory
-  -> scoped scan
-  -> bounded candidate query
-  -> inspect evidence
-  -> inspect local graph and source
-  -> formulate atomic claims
-  -> independently validate
-  -> rewrite
-  -> rescan affected scopes
-```
-
-1. **Inventory** the module once for the target. Check the accounting: every
-   discovered file is selected or excluded, and every requested entry is
-   complete, partial, failed or not run.
-2. **Scan a scope**, not the whole repository by default. Start with the
-   package or file you are reviewing. Add an entry selector when you know the
-   function.
-3. **Query candidates** with `--limit` and `--max-output-bytes`. Page with
-   the returned `--cursor`; do not increase the limit to "see everything".
-4. **Inspect evidence** for one candidate id. Read its propositions,
-   judgments, model, assumptions and method.
-5. **Inspect the local graph** (`--view graph --max-nodes N`) and then the
-   source at the reported `file:line`. The graph is a map, not the program.
-6. **Formulate atomic claims** yourself: "the condition text is identical",
-   "the referenced binding is the same", "the value is stable", "the
-   predicates are equivalent". Do not merge them into one vague claim.
-7. **Validate independently** against the source or a test. rille's semantic
-   evidence is local and finite; it does not replace your check.
-8. **Rewrite only after** every necessary obligation is proven. A refuted
-   necessary obligation blocks the rewrite. An unknown one prevents claiming
-   it proven.
-9. **Rescan the affected scope** and compare candidate ids and evidence.
+- **No structural finding or proven atomic proposition alone establishes
+  rewrite correctness.**
+- **A changed reaching definition does not necessarily establish a changed
+  runtime value** — that observation is `unknown` for the value.
+- `unknown` is never promoted to `proven`. Do not treat missing evidence as
+  evidence.
 
 ## Run
 
-Build the linear-memory wasm executable and run it under a policy that allows
-only what the command needs. From a checkout:
+The published executable runs through `moonx` with an absolute-path policy:
 
-```sh
-moon build --target wasm --release src/cmd/rille
-moonrun --policy skill/policy.readonly.example.json \
-  _build/wasm/release/build/cmd/rille/rille.wasm inventory --module <root>
+```bash
+moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 \
+  <command> [args...]
 ```
 
-Once published, the same commands run through `moonx` with the same policy.
-The policy examples are:
+Three policies ship with this skill (replace the absolute paths):
 
-- `skill/policy.readonly.example.json` — read the module only; no writes.
-- `skill/policy.artifact.example.json` — read the module and write one
-  explicit analysis directory.
+- `policy.readonly.example.json` — read the module only; no writes. For
+  `inventory`, stdout-only `scan`, `findings`, `inspect`, `graph`, `audit`,
+  `parse`.
+- `policy.query.example.json` — read one analysis directory only; no writes.
+  For `findings`, `inspect` and `validate` over an already-written dataset.
+- `policy.artifact.example.json` — read the module and write one analysis
+  directory. For `scan --out <dir>`.
 
-Put absolute paths in the policy. A scan writes persistent artifacts only
-with an explicit `--out <dir>` and a policy that allows that write. Without
-`--out`, every command is stdout-only.
+A scan writes persistent artifacts only with an explicit `--out <dir>` and a
+policy that allows that write. Everything else is stdout-only.
+
+## Workflow
+
+```text
+inventory -> scoped scan -> bounded findings -> inspect evidence
+          -> inspect graph and source -> independent validation -> edit
+          -> rescan affected scopes
+```
+
+1. **Inventory** the module once per target; read the accounting.
+2. **Scan a scope** (package/file/function), not the whole repository by
+   default.
+3. **Page candidates** with `--limit` and `--max-output-bytes`; follow
+   `next_cursor`, never raise the limit to "see everything".
+4. **Inspect evidence** for one candidate id; read each proposition, its
+   judgment, model, assumptions and method.
+5. **Inspect the local graph** (`--view graph --max-nodes N`), then the source
+   at the reported `file:line`.
+6. **Formulate atomic claims** yourself and validate each against the source or
+   a test. rille's evidence is local and finite.
+7. **Edit only after** every necessary obligation is `proven`, and **rescan**
+   the affected scope; compare candidate ids and evidence.
+
+Candidate ids are source-snapshot-bound. Do not assume an id from one snapshot
+identifies the same candidate after the source changes.
 
 ## Commands
 
@@ -104,8 +89,7 @@ rille inventory --module <root> [--target T]
 rille scan --module <root>
             [--package <path>...] [--file <path>...] [--entry <name>...]
             [--depth N] [--target T]
-            [--profile structural|evidence]
-            [--findings selected|reachable]
+            [--profile structural|evidence] [--findings selected|reachable]
             [--out <dir>]
 
 rille findings --db <dir> [--rule R] [--package P] [--file F]
@@ -125,125 +109,43 @@ rille version
 rille help
 ```
 
-### Selector composition
+Full option semantics and examples: `references/commands.md`.
 
-- `--package` and `--file` are repeatable. They contribute the selected
-  scopes by union. `--package` is a module-relative package identity
-  (`""` is the source-root package); `--file` is a module-root-relative
-  source path.
-- `--entry` is repeatable and refines the selected scope. `name` matches a
-  free function; `Type::name` matches a method. A bare name that only methods
-  have lists them in the error.
-- No selector means every eligible entry of every selected package.
-- An entry that matches two or more declarations is an error with the
-  candidates. rille never silently chooses one; add `--package` or `--file`.
-- File-level and function-level scans still resolve definitions from other
-  files of the package and other packages in the module. The selection only
-  changes what is reported and which entries are requested.
-- `--findings selected` reports only findings whose occurrences are in the
-  selected source scope; `--findings reachable` reports findings from every
-  entry the selected entries reach. Resolution is identical in both modes.
+## Exit status and recovery
 
-Examples:
+| Status | Meaning | Recovery |
+| --- | --- | --- |
+| 0 | success | — |
+| 1 | internal defect | report the command and output verbatim |
+| 2 | usage error, ambiguous/unknown selector, stale cursor | re-read the entry name or selector; use the returned cursor unchanged |
+| 3 | a required file/dir cannot be read (missing or policy-denied) | add the path to the policy's `fs.read`, or fix the path |
+| 4 | broken `moon.mod`/`moon.pkg`, parser reports, or invalid dataset | fix the source, or run `rille validate --db <dir>` for the first error |
+| 5 | entry cannot be drawn, or candidate id not found | add `--package`/`--file`, or re-read the candidate id from `findings` |
 
-```sh
-# repository
-rille scan --module . --out analysis/
+**Byte-budget errors** (`budget too small`): reduce `--max-nodes` for a graph
+view, or raise `--max-output-bytes` within the task's own limits. rille never
+silently truncates a response.
 
-# package
-rille scan --module . --package interval --profile evidence
+Common failure modes and recovery: `references/troubleshooting.md`.
 
-# file, still resolving the rest of the package
-rille scan --module . --file src/interval/mul.mbt --entry mul_interval_impl
+## Efficiency rules
 
-# function
-rille scan --module . --package interval --entry Binary::div_ctx --depth 1
-```
+Do **not**:
 
-### Profiles
+- dump all graphs into the context; inspect one candidate's local graph at a
+  time;
+- rebuild rille's inventory, deduplication or counting in helper scripts;
+- re-investigate the same occurrence repeatedly; cache by candidate id and
+  site;
+- consume unbounded query output; use `--limit`, `--cursor` and
+  `--max-output-bytes`;
+- treat `unknown` evidence as `proven`;
+- claim complete coverage when an entry was `partial`, `failed` or `not_run`.
 
-- `--profile structural` preserves the v0.0.3 analysis capability and runs
-  the five structural rules. It computes no semantic facts.
-- `--profile evidence` runs the same rules over the same inventory and
-  accounting, then computes local semantic facts only for the functions named
-  by candidates. Prefer this when you will inspect candidates.
+## Where to read more
 
-### Bounded queries
-
-`findings` defaults to `--limit 20` (maximum 1000). The response always says
-`total`, `returned`, `offset`, `limit`, `truncated`, and `next_cursor` when
-more records remain. Pass `next_cursor` back as `--cursor`. A cursor is valid
-only for the dataset snapshot and filters that produced it; using it against
-another snapshot or filter set is an error.
-
-`inspect --view graph` returns a local excerpt rooted at the candidate's
-occurrence, bounded by `--max-nodes` (default 80). `--max-output-bytes` drops
-records and sets `truncated` and `omitted_for_bytes`; it never emits invalid
-JSON. A single record that cannot fit returns an explicit error document.
-
-## Reading evidence
-
-A candidate carries a `correctness` judgment and separate evidence records.
-Each record names:
-
-- the `proposition` (`same_condition_text`, `same_lexical_bindings`,
-  `same_reaching_definition`, `value_stability`, `region_compatibility`,
-  `same_runtime_value`, `predicate_equivalence`, `same_effect_categories`,
-  `behavior_equivalence`, ...);
-- the `judgment`: `proven`, `refuted` or `unknown`, never a number;
-- the `model` and `assumptions` under which it was made;
-- the `verification_method`;
-- whether it is a `necessary` obligation of a rewrite.
-
-Rules of interpretation:
-
-- `proven` means proven **under the recorded model and assumptions**, within
-  the supported finite domain. It is not a claim about the whole program.
-- `refuted` names a counterexample or a reason. A refuted necessary
-  obligation blocks the rewrite proposal.
-- `unknown` says what was not established. The candidate stays a hypothesis.
-- Equal effect categories do not imply equal behavior. Equal shapes do not
-  imply equivalent branches or loops.
-- An empty or incomplete obligation set is never a proof.
-- `UNKNOWN` candidates are preserved and ranked by evidence completeness and
-  deterministic order, not by a fake confidence score.
-
-`structural/repeated_condition_text` is the priority rule. Its evidence
-separates text equality, lexical binding correspondence, reaching-definition
-correspondence, value stability, execution-region compatibility and predicate
-equivalence. A changed mutable value between the two occurrences refutes the
-rewrite; the RACB-002 anti-rewrite examples are expected to stay refuted or
-unknown.
-
-## What not to do
-
-The skill explicitly discourages:
-
-- reimplementing inventory or batch scheduling in a helper script;
-- reading all complete graphs by default;
-- investigating the same duplicate occurrence repeatedly;
-- treating structural candidates as verified defects;
-- manually inventing statistics that the `statistics` document already
-  derives;
-- consuming unbounded output (`--limit`, `--max-nodes`,
-  `--max-output-bytes` exist for this);
-- claiming a successful rewrite without independent evidence.
-
-Do not write a script to count files, candidates or findings. The inventory
-and statistics documents already contain derived counters and an
-`accounting_violations` array.
-
-## Exit status
-
-| Status | Meaning |
-| --- | --- |
-| 0 | success (also help and version) |
-| 1 | a defect of rille itself |
-| 2 | usage error: bad option, ambiguous or unknown selector, stale cursor |
-| 3 | a required file or directory cannot be read (missing or denied) |
-| 4 | broken `moon.mod`/`moon.pkg`, parser reports, invalid dataset |
-| 5 | an entry cannot be drawn, or a candidate id is not found |
-
-A package other than the entry's that cannot be read does not fail the run:
-calls into it stay `unresolved` (`outside_module`). The inventory records the
-loss; it is never silent.
+- Agent workflows (review / audit / file / repository / refactor):
+  `references/workflow.md`
+- Evidence propositions and interpretation: `references/evidence.md`
+- Every flag, selector and output field: `references/commands.md`
+- Recovery by exit status and failure mode: `references/troubleshooting.md`

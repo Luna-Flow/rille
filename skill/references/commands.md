@@ -1,0 +1,152 @@
+# Command reference
+
+Every command runs under a policy and through the published executable:
+
+```bash
+moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 \
+  <command> [args...]
+```
+
+`$POLICY` is an absolute path. Prefer the pinned `@0.0.4`.
+
+## Commands
+
+```text
+rille inventory --module <root> [--target T]
+
+rille scan --module <root>
+            [--package <path>...] [--file <path>...] [--entry <name>...]
+            [--depth N] [--target T]
+            [--profile structural|evidence] [--findings selected|reachable]
+            [--out <dir>]
+
+rille findings --db <dir> [--rule R] [--package P] [--file F]
+               [--limit N] [--cursor C] [--max-output-bytes B]
+
+rille inspect --db <dir> --id <candidate> [--view summary|evidence|graph]
+              [--max-nodes N] [--max-output-bytes B]
+
+rille validate --db <dir>
+
+rille graph --module <root> --package <path> --entry <name>
+            [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
+            [--width N | --no-truncate] [--fold] [--hide NAMES]
+
+rille audit --module <root> --package <path> --entry <name> [--entry <name>...]
+rille parse <dir>...
+rille version
+rille help
+```
+
+## moonx examples
+
+```bash
+POLICY=/absolute/path/policy.readonly.example.json
+QUERY=/absolute/path/policy.query.example.json
+ARTIFACT=/absolute/path/policy.artifact.example.json
+R="moonx --experimental-policy"
+
+# version
+$R "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 version
+
+# inventory
+$R "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 inventory --module /abs/module
+
+# package scan (evidence profile, stdout only)
+$R "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 scan \
+  --module /abs/module --package interval --profile evidence
+
+# file scan, still resolving the rest of the package
+$R "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 scan \
+  --module /abs/module --file src/interval/mul.mbt --entry mul_interval_impl
+
+# persistent evidence dataset (writes under the artifact policy)
+$R "$ARTIFACT" Luna-Flow/rille/cmd/rille@0.0.4 scan \
+  --module /abs/module --package interval --profile evidence \
+  --out /abs/analysis/interval
+
+# validate a stored dataset (read-only over the dataset)
+$R "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 validate --db /abs/analysis/interval
+
+# findings (bounded)
+$R "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 findings \
+  --db /abs/analysis/interval --limit 20
+
+# cursor pagination: pass next_cursor back unchanged
+$R "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 findings \
+  --db /abs/analysis/interval --limit 20 --cursor '<next_cursor>'
+
+# inspect summary (reads no payload artifacts)
+$R "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 inspect \
+  --db /abs/analysis/interval --id <candidate> --view summary
+
+# inspect evidence (reads only that candidate's evidence file)
+$R "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 inspect \
+  --db /abs/analysis/interval --id <candidate> --view evidence
+
+# inspect graph (reads only the occurrence entries' graphs)
+$R "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 inspect \
+  --db /abs/analysis/interval --id <candidate> --view graph --max-nodes 80
+```
+
+A dataset may live outside the module root: point the `query` policy at the
+analysis directory only.
+
+## Selectors
+
+- `--package` and `--file` are repeatable; they contribute scopes by union.
+  `--package` is a module-relative package identity (`""` is the source-root
+  package); `--file` is a module-root-relative source path.
+- `--entry` is repeatable and refines the selected scope. `name` matches a free
+  function; `Type::name` matches a method. A bare name that only methods have
+  lists them in the error.
+- No selector means every eligible entry of every selected package.
+- An entry that matches two or more declarations is an error with the
+  candidates. rille never picks one silently; add `--package` or `--file`.
+- File- and function-level scans still resolve definitions from other files and
+  packages. Selection changes what is reported and which entries are requested,
+  never what is resolved.
+- `--findings selected` reports only findings whose occurrences are inside the
+  selected source scope; `--findings reachable` also reports findings from
+  entries the selected entries reach. Resolution is identical in both modes.
+
+## Profiles
+
+- `--profile structural` runs the five structural rules and computes no
+  semantic facts.
+- `--profile evidence` runs the same rules, then computes local semantic facts
+  for the functions named by candidates. Prefer it when you will inspect
+  evidence.
+
+## Bounded queries
+
+- `findings` defaults to `--limit 20` (maximum 1000). The response always
+  reports `total`, `returned`, `offset`, `limit`, `truncated` and, when more
+  records remain, `next_cursor`. Pass `next_cursor` back as `--cursor` unchanged.
+- A cursor is bound to the dataset id, filters and offset; using it against
+  another dataset or filter set is an error.
+- `findings` builds the largest page that fits `--max-output-bytes`; if a single
+  candidate cannot fit, it exits nonzero instead of emitting an empty success.
+- `inspect --view graph` returns a local excerpt rooted at the candidate's
+  occurrence, bounded by `--max-nodes` (default 80). `summary` reads no payload
+  artifacts; `evidence` reads only the candidate's own evidence file; `graph`
+  reads only the graphs of its occurrence entries.
+- If an `inspect` response cannot fit `--max-output-bytes`, rille exits nonzero.
+  Reduce `--max-nodes` or raise `--max-output-bytes`. rille never silently
+  truncates a response.
+- `validate` checks every stored artifact, identity, cross-reference and
+  statistic and exits nonzero on any inconsistency. `findings` checks metadata
+  only; `inspect` checks the artifacts it reads.
+
+## Output documents
+
+- `rille.inventory/1` — `inventory`.
+- `rille.scan/1` — `scan` without `--out`; the `--out` summary.
+- `rille.findings/1` — `findings`.
+- `rille.inspect/1` — `inspect`.
+- `rille.validate/1` — `validate`.
+- `rille.graph/1` — `graph --format json`.
+- `rille.audit/1` — `audit`.
+
+Every output names its producer. The `graph` `json` format never cuts texts;
+the human formats cut at `--width` (default 80) or `--no-truncate`.
