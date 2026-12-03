@@ -38,6 +38,7 @@ fn declaration_json(declaration : Declaration) -> Json {
   m["id"] = declaration_id_json(declaration.id)
   m["display"] = Json::string(declaration.id.display_name())
   m["reference"] = Json::string(declaration.id.reference())
+  m["canonical"] = Json::string(declaration.id.canonical())
   m["span"] = span_json(declaration.span)
   m["has_body"] = Json::boolean(declaration.has_body)
   Json::object(m)

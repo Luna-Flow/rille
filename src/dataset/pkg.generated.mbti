@@ -181,6 +181,7 @@ pub fn Dataset::candidate_index(Self, CandidateId) -> Int32?
 pub fn Dataset::candidates(Self) -> Iter[Candidate]
 pub fn Dataset::configuration(Self) -> AnalysisConfiguration
 pub fn Dataset::configuration_json(Self) -> @json.Json
+pub fn Dataset::coverage_summary(Self) -> @json.Json
 pub fn Dataset::dataset_id(Self) -> String
 pub fn Dataset::diagnostic_counts(Self) -> @json.Json
 pub fn Dataset::diagnostics(Self) -> Iter[DiagnosticRecord]

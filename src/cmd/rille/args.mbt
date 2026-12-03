@@ -46,6 +46,7 @@ priv enum Command {
     packages~ : Array[String],
     files~ : Array[String],
     entries~ : Array[String],
+    declaration_ids~ : Array[String],
     depth~ : Int32,
     target~ : String,
     profile~ : @scan.Profile,
@@ -123,7 +124,8 @@ let usage : String =
   #|  rille inventory --module <root> [--target T]
   #|                  [--format full|summary] [--package <path>...]
   #|  rille scan --module <root> [--package <path>...] [--file <path>...]
-  #|             [--entry <name>...] [--depth N] [--target T]
+  #|             [--entry <name>...] [--declaration-id ID...]
+  #|             [--depth N] [--target T]
   #|             [--profile structural|evidence]
   #|             [--findings selected|reachable] [--out <dir>]
   #|             [--format full|summary]
@@ -189,11 +191,15 @@ let usage : String =
   #|scan    run the structural rules over the selected entries. Package and
   #|        file selectors choose the reported scope; entry selectors refine
   #|        it. No selector means every eligible entry. Ambiguous selectors
-  #|        are errors with their candidates. `--profile structural` keeps
-  #|        the v0.0.3 analysis; `--findings selected` restricts reported
-  #|        findings without restricting resolution. `--format summary`
-  #|        writes the same dataset and prints one bounded
-  #|        `rille.scan-summary/1` object (it needs --out).
+  #|        are errors with their candidates. `--declaration-id` selects one
+  #|        exact declaration by its canonical text (`<reference> kind=fn`,
+  #|        `kind=method` or `kind=impl`), with no fuzzy fallback.
+  #|        `--profile structural` keeps the v0.0.3 analysis; `--findings
+  #|        selected` restricts reported findings without restricting
+  #|        resolution. `--format summary` writes the same dataset and prints
+  #|        one bounded `rille.scan-summary/1` object (it needs --out); its
+  #|        `coverage` object accounts for every selected entry as complete,
+  #|        partial, failed or not run.
   #|validate
   #|        check every stored artifact of the dataset <dir> against the
   #|        manifest, recompute its identities and statistics, and exit
@@ -387,6 +393,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let packages : Array[String] = []
       let files : Array[String] = []
       let entries : Array[String] = []
+      let declaration_ids : Array[String] = []
       let mut depth = 1
       let mut target = "native"
       let mut profile = @scan.Profile::Structural
@@ -405,6 +412,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
           "--package" => packages.push(value)
           "--file" => files.push(value)
           "--entry" => entries.push(value)
+          "--declaration-id" => declaration_ids.push(value)
           "--depth" =>
             depth = match parse_natural(value) {
               Some(n) => n
@@ -444,6 +452,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
               packages~,
               files~,
               entries~,
+              declaration_ids~,
               depth~,
               target~,
               profile~,

@@ -19,6 +19,8 @@ pub fn normalize_package_path(String) -> Result[String, String]
 
 pub fn normalize_source_path(String) -> Result[String, String]
 
+pub fn parse_canonical_declaration(String) -> Result[DeclarationId, String]
+
 // Errors
 pub suberror InputIdentityError {
   DuplicateInput(path~ : String, kind~ : String)
@@ -93,6 +95,7 @@ pub struct DeclarationId {
   start_line : Int32
   start_col : Int32
 }
+pub fn DeclarationId::canonical(Self) -> String
 pub fn DeclarationId::display_name(Self) -> String
 pub fn DeclarationId::file(Self) -> String
 pub fn DeclarationId::kind(Self) -> DeclarationKind
@@ -290,10 +293,11 @@ pub struct Selection {
   packages : Array[String]
   files : Array[String]
   entries : Array[String]
+  declarations : Array[DeclarationId]
 }
 pub fn Selection::entries(Self) -> Iter[String]
 pub fn Selection::files(Self) -> Iter[String]
-pub fn Selection::new(packages~ : Array[String], files~ : Array[String], entries~ : Array[String]) -> Self
+pub fn Selection::new(packages~ : Array[String], files~ : Array[String], entries~ : Array[String], declarations? : Array[DeclarationId]) -> Self
 pub fn Selection::none() -> Self
 pub fn Selection::packages(Self) -> Iter[String]
 

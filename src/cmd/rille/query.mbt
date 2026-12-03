@@ -171,6 +171,7 @@ fn run_scan(
   packages : Array[String],
   files : Array[String],
   entries : Array[String],
+  declaration_ids : Array[String],
   depth : Int32,
   target : String,
   profile : @scan.Profile,
@@ -179,7 +180,21 @@ fn run_scan(
   format : String,
 ) -> String raise CliError {
   let repository = repository_from_disk(module_root, target)
-  let selection = @inventory.Selection::new(packages~, files~, entries~)
+  // A canonical declaration id is exact: a malformed one is a usage error, not
+  // a name to guess at.
+  let declarations : Array[@inventory.DeclarationId] = []
+  for text in declaration_ids {
+    match @inventory.parse_canonical_declaration(text) {
+      Ok(id) => declarations.push(id)
+      Err(reason) => raise Usage("scan: --declaration-id \{text}: \{reason}")
+    }
+  }
+  let selection = @inventory.Selection::new(
+    packages~,
+    files~,
+    entries~,
+    declarations~,
+  )
   let result = @scan.scan(
     repository,
     selection,

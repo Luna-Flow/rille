@@ -515,3 +515,92 @@ test "inspect budgets: an invalid budget is refused" {
   assert_true(status != 0)
   assert_true(message.contains("max-output-bytes"))
 }
+
+///|
+// oracle: A
+test "scan: a declaration id selects exactly one entry" {
+  let dir = "_build/compact-cli/declaration-id"
+  integrity_remove_tree(dir)
+  let (status, output) = acceptance_status([
+    "scan", "--module", "testdata/acceptance/repo", "--declaration-id", "semantics:src/semantics/semantics.mbt:11:1 changed_state kind=fn",
+    "--profile", "evidence", "--out", dir, "--format", "summary",
+  ])
+  assert_eq(status, 0)
+  assert_true(output.contains("\"selected\":1"))
+  assert_true(output.contains("\"complete\":1"))
+  assert_true(output.contains("\"invariant_ok\":true"))
+  assert_true(output.contains("\"failures\":[]"))
+  // The dataset really holds that one entry.
+  let (_, page) = acceptance_status([
+    "findings", "--db", dir, "--format", "compact", "--limit", "10",
+  ])
+  assert_true(page.contains("\"total\":1"))
+  assert_true(page.contains("changed_state"))
+}
+
+///|
+// oracle: A
+test "scan: a malformed or unknown declaration id is refused" {
+  let (malformed, malformed_message) = acceptance_status([
+    "scan", "--module", "testdata/acceptance/repo", "--declaration-id", "semantics:src/semantics/semantics.mbt:11:1 changed_state",
+  ])
+  assert_true(malformed != 0)
+  assert_true(malformed_message.contains("kind="))
+  let dir = "_build/compact-cli/declaration-missing"
+  integrity_remove_tree(dir)
+  let (missing, missing_message) = acceptance_status([
+    "scan", "--module", "testdata/acceptance/repo", "--declaration-id", "semantics:src/semantics/semantics.mbt:99:1 absent kind=fn",
+    "--profile", "evidence", "--out", dir, "--format", "summary",
+  ])
+  assert_true(missing != 0)
+  assert_true(missing_message.contains("no declaration"))
+  // A rejected selector writes nothing.
+  assert_true(!@fs.path_exists(dir))
+}
+
+///|
+// oracle: A
+test "scan: partial and failed entries are accounted for, not hidden" {
+  let dir = "_build/compact-cli/coverage"
+  integrity_remove_tree(dir)
+  let (status, output) = acceptance_status([
+    "scan", "--module", "testdata/acceptance/repo", "--profile", "evidence", "--out",
+    dir, "--format", "summary",
+  ])
+  assert_eq(status, 0)
+  assert_true(output.contains("\"invariant_ok\":true"))
+  assert_true(output.contains("\"selected\":15"))
+  assert_true(output.contains("\"bucket_sum\":15"))
+  // The broken package is a partial entry with its reason and canonical id.
+  assert_true(output.contains("\"partial\":1"))
+  assert_true(output.contains("the declaration's file has parser diagnostics"))
+  assert_true(
+    output.contains("broken:src/broken/broken.mbt:1:1 broken kind=fn"),
+  )
+  // No entry is silently complete: by_status accounts for every selected one.
+  assert_true(output.contains("\"by_declaration_kind\""))
+}
+
+///|
+// oracle: A
+test "scan: an entry name and its declaration id select the same entry" {
+  let by_name = "_build/compact-cli/select-name"
+  let by_id = "_build/compact-cli/select-id"
+  integrity_remove_tree(by_name)
+  integrity_remove_tree(by_id)
+  let (name_status, name_page) = acceptance_status([
+    "scan", "--module", "testdata/acceptance/repo", "--entry", "changed_state", "--profile",
+    "evidence", "--out", by_name, "--format", "summary",
+  ])
+  assert_eq(name_status, 0)
+  let (id_status, id_page) = acceptance_status([
+    "scan", "--module", "testdata/acceptance/repo", "--declaration-id", "semantics:src/semantics/semantics.mbt:11:1 changed_state kind=fn",
+    "--profile", "evidence", "--out", by_id, "--format", "summary",
+  ])
+  assert_eq(id_status, 0)
+  // Same accounting for both selectors.
+  assert_true(name_page.contains("\"selected\":1"))
+  assert_true(id_page.contains("\"selected\":1"))
+  assert_true(name_page.contains("\"complete\":1"))
+  assert_true(id_page.contains("\"complete\":1"))
+}

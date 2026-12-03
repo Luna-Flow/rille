@@ -83,6 +83,7 @@ fn run(args : ArrayView[String]) -> String raise CliError {
         packages~,
         files~,
         entries~,
+        declaration_ids~,
         depth~,
         target~,
         profile~,
@@ -92,8 +93,8 @@ fn run(args : ArrayView[String]) -> String raise CliError {
       ),
     ) =>
       run_scan(
-        module_root, packages, files, entries, depth, target, profile, findings,
-        out, format,
+        module_root, packages, files, entries, declaration_ids, depth, target, profile,
+        findings, out, format,
       )
     Ok(
       Findings(

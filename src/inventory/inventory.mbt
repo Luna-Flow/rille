@@ -74,6 +74,107 @@ pub fn DeclarationId::reference(self : DeclarationId) -> String {
 }
 
 ///|
+/// The exact, copyable identity of a declaration: its reference plus its kind.
+/// Unlike `reference`, this parses back into exactly the same identity.
+pub fn DeclarationId::canonical(self : DeclarationId) -> String {
+  self.reference() + " kind=" + self.kind.name()
+}
+
+///|
+fn parse_declaration_index(text : StringView) -> Result[Int32, String] {
+  if text.length() == 0 || text.length() > 9 {
+    return Err("not a non-negative integer: \{text}")
+  }
+  let mut value = 0
+  for c in text {
+    if c < '0' || c > '9' {
+      return Err("not a non-negative integer: \{text}")
+    }
+    value = value * 10 + (c.to_int() - '0'.to_int())
+  }
+  Ok(value)
+}
+
+///|
+/// Parses `DeclarationId::canonical`. Anything that does not round-trip to the
+/// same text is refused, so a near-miss can never select a different
+/// declaration.
+pub fn parse_canonical_declaration(
+  text : String,
+) -> Result[DeclarationId, String] {
+  let marker = " kind="
+  let marker_at = match text.rev_find(marker) {
+    Some(index) => index
+    None => return Err("the id has no ` kind=` suffix")
+  }
+  let body = text.clamped_view(end=marker_at).to_owned()
+  let kind_text = text.clamped_view(start=marker_at + 6).to_owned()
+  let kind = match kind_text {
+    "fn" => Free
+    "method" => Inherent
+    "impl" => TraitImpl
+    other => return Err("unknown declaration kind \{other}")
+  }
+  let space_at = match body.find(" ") {
+    Some(index) => index
+    None => return Err("the id has no display name")
+  }
+  let locator = body.clamped_view(end=space_at).to_owned()
+  let display = body.clamped_view(start=space_at + 1).to_owned()
+  let col_at = match locator.rev_find(":") {
+    Some(index) => index
+    None => return Err("the id has no column")
+  }
+  let col_text = locator.clamped_view(start=col_at + 1)
+  let before_col = locator.clamped_view(end=col_at).to_owned()
+  let line_at = match before_col.rev_find(":") {
+    Some(index) => index
+    None => return Err("the id has no line")
+  }
+  let line_text = before_col.clamped_view(start=line_at + 1)
+  let rest = before_col.clamped_view(end=line_at).to_owned()
+  let package_at = match rest.find(":") {
+    Some(index) => index
+    None => return Err("the id has no package")
+  }
+  let package_text = rest.clamped_view(end=package_at).to_owned()
+  let file = rest.clamped_view(start=package_at + 1).to_owned()
+  let start_line = match parse_declaration_index(line_text) {
+    Ok(value) => value
+    Err(reason) => return Err(reason)
+  }
+  let start_col = match parse_declaration_index(col_text) {
+    Ok(value) => value
+    Err(reason) => return Err(reason)
+  }
+  let package_path = if package_text == "<root>" { "" } else { package_text }
+  let (owner, name) = match display.find("::") {
+    Some(index) =>
+      (
+        display.clamped_view(end=index).to_owned(),
+        display.clamped_view(start=index + 2).to_owned(),
+      )
+    None => ("", display)
+  }
+  if file == "" || name == "" {
+    return Err("the id names no file or declaration")
+  }
+  let id = DeclarationId::new(
+    package_path~,
+    file~,
+    kind~,
+    owner~,
+    name~,
+    start_line~,
+    start_col~,
+  )
+  if id.canonical() != text {
+    return Err("the id is not in canonical form")
+  }
+  Ok(id)
+}
+
+///|
 /// A declaration found by the inventory.
 #derive(Debug)
 pub struct Declaration {

@@ -59,6 +59,8 @@ pub struct Selection {
   packages : Array[String]
   files : Array[String]
   entries : Array[String]
+  /// Exact declaration identities, from `--declaration-id`.
+  declarations : Array[DeclarationId]
 }
 
 ///|
@@ -66,13 +68,19 @@ pub fn Selection::new(
   packages~ : Array[String],
   files~ : Array[String],
   entries~ : Array[String],
+  declarations~ : Array[DeclarationId] = [],
 ) -> Selection {
-  { packages: packages.copy(), files: files.copy(), entries: entries.copy(), }
+  {
+    packages: packages.copy(),
+    files: files.copy(),
+    entries: entries.copy(),
+    declarations: declarations.copy(),
+  }
 }
 
 ///|
 pub fn Selection::none() -> Selection {
-  { packages: [], files: [], entries: [], }
+  { packages: [], files: [], entries: [], declarations: [], }
 }
 
 ///|
@@ -266,7 +274,7 @@ pub fn Inventory::select(
     declaration_in_files(d, scope_files)
   })
   let entries : Array[Declaration] = []
-  if selection.entries.length() == 0 {
+  if selection.entries.length() == 0 && selection.declarations.length() == 0 {
     for declaration in candidates {
       if declaration.has_body {
         entries.push(declaration)
@@ -300,6 +308,36 @@ pub fn Inventory::select(
           raise AmbiguousEntry(
             entry~,
             candidates=matches.map(d => d.id.reference()),
+          )
+      }
+    }
+    // Exact declaration identities: no fuzzy fallback and no display-name
+    // matching. The identity must be in the selected scope, so a wrong
+    // --package or --file cannot silently widen the scan.
+    for id in selection.declarations {
+      let matches = candidates.filter(d => d.id == id)
+      match matches {
+        [declaration] =>
+          if declaration.has_body {
+            entries.push(declaration)
+          } else {
+            raise ExcludedFile(
+              path=id.file,
+              reason="the declaration has no MoonBit body (extern stub)",
+            )
+          }
+        [] => {
+          let anywhere = self.declarations.filter(d => d.id == id)
+          let refs = match anywhere {
+            [declaration] => [declaration.id.canonical()]
+            _ => []
+          }
+          raise UnknownEntry(entry=id.canonical(), candidates=refs)
+        }
+        _ =>
+          raise AmbiguousEntry(
+            entry=id.canonical(),
+            candidates=matches.map(d => d.id.canonical()),
           )
       }
     }
