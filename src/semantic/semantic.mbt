@@ -317,6 +317,11 @@ pub struct ConditionFact {
   /// The enclosing branch decisions, outermost first. Empty for a condition
   /// that every path reaches.
   path : Array[PathFact]
+  priv bool_path : BoolPath?
+  priv path_model : @reason.ModelIdentity?
+  /// The exact branch decisions the path premise was built from, as text:
+  /// `root`, `c<index>@<line>:<col>:<+|->`, and `join(` ... `)` brackets.
+  priv path_provenance : Array[String]
 }
 
 ///|
@@ -363,6 +368,88 @@ pub fn ConditionFact::unsupported(self : ConditionFact) -> Array[String] {
 /// The branch decisions that reach this condition, outermost first.
 pub fn ConditionFact::path(self : ConditionFact) -> Array[PathFact] {
   self.path.copy()
+}
+
+///|
+/// Independent path propositions for this condition. These are model-scoped,
+/// not global equality or transformation correctness. A mismatched model is
+/// treated as unavailable. Do not serialize these as candidate-wide proofs.
+pub fn ConditionFact::local_path_decisions(
+  self : ConditionFact,
+  model : @reason.Model?,
+) -> (@reason.Decision, @reason.Decision, @reason.Decision) {
+  let exact = match model {
+    Some(domain) if self.path_model == Some(domain.identity()) => Some(domain)
+    _ => None
+  }
+  let premise = self.bool_path.map(path => path.premise)
+  path_decisions(exact, premise, self.formula)
+}
+
+///|
+/// The path premise at this condition's evaluation point, as a fully
+/// parenthesized formula over the model's variable names. `None` means the
+/// path is unavailable; it is never reported as `true`.
+pub fn ConditionFact::path_formula_text(self : ConditionFact) -> String? {
+  self.bool_path.map(path => formula_text(path.premise))
+}
+
+///|
+/// The exact decisions the path premise was built from. Empty when the path
+/// is unavailable.
+pub fn ConditionFact::path_provenance(self : ConditionFact) -> Array[String] {
+  self.path_provenance.copy()
+}
+
+///|
+/// The identity of the model the path premise was established under.
+pub fn ConditionFact::path_model(
+  self : ConditionFact,
+) -> @reason.ModelIdentity? {
+  self.path_model
+}
+
+///|
+/// Canonical text of a formula: constants, variable names, `!`, and fully
+/// parenthesized binary connectives, so the text determines the tree.
+pub fn formula_text(formula : @reason.Formula) -> String {
+  match formula {
+    True => "true"
+    False => "false"
+    Atom(v) => v.name
+    Not(inner) => "!" + formula_text(inner)
+    And(a, b) => "(" + formula_text(a) + " && " + formula_text(b) + ")"
+    Or(a, b) => "(" + formula_text(a) + " || " + formula_text(b) + ")"
+  }
+}
+
+///|
+fn provenance_text(
+  conditions : Array[ConditionFact],
+  origin : BoolPathOrigin,
+  out : Array[String],
+) -> Unit {
+  match origin {
+    Root => out.push("root")
+    Step(parent, step) => {
+      provenance_text(conditions, parent, out)
+      let at = if step.condition >= 0 && step.condition < conditions.length() {
+        let span = conditions[step.condition].span
+        "@\{span.start_line}:\{span.start_col}"
+      } else {
+        "@?"
+      }
+      let sign = if step.positive { "+" } else { "-" }
+      out.push("c\{step.condition}\{at}:\{sign}")
+    }
+    Joined(a, b) => {
+      out.push("join(")
+      provenance_text(conditions, a, out)
+      out.push("|")
+      provenance_text(conditions, b, out)
+      out.push(")")
+    }
+  }
 }
 
 ///|
@@ -586,10 +673,445 @@ pub fn SemanticIndex::model(
 }
 
 ///|
+/// A value in the small Bool fragment, evaluated at a definition point.
+/// Dependencies refer to exact lexical bindings and reaching definition ids.
+/// The arrays are immutable by convention and copied at state boundaries.
+#derive(Eq)
+priv struct BoolProjection {
+  formula : @reason.Formula
+  dependencies : Array[(@syntax.BindingId, Int32)]
+  depth : Int32
+  nodes : Int32
+}
+
+///|
+#derive(Eq)
+priv struct BoolAlias {
+  definition : Int32
+  model : @reason.ModelIdentity
+  span : @source.Span
+  value : BoolProjection
+}
+
+///|
+fn BoolProjection::copy(self : BoolProjection) -> BoolProjection {
+  {
+    formula: self.formula,
+    dependencies: self.dependencies.copy(),
+    depth: self.depth,
+    nodes: self.nodes,
+  }
+}
+
+///|
+fn BoolAlias::copy(self : BoolAlias) -> BoolAlias {
+  {
+    definition: self.definition,
+    model: self.model,
+    span: self.span,
+    value: self.value.copy(),
+  }
+}
+
+///|
+fn state_single_definition(
+  state : State,
+  binding : @syntax.BindingId,
+) -> Int32? {
+  if state.invalidated.contains(binding) {
+    return None
+  }
+  match state.values.get(binding) {
+    Some([id]) => Some(id)
+    _ => None
+  }
+}
+
+///|
+fn alias_reaches(
+  state : State,
+  binding : @syntax.BindingId,
+  bool_alias : BoolAlias,
+) -> Bool {
+  state_single_definition(state, binding) == Some(bool_alias.definition) &&
+  bool_alias.value.dependencies
+  .iter()
+  .all(dep => state_single_definition(state, dep.0) == Some(dep.1))
+}
+
+///|
+fn alias_dependencies(
+  a : Array[(@syntax.BindingId, Int32)],
+  b : Array[(@syntax.BindingId, Int32)],
+) -> Array[(@syntax.BindingId, Int32)] {
+  let out = a.copy()
+  for dep in b {
+    if !out.contains(dep) {
+      out.push(dep)
+    }
+  }
+  out
+}
+
+///|
+fn reject_projection(
+  reasons : Array[String],
+  reason : String,
+) -> BoolProjection? {
+  if !reasons.contains(reason) {
+    reasons.push(reason)
+  }
+  None
+}
+
+///|
+/// The budget charges every visited syntax node and every expanded formula
+/// node. Alias expansion reuses an immutable formula, but still pays its
+/// expanded size before returning it. No arbitrary expression becomes an atom.
+fn project_bool(
+  analyzer : Analyzer,
+  state : State,
+  model : @reason.Model?,
+  binding_vars : Map[@syntax.BindingId, @reason.VarId],
+  expr : @syntax.SemExpr,
+) -> (BoolProjection?, Array[String]) {
+  let reasons : Array[String] = []
+  let domain = match model {
+    None => return (None, ["no finite Boolean model"])
+    Some(domain) => domain
+  }
+  let budget : Array[Int32] = [formula_node_limit]
+  fn go(e : @syntax.SemExpr) -> BoolProjection? {
+    if budget[0] <= 0 {
+      return reject_projection(
+        reasons,
+        "the condition formula exceeds \{formula_node_limit} nodes",
+      )
+    }
+    budget[0] -= 1
+    match e {
+      BoolLit(value~, ..) =>
+        Some({
+          formula: @reason.Formula::from_bool(value),
+          dependencies: [],
+          depth: 0,
+          nodes: 1,
+        })
+      Var(binding=Some(id), name~, ..) => {
+        let def = match state_single_definition(state, id) {
+          Some(def) => def
+          None =>
+            return reject_projection(
+              reasons,
+              "variable \{name} has no unique valid reaching definition",
+            )
+        }
+        match binding_vars.get(id) {
+          Some(variable) => {
+            // Only exact immutable Bool parameters enter binding_vars.
+            if def < 0 ||
+              def >= analyzer.definitions.length() ||
+              !(analyzer.definitions[def].kind is Parameter) {
+              return reject_projection(
+                reasons,
+                "parameter \{name} no longer has its parameter definition",
+              )
+            }
+            Some({
+              formula: @reason.Formula::atom(variable),
+              dependencies: [(id, def)],
+              depth: 0,
+              nodes: 1,
+            })
+          }
+          None =>
+            match state.aliases.get(id) {
+              None =>
+                reject_projection(
+                  reasons,
+                  "variable \{name} has no validated Bool alias (or nests deeper than \{substitution_depth} definitions)",
+                )
+              Some(found) => {
+                if found.model != domain.identity() ||
+                  !alias_reaches(state, id, found) {
+                  return reject_projection(
+                    reasons,
+                    "the Bool alias \{name} is not valid in this reaching state and model",
+                  )
+                }
+                if found.value.depth > substitution_depth {
+                  return reject_projection(
+                    reasons,
+                    "the local Bool alias \{name} nests deeper than \{substitution_depth} definitions",
+                  )
+                }
+                let extra = found.value.nodes - 1
+                if extra > budget[0] {
+                  return reject_projection(
+                    reasons,
+                    "the condition formula exceeds \{formula_node_limit} nodes",
+                  )
+                }
+                budget[0] -= extra
+                Some({
+                  formula: found.value.formula,
+                  dependencies: alias_dependencies(
+                    [(id, def)],
+                    found.value.dependencies,
+                  ),
+                  depth: found.value.depth,
+                  nodes: found.value.nodes,
+                })
+              }
+            }
+        }
+      }
+      Var(binding=None, name~, ..) =>
+        reject_projection(reasons, "free name \{name} is not a Bool parameter")
+      Not(value~, ..) =>
+        match go(value) {
+          Some(inner) =>
+            Some({
+              formula: @reason.Formula::Not(inner.formula),
+              dependencies: inner.dependencies,
+              depth: inner.depth,
+              nodes: 1 + inner.nodes,
+            })
+          None => None
+        }
+      And(lhs~, rhs~, ..) | Or(lhs~, rhs~, ..) =>
+        match (go(lhs), go(rhs)) {
+          (Some(a), Some(b)) => {
+            let formula = match e {
+              And(..) => @reason.Formula::And(a.formula, b.formula)
+              _ => @reason.Formula::Or(a.formula, b.formula)
+            }
+            Some({
+              formula,
+              dependencies: alias_dependencies(a.dependencies, b.dependencies),
+              depth: if a.depth > b.depth {
+                a.depth
+              } else {
+                b.depth
+              },
+              nodes: 1 + a.nodes + b.nodes,
+            })
+          }
+          _ => None
+        }
+      Opaque(text~, ..) =>
+        reject_projection(reasons, "opaque predicate `\{text}`")
+      Unsupported(kind~, ..) =>
+        reject_projection(reasons, "unsupported \{kind}")
+      Call(callee~, ..) =>
+        reject_projection(reasons, "call `\{callee}` is not a Bool connective")
+      _ => reject_projection(reasons, "expression is not in the Boolean subset")
+    }
+  }
+  let result = go(expr)
+  (result, reasons)
+}
+
+///|
+/// Only an unannotated, single simple immutable let is admitted here.
+/// An explicit annotation is conservative until builtin type resolution is
+/// available; the initializer itself must project to the supported Bool model.
+fn admit_bool_alias(
+  state : State,
+  binders : Array[@syntax.SemBinder],
+  value : BoolProjection?,
+  model : @reason.Model?,
+) -> Unit {
+  match (binders, value, model) {
+    ([binder], Some(value), Some(domain)) => {
+      if binder.mutable ||
+        !binder.simple_name() ||
+        binder.written_type is Some(_) ||
+        state.in_loop ||
+        value.depth >= substitution_depth {
+        return
+      }
+      match state_single_definition(state, binder.id) {
+        Some(definition) =>
+          if value.dependencies
+            .iter()
+            .all(dep => state_single_definition(state, dep.0) == Some(dep.1)) {
+            state.aliases[binder.id] = {
+              definition,
+              model: domain.identity(),
+              span: binder.span,
+              value: {
+                formula: value.formula,
+                dependencies: value.dependencies.copy(),
+                depth: value.depth + 1,
+                nodes: value.nodes,
+              },
+            }
+          }
+        None => ()
+      }
+    }
+    _ => ()
+  }
+}
+
+///|
+/// The path is an overapproximation of valuations reaching a site. Unknown
+/// is None, never True. Joined provenance is a tree, not a conjunction of
+/// unrelated source conditions.
+#derive(Eq, Debug)
+priv enum BoolPathOrigin {
+  Root
+  Step(BoolPathOrigin, PathFact)
+  Joined(BoolPathOrigin, BoolPathOrigin)
+}
+
+///|
+#derive(Eq, Debug)
+priv struct BoolPath {
+  premise : @reason.Formula
+  nodes : Int32
+  origin : BoolPathOrigin
+}
+
+///|
+fn path_join(a : BoolPath?, b : BoolPath?) -> BoolPath? {
+  match (a, b) {
+    (Some(x), Some(y)) => {
+      if x == y {
+        return Some(x)
+      }
+      if x.nodes + y.nodes + 1 > formula_node_limit {
+        return None
+      }
+      Some({
+        premise: @reason.Formula::Or(x.premise, y.premise),
+        nodes: x.nodes + y.nodes + 1,
+        origin: Joined(x.origin, y.origin),
+      })
+    }
+    _ => None
+  }
+}
+
+///|
+fn path_branch(
+  state : State,
+  decided : Int32,
+  positive : Bool,
+  fact : BoolProjection?,
+) -> State {
+  let out = state_copy(state)
+  match (state.bool_path, fact) {
+    (Some(path), Some(value)) => {
+      let added = value.nodes + (if positive { 1 } else { 2 })
+      if path.nodes + added > formula_node_limit {
+        out.bool_path = None
+      } else {
+        let formula = if positive {
+          value.formula
+        } else {
+          @reason.Formula::Not(value.formula)
+        }
+        let step : PathFact = { condition: decided, positive, }
+        out.bool_path = Some({
+          premise: @reason.Formula::And(path.premise, formula),
+          nodes: path.nodes + added,
+          origin: Step(path.origin, step),
+        })
+      }
+    }
+    _ => out.bool_path = None
+  }
+  out
+}
+
+///|
+/// A conservative boundary. We do not have a general control/alias engine;
+/// discarding these facts is safer than pretending a call or loop is pure.
+fn forget_bool_facts(state : State) -> Unit {
+  state.aliases = Map([])
+  state.bool_path = None
+}
+
+///|
+/// Only direct syntactic termination is established here. Unknown control
+/// transfers, calls and nested blocks do not count as a termination proof.
+fn guard_terminates(expr : @syntax.SemExpr) -> Bool {
+  match expr {
+    Return(..) | Raise(..) => true
+    // Items of a sequence run in order; once one of them returns or raises,
+    // control never falls through to the code after the guard. Any earlier
+    // item that escapes (break, continue, another return) does not reach it
+    // either. Nested blocks other than a plain sequence are not inspected.
+    Seq(items~, ..) => items.iter().any(guard_terminates)
+    // `let x = v; rest` evaluates `v` and then always runs its body.
+    Let(body~, ..) => guard_terminates(body)
+    _ => false
+  }
+}
+
+///|
+/// Local semantic decisions, separate from global predicate equivalence.
+/// A contradiction is about this finite path abstraction, not a general CFG.
+/// Never infer an actionable implication from an unsat path.
+fn path_decisions(
+  model : @reason.Model?,
+  path : @reason.Formula?,
+  condition : @reason.Formula?,
+) -> (@reason.Decision, @reason.Decision, @reason.Decision) {
+  let domain = match model {
+    Some(model) => model
+    None => {
+      let u : @reason.Decision = Unknown(reason="no exact finite Boolean model")
+      return (u, u, u)
+    }
+  }
+  let premise = match path {
+    Some(path) => path
+    None => {
+      let u : @reason.Decision = Unknown(reason="path facts unavailable")
+      return (u, u, u)
+    }
+  }
+  let unsat = @reason.contradiction(domain, premise)
+  match unsat {
+    Proven(..) => {
+      let u : @reason.Decision = Unknown(reason="unreachable_path")
+      (unsat, u, u)
+    }
+    Unknown(..) => {
+      let u : @reason.Decision = Unknown(
+        reason="path satisfiability is unknown",
+      )
+      (unsat, u, u)
+    }
+    Refuted(..) =>
+      match condition {
+        None => {
+          let u : @reason.Decision = Unknown(
+            reason="condition outside the supported Boolean model",
+          )
+          (unsat, u, u)
+        }
+        Some(formula) =>
+          (
+            unsat,
+            @reason.implies(domain, premise, formula),
+            @reason.implies(domain, premise, @reason.Formula::Not(formula)),
+          )
+      }
+  }
+}
+
+///|
 /// The mutable analysis state.
 priv struct State {
   values : Map[@syntax.BindingId, Array[Int32]]
   invalidated : Map[@syntax.BindingId, String]
+  mut aliases : Map[@syntax.BindingId, BoolAlias]
+  mut in_loop : Bool
+  mut bool_path : BoolPath?
 }
 
 ///|
@@ -602,7 +1124,17 @@ fn state_copy(state : State) -> State {
   for binding, reason in state.invalidated {
     invalidated[binding] = reason
   }
-  { values, invalidated, }
+  let aliases : Map[@syntax.BindingId, BoolAlias] = Map([])
+  for binding, record in state.aliases {
+    aliases[binding] = record.copy()
+  }
+  {
+    values,
+    invalidated,
+    aliases,
+    in_loop: state.in_loop,
+    bool_path: state.bool_path,
+  }
 }
 
 ///|
@@ -634,7 +1166,21 @@ fn state_join(a : State, b : State) -> State {
       invalidated[binding] = reason
     }
   }
-  { values, invalidated, }
+  let joined : State = {
+    values,
+    invalidated,
+    aliases: Map([]),
+    in_loop: a.in_loop || b.in_loop,
+    bool_path: path_join(a.bool_path, b.bool_path),
+  }
+  for binding, record in a.aliases {
+    match b.aliases.get(binding) {
+      Some(other) if other == record && alias_reaches(joined, binding, record) =>
+        joined.aliases[binding] = record.copy()
+      _ => ()
+    }
+  }
+  joined
 }
 
 ///|
@@ -649,10 +1195,6 @@ priv struct Analyzer {
   regions : Array[Region]
   region_effects : Array[RegionEffect]
   diagnostics : Array[SemanticDiagnostic]
-  /// The defining expression of an immutable local Bool binding. A condition
-  /// that mentions the binding is analyzed through its definition, because the
-  /// alias and the expression it names can only be compared through it.
-  substitutions : Map[@syntax.BindingId, @syntax.SemExpr]
   /// The branch decisions currently enclosing the walk, outermost first.
   path : Array[PathFact]
 }
@@ -703,27 +1245,11 @@ fn invalidate_mutable(
   state : State,
   reason : String,
 ) -> Unit {
+  forget_bool_facts(state)
   for binding, info in analyzer.bindings {
     if info.mutable {
       state.invalidated[binding] = reason
     }
-  }
-}
-
-///|
-/// Records the definition of a single immutable local, so a later condition
-/// that names the local is analyzed through the expression it was defined by.
-/// A mutable local is never recorded: it can change between the two uses, and a
-/// substituted formula would hide that. A multi-binder `let` is skipped because
-/// one value cannot stand for several binders.
-fn record_substitution(
-  analyzer : Analyzer,
-  binders : Array[@syntax.SemBinder],
-  value : @syntax.SemExpr,
-) -> Unit {
-  match binders {
-    [binder] => if !binder.mutable { analyzer.substitutions[binder.id] = value }
-    _ => ()
   }
 }
 
@@ -993,178 +1519,6 @@ fn value_fact(
 }
 
 ///|
-/// The Boolean formula of an expression, only for the supported subset:
-/// Bool literals, immutable Bool parameters, `!`, `&&` and `||`, and an
-/// immutable local Bool alias whose definition is in the subset. The alias is
-/// substituted, so two conditions can be compared through the definitions they
-/// name instead of stopping at the alias name.
-fn formula_of(
-  model : @reason.Model?,
-  binding_vars : Map[@syntax.BindingId, @reason.VarId],
-  substitutions : Map[@syntax.BindingId, @syntax.SemExpr],
-  expr : @syntax.SemExpr,
-) -> (@reason.Formula?, Array[String]) {
-  match model {
-    None => (None, ["no finite Boolean model"])
-    Some(_) => {
-      let unsupported : Array[String] = []
-      // One shared remaining budget, decremented by every visited node, so an
-      // oversized formula is refused before a larger one is built.
-      let budget : Array[Int32] = [formula_node_limit]
-      fn convert(
-        e : @syntax.SemExpr,
-        binding_vars : Map[@syntax.BindingId, @reason.VarId],
-        substitutions : Map[@syntax.BindingId, @syntax.SemExpr],
-        unsupported : Array[String],
-        depth : Int32,
-        budget : Array[Int32],
-      ) -> @reason.Formula? {
-        // Every visited node costs one unit before it is converted, so the
-        // bound holds even for a wide expression with no aliases.
-        budget[0] = budget[0] - 1
-        if budget[0] < 0 {
-          unsupported.push(
-            "the condition formula exceeds \{formula_node_limit} nodes",
-          )
-          return None
-        }
-        match e {
-          BoolLit(value~, ..) => Some(@reason.Formula::from_bool(value))
-          Var(binding=Some(id), name~, ..) =>
-            match binding_vars.get(id) {
-              Some(variable) => Some(@reason.Formula::atom(variable))
-              None =>
-                match substitutions.get(id) {
-                  Some(definition) =>
-                    if depth >= substitution_depth {
-                      unsupported.push(
-                        "the local Bool alias `\{name}` nests deeper than \{substitution_depth} definitions",
-                      )
-                      None
-                    } else {
-                      convert(
-                        definition,
-                        binding_vars,
-                        substitutions,
-                        unsupported,
-                        depth + 1,
-                        budget,
-                      )
-                    }
-                  None => {
-                    unsupported.push("variable \{name} is not a Bool parameter")
-                    None
-                  }
-                }
-            }
-          Var(binding=None, name~, ..) => {
-            unsupported.push("free name \{name} is not a Bool parameter")
-            None
-          }
-          Not(value~, ..) =>
-            match
-              convert(
-                value, binding_vars, substitutions, unsupported, depth, budget,
-              ) {
-              Some(inner) => Some(Not(inner))
-              None => None
-            }
-          And(lhs~, rhs~, ..) =>
-            match
-              (
-                convert(
-                  lhs, binding_vars, substitutions, unsupported, depth, budget,
-                ),
-                convert(
-                  rhs, binding_vars, substitutions, unsupported, depth, budget,
-                ),
-              ) {
-              (Some(a), Some(b)) => Some(And(a, b))
-              _ => None
-            }
-          Or(lhs~, rhs~, ..) =>
-            match
-              (
-                convert(
-                  lhs, binding_vars, substitutions, unsupported, depth, budget,
-                ),
-                convert(
-                  rhs, binding_vars, substitutions, unsupported, depth, budget,
-                ),
-              ) {
-              (Some(a), Some(b)) => Some(Or(a, b))
-              _ => None
-            }
-          Opaque(text~, ..) => {
-            unsupported.push("opaque predicate `\{text}`")
-            None
-          }
-          Unsupported(kind~, ..) => {
-            unsupported.push("unsupported \{kind}")
-            None
-          }
-          Call(callee~, ..) => {
-            unsupported.push("call `\{callee}` is not a Bool connective")
-            None
-          }
-          _ => {
-            unsupported.push("expression is not in the Boolean subset")
-            None
-          }
-        }
-      }
-      let formula = convert(
-        expr, binding_vars, substitutions, unsupported, 0, budget,
-      )
-      let atoms = match formula {
-        Some(f) => f.atoms().map(v => v.name)
-        None => []
-      }
-      (formula, merge_unsupported(unsupported, atoms))
-    }
-  }
-}
-
-///|
-fn merge_unsupported(
-  unsupported : Array[String],
-  atoms : Array[String],
-) -> Array[String] {
-  ignore(atoms)
-  unsupported
-}
-
-///|
-/// The bindings a condition really depends on: the ones it names, plus the ones
-/// named by the definition of every local Bool alias it names. A substituted
-/// alias must not hide an unstable parameter behind a stable local.
-fn resolved_bindings(
-  expr : @syntax.SemExpr,
-  substitutions : Map[@syntax.BindingId, @syntax.SemExpr],
-) -> Array[@syntax.BindingId] {
-  let out = used_bindings(expr)
-  let mut next = 0
-  let mut depth = 0
-  while next < out.length() && depth <= substitution_depth {
-    let length_before = out.length()
-    for id in out[next:length_before] {
-      match substitutions.get(id) {
-        Some(definition) =>
-          for inner in used_bindings(definition) {
-            if !out.contains(inner) {
-              out.push(inner)
-            }
-          }
-        None => ()
-      }
-    }
-    next = length_before
-    depth += 1
-  }
-  out
-}
-
-///|
 /// Records a condition and analyzes its evaluation.
 fn analyze_condition(
   analyzer : Analyzer,
@@ -1175,22 +1529,37 @@ fn analyze_condition(
   state : State,
   binding_vars : Map[@syntax.BindingId, @reason.VarId],
   model : @reason.Model?,
-) -> Unit {
+) -> Int32 {
   let before = state_copy(state)
-  let used = resolved_bindings(expr, analyzer.substitutions)
-  let facts = used.map(id => value_fact(analyzer, before, id))
-  let (formula, unsupported) = formula_of(
-    model,
-    binding_vars,
-    analyzer.substitutions,
-    expr,
+  let (projected, unsupported) = project_bool(
+    analyzer, before, model, binding_vars, expr,
   )
+  let used = used_bindings(expr)
+  let formula = match projected {
+    Some(value) => {
+      for dep in value.dependencies {
+        if !used.contains(dep.0) {
+          used.push(dep.0)
+        }
+      }
+      Some(value.formula)
+    }
+    None => None
+  }
+  let facts = used.map(id => value_fact(analyzer, before, id))
   let atoms = match formula {
     Some(f) => f.atoms().map(v => v.name)
     None => []
   }
+  let path_provenance : Array[String] = []
+  match before.bool_path {
+    Some(path) =>
+      provenance_text(analyzer.conditions, path.origin, path_provenance)
+    None => ()
+  }
+  let index = analyzer.next_condition
   analyzer.conditions.push({
-    index: analyzer.next_condition,
+    index,
     text,
     span,
     region,
@@ -1199,8 +1568,12 @@ fn analyze_condition(
     bindings: facts,
     unsupported,
     path: analyzer.path.copy(),
+    bool_path: before.bool_path,
+    path_model: model.map(domain => domain.identity()),
+    path_provenance,
   })
   analyzer.next_condition += 1
+  index
 }
 
 ///|
@@ -1213,14 +1586,30 @@ fn analyze_expr(
   model : @reason.Model?,
 ) -> State {
   match expr {
-    BoolLit(..) | Unit(_) | Var(..) | Closure(..) => state
+    BoolLit(..) | Unit(_) | Var(..) => state
+    Closure(..) => {
+      forget_bool_facts(state)
+      state
+    }
     Let(bindings~, value~, body~, ..) => {
+      let (initializer, _) = project_bool(
+        analyzer, state, model, binding_vars, value,
+      )
       let after_value = analyze_expr(
         analyzer, value, state, binding_vars, model,
       )
       bind_definitions(analyzer, after_value, bindings, Initial)
-      record_substitution(analyzer, bindings, value)
-      analyze_expr(analyzer, body, after_value, binding_vars, model)
+      admit_bool_alias(after_value, bindings, initializer, model)
+      let result = analyze_expr(
+        analyzer, body, after_value, binding_vars, model,
+      )
+      for binder in bindings {
+        ignore(result.aliases.remove(binder.id))
+        // Preserve the pre-existing reaching-definition representation. Only
+        // the alias map is lexical; invalid local references cannot be resolved
+        // by the parser outside this scope.
+      }
+      result
     }
     Assign(binding~, name~, value~, augmented~, span~) => {
       let after_value = analyze_expr(
@@ -1232,6 +1621,12 @@ fn analyze_expr(
           let def = analyzer.add_definition(id, kind, span)
           after_value.values[id] = [def]
           ignore(after_value.invalidated.remove(id))
+          // Assignment to an ordinary local does not alter immutable Bool
+          // parameter valuations. Any dependent alias is rejected on use.
+          ignore(after_value.aliases.remove(id))
+          if binding_vars.contains(id) {
+            forget_bool_facts(after_value)
+          }
         }
         None => {
           analyzer.diagnose(
@@ -1255,12 +1650,14 @@ fn analyze_expr(
     }
     If(cond~, cond_text~, then_~, else_~, span~) => {
       let cond_region = analyzer.region(ConditionalEvaluation, span, Some(0))
-      analyze_condition(
+      let (formula, _) = project_bool(
+        analyzer, state, model, binding_vars, cond,
+      )
+      // The exact identity of this condition, returned by the call that
+      // records it, before the condition itself is walked recursively.
+      let decided = analyze_condition(
         analyzer, cond, cond_text, span, cond_region, state, binding_vars, model,
       )
-      // The decision is known after the condition was recorded, so the branches
-      // can assume it.
-      let decided = analyzer.next_condition - 1
       let after_cond = analyze_expr(
         analyzer,
         cond,
@@ -1268,13 +1665,10 @@ fn analyze_expr(
         binding_vars,
         model,
       )
+      let then_input = path_branch(after_cond, decided, true, formula)
       analyzer.path.push({ condition: decided, positive: true, })
       let then_state = analyze_expr(
-        analyzer,
-        then_,
-        state_copy(after_cond),
-        binding_vars,
-        model,
+        analyzer, then_, then_input, binding_vars, model,
       )
       ignore(analyzer.path.pop())
       record_effect(analyzer, "if_then", span, then_)
@@ -1282,26 +1676,26 @@ fn analyze_expr(
         Some(x) => record_effect(analyzer, "if_else", span, x)
         None => ()
       }
+      let else_input = path_branch(after_cond, decided, false, formula)
       let else_state = match else_ {
         Some(x) => {
           analyzer.path.push({ condition: decided, positive: false, })
           let result = analyze_expr(
-            analyzer,
-            x,
-            state_copy(after_cond),
-            binding_vars,
-            model,
+            analyzer, x, else_input, binding_vars, model,
           )
           ignore(analyzer.path.pop())
           result
         }
-        None => state_copy(after_cond)
+        None => else_input
       }
       state_join(then_state, else_state)
     }
     Guard(cond~, cond_text~, binders~, otherwise~, rest~, span~) => {
       let region = analyzer.region(ConditionalEvaluation, span, Some(0))
-      analyze_condition(
+      let (formula, _) = project_bool(
+        analyzer, state, model, binding_vars, cond,
+      )
+      let decided = analyze_condition(
         analyzer, cond, cond_text, span, region, state, binding_vars, model,
       )
       let after_cond = analyze_expr(
@@ -1311,37 +1705,63 @@ fn analyze_expr(
         binding_vars,
         model,
       )
-      let decided = analyzer.next_condition - 1
+      // Guard patterns are not Bool conditions. Do not infer their polarity.
+      let condition = if binders.length() == 0 { formula } else { None }
+      let failure_input = path_branch(after_cond, decided, false, condition)
+      // A guard with no `else` aborts when its condition fails, so the rest
+      // is reached only on the positive branch.
+      let terminates = match otherwise {
+        Some(x) => guard_terminates(x)
+        None => true
+      }
       let otherwise_state = match otherwise {
         Some(x) => {
           analyzer.path.push({ condition: decided, positive: false, })
           let result = analyze_expr(
-            analyzer,
-            x,
-            state_copy(after_cond),
-            binding_vars,
-            model,
+            analyzer, x, failure_input, binding_vars, model,
           )
           ignore(analyzer.path.pop())
           result
         }
-        None => state_copy(after_cond)
+        None => failure_input
       }
-      let rest_state = state_copy(after_cond)
+      let rest_state = if terminates {
+        path_branch(after_cond, decided, true, condition)
+      } else {
+        let input = state_copy(after_cond)
+        input.bool_path = None
+        input
+      }
       bind_definitions(analyzer, rest_state, binders, Initial)
-      analyzer.path.push({ condition: decided, positive: true, })
+      if terminates {
+        analyzer.path.push({ condition: decided, positive: true, })
+      }
       let rest_state = analyze_expr(
         analyzer, rest, rest_state, binding_vars, model,
       )
-      ignore(analyzer.path.pop())
-      state_join(otherwise_state, rest_state)
+      if terminates {
+        ignore(analyzer.path.pop())
+      }
+      let joined = state_join(otherwise_state, rest_state)
+      // Preserve the existing reaching-definition join. Only the path of a
+      // known terminating failure branch can be excluded from the path join.
+      if terminates {
+        joined.bool_path = rest_state.bool_path
+      }
+      joined
     }
     While(cond~, cond_text~, body~, else_~, span~) => {
+      let was_in_loop = state.in_loop
+      state.in_loop = true
+      forget_bool_facts(state)
       analyzer.loop_conservative = true
       let cond_region = analyzer.region(LoopCondition, span, Some(0))
-      analyze_condition(
-        analyzer, cond, cond_text, span, cond_region, state, binding_vars, model,
+      ignore(
+        analyze_condition(
+          analyzer, cond, cond_text, span, cond_region, state, binding_vars, model,
+        ),
       )
+      // No path decision is used for loops; no post-walk index is computed.
       let after_cond = analyze_expr(
         analyzer,
         cond,
@@ -1349,10 +1769,8 @@ fn analyze_expr(
         binding_vars,
         model,
       )
-      let decided = analyzer.next_condition - 1
       ignore(analyzer.region(LoopBody, span, Some(0)))
       record_effect(analyzer, "loop_body", span, body)
-      analyzer.path.push({ condition: decided, positive: true, })
       let body_state = analyze_expr(
         analyzer,
         body,
@@ -1360,21 +1778,22 @@ fn analyze_expr(
         binding_vars,
         model,
       )
-      ignore(analyzer.path.pop())
       let joined = state_join(after_cond, body_state)
-      match else_ {
+      let result = match else_ {
         Some(x) => {
-          let exit_region = analyzer.region(NormalLoopExit, span, Some(0))
-          ignore(exit_region)
-          analyzer.path.push({ condition: decided, positive: false, })
-          let result = analyze_expr(analyzer, x, joined, binding_vars, model)
-          ignore(analyzer.path.pop())
-          result
+          ignore(analyzer.region(NormalLoopExit, span, Some(0)))
+          analyze_expr(analyzer, x, joined, binding_vars, model)
         }
         None => joined
       }
+      result.in_loop = was_in_loop
+      forget_bool_facts(result)
+      result
     }
     For(init~, cond~, cond_text~, update~, body~, else_~, span~) => {
+      let was_in_loop = state.in_loop
+      state.in_loop = true
+      forget_bool_facts(state)
       analyzer.loop_conservative = true
       ignore(analyzer.region(LoopInitialization, span, Some(0)))
       let mut current = state
@@ -1386,14 +1805,12 @@ fn analyze_expr(
       let cond_region = analyzer.region(LoopCondition, span, Some(0))
       match cond {
         Some(c) =>
-          analyze_condition(
-            analyzer, c, cond_text, span, cond_region, current, binding_vars, model,
+          ignore(
+            analyze_condition(
+              analyzer, c, cond_text, span, cond_region, current, binding_vars, model,
+            ),
           )
         None => ()
-      }
-      let decided : Int32? = match cond {
-        Some(_) => Some(analyzer.next_condition - 1)
-        None => None
       }
       let after_cond = match cond {
         Some(c) =>
@@ -1402,10 +1819,6 @@ fn analyze_expr(
       }
       ignore(analyzer.region(LoopBody, span, Some(0)))
       record_effect(analyzer, "loop_body", span, body)
-      match decided {
-        Some(index) => analyzer.path.push({ condition: index, positive: true, })
-        None => ()
-      }
       let body_state = analyze_expr(
         analyzer,
         body,
@@ -1413,35 +1826,27 @@ fn analyze_expr(
         binding_vars,
         model,
       )
-      match decided {
-        Some(_) => ignore(analyzer.path.pop())
-        None => ()
-      }
       ignore(analyzer.region(LoopUpdate, span, Some(0)))
       let mut updated = body_state
       for u in update {
         updated = analyze_expr(analyzer, u, updated, binding_vars, model)
       }
       let joined = state_join(after_cond, updated)
-      match else_ {
+      let result = match else_ {
         Some(x) => {
           ignore(analyzer.region(NormalLoopExit, span, Some(0)))
-          match decided {
-            Some(index) =>
-              analyzer.path.push({ condition: index, positive: false, })
-            None => ()
-          }
-          let result = analyze_expr(analyzer, x, joined, binding_vars, model)
-          match decided {
-            Some(_) => ignore(analyzer.path.pop())
-            None => ()
-          }
-          result
+          analyze_expr(analyzer, x, joined, binding_vars, model)
         }
         None => joined
       }
+      result.in_loop = was_in_loop
+      forget_bool_facts(result)
+      result
     }
     ForIn(binders~, iterable~, body~, else_~, span~, ..) => {
+      let was_in_loop = state.in_loop
+      state.in_loop = true
+      forget_bool_facts(state)
       analyzer.loop_conservative = true
       ignore(analyzer.region(IterableEvaluation, span, Some(0)))
       let after_iter = analyze_expr(
@@ -1459,24 +1864,46 @@ fn analyze_expr(
         analyzer, body, body_state, binding_vars, model,
       )
       let joined = state_join(after_iter, body_state)
-      match else_ {
+      let result = match else_ {
         Some(x) => {
           ignore(analyzer.region(NormalLoopExit, span, Some(0)))
           analyze_expr(analyzer, x, joined, binding_vars, model)
         }
         None => joined
       }
+      result.in_loop = was_in_loop
+      forget_bool_facts(result)
+      result
     }
-    Return(value~, ..) =>
-      match value {
+    Return(value~, ..) => {
+      let result = match value {
         Some(x) => analyze_expr(analyzer, x, state, binding_vars, model)
         None => state
       }
-    Raise(value~, ..) =>
-      analyze_expr(analyzer, value, state, binding_vars, model)
+      result.bool_path = None
+      result
+    }
+    Raise(value~, ..) => {
+      let result = analyze_expr(analyzer, value, state, binding_vars, model)
+      result.bool_path = None
+      result
+    }
     And(lhs~, rhs~, ..) | Or(lhs~, rhs~, ..) => {
       let after_lhs = analyze_expr(analyzer, lhs, state, binding_vars, model)
-      analyze_expr(analyzer, rhs, after_lhs, binding_vars, model)
+      let rhs_state = state_copy(after_lhs)
+      rhs_state.bool_path = None
+      let after_rhs = analyze_expr(
+        analyzer, rhs, rhs_state, binding_vars, model,
+      )
+      // Bool connectives in the supported pure fragment do not invalidate
+      // the enclosing path. Other RHS expressions may have side effects.
+      let (pure, _) = project_bool(
+        analyzer, after_lhs, model, binding_vars, rhs,
+      )
+      if pure is Some(_) {
+        after_rhs.bool_path = after_lhs.bool_path
+      }
+      state_join(after_lhs, after_rhs)
     }
     Not(value~, ..) => analyze_expr(analyzer, value, state, binding_vars, model)
     Call(receiver~, args~, ..) => {
@@ -1498,6 +1925,9 @@ fn analyze_expr(
       current
     }
     Opaque(kind~, parts~, ..) => {
+      if kind != "literal" {
+        forget_bool_facts(state)
+      }
       let mut current = state
       for part in parts {
         current = analyze_expr(analyzer, part, current, binding_vars, model)
@@ -1510,6 +1940,7 @@ fn analyze_expr(
       current
     }
     Unsupported(kind~, span~, parts~, ..) => {
+      forget_bool_facts(state)
       analyzer.diagnose(
         "unsupported",
         span,
@@ -1793,7 +2224,6 @@ fn analyze(
     regions: [],
     region_effects: [],
     diagnostics: [],
-    substitutions: Map([]),
     path: [],
   }
   ignore(analyzer.region(FunctionEntry, function.span, None))
@@ -1840,7 +2270,17 @@ fn analyze(
         }
         None => ()
       }
-      let state : State = { values: Map([]), invalidated: Map([]), }
+      let state : State = {
+        values: Map([]),
+        invalidated: Map([]),
+        aliases: Map([]),
+        in_loop: false,
+        bool_path: Some({
+          premise: @reason.Formula::True,
+          nodes: 1,
+          origin: Root,
+        }),
+      }
       for binder in function.params {
         let def = analyzer.add_definition(binder.id, Parameter, binder.span)
         state.values[binder.id] = [def]

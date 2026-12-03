@@ -155,11 +155,23 @@ test "an unsupported match is not lowered to an empty step" {
 // oracle: A
 test "state copy and join keep every reaching definition" {
   let id = @syntax.BindingId::new(function_ordinal=0, binder_ordinal=0)
-  let left : State = { values: Map([]), invalidated: Map([]), }
+  let left : State = {
+    values: Map([]),
+    invalidated: Map([]),
+    aliases: Map([]),
+    in_loop: false,
+    bool_path: Some({ premise: @reason.Formula::True, nodes: 1, origin: Root, }),
+  }
   left.values[id] = [7]
   let same = @syntax.BindingId::new(function_ordinal=0, binder_ordinal=0)
   assert_eq(left.values.get(same), Some([7]))
-  let right : State = { values: Map([]), invalidated: Map([]), }
+  let right : State = {
+    values: Map([]),
+    invalidated: Map([]),
+    aliases: Map([]),
+    in_loop: false,
+    bool_path: Some({ premise: @reason.Formula::True, nodes: 1, origin: Root, }),
+  }
   right.values[id] = [8]
   assert_eq(state_copy(left).values.get(id), Some([7]))
   assert_eq(state_join(left, right).values.get(id), Some([7, 8]))
@@ -316,4 +328,104 @@ test "a condition wider than the node budget is refused, a narrower one is not" 
   let accepted = narrow.conditions()[0]
   assert_true(accepted.formula() is Some(_))
   assert_eq(accepted.unsupported().length(), 0)
+}
+
+///|
+// These tests use the existing semantic projection, not a mock evaluator.
+test "local path implication is separate from global equivalence" {
+  let source =
+    #|fn f(a : Bool, b : Bool) -> Int {
+    #|  if a {
+    #|    if a || b { return 1 }
+    #|    if !a { return 2 }
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(source, "f") catch { e => fail("\{e}") }
+  let facts = model.conditions()
+  assert_eq(facts.length(), 3)
+  let (unsat, positive, _) = facts[1].local_path_decisions(model.domain_model())
+  assert_eq(unsat.text(), "refuted")
+  assert_eq(positive.text(), "proven")
+  // A separate branch is used below: a preceding return makes the joined
+  // continuation conservatively unavailable in the current control model.
+  let negative_source =
+    #|fn g(a : Bool) -> Int {
+    #|  if a {
+    #|    if !a { return 2 }
+    #|  }
+    #|  0
+    #|}
+  let negative_model = model_of(negative_source, "g") catch {
+    e => fail("\{e}")
+  }
+  let (reachable, _, negative) = negative_model.conditions()[1].local_path_decisions(
+    negative_model.domain_model(),
+  )
+  assert_eq(reachable.text(), "refuted")
+  assert_eq(negative.text(), "proven")
+}
+
+///|
+test "unreachable path never yields actionable vacuous implications" {
+  let source =
+    #|fn f(a : Bool, b : Bool) -> Int {
+    #|  if a {
+    #|    if !a {
+    #|      if b { return 1 }
+    #|    }
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(source, "f") catch { e => fail("\{e}") }
+  let (unsat, positive, negative) = model.conditions()[2].local_path_decisions(
+    model.domain_model(),
+  )
+  assert_eq(unsat.text(), "proven")
+  assert_eq(positive.text(), "unknown")
+  assert_eq(negative.text(), "unknown")
+}
+
+///|
+test "unknown call invalidates an otherwise supported local alias" {
+  let source =
+    #|fn f(alpha_flag : Bool) -> Int {
+    #|  let local_value = alpha_flag
+    #|  if local_value { touch(alpha_flag) }
+    #|  if local_value { return 1 }
+    #|  0
+    #|}
+  let model = model_of(source, "f") catch { e => fail("\{e}") }
+  assert_true(model.conditions()[0].formula() is Some(_))
+  assert_true(model.conditions()[1].formula() is None)
+  let (unsat, positive, negative) = model.conditions()[1].local_path_decisions(
+    model.domain_model(),
+  )
+  assert_eq(unsat.text(), "unknown")
+  assert_eq(positive.text(), "unknown")
+  assert_eq(negative.text(), "unknown")
+}
+
+///|
+test "loop facts cannot discharge local path propositions" {
+  let source =
+    #|fn f(a : Bool, b : Bool) -> Int {
+    #|  while a {
+    #|    let local_value = b
+    #|    if local_value { return 1 }
+    #|    return 2
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(source, "f") catch { e => fail("\{e}") }
+  let facts = model.conditions()
+  assert_true(facts[1].formula() is None)
+  for fact in facts {
+    let (unsat, positive, negative) = fact.local_path_decisions(
+      model.domain_model(),
+    )
+    assert_eq(unsat.text(), "unknown")
+    assert_eq(positive.text(), "unknown")
+    assert_eq(negative.text(), "unknown")
+  }
 }

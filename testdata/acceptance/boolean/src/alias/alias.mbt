@@ -28,9 +28,9 @@ pub fn aliased_pair(
   total
 }
 
-/// The same condition under two different paths. Each occurrence may assume the
-/// branch decisions above it, which is what the equivalence claim is stated
-/// against.
+/// The same condition under two different paths. Global predicate equivalence
+/// is decided over every valuation of the model, never under the paths; each
+/// occurrence's path is a separate, site-local proposition.
 pub fn path_pair(alpha_flag : Bool, beta_flag : Bool, flag : Bool) -> Int {
   let mut total = 0
   if flag {

@@ -4,7 +4,7 @@
 // analyzer's version string is identical.
 
 ///|
-pub let model_version : String = "semantic-local/3"
+pub let model_version : String = "semantic-local/4"
 
 ///|
 /// How many local Bool aliases one condition may be resolved through. A longer

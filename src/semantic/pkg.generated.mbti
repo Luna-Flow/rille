@@ -13,6 +13,8 @@ import {
 // Values
 pub let formula_node_limit : Int32
 
+pub fn formula_text(@reason.Formula) -> String
+
 pub let model_evaluation_budget : Int32
 
 pub let model_max_variables : Int32
@@ -59,12 +61,17 @@ pub struct ConditionFact {
   bindings : Array[ValueFact]
   unsupported : Array[String]
   path : Array[PathFact]
+  // private fields
 }
 pub fn ConditionFact::atoms(Self) -> Array[String]
 pub fn ConditionFact::bindings(Self) -> Array[ValueFact]
 pub fn ConditionFact::formula(Self) -> @reason.Formula?
 pub fn ConditionFact::index(Self) -> Int32
+pub fn ConditionFact::local_path_decisions(Self, @reason.Model?) -> (@reason.Decision, @reason.Decision, @reason.Decision)
 pub fn ConditionFact::path(Self) -> Array[PathFact]
+pub fn ConditionFact::path_formula_text(Self) -> String?
+pub fn ConditionFact::path_model(Self) -> @reason.ModelIdentity?
+pub fn ConditionFact::path_provenance(Self) -> Array[String]
 pub fn ConditionFact::region(Self) -> Int32
 pub fn ConditionFact::span(Self) -> @source.Span
 pub fn ConditionFact::text(Self) -> String

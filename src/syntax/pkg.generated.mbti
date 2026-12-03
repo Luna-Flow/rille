@@ -127,6 +127,7 @@ pub fn ParsedSemanticFile::path(Self) -> String
 
 #derive(@debug.Debug)
 pub struct SemBinder {
+  simple_name : Bool
   id : BindingId
   name : String
   written_type : TypeName?
@@ -136,6 +137,7 @@ pub struct SemBinder {
 pub fn SemBinder::id(Self) -> BindingId
 pub fn SemBinder::mutable(Self) -> Bool
 pub fn SemBinder::name(Self) -> String
+pub fn SemBinder::simple_name(Self) -> Bool
 pub fn SemBinder::written_type(Self) -> TypeName?
 
 #derive(@debug.Debug)

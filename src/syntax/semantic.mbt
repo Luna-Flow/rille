@@ -26,11 +26,17 @@ pub fn BindingId::new(
 ///|
 #derive(Debug)
 pub struct SemBinder {
+  simple_name : Bool
   id : BindingId
   name : String
   written_type : TypeName?
   mutable : Bool
   span : @source.Span
+}
+
+///|
+pub fn SemBinder::simple_name(self : SemBinder) -> Bool {
+  self.simple_name
 }
 
 ///|
@@ -233,13 +239,14 @@ fn SemLower::fresh_binder(
   written_type : TypeName?,
   mutable : Bool,
   span : @source.Span,
+  simple_name~ : Bool = true,
 ) -> SemBinder {
   let id = BindingId::new(
     function_ordinal=self.function_ordinal,
     binder_ordinal=self.next_binder,
   )
   self.next_binder += 1
-  { id, name, written_type, mutable, span, }
+  { id, name, written_type, mutable, span, simple_name, }
 }
 
 ///|
@@ -290,7 +297,17 @@ fn SemLower::bind_pattern(
       Var(b) if b.name == binder.name => self.span(b.loc)
       _ => self.span(pattern.loc())
     }
-    let sem = self.fresh_binder(binder.name, binder.written_type, mutable, span)
+    let simple_name = match pattern {
+      Var(b) => b.name == binder.name
+      _ => false
+    }
+    let sem = self.fresh_binder(
+      binder.name,
+      binder.written_type,
+      mutable,
+      span,
+      simple_name~,
+    )
     out.push(sem)
     scope = scope.prepend((sem.name, sem.id))
   }
