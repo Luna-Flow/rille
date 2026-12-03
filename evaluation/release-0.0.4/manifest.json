@@ -1,0 +1,1527 @@
+{
+  "schema": "rille.analysis/2",
+  "analysis_key": "analysis-c0dcca1e2bd28e2d425ef0392f9646de3d427250ba7482438e4a5c7e75b8b056",
+  "dataset_id": "dataset-14d50db79d55e57bb5f986ac03b3ff772534839e55b83b2e63fd9aa0ca7766e4",
+  "source_snapshot_id": "snapshot-5b2738e8a30d20b63b6353d2f48fdac8842bfb5c1ea0c03b54881a0e4f1bbd47",
+  "producer": {
+    "name": "rille",
+    "version": "0.0.4",
+    "commit": null,
+    "commit_unknown": "not embedded: built from a source checkout",
+    "module_commit": "d126750aadd99ab2f14c2fee4d9e85c2f1241959"
+  },
+  "snapshot": {
+    "id": "snapshot-5b2738e8a30d20b63b6353d2f48fdac8842bfb5c1ea0c03b54881a0e4f1bbd47",
+    "module": "Luna-Flow/rille",
+    "target": "native",
+    "digest": "5b2738e8a30d20b63b6353d2f48fdac8842bfb5c1ea0c03b54881a0e4f1bbd47",
+    "module_commit": "d126750aadd99ab2f14c2fee4d9e85c2f1241959"
+  },
+  "source_inputs": {
+    "format_version": "source-inputs/1",
+    "origin": "disk",
+    "module": "Luna-Flow/rille",
+    "source_dir": "src",
+    "target": "native",
+    "discovery_complete": true,
+    "inputs": [
+      {
+        "path": "moon.mod",
+        "kind": "module_config",
+        "read": {
+          "state": "read",
+          "digest": "2db2d4e8f66a3d13ee5b436d3ee8f786611723e2feeb52e85847958c3074196d"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/flow/flow.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "6b221a3e5950edea3714120327149f5fac15861efde361bc377825fe64f6e9f2"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/flow/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/graph/ids.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "6bfb4776c41a30041b1263acdf37003e71b1ab0cd60c279e7ccc93bc603fef35"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/scan/json.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "491ee2a3359d1c93d12789a895f11c5e7c5b7cc056f2a08a635542ab2b49df69"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/scan/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "c13a3b476754c44a23caceedf3d237adf2b887ec65d78cddc9e60d700ad39a2f"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/scan/scan.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "af3c6532524997251036291c3027049f70c0d174231449aaecf4a818c439fd15"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/walk/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "41177ee3e1d98a6a71815af226e43f79a4a33679b709186fcae51c0e32ad74f7"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/walk/walk.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "bf6e7892d8175129b7f970aa169066e2eb0ada1bb07492b502a3a6e3ac1cad47"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/audit/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "15c97e1e7797350a31e40549edb9eeb35ae3796ec3a29ff2ecb854efca74127f"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/graph/json.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "8a733348e529cb55383afb5e23fd315441c367f06ae13a9b5ba257ded7e739c0"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/graph/kind.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "5ebe7094c1a64203083ba21b6b4616c1f7c2cfea87cb0031f42aedf27bc29cbc"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/graph/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "8c9333104c9ce06766644fe7675df4867009b8438aa0d3bd6a9e03448c42f8e0"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/query/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "ae8def204c4297bda5b93d48523b1b8f11748a9bd15af3652919b2d0233c9aa9"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/audit/audit.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "af7611c4929b42a250c18bbd75b1e738958de04cf9c921ea13f00a078571722b"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/audit/batch.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "070dd96d867bc9ecb2bbd8461c281f618c55dac84cff6b1e00109691ede3e54b"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/config/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "bb5940849fb9d4eed85f817ee5e37ca485b7960b64623e98f1ce5e28bb910959"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/graph/graph.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "f7aa5ddbe55d750d6816fd0c56296623777abdc59346258f93f3a1c165625720"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/query/query.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "317e53fadc9f8b8e1f69c8484699ce06f832fa4c66ab6a337cd623b1f2b31c91"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/reason/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "7dac86283b4d9309c5a118cda4583f09d0ae9572f876d80198118fdb23801a6d"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/render/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "d187841833917c85e3484237c4eb529ce7b28c399d4272f3d306cc036bdbadd2"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/source/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/syntax/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "191cb23281db78a7f6264dd32cae185708db959a873e97583ef421bc083686a4"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/syntax/text.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "0727e5d5d9ed285c32c31473ec4bbee6af8cc65662d44d570e6e57224d353b7a"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/syntax/view.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "35619fb165a90a3e95250dc332a264f50bcde8dc0e1a360e373ec16c83b75057"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/dataset/json.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "df614d769912cb4dfc8beec04f4d69243ecd648768404f6998fb2da3891aed97"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/dataset/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "a3fea5db4087d3c168642f2a9ee789cebe4503efa0ad3fddba634d4c7816f9c2"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/resolve/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "77cb40cc6b6d990bd8f29a7f97c991ec049f86c4a31f9936753c7f658b89556f"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/syntax/lower.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "53702a8637d90761cd1bf8bb8f1f33e4e7268823b53f4ee70c399920b70cb596"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/git.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "996a025d5bfaa96d5d3c3fbafdf7c8b4c07403aab42d66694b8ca39eebf19930"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/config/config.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "82e287b8391626927984fb25fc3717515c818d3169345832ff0f2276b19fbebb"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/dataset/build.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "8af4c7bb9752cf4043b41ccf6037a00361b5ce44babd39b30c64e0c66c121e29"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/dataset/model.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "e5f0b760b3c5e4105a70de65a273367a9bff97169e1b7a2a7ab24d99f178cce9"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/dataset/query.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "b29ee4e1dd0d1d6b1dff1ccefc9f24b68f6b3a37d7d410e873bb1fd1e52bd48f"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/evidence/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "4d929196013415f47af8b3e6ddb68f766e7c439045281b7599b9e8bf0094d573"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/graph/extends.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "b129f898e1cdace9966bf4626eba1a98a83dc2fb8ed9d4c803cca0886db16dfd"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/reason/reason.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "f4ac7fbf58a1db56d424542fbc26bd083ecd045c89f579c098ea19d0836b9734"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/render/render.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "9912d75bd62bad746a6215a66733afff95b347f1f109b33ea6dde646672bf135"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/semantic/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "ac4e7e2ad5c66d4ec3e95467243eb1ac6428a1a70ea6d73a358727c566f4e2fc"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/source/source.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "b05dc408054b7e7a27d5b5f680de25009a4ce72738e2aaa5a8bf1945cbda7e23"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/args.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "3eb5c011f5e0d8859ddbe3a4aca02b330e932d794925ad335079dee8eed6aedc"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/main.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "2e5c5293d6855e15aab6a958ad423bf79a6d7c52569f3fa1fc66402428c6c051"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "b33a8748996463cf469659712c924ef535de0c4b4102cd66404a73d5e9de0a67"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/dataset/attach.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "53ed00f75d9a07b3454decbac2147d721fbbc26408df8d310bd1b819465b6747"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/flow/flow_test.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "dac496c1270760d9f1dee63527136f01ef4c1b38efe737cab0381f805cb8a328"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/graph/producer.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "7cc356ead1ea4007c7df5d0ba830b7a1e53d9410605002f008abd84fab8b6bb7"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/inventory/json.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "69bbbea10dd1154a2ab1de43a3304c588b902c8e5d4cffcb6bcd8a4a45baf0f5"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/inventory/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "2ed9dfbcc5ab1624711a465e697fdf1c87a1cf4e272fb81736f44f6f9bcd3596"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/walk/walk_test.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "eee28b6b9ba369647d4b914d4ea6de59649bbd44309e583b37f4ef6c668d36f2"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/audit.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "605807741b14e1f84feb8a1c15a6b5cbb5a84c3abc2614045c9066ef73f1d409"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/files.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "a465696c421d3a879d192e5a8cd8dc5e45dd08d5c835744a5e99a1365e6bbd94"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/query.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "5fa4e107fe3dd5931fe81635e129dcc0cac6db19c36fa8ec648ed6ceb5667798"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/config/identity.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "9e88ec9b1c93f45bc00fd5882095079b0fb932dfc88bc698d812d321e3aeba7e"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/inventory/build.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "b2566d673dee80dd1fcf7642db637c4b25e78442310ed9e76259f890cd94ae86"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/reason/identity.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "fed808e59960b8a835c2b2420198d2b9207e4fd00c71530a12f2ab2a8bb2968f"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/resolve/resolve.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "056d6f4a9e1e6ef3d49664a0ca6f3b4df518742bbebb01b28d31a8ecbe2006a5"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/syntax/semantic.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "6119e515a6dbb2e4aa573b77dbe6ff7de3fb479b0679f1323fa7e1d8b5b4cc0d"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/audit/audit_test.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "4b86343625393f38564778f0df2b429f1940f529d565c5e032120bcf6bff3c6e"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/errors.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "9dfb0f7db6c9578872360ab3c76df243d3b1a4cf7a3d562e8fc2ffd6f4b9b9df"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/dataset/artifact.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "1a10a91cebc7a12da1996a2275ca93081fed0655b7b82aaec8f139ea0e377f64"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/dataset/identity.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "5e37f83379146192d6f3130b67df87322a82e3cf4695ac905b4f64536629892f"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/dataset/validate.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "61ea9f8d998b2205eab1ea777712b3f898d404310fd72c9dd0d513fcb627969c"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/graph/graph_test.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "58df7f26c860e7af2a5c2319dcc469ca6faaa7d4165581989ac91decf7deca7e"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/query/query_test.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "b8573eb615d4d198fd191a065b0298b3bffd721687f0ced293f809c1ea3eacd8"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/scan/scan_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "e29700d26fc2a7a475a1047a428d5d96ced2925034829b94b7d8ac32372cf3e9"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/semantic/version.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "f97e7294a2ea5f902f9027e7bf5d8726320970c9abb75cb660679d1f4058412f"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/syntax/view_test.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "961159afed47645d34b8c0c440c5756486e79400d49d95bad1ca4487b7626906"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/dataset.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "2f3288b9f2898c222e2598f54851ebb5566b28dd26334db5436e0ba7ef61cc9e"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/evidence/evidence.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "206f1b8b5e499514b1a59073082cd85d5664920623e2605c73af907e71fbc4f5"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/scan/entry_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "57ee11bc09bd9fe3f209837819882dad2302d9ba44523a2f52d2fb0f496bf5a7"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/semantic/semantic.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "24bb9db8038ab7cf895ca65b6c175806ee5eccc55e308687e2f9a24bb3ac03d4"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/syntax/diagnostic.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "fb5ab1d071ebab436110965994b289b8823a8b5d7d4f044d013a525c29b2aab0"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/config/config_test.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "ff7a723920ad08bc9e75d868e967c18d467a670ec27a51bc31ed83961b39d1ca"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/inventory/identity.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "3e75b322cb4b9d9db65a08b8fe383a308be8aaf5065640c917217a8e06782161"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/render/render_test.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "e3b7ed6c0604ca9185b1274986c4771383ae0402f6636a6fce7e38cb360ad3d4"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/source/source_test.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "33bb4668e6f134932feb956f888645dddc55f3cb6ec866c01a194865228be384"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/inventory/inventory.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "436f1bc295675f4d699a17cf46eaeea6d54b259fc35f275d9a5f36515e222662"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/inventory/selection.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "572a31d89aef390e64f8017c25c0020e22df5748bb9beca64a98fbf043c9bd5c"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/build_info.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "5525fd3b6a45d9ee7a0aefe2d4ae568c319f62b3d92702f956df35cabd220dcc"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/git_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "b69ae61aab0b2e266d25de05cdef33eb66fa22ccca999ab7a0901b078ef65875"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/run_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "8cbdec063bb70e6cb36263662595d55554b1aafe23be428aeb2319237da62b26"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/dataset/graph_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "ac788881237bbc20fa8bd8735f1b83b4515ef4e992a3e1e63c5248aefb400ff5"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/inventory/repository.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "c821dd052dbd93d247b6d51674f62afb896366df41b952e5368e7655dcee3b94"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/reason/reason_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "88cefa88c419286e77d957d3ad206397c0c2c948f50d7ae3a55366659b206a24"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/audit/structural/moon.pkg",
+        "kind": "package_config",
+        "read": {
+          "state": "read",
+          "digest": "50800c97057be15d3568a33793cba463ee7d720e94667d208ceda6d37f57709f"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/args_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "0ce41486e93f267255826bb098c3ff23f706ec776229c8e95c31f08f721d25ae"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/dataset/paging_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "2b881b52741bb9154ba2dfe4334d84438bab2653f6807fa9f77b5e3dab166a16"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/audit_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "43d6b3c6107a70871ca7f2f64af1ce294196f17d706ceb21861cff2013ebf9fb"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/build_commit.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "e76ad9e043f1a55a31e468cd4c0e202d6ec7d28cb0fda20567cef0b5f36db688"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/parse_report.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "7edcbbf31730e9d45c3ed2919b69b03eee80b2819b7a716ba4e7c2fc4bec1867"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/program_args.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "f087cf60d7a53d18564efeceb6c2a0272c8c9b2acdfa4b1a83007bdcd1f91c84"
+        },
+        "target": "15:target-state/v11:29:condition12:condition/v11:23:not13:conditions/v11:112:condition/v11:26:target2:js"
+      },
+      {
+        "path": "src/dataset/dataset_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "bc7aec398823ba6df5056fba117b3e2e84581f500d2cb974b70a7bce1c49ce08"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/render/one_line_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "2741d938c27bee8182faff8e4219fa7474ac9db920c56c10ef735c7e8ac2bbb2"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/resolve/resolve_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "1c946f9a51b2dac5cdaa4273d913febfe27ddf7c1f68eae7a6fe6ec1d5f543e9"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/syntax/diagnostic_test.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "3dcbe2db1d47dcf7279d3ec3647fb8c437648f7886acb4cf5aabc3d24a04ebe2"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/dataset/identity_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "179627852d7060c9c63d878093a42f5a47a78764abf1dc009a5f3e62fab98ce5"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/evidence/evidence_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "d2a94d37e96cac484bd1f540a1cb6853e7bb9262a8c76ad9daad1b6e27fc5137"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/semantic/semantic_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "05f8db6c5b746b65222c8bdac0a73d16d8187cf07b6847eee264c9a3cfd02e15"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/identity_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "3ee451e164243ad58429b80c6ea28940b8a22a767ce3827453e347c1ac10a22b"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/program_args_js.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "e57acf1ffa39bfd30ed60714bb96b277507bfcc1cef4f4b01492753d97c6a616"
+        },
+        "target": "15:target-state/v11:29:condition12:condition/v11:23:any13:conditions/v11:112:condition/v11:26:target2:js"
+      },
+      {
+        "path": "src/dataset/validation_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "221e6fd8b5584737e34911ebe1a63e8ad00a6d22e94f465a39b7d3143718d925"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/inventory/identity_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "6fc59b7924866022c2da19dab045f49dc85ed1b7569179be9db798dd583cb91d"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/inventory/inventory_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "344a3ab8ce20247012c6cd5013ee3110ece9ee3c676db08126b3b9a88f272b9a"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/inventory/selection_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "bd63c65cb1ed6df0b2109073862138ff5ac4df04e2de5390b781084e57718a83"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/audit/structural/structural.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "14deb309eee6fda109368410cda1ea670d8df87be787747440cb6302a2feea39"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/acceptance_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "4845521bb1855db1bb0ba5d4bcd85087ce3daf760d2f3a041f2a285f2248e993"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/build_info_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "932ca38a400c9e9f3c9f9b729ecf9c1a75df8178450a80c89488e41ec552e72c"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/evidence/propositions_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "b2d90eb15516bd64cf089ea48268354eab4f2753068bc86a8809938854e7918a"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/parse_report_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "3ec009d412e8e0d4b97804e33198ec0484720e15a2185c36834a9b960b535270"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/program_args_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "17df208b82d45c8d7d34be1e13214350b1b32bce59c7a8cfb1cc176fc86a6cf8"
+        },
+        "target": "15:target-state/v11:29:condition12:condition/v11:23:not13:conditions/v11:112:condition/v11:26:target2:js"
+      },
+      {
+        "path": "src/cmd/rille/release_smoke_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "1f5690f562dc463da2a80e643615046ae3c69621a3cd7560c444c9a96fa87ba5"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/self_analysis_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "ba7c6fc049109a0caa27fe9fd409ed647f70f92e2d4108bf9718b2a034f187ab"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/audit/structural/structural_test.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "208bfaf5319d58704552d4bafef645d6eb1f93cc936d6786b3c126b0f4f082f4"
+        },
+        "target": "15:target-state/v11:14:none"
+      },
+      {
+        "path": "src/cmd/rille/program_args_js_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "b4f68c160159111ce74dbf6b41722488554f7f148e84c1dedb3cdf04d1fcc4c1"
+        },
+        "target": "15:target-state/v11:29:condition12:condition/v11:23:any13:conditions/v11:112:condition/v11:26:target2:js"
+      },
+      {
+        "path": "src/cmd/rille/dataset_integrity_wbtest.mbt",
+        "kind": "source",
+        "read": {
+          "state": "read",
+          "digest": "4bce921780067bfb5b757b8a3c4bdf6756cf995f2fa8b742552d2746bfcc930f"
+        },
+        "target": "15:target-state/v11:14:none"
+      }
+    ],
+    "diagnostics": []
+  },
+  "analysis_configuration": {
+    "id": "config-9211965b874c556e4281e73167d7845bfd5ea61de6dd955d181c4a4c386b67aa",
+    "schema": "rille.analysis/2",
+    "analyzer_version": "0.0.4",
+    "analyzer_commit": null,
+    "analyzer_commit_unknown": "not embedded: built from a source checkout",
+    "target": "native",
+    "profile": "evidence",
+    "finding_scope": "selected",
+    "depth": 1,
+    "rules": [
+      {
+        "id": "structural/repeated_condition_text",
+        "version": "1;min_length=8"
+      },
+      {
+        "id": "structural/deep_nesting",
+        "version": "1;min_depth=2"
+      },
+      {
+        "id": "structural/decision_density",
+        "version": "1;min_decisions=10"
+      },
+      {
+        "id": "structural/similar_branch_shape",
+        "version": "2"
+      },
+      {
+        "id": "structural/similar_loop_shape",
+        "version": "2"
+      }
+    ],
+    "semantic_model": {
+      "version": "semantic-local/1",
+      "max_variables": 12,
+      "evaluation_budget": 1000000
+    },
+    "scope": {
+      "packages": [
+        "walk"
+      ],
+      "files": [
+        "src/walk/walk.mbt"
+      ],
+      "entries": [
+        "walk:src/walk/walk.mbt:460:1 draw",
+        "walk:src/walk/walk.mbt:255:1 exit_of",
+        "walk:src/walk/walk.mbt:477:1 draw_with",
+        "walk:src/walk/walk.mbt:62:1 Frame::bind",
+        "walk:src/walk/walk.mbt:75:1 Frame::lookup",
+        "walk:src/walk/walk.mbt:92:1 Walker::add",
+        "walk:src/walk/walk.mbt:405:1 Walker::call",
+        "walk:src/walk/walk.mbt:118:1 Walker::walk",
+        "walk:src/walk/walk.mbt:385:1 Walker::type_of",
+        "walk:src/walk/walk.mbt:233:1 Walker::walk_arm",
+        "walk:src/walk/walk.mbt:103:1 Walker::walk_opt",
+        "walk:src/walk/walk.mbt:369:1 Walker::target_of",
+        "walk:src/walk/walk.mbt:439:1 Walker::walk_body",
+        "walk:src/walk/walk.mbt:268:1 Walker::walk_call",
+        "walk:src/walk/walk.mbt:23:1 DrawError::output"
+      ]
+    },
+    "declarations": [
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "draw",
+        "start": [
+          460,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "exit_of",
+        "start": [
+          255,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "fn",
+        "owner": "",
+        "name": "draw_with",
+        "start": [
+          477,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "method",
+        "owner": "Frame",
+        "name": "bind",
+        "start": [
+          62,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "method",
+        "owner": "Frame",
+        "name": "lookup",
+        "start": [
+          75,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "method",
+        "owner": "Walker",
+        "name": "add",
+        "start": [
+          92,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "method",
+        "owner": "Walker",
+        "name": "call",
+        "start": [
+          405,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "method",
+        "owner": "Walker",
+        "name": "walk",
+        "start": [
+          118,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "method",
+        "owner": "Walker",
+        "name": "type_of",
+        "start": [
+          385,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "method",
+        "owner": "Walker",
+        "name": "walk_arm",
+        "start": [
+          233,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "method",
+        "owner": "Walker",
+        "name": "walk_opt",
+        "start": [
+          103,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "method",
+        "owner": "Walker",
+        "name": "target_of",
+        "start": [
+          369,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "method",
+        "owner": "Walker",
+        "name": "walk_body",
+        "start": [
+          439,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "method",
+        "owner": "Walker",
+        "name": "walk_call",
+        "start": [
+          268,
+          1
+        ]
+      },
+      {
+        "package": "walk",
+        "file": "src/walk/walk.mbt",
+        "kind": "impl",
+        "owner": "DrawError",
+        "name": "output",
+        "start": [
+          23,
+          1
+        ]
+      }
+    ]
+  },
+  "profile": "evidence",
+  "findings_scope": "selected",
+  "compatibility": [
+    "rille.graph/1",
+    "rille.audit/1"
+  ],
+  "artifacts": [
+    {
+      "path": "entries.jsonl",
+      "kind": "entries",
+      "bytes": 6316,
+      "sha256": "b95440f959314a7133330a762be89d3eaaad5f9160caf8c40680b4eba9624a25",
+      "records": 15
+    },
+    {
+      "path": "inventory.jsonl",
+      "kind": "inventory",
+      "bytes": 71095,
+      "sha256": "9d260f23f173173a1e5620fca00c279cf5b4e18a16915c504af9087c95212c8d",
+      "records": 96
+    },
+    {
+      "path": "statistics.json",
+      "kind": "statistics",
+      "bytes": 687,
+      "sha256": "ef70372a694540ae2748d5ee5e63db5298b63eacceeae1fa4e356b2f7473b629"
+    },
+    {
+      "path": "candidates.jsonl",
+      "kind": "candidates",
+      "bytes": 52322,
+      "sha256": "f5e176f7794c70fc1022bc819f5bc59b081cd8fdbdb331973744d5682eaacaed",
+      "records": 5
+    },
+    {
+      "path": "diagnostics.jsonl",
+      "kind": "diagnostics",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    },
+    {
+      "path": "graphs/g-22ae892e41a90ae60c7c942845616f96bb807082678ac47c1fd8641d660cf88f.json",
+      "kind": "graph",
+      "owner": "entry-a2428eb3a200fd01d741a3800cd595dedd1d5b2dc5d3a9543e96a3ac00d9aa76",
+      "bytes": 2403,
+      "sha256": "554c4a60985130bfe2c4736919f73383d420100cec06f47ccb7c33dc0988cb8f"
+    },
+    {
+      "path": "graphs/g-36311bc50382cbdb9fc397ca6656d50a8083fe769a2996aeb110bbd600dc904c.json",
+      "kind": "graph",
+      "owner": "entry-a806e6783651d2809e86cc6e53602a2ab9b567349d456f7f9852e93df375e6a3",
+      "bytes": 30814,
+      "sha256": "77db06c44bc6cbf8809601f4889e17063789603c2bbb4b6edaf4a425660f102f"
+    },
+    {
+      "path": "graphs/g-4f45a535f37cada8b543e3bfdb71c3eb75787772247a502047f4021bc860426e.json",
+      "kind": "graph",
+      "owner": "entry-9ede342fced6a56fb1763725a9afa3031c3a578583f7ead618d7a1b6ffee1586",
+      "bytes": 17314,
+      "sha256": "12277f08519fa2d1760cea648859f92891c5acb7dcb3cc39970620ace0623422"
+    },
+    {
+      "path": "graphs/g-5280c52410b4bc9c703507b9339a6eda16206076c7657c54aabc40f5cc71f521.json",
+      "kind": "graph",
+      "owner": "entry-bdf2e2a7ee32a71824dafae70c296609202da3cb3596ec710da2140983da936f",
+      "bytes": 57030,
+      "sha256": "2b37d7025d28dde406dc36e612508836f68a60458299a4e332f0881be26e98a2"
+    },
+    {
+      "path": "graphs/g-558de25a0e59df9b8fe1f2ec545b84500163ad694d2bf61d7850d093ab54ff62.json",
+      "kind": "graph",
+      "owner": "entry-82014455543d90de8a77d17fdd09b5532c46a55858cebe8f5b75ae9677a625d5",
+      "bytes": 11677,
+      "sha256": "f024a397f3d0eefaf11158399273e06bbfbb6b6539e030a3380455219b3b426a"
+    },
+    {
+      "path": "graphs/g-69147537c67caf1adb125ec51888cc569ded46bfcd1fec56b84edbe139f7bd3a.json",
+      "kind": "graph",
+      "owner": "entry-dada439aa704d4e91ee7f2a15f89087372459cf2bf4c447dc6c1b730c9ca8038",
+      "bytes": 15813,
+      "sha256": "7e9f97458303d225008c0c6e77bf1f1ea27affcc475f7d045804ae9ab34896b9"
+    },
+    {
+      "path": "graphs/g-b43cacbbe20727229e87c7ca4a8184ebd44d0d9cab001186ae41db703cfe715b.json",
+      "kind": "graph",
+      "owner": "entry-ea53b3a70f07b2b5bdc87b182770761199e563cdf36cfed2b09b82d093fd84cb",
+      "bytes": 54710,
+      "sha256": "e7a2b85338e5a41f077e58598991bdb0a2ccd84544e4cb6e3302c390c160a50c"
+    },
+    {
+      "path": "graphs/g-b612ada1189f34f8477332006709494122878942b9831ec72a4b68ddaab2efb3.json",
+      "kind": "graph",
+      "owner": "entry-ce4847c0836c28127151bd6b61c11e6774202c669208c59c26f7388b4ac177d5",
+      "bytes": 320004,
+      "sha256": "37469e83e42efd07d108fa68963b812103afc8bf4207b645a6c851a7dd1418b6"
+    },
+    {
+      "path": "graphs/g-c6a7e0191392dcd5718645121184845807d7f360471ffd0b1021f25c828a5997.json",
+      "kind": "graph",
+      "owner": "entry-2ba58fba94fe169751cd2537c3d2eb7dbadccd52a13b6a23fc6d91807a015aec",
+      "bytes": 13601,
+      "sha256": "e7a6568b668be6687489255ccd0ddbf4ddf02adce7016937578f7934f8c6acdc"
+    },
+    {
+      "path": "graphs/g-ce05a1c1de7fc29919d6a275259821642db7ae20b3da7643fb4911a3d7d5b69c.json",
+      "kind": "graph",
+      "owner": "entry-5907d78aafc0da3b35076de8e6f672d11fa87f7466c9beb67076f2d45155c2cd",
+      "bytes": 3197,
+      "sha256": "747cc2a69f58a3284afcc2dc9024a212bf5e885d4a011d73f8393e06bef8859e"
+    },
+    {
+      "path": "graphs/g-d07013fe827d2320e0c68ecb35f323d98da5d2afcd4b995d6528d067a44dfc2b.json",
+      "kind": "graph",
+      "owner": "entry-684ca1fc8f870c23582f0d5bcd9404203d9ee4553390e71623210fbcfbe90f8b",
+      "bytes": 113596,
+      "sha256": "92c6211e79d1a3de9761ebe902cbe5998ca164e2f03b16f70e5a1a986fa85869"
+    },
+    {
+      "path": "graphs/g-d23553d99fc95df18114669ddca8214acdcd3df4a106c9b46e4afd190325dc5e.json",
+      "kind": "graph",
+      "owner": "entry-f5df4665acdb54d8a76869e8d0b1626e52ea2e1fc57eb0079be5796ea24b3547",
+      "bytes": 147911,
+      "sha256": "1b3abc569a9318e447de1aa51225d43a9bd4f012c39be2f7a1a6ea0975d7b942"
+    },
+    {
+      "path": "graphs/g-f157d2423d0020e5443ecab386a8dfea990ef1590ee4e5add8d21fe00edf45f4.json",
+      "kind": "graph",
+      "owner": "entry-a4b8a689ee0415253bb6f9350a27686971c5ec9827615978b24ba2de18075e53",
+      "bytes": 16107,
+      "sha256": "bdd2da7a6d62896f06172047961495f506d781d2206c73db1bffcda96f25ac4f"
+    },
+    {
+      "path": "graphs/g-f1c2f3e13aed934c479f0ffda65dab89d4ea2ecc0d1b14e8746f9a39b537597d.json",
+      "kind": "graph",
+      "owner": "entry-5f119caabc668d4a2a169a065217ee481ca17762270a8a3cf59db8286d0f6efa",
+      "bytes": 4792,
+      "sha256": "7534581e96bf4c186361e0c1aeb48313656398d33a0f8104109104e66a86c1b6"
+    },
+    {
+      "path": "graphs/g-f210e8d0178d75e164e0962d0d9d4767170f2ee8fa0e69c8a0a57e59a7bf7325.json",
+      "kind": "graph",
+      "owner": "entry-f814635dae00088ed0d9b3e7c5ef564488534d17b0a4c382f27f6546167e77c8",
+      "bytes": 6219,
+      "sha256": "1b901f7864c7f19741801e249db0d0b6235fc70567e6a185663cd49c75bd8f12"
+    },
+    {
+      "path": "evidence/54784e4723d8a4dc9d66307fd76a07836cdb0b71bb9988686dcd23861134c620.jsonl",
+      "kind": "evidence",
+      "owner": "cand-54784e4723d8a4dc9d66307fd76a07836cdb0b71bb9988686dcd23861134c620",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    },
+    {
+      "path": "evidence/8095426aaea8375ee588db18d44752fc0441d77f771fb8b85d0927ecbac782da.jsonl",
+      "kind": "evidence",
+      "owner": "cand-8095426aaea8375ee588db18d44752fc0441d77f771fb8b85d0927ecbac782da",
+      "bytes": 15375,
+      "sha256": "ed679758f49252220652ed18562e6be295a34b4bcdc772534aeb089796c58a3b",
+      "records": 8
+    },
+    {
+      "path": "evidence/83050528590a70f2ea3e99dc34778dbecf2959252b32b0c1056809542cc276c6.jsonl",
+      "kind": "evidence",
+      "owner": "cand-83050528590a70f2ea3e99dc34778dbecf2959252b32b0c1056809542cc276c6",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    },
+    {
+      "path": "evidence/bece0e163ba243ab219d9760269481e9af69f63034ad10be9882bb054b466ea7.jsonl",
+      "kind": "evidence",
+      "owner": "cand-bece0e163ba243ab219d9760269481e9af69f63034ad10be9882bb054b466ea7",
+      "bytes": 22919,
+      "sha256": "7b567acc57df8660fe49dafa09d6e18a340445a9f475c0dcadea8e1618796b9f",
+      "records": 2
+    },
+    {
+      "path": "evidence/de1b83f999dd892e5099f7e11169611aa7b98e2013862f822b4c91a3058d2240.jsonl",
+      "kind": "evidence",
+      "owner": "cand-de1b83f999dd892e5099f7e11169611aa7b98e2013862f822b4c91a3058d2240",
+      "bytes": 4017,
+      "sha256": "a1cb8a63c71e56e61febbff4b2b3459c155dc119475b36221f27519515a42ddb",
+      "records": 2
+    }
+  ],
+  "record_counts": {
+    "files": 96,
+    "entries": 15,
+    "candidates": 5,
+    "diagnostics": 0,
+    "evidence_records": 12
+  },
+  "statistics": {
+    "entries_total": 15,
+    "entries_complete": 15,
+    "entries_partial": 0,
+    "entries_failed": 0,
+    "entries_not_run": 0,
+    "raw_candidates": 18,
+    "deduplicated_candidates": 5,
+    "candidates_proven": 0,
+    "candidates_refuted": 0,
+    "candidates_unknown": 5,
+    "evidence_proven": 1,
+    "evidence_refuted": 0,
+    "evidence_unknown": 11,
+    "evidence_necessary": 0,
+    "by_rule": [
+      {
+        "rule": "structural/deep_nesting",
+        "count": 2
+      },
+      {
+        "rule": "structural/similar_loop_shape",
+        "count": 2
+      },
+      {
+        "rule": "structural/repeated_condition_text",
+        "count": 1
+      }
+    ],
+    "by_package": [
+      {
+        "package": "walk",
+        "count": 5
+      }
+    ]
+  },
+  "completion_status": "complete"
+}
