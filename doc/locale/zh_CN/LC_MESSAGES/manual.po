@@ -778,7 +778,7 @@ msgstr ""
 
 #: manual/design/audit.md:11
 #: manual/design/query.md:10
-#: manual/design/reason.md:23
+#: manual/design/reason.md:32
 msgid "Decisions"
 msgstr ""
 
@@ -1091,8 +1091,8 @@ msgid "binding + reaching definition + stability"
 msgstr "绑定 + 到达定义 + 稳定性"
 
 #: manual/design/evidence.md:30
-msgid "finite Boolean equivalence under one model"
-msgstr "在同一模型下的有限布尔等价"
+msgid "every exact site's condition is equivalent in one finite Boolean model, with no path assumed"
+msgstr "每个精确位点的条件在同一个有限布尔模型中等价，不假设任何路径"
 
 #: manual/design/evidence.md:31
 msgid "what could not be modeled, with its reason"
@@ -1716,35 +1716,43 @@ msgstr ""
 msgid "Only `Bool` literals and immutable `Bool` parameters from the same model are atoms. A comparison, field access, call or any other expression outside the subset is not approximated as an atom: the projection reports `unknown` with the unsupported reason. Consequently a concrete program equivalence is never claimed from opaque predicates."
 msgstr ""
 
-#: manual/design/reason.md:25
+#: manual/design/reason.md:23
+msgid "An immutable local `Bool` binding is not an atom: its definition is substituted, because a condition that names an alias and a condition that spells the expression out can only be compared through the definition. The substitution is bounded at four aliases in a chain; a longer chain is reported as unsupported instead of followed, and the bindings the definition names stay part of the condition's value facts, so a stable alias cannot hide a parameter whose value moves. A mutable local is never substituted: it can change between the two uses."
+msgstr ""
+
+#: manual/design/reason.md:34
 msgid "`satisfiable(model, f)`: `Proven(proof, witness)` when a witness is found; `Refuted` when the domain is exhausted; `Unknown` when the budget is exhausted or an atom is outside the domain."
 msgstr ""
 
-#: manual/design/reason.md:28
+#: manual/design/reason.md:37
 msgid "`implies(model, a, b)`: exhaustive search for `a && !b`. A counterexample is `Refuted`; no counterexample is `Proven` with the number of assignments checked."
 msgstr ""
 
-#: manual/design/reason.md:31
+#: manual/design/reason.md:40
 msgid "`equivalent`: both implications."
 msgstr ""
 
-#: manual/design/reason.md:32
+#: manual/design/reason.md:41
 msgid "`contradiction`: no satisfying assignment."
 msgstr ""
 
-#: manual/design/reason.md:33
+#: manual/design/reason.md:42
 msgid "`tautology`: no assignment satisfies the negation."
 msgstr ""
 
-#: manual/design/reason.md:35
+#: manual/design/reason.md:44
+msgid "`predicate_equivalence` is a universal statement over the candidate's exact sites: every site's condition is equivalent to every other's in one finite Boolean model, with no path assumed. It is not qualified by the branch decisions that reach the sites, because two sites' paths can be jointly unsatisfiable, and under such a premise any pair would be vacuously equal. One counterexample between two compatible sites refutes it; a site outside the subset, incompatible models or a missing site leave it `unknown`. What a path establishes is recorded separately for each site: `path_unsatisfiable`, `path_implies_condition` and `path_implies_negation`, where an unsatisfiable path makes both implications `unknown` rather than vacuously `proven`."
+msgstr "`predicate_equivalence` 是对候选项全部精确位点的全称陈述：在同一个有限布尔模型中，每个位点的条件与其他每个位点的条件等价，不假设任何路径。它不以到达这些位点的分支决策为前提，因为两个位点的路径可能联合不可满足，在这样的前提下任意一对条件都会空真地相等。两个兼容位点之间的一个反例即可反驳它；位点超出该子集、模型不兼容或缺少位点时，它保持 `unknown`。路径所确立的内容按位点单独记录：`path_unsatisfiable`、`path_implies_condition` 和 `path_implies_negation`；路径不可满足时，两个蕴含都是 `unknown`，而不是空真的 `proven`。"
+
+#: manual/design/reason.md:55
 msgid "Every proof records the method, model, assumptions, domain size and number of assignments checked. A proposition is proven only under those explicitly recorded assumptions."
 msgstr ""
 
-#: manual/design/reason.md:39
+#: manual/design/reason.md:59
 msgid "Oracles"
 msgstr ""
 
-#: manual/design/reason.md:41
+#: manual/design/reason.md:61
 msgid "The decision evaluator is a bit-mask evaluator. An independent reference evaluator uses an explicit variable-to-value map and a separate structural traversal. Tests enumerate small domains and compare both evaluators on every assignment, in addition to hand-written truth tables for implication, equivalence, contradiction and counterexamples."
 msgstr ""
 
@@ -3980,6 +3988,9 @@ msgstr "区间乘法"
 #: manual/verification.md:170
 msgid "binary power"
 msgstr "二进制幂"
+
+#~ msgid "finite Boolean equivalence under one model"
+#~ msgstr "在同一模型下的有限布尔等价"
 
 #~ msgid "Invalid graphs cannot be built: the structs are read-only outside the package and only `GraphBuilder` makes nodes."
 #~ msgstr "无效的图无法构建：这些结构体在包外只读，且只有 `GraphBuilder` 生成节点。"

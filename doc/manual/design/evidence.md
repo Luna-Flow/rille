@@ -27,7 +27,7 @@ For `structural/repeated_condition_text`, the evidence reports:
 | `value_stability` | every referenced binding has one stable definition |
 | `region_compatibility` | the conditions are in the same region kind |
 | `same_runtime_value` | binding + reaching definition + stability |
-| `predicate_equivalence` | finite Boolean agreement under one model, on the paths that reach the sites |
+| `predicate_equivalence` | every exact site's condition is equivalent in one finite Boolean model, with no path assumed |
 | `unsupported_semantics` | what could not be modeled, with its reason |
 
 `same_runtime_value` and `predicate_equivalence` are necessary obligations.

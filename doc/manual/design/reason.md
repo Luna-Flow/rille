@@ -41,12 +41,16 @@ the two uses.
 - `contradiction`: no satisfying assignment.
 - `tautology`: no assignment satisfies the negation.
 
-`predicate_equivalence` is decided as two implications under a premise rather
-than as a bare equivalence: every condition may assume the branch decisions
-that reach it, so the premise is the conjunction of both sites' paths. With no
-recorded path the premise is `true`, which is plain equivalence; a decision on
-the path is never weaker than the unqualified one, because an empty or
-unavailable path falls back to `true`.
+`predicate_equivalence` is a universal statement over the candidate's exact
+sites: every site's condition is equivalent to every other's in one finite
+Boolean model, with no path assumed. It is not qualified by the branch
+decisions that reach the sites, because two sites' paths can be jointly
+unsatisfiable, and under such a premise any pair would be vacuously equal. One
+counterexample between two compatible sites refutes it; a site outside the
+subset, incompatible models or a missing site leave it `unknown`. What a path
+establishes is recorded separately for each site: `path_unsatisfiable`,
+`path_implies_condition` and `path_implies_negation`, where an unsatisfiable
+path makes both implications `unknown` rather than vacuously `proven`.
 
 Every proof records the method, model, assumptions, domain size and number of
 assignments checked. A proposition is proven only under those explicitly
