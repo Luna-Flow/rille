@@ -1,0 +1,12 @@
+diff --git a<scratch>/sop/mod/src/p50/p50.mbt b<scratch>/sop/mutant-p50-early-return/src/p50/p50.mbt
+index 4bde577..9eec171 100644
+--- a<scratch>/sop/mod/src/p50/p50.mbt
++++ b<scratch>/sop/mutant-p50-early-return/src/p50/p50.mbt
+@@ -35,6 +35,7 @@ pub fn nested(a : Bool, b : Bool, trace : Array[String]) -> Unit {
+ pub fn flattened(a : Bool, b : Bool, trace : Array[String]) -> Unit {
+   if !test_a(a, trace) {
+     trace.push("Z")
++    return
+   } else if test_b(b, trace) {
+     trace.push("X")
+   } else {

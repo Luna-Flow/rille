@@ -1,0 +1,11 @@
+[example/procedures] test p30/p30_test.mbt:14 ("both callers keep their exit and effect order after extraction") failed: src/p30/p30_test.mbt:23:3-23:64@example/procedures FAILED: `(1, ["store x=0", "advance"]) != (1, ["advance", "store x=1"])`
+diff:
+(1, -["store x=0", "advance"] +["advance", "store x=1"])
+[example/procedures] test p30/p30_test.mbt:46 ("a lost caller exit is detected on the witness only") failed: src/p30/p30_test.mbt:54:3-57:4@example/procedures FAILED: `(2, ["store x=0", "advance", "store y=1", "advance"]) != (2, ["advance", "store x=1", "advance", "store y=2"])`
+diff:
+(
+  2,
+  -["store x=0", "advance", "store y=1", "advance"]
+  +["advance", "store x=1", "advance", "store y=2"],
+)
+Total tests: 21, passed: 19, failed: 2.

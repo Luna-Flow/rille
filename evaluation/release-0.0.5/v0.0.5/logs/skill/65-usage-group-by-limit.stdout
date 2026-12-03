@@ -1,0 +1,154 @@
+rille: findings: --group-by takes no --limit
+usage:
+  rille graph --module <root> --package <path> --entry <name>
+              [--depth N] [--format json|mermaid|dot|text|tests]
+              [--target T] [--width N | --no-truncate]
+              [--fold] [--hide NAMES]
+  rille inventory --module <root> [--target T]
+                  [--format full|summary] [--package <path>...]
+  rille scan --module <root> [--package <path>...] [--file <path>...]
+             [--entry <name>...] [--declaration-id ID...]
+             [--depth N] [--target T]
+             [--profile structural|evidence]
+             [--findings selected|reachable] [--out <dir>]
+             [--format full|summary]
+  rille findings --db <dir> [--rule R] [--package P] [--file F]
+                  [--limit N] [--cursor C] [--max-output-bytes B]
+                  [--format full|compact] [--with-evidence]
+                  [--group-by rule]
+  rille validate --db <dir>
+  rille inspect --db <dir> --id <id> [--id <id>...]
+                [--view summary|evidence|graph]
+                [--max-nodes N] [--max-output-bytes B]
+  rille obligations --db <dir> --id <id> --kind <kind> [--site S]
+                    [--max-output-bytes B]
+  rille coverage --db <dir> [--status complete|partial|failed|not_run]
+                 [--group-by package|reason|declaration-kind|status]
+                 [--limit N] [--cursor C] [--max-output-bytes B]
+  rille ledger init --db <dir> --out <ledger>
+  rille ledger annotate --db <dir> --ledger <dir> --id <id>
+                        --state unexamined|investigating|deferred|examined
+                        [--note <text>]
+  rille ledger claim --db <dir> --ledger <dir> --input <file>
+  rille ledger record --db <dir> --ledger <dir> --input <file>
+  rille ledger decide --db <dir> --ledger <dir> --input <file>
+  rille ledger query --db <dir> --ledger <dir> [--state S] [--kind K]
+                     [--id I] [--limit N] [--cursor C]
+                     [--max-output-bytes B]
+  rille ledger validate --db <dir> --ledger <dir> [--module <root>]
+  rille parse <dir>...
+  rille audit --module <root> --package <path> --entry <name>
+              [--entry <name>...] [--depth N] [--target T]
+  rille version
+  rille help
+
+graph   decision graph of <name> (`fn` name or `Type::method`) in the
+        package <path> (relative to the module's source directory, "" for
+        the root package) of the module at <root>. Calls are followed
+        <N> levels deep (default 1). <T> picks target-specific files
+        (default native).
+        Formats (default json):
+          json     the whole graph, schema rille.graph/1; texts never cut
+          tests    the tests only, one per line, tab-separated: number,
+                   kind, file:line, condition, function
+          text     an indented tree of every node, calls included
+          mermaid  a Mermaid flowchart
+          dot      a Graphviz digraph
+        The human formats cut texts at 80 characters; --width N cuts at
+        N, --no-truncate not at all (no effect on json).
+        On the tests format, --fold collapses a repeated expansion (a
+        call whose callee subtree has the same sites and resolutions as
+        an earlier one's) to one "same as" line; --hide NAMES is a
+        comma-separated list of function names whose tests are not
+        listed, ending with a "hidden:" summary. Numbers stay the numbers
+        of the full graph.
+        Every output names its producer: a "producer" object in json, a
+        first comment line in the other formats.
+parse   parse every .mbt file below each <dir>; print the failures and
+        the count of files parsed and failed.
+audit   run the structural rules over every <name> in the package
+        <path> of the module at <root>, and print one `rille.audit/1`
+        JSON document. One resolver is reused for every entry; a failing
+        entry is recorded with its reason and the rest still run.
+inventory
+        list every package, file and declaration of the module for a
+        target, with test/target exclusions and all diagnostics; print
+        one `rille.inventory/1` JSON document. `--format summary` prints
+        one bounded `rille.inventory-summary/1` object of counts for the
+        selected packages instead (`--package` needs this format).
+scan    run the structural rules over the selected entries. Package and
+        file selectors choose the reported scope; entry selectors refine
+        it. No selector means every eligible entry. Ambiguous selectors
+        are errors with their candidates. `--declaration-id` selects one
+        exact declaration by the `selector` that `inventory` and
+        `coverage` print (`rille.declaration/1:...`, bound to the source
+        snapshot and target; another snapshot or target is refused), or
+        by its canonical display text (`<reference> kind=fn`,
+        `kind=method` or `kind=impl`) when exactly one declaration prints
+        that text; there is no fuzzy fallback.
+        `--profile structural` keeps the v0.0.3 analysis; `--findings
+        selected` restricts reported findings without restricting
+        resolution. `--format summary` writes the same dataset and prints
+        one bounded `rille.scan-summary/1` object (it needs --out); its
+        `coverage` object accounts for every selected entry as complete,
+        partial, failed or not run against the selection the scan
+        recorded, and states `complete_claim`; a directory that could not
+        be listed is recorded, never treated as empty.
+validate
+        check every stored artifact of the dataset <dir> against the
+        manifest, recompute its identities and statistics, and exit
+        nonzero on any inconsistency. `findings` checks only metadata;
+        `inspect` checks the artifacts it reads.
+findings
+        query a stored dataset with bounded, deterministic results; the
+        cursor is tied to the dataset snapshot. Filters: --rule, --package,
+        --file. Default --limit 20. `--format compact` prints
+        `rille.findings/2`: one first site with its span, distinct site
+        and occurrence counts, unique packages and files, the evidence
+        count and a next_action, and reads no artifact. --with-evidence
+        adds a bounded evidence summary per listed candidate.
+        --group-by rule prints `rille.finding-groups/1` and takes no
+        cursor, no --limit and no evidence.
+inspect
+        read one candidate: summary, its evidence records, or a bounded
+        local graph excerpt (default --view summary, --max-nodes 80).
+        Repeat --id (up to 32) to read several: the result is one
+        `rille.inspect-batch/1` envelope in request order, --max-nodes is
+        the total node budget, and an unknown id fails the request.
+obligations
+        the rewrite plan of one candidate for one named rewrite: the
+        obligations that rewrite would have to prove, each judged only
+        by a validated record of the same candidate, snapshot, target,
+        model and typed subject; a matching proposition name alone is
+        not evidence, and a question the dataset never asked is
+        `missing`, not `unknown`.
+        A plan never certifies a transformation: it reports what is
+        proven, what is missing and what is refuted, and its
+        `transformation_correctness` stays unknown. Kinds, in order:
+        remove_repeated_condition, hoist_condition, merge_branches,
+        extract_function, fuse_loops, cache_value and
+        remove_unreachable_branch; decision density is a metric and
+        names no rewrite. `--site` names the exact site a plan about one
+        site needs. The earlier working-tree strings
+        merge_repeated_condition, merge_similar_branches and
+        merge_similar_loops are accepted as deprecated aliases, and the
+        plan reports the canonical kind.
+coverage
+        every stored entry's trace — declaration, `selector` for
+        `scan --declaration-id`, file, target, status, reasons and
+        per-stage coverage — paged by status, with a bounded summary of
+        the dataset's accounting: the selection it recorded, whether
+        discovery was complete, and `complete_claim` (complete_known_scope,
+        discovery_incomplete, partial or unknown). `--group-by` pages the
+        counts per package, reason, declaration kind or status instead
+        (`rille.coverage-groups/1`). Reads only the entry records.
+ledger  the investigation ledger next to a dataset: an append-only chain
+        of annotations, claims, evidence and decisions. `init` records the
+        dataset identity and never overwrites an existing ledger;
+        `claim`, `record` and `decide` read one JSON object from --input;
+        `query` pages candidates joined with their investigation state and
+        claims; `validate` replays the chain and checks every reference
+        and artifact digest. `unknown` is never promoted, and the dataset
+        is never written.
+version the version of rille and the commit it was built from (also
+        --version).

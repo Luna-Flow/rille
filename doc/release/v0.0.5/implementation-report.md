@@ -23,9 +23,13 @@ and the measurements in
 | read-only sandbox policy (`moonrun --policy`, wasm) | module readable: exit 0; module not readable: exit 3; `scan --out`: exit 3, nothing written |
 | symlink leaving the module | under the policy: not followed, `discovery_incomplete`; native without a policy: followed |
 
-Not run: the pinned `moonbitlang/core@889712cf` workload and the external
-agent benchmark (neither is available offline; the toolchain's bundled Core is
-`1.0.0-rc1+3c0520448`, not that commit), `moonx` on the registry package
+The pinned `moonbitlang/core@889712cf` workload (tree `7ac46564…`, package
+`builtin`, target `native`) was run later, from a local checkout of that
+commit exported with `git archive`: 1,320 selected entries, 1,234 complete,
+86 failed, `complete_claim: partial`, `validate` ok
+(`evaluation/release-0.0.5/v0.0.5/logs/skill/`, steps 110–114).
+
+Not run: the external agent benchmark, `moonx` on the registry package
 (v0.0.5 is not published; the same policy files were exercised through
 `moonrun --policy` on the local build), and the manual site build (an external
 tool).
@@ -212,8 +216,7 @@ oversized offset to a valid position.
 
 ## Open before a release
 
-- Run the pinned `moonbitlang/core@889712cf` workload and the external agent
-  benchmark.
+- Run the external agent benchmark.
 - Exercise `moonx --experimental-policy` on the published package with a
   read-only dataset and a writable ledger.
 - Bump the version, which is the owner's decision.

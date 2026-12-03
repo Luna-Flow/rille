@@ -1,0 +1,15 @@
+diff --git a<scratch>/sop/mod/src/p40/p40.mbt b<scratch>/sop/mutant-p40-exclusive/src/p40/p40.mbt
+index ff181f1..b864f8d 100644
+--- a<scratch>/sop/mod/src/p40/p40.mbt
++++ b<scratch>/sop/mutant-p40-exclusive/src/p40/p40.mbt
+@@ -44,8 +44,8 @@ pub fn wrap_degrees(x : Int32) -> Int32 {
+ pub fn clamp(x : Int32, lo : Int32, hi : Int32) -> Int32 {
+   if x < lo {
+     lo
+-  } else if x > hi {
+-    hi
++  } else if x >= hi {
++    hi - 1
+   } else {
+     x
+   }

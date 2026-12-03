@@ -1,0 +1,1 @@
+$ moonrun --policy <scratch>/sop/policy/ledger.json <repo>/_build/wasm/release/build/cmd/rille/rille.wasm ledger annotate --db <scratch>/sop/db --ledger <scratch>/sop/ledger --id cand-77fcd77960724a73c7b557a53507abc9c9d7e539ad036aacd3a2b574cce162ac --state examined --note merge proven on the finite domain; see claim-immutable-merge

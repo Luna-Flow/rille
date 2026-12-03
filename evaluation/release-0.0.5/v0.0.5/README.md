@@ -209,11 +209,13 @@ link.
 
 ## What is not measured
 
-- **The pinned `moonbitlang/core@889712cf` workload and the external agent
-  benchmark are `NOT_RUN`**: neither is available offline, exactly as recorded in the
-  baseline. The only Core on this host is the toolchain's bundled
-  `1.0.0-rc1+3c0520448`, which is not a git checkout and not that commit. The checked-in fixtures and this repository are the measured
-  workloads; no Core result is inferred from them.
+- **The external agent benchmark is `NOT_RUN`**, as recorded in the
+  baseline. The pinned `moonbitlang/core@889712cf` workload was `NOT_RUN` when
+  this gate ran (the toolchain's bundled Core `1.0.0-rc1+3c0520448` is not
+  that commit); it was run afterwards from a local checkout of the commit,
+  with the result 1,320 selected, 1,234 complete, 86 failed, in
+  [`logs/skill/`](logs/skill/SUMMARY) steps 110–114. The gate's own numbers
+  above do not include it.
 - **`moonx` on the registry package is `NOT_RUN`**: v0.0.5 is not published,
   so `moonx --experimental-policy policy.json Luna-Flow/rille/cmd/rille@0.0.5`
   has nothing to fetch. The same policy files were exercised through

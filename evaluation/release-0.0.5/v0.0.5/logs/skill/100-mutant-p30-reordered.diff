@@ -1,0 +1,15 @@
+diff --git a<scratch>/sop/mod/src/p30/p30.mbt b<scratch>/sop/mutant-p30-reordered/src/p30/p30.mbt
+index 7b899f8..05a6c6d 100644
+--- a<scratch>/sop/mod/src/p30/p30.mbt
++++ b<scratch>/sop/mutant-p30-reordered/src/p30/p30.mbt
+@@ -64,8 +64,8 @@ fn store_next(s : Sink, key : String) -> Bool {
+   if key == "" {
+     return false
+   }
+-  let value = advance(s)
+-  store(s, key, value)
++  store(s, key, s.counter)
++  let _ = advance(s)
+   true
+ }
+ 

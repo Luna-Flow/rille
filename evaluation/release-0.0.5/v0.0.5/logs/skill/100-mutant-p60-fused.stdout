@@ -1,0 +1,4 @@
+[example/procedures] test p60/p60_test.mbt:14 ("a forward dependence breaks fusion at length 2") failed: src/p60/p60_test.mbt:17:3-20:4@example/procedures FAILED: `([6, 10], ["A0", "B0", "A1", "B1"]) != ([16, 10], ["A0", "A1", "B0", "B1"])`
+diff:
+([-6 +16, 10], ["A0", -"B0" +"A1", -"A1" +"B0", "B1"])
+Total tests: 21, passed: 20, failed: 1.
