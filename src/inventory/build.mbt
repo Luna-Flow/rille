@@ -229,6 +229,19 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
                         } else {
                           seen_declarations[key] = ()
                         }
+                        if declaration.target is Excluded(raw) {
+                          package_diagnostics.push(
+                            diagnostic(
+                              TargetExcludedDeclaration,
+                              pkg.path,
+                              Some(declaration.id.file),
+                              Some(declaration.span),
+                              "declaration " +
+                              declaration.id.reference() +
+                              " is not built for target \{repository.target}: its \{raw} does not hold",
+                            ),
+                          )
+                        }
                         file_declarations.push(declaration.id)
                         declarations.push(declaration)
                       }

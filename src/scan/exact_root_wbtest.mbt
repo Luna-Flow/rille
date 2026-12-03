@@ -270,6 +270,21 @@ test "target-specific declarations: only the one built for the target" {
       #|10 excluded #cfg(target="wasm")
     ),
   )
+  // Each excluded declaration is recorded as a diagnostic, so the entries
+  // left out stay counted.
+  let excluded_lines = result
+    .inventory()
+    .diagnostics()
+    .filter(d => d.kind is TargetExcludedDeclaration)
+    .map(d => d.message)
+    .collect()
+  inspect(
+    excluded_lines.join("\n"),
+    content=(
+      #|declaration p:src/p/a.mbt:1:1 h is not built for target native: its #cfg(any(target="js", target="wasm-gc")) does not hold
+      #|declaration p:src/p/a.mbt:10:1 h is not built for target native: its #cfg(target="wasm") does not hold
+    ),
+  )
   // Selecting an excluded declaration exactly is refused, not redirected.
   let excluded = @inventory.DeclarationId::new(
     package_path="p",
@@ -429,4 +444,39 @@ test "one exact identity listed twice is ambiguous, never the first" {
     _ => "drawn"
   }
   inspect(drawn, content="error: 2 definitions of `f`")
+}
+
+///|
+test "an impl is not refused because an inherent stub shares its name" {
+  // The shape of `Error::to_string` in moonbitlang/core `builtin/error.mbt`:
+  // an inherent intrinsic stub and a `Show`-style impl that calls it. The
+  // impl is drawn from its own body; its call to the stub stays unresolved
+  // as an extern stub.
+  let source =
+    #|struct E {}
+    #|trait Text {
+    #|  text(Self) -> String
+    #|}
+    #|pub fn E::text(self : E) -> String = "%e.text"
+    #|pub impl Text for E with text(self) {
+    #|  E::text(self)
+    #|}
+  let result = exact_scan(exact_repository([exact_file("src/p/a.mbt", source)]))
+  assert_roots_match(result)
+  inspect(
+    exact_outline(result),
+    content="impl E::text src/p/a.mbt:6 complete root 6 same-span",
+  )
+  let calls : Array[String] = []
+  for entry in result.entries() {
+    for node in entry.graph().unwrap().nodes() {
+      match node.kind() {
+        Call(callee~, resolution=Unresolved(reason), ..) =>
+          calls.push("\{callee} unresolved \{reason.code()}")
+        Call(callee~, ..) => calls.push("\{callee} resolved")
+        _ => ()
+      }
+    }
+  }
+  inspect(calls.join("\n"), content="E::text unresolved extern_stub")
 }

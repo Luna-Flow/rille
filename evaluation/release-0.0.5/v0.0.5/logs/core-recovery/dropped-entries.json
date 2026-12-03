@@ -1,0 +1,278 @@
+[
+ {
+  "declaration": "builtin:builtin/show.mbt:145:1 StringView::escape_to kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `StringView::escape_to`",
+  "excluded_by": "declaration builtin:builtin/show.mbt:145:1 StringView::escape_to is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/simd.mbt:220:1 i16x8_all_true kind=fn",
+  "old_status": "complete",
+  "old_reason": "",
+  "excluded_by": "declaration builtin:builtin/simd.mbt:220:1 i16x8_all_true is not built for target native: its #cfg(target=\"wasm\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/simd.mbt:212:1 i8x16_all_true kind=fn",
+  "old_status": "complete",
+  "old_reason": "",
+  "excluded_by": "declaration builtin:builtin/simd.mbt:212:1 i8x16_all_true is not built for target native: its #cfg(target=\"wasm\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/array.mbt:906:1 Array::from_fixed_array kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Array::from_fixed_array`",
+  "excluded_by": "declaration builtin:builtin/array.mbt:906:1 Array::from_fixed_array is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/bytes.mbt:550:1 Bytes::from_array kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Bytes::from_array`",
+  "excluded_by": "declaration builtin:builtin/bytes.mbt:550:1 Bytes::from_array is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/bytes.mbt:946:1 Bytes::bytes_add_impl kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Bytes::bytes_add_impl`",
+  "excluded_by": "declaration builtin:builtin/bytes.mbt:946:1 Bytes::bytes_add_impl is not built for target native: its #cfg(target=\"js\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string.mbt:309:1 string_range_equal_simd kind=fn",
+  "old_status": "complete",
+  "old_reason": "",
+  "excluded_by": "declaration builtin:builtin/string.mbt:309:1 string_range_equal_simd is not built for target native: its #cfg(target=\"wasm\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string.mbt:64:1 String::char_length kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::char_length`",
+  "excluded_by": "declaration builtin:builtin/string.mbt:64:1 String::char_length is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string.mbt:691:1 String::char_length_eq kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::char_length_eq`",
+  "excluded_by": "declaration builtin:builtin/string.mbt:691:1 String::char_length_eq is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string.mbt:768:1 String::char_length_ge kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::char_length_ge`",
+  "excluded_by": "declaration builtin:builtin/string.mbt:768:1 String::char_length_ge is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string.mbt:253:1 String::unsafe_range_equal kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::unsafe_range_equal`",
+  "excluded_by": "declaration builtin:builtin/string.mbt:253:1 String::unsafe_range_equal is not built for target native: its #cfg(target=\"wasm\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/iterator.mbt:475:1 Iter::join kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Iter::join`",
+  "excluded_by": "declaration builtin:builtin/iterator.mbt:475:1 Iter::join is not built for target native: its #cfg(target=\"js\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/arrayview.mbt:1722:1 ArrayView::to_owned kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `ArrayView::to_owned`",
+  "excluded_by": "declaration builtin:builtin/arrayview.mbt:1722:1 ArrayView::to_owned is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/bytesview.mbt:622:1 BytesView::bytesview_lexical_compare_impl kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `BytesView::bytesview_lexical_compare_impl`",
+  "excluded_by": "declaration builtin:builtin/bytesview.mbt:622:1 BytesView::bytesview_lexical_compare_impl is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/to_string.mbt:309:1 Int32::to_string kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Int32::to_string`",
+  "excluded_by": "declaration builtin:builtin/to_string.mbt:309:1 Int32::to_string is not built for target native: its #cfg(target=\"js\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/to_string.mbt:641:1 Int64::to_string kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Int64::to_string`",
+  "excluded_by": "declaration builtin:builtin/to_string.mbt:641:1 Int64::to_string is not built for target native: its #cfg(target=\"js\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/to_string.mbt:323:1 UInt32::to_string kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `UInt32::to_string`",
+  "excluded_by": "declaration builtin:builtin/to_string.mbt:323:1 UInt32::to_string is not built for target native: its #cfg(target=\"js\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/to_string.mbt:653:1 UInt64::to_string kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `UInt64::to_string`",
+  "excluded_by": "declaration builtin:builtin/to_string.mbt:653:1 UInt64::to_string is not built for target native: its #cfg(target=\"js\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/bytes_find.mbt:342:1 find_short kind=fn",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `find_short`",
+  "excluded_by": "declaration builtin:builtin/bytes_find.mbt:342:1 find_short is not built for target native: its #cfg(any(target=\"js\", target=\"wasm-gc\")) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/bytes_find.mbt:108:1 find_byte_from_view kind=fn",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `find_byte_from_view`",
+  "excluded_by": "declaration builtin:builtin/bytes_find.mbt:108:1 find_byte_from_view is not built for target native: its #cfg(any(target=\"js\", target=\"wasm-gc\")) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/bytes_find.mbt:171:1 rev_find_byte_from_view kind=fn",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `rev_find_byte_from_view`",
+  "excluded_by": "declaration builtin:builtin/bytes_find.mbt:171:1 rev_find_byte_from_view is not built for target native: its #cfg(any(target=\"js\", target=\"wasm-gc\")) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/bytes_find.mbt:587:1 rev_find_by_byte_scanner kind=fn",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `rev_find_by_byte_scanner`",
+  "excluded_by": "declaration builtin:builtin/bytes_find.mbt:587:1 rev_find_by_byte_scanner is not built for target native: its #cfg(any(target=\"js\", target=\"wasm-gc\")) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/bytes_find.mbt:422:1 rev_find_short_candidate_from_view kind=fn",
+  "old_status": "complete",
+  "old_reason": "",
+  "excluded_by": "declaration builtin:builtin/bytes_find.mbt:422:1 rev_find_short_candidate_from_view is not built for target native: its #cfg(any(target=\"js\", target=\"wasm-gc\")) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/fixedarray.mbt:679:1 FixedArray::from_array kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `FixedArray::from_array`",
+  "excluded_by": "declaration builtin:builtin/fixedarray.mbt:679:1 FixedArray::from_array is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_join.mbt:82:1 join_string_views kind=fn",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `join_string_views`",
+  "excluded_by": "declaration builtin:builtin/string_join.mbt:82:1 join_string_views is not built for target native: its #cfg(target=\"js\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/bytes_unsafe.mbt:649:1 bytes_range_equal_simd kind=fn",
+  "old_status": "complete",
+  "old_reason": "",
+  "excluded_by": "declaration builtin:builtin/bytes_unsafe.mbt:649:1 bytes_range_equal_simd is not built for target native: its #cfg(target=\"wasm\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/bytes_unsafe.mbt:595:1 Bytes::unsafe_range_equal kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Bytes::unsafe_range_equal`",
+  "excluded_by": "declaration builtin:builtin/bytes_unsafe.mbt:595:1 Bytes::unsafe_range_equal is not built for target native: its #cfg(target=\"wasm\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_methods.mbt:2642:1 ascii_case_copy kind=fn",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `ascii_case_copy`",
+  "excluded_by": "declaration builtin:builtin/string_methods.mbt:2642:1 ascii_case_copy is not built for target native: its #cfg(not(any(target=\"js\", target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_methods.mbt:978:1 string_trim_end_ascii kind=fn",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `string_trim_end_ascii`",
+  "excluded_by": "declaration builtin:builtin/string_methods.mbt:978:1 string_trim_end_ascii is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_methods.mbt:921:1 string_trim_start_ascii kind=fn",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `string_trim_start_ascii`",
+  "excluded_by": "declaration builtin:builtin/string_methods.mbt:921:1 string_trim_start_ascii is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_methods.mbt:827:1 string_contains_any_ascii kind=fn",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `string_contains_any_ascii`",
+  "excluded_by": "declaration builtin:builtin/string_methods.mbt:827:1 string_contains_any_ascii is not built for target native: its #cfg(target=\"js\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_methods.mbt:861:1 string_contains_any_ascii kind=fn",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `string_contains_any_ascii`",
+  "excluded_by": "declaration builtin:builtin/string_methods.mbt:861:1 string_contains_any_ascii is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\", target=\"js\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_methods.mbt:562:1 string_contains_code_unit kind=fn",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `string_contains_code_unit`",
+  "excluded_by": "declaration builtin:builtin/string_methods.mbt:562:1 string_contains_code_unit is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_methods.mbt:2454:1 find_ascii_lowercase_code_unit kind=fn",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `find_ascii_lowercase_code_unit`",
+  "excluded_by": "declaration builtin:builtin/string_methods.mbt:2454:1 find_ascii_lowercase_code_unit is not built for target native: its #cfg(not(any(target=\"js\", target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_methods.mbt:2436:1 find_ascii_uppercase_code_unit kind=fn",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `find_ascii_uppercase_code_unit`",
+  "excluded_by": "declaration builtin:builtin/string_methods.mbt:2436:1 find_ascii_uppercase_code_unit is not built for target native: its #cfg(not(any(target=\"js\", target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_methods.mbt:2720:1 String::to_lower kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::to_lower`",
+  "excluded_by": "declaration builtin:builtin/string_methods.mbt:2720:1 String::to_lower is not built for target native: its #cfg(target=\"js\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_methods.mbt:2838:1 String::to_upper kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::to_upper`",
+  "excluded_by": "declaration builtin:builtin/string_methods.mbt:2838:1 String::to_upper is not built for target native: its #cfg(target=\"js\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_methods.mbt:2697:1 StringView::to_lower kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `StringView::to_lower`",
+  "excluded_by": "declaration builtin:builtin/string_methods.mbt:2697:1 StringView::to_lower is not built for target native: its #cfg(target=\"js\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_methods.mbt:2815:1 StringView::to_upper kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `StringView::to_upper`",
+  "excluded_by": "declaration builtin:builtin/string_methods.mbt:2815:1 StringView::to_upper is not built for target native: its #cfg(target=\"js\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_methods.mbt:844:1 StringView::contains_any_ascii_chars kind=method",
+  "old_status": "complete",
+  "old_reason": "",
+  "excluded_by": "declaration builtin:builtin/string_methods.mbt:844:1 StringView::contains_any_ascii_chars is not built for target native: its #cfg(target=\"js\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/stringbuilder_buffer.mbt:124:1 FixedArray::unsafe_blit_from_string kind=method",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `FixedArray::unsafe_blit_from_string`",
+  "excluded_by": "declaration builtin:builtin/stringbuilder_buffer.mbt:124:1 FixedArray::unsafe_blit_from_string is not built for target native: its #cfg(target=\"wasm\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/stringbuilder_buffer.mbt:142:1 FixedArray::unsafe_blit_from_string_simd kind=method",
+  "old_status": "complete",
+  "old_reason": "",
+  "excluded_by": "declaration builtin:builtin/stringbuilder_buffer.mbt:142:1 FixedArray::unsafe_blit_from_string_simd is not built for target native: its #cfg(target=\"wasm\") does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_find_code_unit.mbt:97:1 find_code_unit_from_string kind=fn",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `find_code_unit_from_string`",
+  "excluded_by": "declaration builtin:builtin/string_find_code_unit.mbt:97:1 find_code_unit_from_string is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\", target=\"js\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_find_code_unit.mbt:108:1 rev_find_code_unit_from_string kind=fn",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `rev_find_code_unit_from_string`",
+  "excluded_by": "declaration builtin:builtin/string_find_code_unit.mbt:108:1 rev_find_code_unit_from_string is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\", target=\"js\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_find_code_unit.mbt:528:1 find_two_anchor_candidate_from_string kind=fn",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `find_two_anchor_candidate_from_string`",
+  "excluded_by": "declaration builtin:builtin/string_find_code_unit.mbt:528:1 find_two_anchor_candidate_from_string is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ },
+ {
+  "declaration": "builtin:builtin/string_find_code_unit.mbt:543:1 rev_find_two_anchor_candidate_from_string kind=fn",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `rev_find_two_anchor_candidate_from_string`",
+  "excluded_by": "declaration builtin:builtin/string_find_code_unit.mbt:543:1 rev_find_two_anchor_candidate_from_string is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold"
+ }
+]

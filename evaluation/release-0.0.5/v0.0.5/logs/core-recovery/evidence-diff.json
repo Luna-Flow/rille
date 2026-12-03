@@ -1,0 +1,150 @@
+{
+ "common_candidates_with_evidence": 55,
+ "identical": 47,
+ "differing": [
+  {
+   "candidate": "cand-2f61ea9aa49d109bcd618b690f9016f877eba5b8a38271387c899191a4695bd5",
+   "rule": "structural/similar_loop_shape",
+   "records_same_propositions_and_subjects": true,
+   "judgment_or_necessity_changes": [],
+   "occurrences_before": 3,
+   "occurrences_after": 9,
+   "occurrences_lost": 0,
+   "lost_occurrences_from": [],
+   "lost_all_from_dropped_target_excluded_entries": true,
+   "extra_occurrences_from": [
+    "builtin:builtin/string_methods.mbt:2547:1 find_ascii_uppercase_code_unit kind=fn",
+    "builtin:builtin/string_methods.mbt:2571:1 find_ascii_lowercase_code_unit kind=fn"
+   ],
+   "extra_all_from_recovered_entries": true
+  },
+  {
+   "candidate": "cand-49864e8e2d733dc738bfa97bf564041c2960ff973472fc5fa706047e8a3053d3",
+   "rule": "structural/repeated_condition_text",
+   "records_same_propositions_and_subjects": true,
+   "judgment_or_necessity_changes": [],
+   "occurrences_before": 2,
+   "occurrences_after": 4,
+   "occurrences_lost": 0,
+   "lost_occurrences_from": [],
+   "lost_all_from_dropped_target_excluded_entries": true,
+   "extra_occurrences_from": [
+    "builtin:builtin/string_methods.mbt:2601:1 ascii_case_copy kind=fn"
+   ],
+   "extra_all_from_recovered_entries": true
+  },
+  {
+   "candidate": "cand-90d875de3c7367e9201c86b5f7cc2aa9338b8b4aede2b536bfb47962311928f2",
+   "rule": "structural/similar_loop_shape",
+   "records_same_propositions_and_subjects": true,
+   "judgment_or_necessity_changes": [],
+   "occurrences_before": 2,
+   "occurrences_after": 4,
+   "occurrences_lost": 0,
+   "lost_occurrences_from": [],
+   "lost_all_from_dropped_target_excluded_entries": true,
+   "extra_occurrences_from": [
+    "builtin:builtin/string_methods.mbt:2601:1 ascii_case_copy kind=fn"
+   ],
+   "extra_all_from_recovered_entries": true
+  },
+  {
+   "candidate": "cand-949bdd248cf58be3795b142fd20958c9539cefe0cc6ab3cce24d4ef86a860109",
+   "rule": "structural/similar_branch_shape",
+   "records_same_propositions_and_subjects": true,
+   "judgment_or_necessity_changes": [],
+   "occurrences_before": 1,
+   "occurrences_after": 3,
+   "occurrences_lost": 0,
+   "lost_occurrences_from": [],
+   "lost_all_from_dropped_target_excluded_entries": true,
+   "extra_occurrences_from": [
+    "builtin:builtin/to_string.mbt:546:1 Int64::to_string kind=method",
+    "builtin:builtin/to_string.mbt:603:1 UInt64::to_string kind=method"
+   ],
+   "extra_all_from_recovered_entries": true
+  },
+  {
+   "candidate": "cand-9ffd266a54f013cfb12c95cf1e3c8b52ab738d688f902e409582c94fcf8ce2e2",
+   "rule": "structural/similar_branch_shape",
+   "records_same_propositions_and_subjects": true,
+   "judgment_or_necessity_changes": [],
+   "occurrences_before": 1,
+   "occurrences_after": 3,
+   "occurrences_lost": 0,
+   "lost_occurrences_from": [],
+   "lost_all_from_dropped_target_excluded_entries": true,
+   "extra_occurrences_from": [
+    "builtin:builtin/to_string.mbt:546:1 Int64::to_string kind=method",
+    "builtin:builtin/to_string.mbt:603:1 UInt64::to_string kind=method"
+   ],
+   "extra_all_from_recovered_entries": true
+  },
+  {
+   "candidate": "cand-a495426cb6a3ce7a7b77f181bf6a1be556a6d53e67e30e8549e744c16641840f",
+   "rule": "structural/similar_loop_shape",
+   "records_same_propositions_and_subjects": true,
+   "judgment_or_necessity_changes": [],
+   "occurrences_before": 28,
+   "occurrences_after": 70,
+   "occurrences_lost": 10,
+   "lost_occurrences_from": [
+    "builtin:builtin/string.mbt:309:1 string_range_equal_simd kind=fn",
+    "builtin:builtin/stringbuilder_buffer.mbt:142:1 FixedArray::unsafe_blit_from_string_simd kind=method"
+   ],
+   "lost_all_from_dropped_target_excluded_entries": true,
+   "extra_occurrences_from": [
+    "builtin:builtin/string_find_code_unit.mbt:126:1 find_code_unit_from_string kind=fn",
+    "builtin:builtin/string_find_code_unit.mbt:185:1 rev_find_code_unit_from_string kind=fn",
+    "builtin:builtin/string_find_code_unit.mbt:561:1 find_two_anchor_candidate_from_string kind=fn",
+    "builtin:builtin/string_find_code_unit.mbt:623:1 rev_find_two_anchor_candidate_from_string kind=fn",
+    "builtin:builtin/string_methods.mbt:576:1 string_contains_code_unit kind=fn",
+    "builtin:builtin/string_methods.mbt:879:1 string_contains_any_ascii kind=fn",
+    "builtin:builtin/string_methods.mbt:939:1 string_trim_start_ascii kind=fn",
+    "builtin:builtin/string_methods.mbt:994:1 string_trim_end_ascii kind=fn"
+   ],
+   "extra_all_from_recovered_entries": true
+  },
+  {
+   "candidate": "cand-f14edb049f045c22ee0bc2d11be65692b06965b1550a787fe077370b61c2014f",
+   "rule": "structural/repeated_condition_text",
+   "records_same_propositions_and_subjects": true,
+   "judgment_or_necessity_changes": [],
+   "occurrences_before": 4,
+   "occurrences_after": 12,
+   "occurrences_lost": 0,
+   "lost_occurrences_from": [],
+   "lost_all_from_dropped_target_excluded_entries": true,
+   "extra_occurrences_from": [
+    "builtin:builtin/string_methods.mbt:2547:1 find_ascii_uppercase_code_unit kind=fn",
+    "builtin:builtin/string_methods.mbt:2571:1 find_ascii_lowercase_code_unit kind=fn"
+   ],
+   "extra_all_from_recovered_entries": true
+  },
+  {
+   "candidate": "cand-fb020124d67f01acd777b3b75802b5faed6325cb67a68219df44f70281937cb1",
+   "rule": "structural/repeated_condition_text",
+   "records_same_propositions_and_subjects": true,
+   "judgment_or_necessity_changes": [],
+   "occurrences_before": 28,
+   "occurrences_after": 70,
+   "occurrences_lost": 10,
+   "lost_occurrences_from": [
+    "builtin:builtin/string.mbt:309:1 string_range_equal_simd kind=fn",
+    "builtin:builtin/stringbuilder_buffer.mbt:142:1 FixedArray::unsafe_blit_from_string_simd kind=method"
+   ],
+   "lost_all_from_dropped_target_excluded_entries": true,
+   "extra_occurrences_from": [
+    "builtin:builtin/string_find_code_unit.mbt:126:1 find_code_unit_from_string kind=fn",
+    "builtin:builtin/string_find_code_unit.mbt:185:1 rev_find_code_unit_from_string kind=fn",
+    "builtin:builtin/string_find_code_unit.mbt:561:1 find_two_anchor_candidate_from_string kind=fn",
+    "builtin:builtin/string_find_code_unit.mbt:623:1 rev_find_two_anchor_candidate_from_string kind=fn",
+    "builtin:builtin/string_methods.mbt:576:1 string_contains_code_unit kind=fn",
+    "builtin:builtin/string_methods.mbt:879:1 string_contains_any_ascii kind=fn",
+    "builtin:builtin/string_methods.mbt:939:1 string_trim_start_ascii kind=fn",
+    "builtin:builtin/string_methods.mbt:994:1 string_trim_end_ascii kind=fn"
+   ],
+   "extra_all_from_recovered_entries": true
+  }
+ ]
+}

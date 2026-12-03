@@ -349,6 +349,10 @@ pub(all) enum InventoryDiagnosticKind {
   MissingPackage
   UnknownTarget
   DuplicateDeclaration
+  /// A declaration whose item-level `#cfg` does not hold for the target: it
+  /// is not built, so it is not an entry. Recorded so that the declarations
+  /// left out of the entries stay counted.
+  TargetExcludedDeclaration
 }
 
 ///|
@@ -359,6 +363,7 @@ pub fn InventoryDiagnosticKind::text(self : InventoryDiagnosticKind) -> String {
     MissingPackage => "missing_package"
     UnknownTarget => "unknown_target"
     DuplicateDeclaration => "duplicate_declaration"
+    TargetExcludedDeclaration => "target_excluded_declaration"
   }
 }
 

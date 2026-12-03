@@ -1,0 +1,46 @@
+{
+ "before_total": 127,
+ "after_total": 147,
+ "common": 126,
+ "only_before": {
+  "structural/similar_loop_shape owned_by_dropped_target_excluded": 1
+ },
+ "only_after": {
+  "structural/deep_nesting owned_by_recovered": 10,
+  "structural/decision_density owned_by_recovered": 3,
+  "structural/similar_branch_shape owned_by_recovered": 3,
+  "structural/repeated_condition_text owned_by_recovered": 5
+ },
+ "only_before_other": [],
+ "only_after_other": [],
+ "evidence": {
+  "candidates_proven": [
+   0,
+   0
+  ],
+  "candidates_refuted": [
+   0,
+   0
+  ],
+  "candidates_unknown": [
+   127,
+   147
+  ],
+  "evidence_proven": [
+   78,
+   97
+  ],
+  "evidence_refuted": [
+   9,
+   13
+  ],
+  "evidence_unknown": [
+   387,
+   454
+  ],
+  "evidence_necessary": [
+   47,
+   55
+  ]
+ }
+}

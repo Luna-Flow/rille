@@ -246,6 +246,7 @@ pub(all) enum InventoryDiagnosticKind {
   MissingPackage
   UnknownTarget
   DuplicateDeclaration
+  TargetExcludedDeclaration
 }
 pub fn InventoryDiagnosticKind::text(Self) -> String
 
