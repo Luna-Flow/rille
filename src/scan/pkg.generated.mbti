@@ -81,6 +81,7 @@ pub fn ScanFinding::occurrences(Self) -> Iter[ScanOccurrence]
 pub fn ScanFinding::rule_id(Self) -> String
 pub fn ScanFinding::rule_version(Self) -> String
 pub fn ScanFinding::sites(Self) -> Iter[SiteAnchor]
+pub fn ScanFinding::sites_match_occurrences(Self) -> Bool
 pub fn ScanFinding::summary(Self) -> String
 
 #derive(@debug.Debug)

@@ -465,6 +465,85 @@ fn finding_in_scope(
 }
 
 ///|
+/// Resolves the occurrences of one finding in the graph of entry `id`: each
+/// node with the declaration that owns it, the declaration of the function
+/// expansion that contains it, found by where that expansion starts. The
+/// second value lists the occurrences that are not nodes of the graph.
+fn resolve_occurrences(
+  graph : @graph.Graph,
+  enclosing : Map[@graph.NodeId, @graph.Node],
+  declarations : Map[DeclarationStart, Array[@inventory.DeclarationId]],
+  repository : @inventory.Repository,
+  id : EntryId,
+  occurrences : Iter[@graph.NodeId],
+) -> (Array[ScanOccurrence], Array[@graph.NodeId]) {
+  let resolved : Array[ScanOccurrence] = []
+  let missing : Array[@graph.NodeId] = []
+  for occurrence_id in occurrences {
+    match graph.node(occurrence_id) {
+      Some(node) => {
+        let declaration = match enclosing.get(node.id) {
+          Some(function) =>
+            owning_declaration(declarations, repository, function)
+          None => None
+        }
+        resolved.push({
+          entry: id,
+          node: node.id,
+          site: node.site,
+          span: node.span,
+          declaration,
+        })
+      }
+      None => missing.push(occurrence_id)
+    }
+  }
+  (resolved, missing)
+}
+
+///|
+/// The exact site anchors of one finding, from its resolved occurrences: one
+/// anchor per distinct (site, owning declaration), in order of first
+/// appearance. The second value lists, once each, the sites some occurrence
+/// of which has no known owner; those anchors carry `None`, and two such
+/// occurrences of one site id are one anchor only because nothing tells them
+/// apart, so the caller must report the finding's ownership as incomplete.
+fn exact_site_anchors(
+  resolved : Array[ScanOccurrence],
+) -> (Array[SiteAnchor], Array[@graph.SiteId]) {
+  let anchors : Array[SiteAnchor] = []
+  let unowned : Array[@graph.SiteId] = []
+  for occurrence in resolved {
+    let anchor = SiteAnchor::new(
+      site=occurrence.site(),
+      declaration=occurrence.declaration(),
+    )
+    if !anchors.contains(anchor) {
+      anchors.push(anchor)
+    }
+    if occurrence.declaration() is None && !unowned.contains(occurrence.site()) {
+      unowned.push(occurrence.site())
+    }
+  }
+  (anchors, unowned)
+}
+
+///|
+/// Whether a finding's sites and occurrences describe each other exactly:
+/// the anchor of every occurrence is one of the sites, and every site is the
+/// anchor of at least one occurrence. Compared as structured values, never
+/// by display text.
+pub fn ScanFinding::sites_match_occurrences(self : ScanFinding) -> Bool {
+  let anchor_of = (o : ScanOccurrence) => {
+    SiteAnchor::new(site=o.site, declaration=o.declaration)
+  }
+  self.occurrences.iter().all(o => self.sites.contains(anchor_of(o))) &&
+  self.sites
+  .iter()
+  .all(s => self.occurrences.iter().any(o => anchor_of(o) == s))
+}
+
+///|
 /// Adds a finding to the deduplicating index. Equal structural findings keep
 /// every occurrence; a contextual difference in the summary stays a
 /// different finding.
@@ -866,48 +945,32 @@ pub fn scan(
           }
           for finding in rule_report.findings() {
             raw_findings += 1
-            let site_ids = finding.sites().collect()
             // Resolve every occurrence once, keeping the declaration that owns
-            // each site, and build the site anchors from those exact owners.
-            let resolved : Array[ScanOccurrence] = []
-            let owners : Array[(@graph.SiteId, @inventory.DeclarationId?)] = []
-            for occurrence_id in finding.occurrences() {
-              match graph.node(occurrence_id) {
-                Some(node) => {
-                  // The owner is the declaration of the function expansion
-                  // that contains the node, found by where it starts.
-                  let declaration = match enclosing.get(node.id) {
-                    Some(function) =>
-                      owning_declaration(declarations, repository, function)
-                    None => None
-                  }
-                  owners.push((node.site, declaration))
-                  resolved.push({
-                    entry: id,
-                    node: node.id,
-                    site: node.site,
-                    span: node.span,
-                    declaration,
-                  })
-                }
-                None => {
-                  partial = true
-                  reasons.push(
-                    "\{execution.id()}: finding anchor \{occurrence_id} is not a node of the graph",
-                  )
-                }
-              }
+            // it. The anchors are built from these resolved occurrences, never
+            // from the finding's bare site ids: two declarations can share a
+            // site id, and a site id cannot say which one it came from.
+            let (resolved, missing) = resolve_occurrences(
+              graph,
+              enclosing,
+              declarations,
+              repository,
+              id,
+              finding.occurrences(),
+            )
+            for occurrence_id in missing {
+              partial = true
+              reasons.push(
+                "\{execution.id()}: finding anchor \{occurrence_id} is not a node of the graph",
+              )
             }
-            let anchors : Array[SiteAnchor] = []
-            for site in site_ids {
-              let mut owner : @inventory.DeclarationId? = None
-              for pair in owners {
-                if pair.0 == site {
-                  owner = pair.1
-                  break
-                }
-              }
-              anchors.push(SiteAnchor::new(site~, declaration=owner))
+            let (anchors, unowned) = exact_site_anchors(resolved)
+            for site in unowned {
+              // No declaration is guessed: the observation is kept with its
+              // owner unknown, and the entry says so.
+              partial = true
+              reasons.push(
+                "\{execution.id()}: the declaration owning site \{site} is not known",
+              )
             }
             for occurrence in resolved {
               merge_finding(

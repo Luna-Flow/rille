@@ -824,3 +824,42 @@ test "an abstract model is a valid identity but never program evidence" {
   )
   assert_true(t.contains("abstract_model"))
 }
+
+///|
+test "a --site that names two exact sites is refused, never the first" {
+  // Two sites with one displayed key and different owning declarations.
+  let site = (declaration : String) => {
+    let s : Map[String, Json] = Map([])
+    s["site"] = Json::string("p::T::f#if0")
+    s["declaration"] = Json::string(declaration)
+    Json::object(s)
+  }
+  let m : Map[String, Json] = Map([])
+  m["id"] = Json::string("cand-0000")
+  m["rule"] = Json::string(RemoveUnreachableBranch.rules()[0])
+  m["summary"] = Json::string("a summary")
+  m["sites"] = Json::array([
+    site("p:src/p/a.mbt:5:1 T::f"),
+    site("p:src/p/a.mbt:8:1 T::f"),
+  ])
+  let refused = try
+    plan_records(
+      kind=RemoveUnreachableBranch,
+      candidate=Json::object(m),
+      records=[],
+      dataset="dataset-x",
+      semantic_version="semantic-local/4",
+      source_snapshot="snap",
+      target="native",
+      site=Some("p::T::f#if0"),
+    )
+  catch {
+    e => "\{e}"
+  } noraise {
+    _ => "planned"
+  }
+  inspect(
+    refused,
+    content="--site p::T::f#if0 names more than one exact site of candidate cand-0000",
+  )
+}

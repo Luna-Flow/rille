@@ -227,6 +227,22 @@ fn sorted_unique(values : Array[String]) -> Array[String] {
 }
 
 ///|
+/// The exact identity of a serialized site: its text and its owning
+/// declaration (or none), each length-prefixed so the encoding is injective.
+fn exact_site_key(site : Json, text : String) -> String {
+  let declaration = match json_field(site, "declaration") {
+    Some(Json::String(reference)) => "some:" + frame_atom(reference)
+    _ => "none"
+  }
+  frame_atom(text) + declaration
+}
+
+///|
+fn frame_atom(text : String) -> String {
+  text.length().to_string() + ":" + text
+}
+
+///|
 fn compact_of(
   view : DatasetView,
   candidate : Json,
@@ -236,15 +252,17 @@ fn compact_of(
   let rule = require_string(candidate, "rule", what)
   let summary = require_string(candidate, "summary", what)
   let module_name = view.module_name()
-  // The declared sites, by canonical site text. Two sites never share one.
+  // The declared sites, by exact identity: the site text and its owning
+  // declaration. Two exact sites can share a site text.
   let declared : Map[String, Unit] = Map([])
   let packages : Array[String] = []
   for site in require_array(candidate, "sites", what) {
     let text = require_string(site, "site", what + " site")
-    if declared.contains(text) {
+    let key = exact_site_key(site, text)
+    if declared.contains(key) {
       raise InvalidJson(message="\{what}: duplicate site \{text}")
     }
-    declared[text] = ()
+    declared[key] = ()
     let package_path = require_string(site, "package", what + " site")
     packages.push(
       if package_path == "" {
@@ -261,7 +279,7 @@ fn compact_of(
     let span = span_of(at(occurrence, "span"), what + " occurrence span")
     let site_json = json_field(occurrence, "site").unwrap_or(Json::null())
     let site = require_string(site_json, "site", what + " occurrence site")
-    if !declared.contains(site) {
+    if !declared.contains(exact_site_key(site_json, site)) {
       raise InvalidJson(
         message="\{what}: occurrence site \{site} is not a declared site",
       )
@@ -866,7 +884,7 @@ pub fn DatasetView::finding_groups(
     }
     for site in json_array_field(candidate, "sites") {
       let text = require_string(site, "site", "candidate \{compact.id} site")
-      group.sites[text] = ()
+      group.sites[exact_site_key(site, text)] = ()
     }
     for id in compact.evidence_ids {
       group.evidence[id] = ()

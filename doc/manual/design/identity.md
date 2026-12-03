@@ -149,3 +149,15 @@ the rule, exact sites and proposition). A `NodeId` remains graph-local and
 is never treated as global identity. Equal display text across revisions
 is not correspondence; cross-revision matching stays explicit and
 uncertain. See [dataset](dataset.md).
+
+A candidate's exact site is the pair (owning declaration, site). The scan
+builds a finding's sites from its resolved occurrences, each owned by the
+declaration of the function expansion that contains it, so an inherent
+method and a trait impl that print the same `T::name` give two sites even
+where their site ids are equal. Every occurrence's exact site is one of the
+candidate's sites, and every site has an occurrence; validation rejects a
+dataset where this fails. An occurrence whose owner cannot be found keeps
+no owner, the entry's structural coverage is partial, and no semantic
+judgment is made about it. The compact projection, the groups and
+`obligations --site` count and select sites by this exact identity; a
+`--site` text that names two exact sites is refused.

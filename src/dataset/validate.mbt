@@ -1043,6 +1043,34 @@ pub fn validate_full(
       Some(Json::String(value)) => value
       _ => ""
     }
+    // The sites and the occurrences describe each other exactly: every
+    // occurrence's site, with its owning declaration, is one of the sites, and
+    // every site is the site of at least one occurrence. The site objects are
+    // compared whole, so a site id shared by two declarations stays two.
+    let sites = match map.get("sites") {
+      Some(Json::Array(items)) => items
+      _ => []
+    }
+    let occurrence_sites = match map.get("occurrences") {
+      Some(Json::Array(items)) =>
+        items.filter_map(o => {
+          match o {
+            Json::Object(omap) => omap.get("site")
+            _ => None
+          }
+        })
+      _ => []
+    }
+    if occurrence_sites.iter().any(s => !sites.contains(s)) {
+      errors.push(
+        "candidate `" +
+        id +
+        "` has an occurrence whose site is not one of its sites",
+      )
+    }
+    if sites.iter().any(s => !occurrence_sites.contains(s)) {
+      errors.push("candidate `" + id + "` has a site with no occurrence")
+    }
     for occurrence in cfg_array(map, "occurrences", errors) {
       let omap = as_object(occurrence, "an occurrence", errors)
       let emap = as_object(

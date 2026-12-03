@@ -961,3 +961,60 @@ test "query: a findings cursor offset past Int32 is invalid, never wrapped" {
     assert_true(refused)
   }
 }
+
+///|
+fn cw_owned_site(logic_path : String, declaration : String) -> Json {
+  {
+    "package": "p",
+    "function": "T::f",
+    "path": logic_path,
+    "site": "p::T::f#" + logic_path,
+    "declaration": declaration,
+  }
+}
+
+///|
+test "compact and groups: one site text with two owners is two exact sites" {
+  // An inherent method and a trait impl print the same `T::f`: equal site
+  // text, different owning declarations. Both are declared sites, each
+  // with its own occurrence; neither is a duplicate of the other.
+  let method_site = cw_owned_site("if0", "p:src/p/a.mbt:5:1 T::f")
+  let impl_site = cw_owned_site("if0", "p:src/p/a.mbt:8:1 T::f")
+  let occurrences = [
+    cw_occurrence("entry-a", "a", method_site, "src/p/a.mbt", 6, 3, 6, 9, "g"),
+    cw_occurrence("entry-a", "b", impl_site, "src/p/a.mbt", 9, 3, 9, 9, "g"),
+  ]
+  let candidates = [
+    cw_candidate("cand-1", "r", [method_site, impl_site], occurrences, []),
+  ]
+  let view = cw_view(candidates, Map([]), "evidence")
+  let io = QueryIo::new(loader=cw_no_reads)
+  let item = cw_items(cw_compact_page(view, 10, None, false, io))[0]
+  assert_eq(cw_number(item, "distinct_site_count"), 2)
+  let groups = view.finding_groups(
+    filter=FindingFilter::none(),
+    max_output_bytes=None,
+  )
+  let group = json_array_field(groups, "groups")[0]
+  assert_eq(cw_number(group, "distinct_site_count"), 2)
+  // The same owner twice is a duplicate.
+  let duplicated = cw_view(
+    [
+      cw_candidate(
+        "cand-1",
+        "r",
+        [method_site, method_site],
+        [occurrences[0]],
+        [],
+      ),
+    ],
+    Map([]),
+    "evidence",
+  )
+  let refused = try cw_compact_page(duplicated, 10, None, false, io) catch {
+    e => "\{e}"
+  } noraise {
+    _ => "accepted"
+  }
+  assert_true(refused.contains("duplicate site"))
+}

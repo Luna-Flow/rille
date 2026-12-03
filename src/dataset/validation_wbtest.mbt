@@ -681,3 +681,59 @@ test "an occurrence with an altered span is rejected" {
   mv_refresh(files)
   assert_true(mv_contains(mv_errors(files), "span does not match"))
 }
+
+///|
+/// The candidates file with the first candidate's sites replaced by
+/// `change(sites)`.
+fn mv_change_sites(
+  files : Map[String, String],
+  change : (Array[Json]) -> Array[Json],
+) -> Unit raise {
+  let lines = parse_jsonl(files.get("candidates.jsonl").unwrap_or(""))
+  let first = mv_object(lines[0])
+  let sites = match first.get("sites") {
+    Some(Json::Array(items)) => items
+    _ => []
+  }
+  let copy : Map[String, Json] = Map([])
+  for key, value in first {
+    copy[key] = value
+  }
+  copy["sites"] = Json::array(change(sites))
+  lines[0] = Json::object(copy)
+  files["candidates.jsonl"] = lines.map(l => l.stringify()).join("\n") + "\n"
+  mv_refresh(files)
+}
+
+///|
+test "an occurrence whose exact site is missing from the sites is rejected" {
+  let files = mv_files(mv_dataset())
+  mv_change_sites(files, sites => [sites[0]])
+  assert_true(
+    mv_contains(
+      mv_errors(files),
+      "has an occurrence whose site is not one of its sites",
+    ),
+  )
+}
+
+///|
+test "a site with another owner than its occurrences is rejected" {
+  // Same site id, owner erased: the relation compares the whole site.
+  let files = mv_files(mv_dataset())
+  mv_change_sites(files, sites => {
+    sites.map(site => {
+      let m : Map[String, Json] = Map([])
+      for key, value in mv_object(site) {
+        m[key] = value
+      }
+      m["declaration"] = Json::null()
+      Json::object(m)
+    })
+  })
+  let errors = mv_errors(files)
+  assert_true(
+    mv_contains(errors, "has an occurrence whose site is not one of its sites"),
+  )
+  assert_true(mv_contains(errors, "has a site with no occurrence"))
+}
