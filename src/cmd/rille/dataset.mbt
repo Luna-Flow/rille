@@ -76,25 +76,64 @@ fn read_dir_map(
 
 ///|
 /// Reads a stored dataset's metadata: the manifest and the records every
-/// query needs. Payload artifacts stay unread, so this never claims full
-/// validation.
+/// query needs. Every metadata file is verified against its artifact reference
+/// before it is parsed; payload artifacts stay unread, so this never claims
+/// full validation.
 fn read_metadata(db : String) -> @dataset.DatasetView raise CliError {
+  // Read and decode the manifest first.
   let manifest_text = read_optional(db + "/manifest.json")
   let manifest = @dataset.parse_json(manifest_text) catch {
     e => raise Invalid("\{db}/manifest.json: \{e}")
   }
-  let candidates = @dataset.parse_jsonl(read_optional(db + "/candidates.jsonl")) catch {
+  // Decode the manifest into its artifact references.
+  let problems : Array[String] = []
+  let stored = match @dataset.stored_manifest(manifest, problems) {
+    Some(stored) => stored
+    None => raise Invalid("invalid dataset " + db + ": " + problems.join("; "))
+  }
+  if problems.length() > 0 {
+    raise Invalid("invalid dataset " + db + ": " + problems.join("; "))
+  }
+  // Build a path -> ArtifactRef index; a metadata path must be listed exactly
+  // once.
+  let refs_by_path : Map[String, @dataset.ArtifactRef] = Map([])
+  for item in stored.refs {
+    if refs_by_path.contains(item.path()) {
+      raise Invalid("duplicate artifact reference " + item.path())
+    }
+    refs_by_path[item.path()] = item
+  }
+  // Read a required metadata file, verify its raw bytes and record count
+  // against its reference, then hand the verified text to the caller.
+  let verified_metadata = (name : String) => {
+    let text = read_optional(db + "/" + name)
+    let item = match refs_by_path.get(name) {
+      Some(item) => item
+      None =>
+        raise Invalid("the dataset does not list the metadata artifact " + name)
+    }
+    let artifact_problems = @dataset.validate_artifact(item, text)
+    if artifact_problems.length() > 0 {
+      raise Invalid(
+        "corrupt artifact " + name + ": " + artifact_problems.join("; "),
+      )
+    }
+    text
+  }
+  let candidates_text = verified_metadata("candidates.jsonl")
+  let candidates = @dataset.parse_jsonl(candidates_text) catch {
     e => raise Invalid("\{db}/candidates.jsonl: \{e}")
   }
-  let entries = @dataset.parse_jsonl(read_optional(db + "/entries.jsonl")) catch {
+  let entries_text = verified_metadata("entries.jsonl")
+  let entries = @dataset.parse_jsonl(entries_text) catch {
     e => raise Invalid("\{db}/entries.jsonl: \{e}")
   }
-  let diagnostics = @dataset.parse_jsonl(
-    read_optional(db + "/diagnostics.jsonl"),
-  ) catch {
+  let diagnostics_text = verified_metadata("diagnostics.jsonl")
+  let diagnostics = @dataset.parse_jsonl(diagnostics_text) catch {
     e => raise Invalid("\{db}/diagnostics.jsonl: \{e}")
   }
-  let statistics = @dataset.parse_json(read_optional(db + "/statistics.json")) catch {
+  let statistics_text = verified_metadata("statistics.json")
+  let statistics = @dataset.parse_json(statistics_text) catch {
     e => raise Invalid("\{db}/statistics.json: \{e}")
   }
   let view = @dataset.DatasetView::new(
