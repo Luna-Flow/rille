@@ -52,8 +52,10 @@ priv enum Binding {
 priv struct Frame {
   def : @resolve.Definition
   scope : @list.List[(String, Binding)]
-  /// The functions on the path from the root, this one included.
-  stack : @list.List[@graph.FnKey]
+  /// The exact identities of the functions on the path from the root, this
+  /// one included. A display key is not enough: an inherent method and a
+  /// trait impl print the same `T::name` and are different functions.
+  stack : @list.List[@resolve.ExactDefinitionKey]
   /// Call expansions from the root to this function.
   depth : Int32
 }
@@ -422,7 +424,7 @@ fn Walker::call(
   match def.body {
     Extern => ignore(call(Unresolved(ExternStub(def.key))))
     Code(body) =>
-      if frame.stack.iter().any(k => k == def.key) {
+      if frame.stack.iter().any(k => k == def.exact()) {
         ignore(call(BackEdge(def.key)))
       } else if frame.depth >= self.max_depth {
         ignore(call(DepthLimit(def.key)))
@@ -441,13 +443,13 @@ fn Walker::walk_body(
   def : @resolve.Definition,
   body : @syntax.Expr,
   node : @graph.NodeId,
-  stack : @list.List[@graph.FnKey],
+  stack : @list.List[@resolve.ExactDefinitionKey],
   depth : Int32,
 ) -> Unit raise @graph.GraphError {
   let frame : Frame = {
     def,
     scope: @list.List([]),
-    stack: stack.prepend(def.key),
+    stack: stack.prepend(def.exact()),
     depth,
   }
   self.walk(body, frame.bind(def.params), node, Body)

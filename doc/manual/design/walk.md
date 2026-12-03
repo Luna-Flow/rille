@@ -44,7 +44,11 @@ table.
 
 A resolved call is expanded when the callee is not already on the path from
 the root (otherwise `BackEdge`) and the depth allows (otherwise
-`DepthLimit`). An `extern` callee is `Unresolved(ExternStub)`.
+`DepthLimit`). An `extern` callee is `Unresolved(ExternStub)`. The path is
+compared by exact definition identity, not by the printed key: a trait impl
+that calls an inherent method printing the same `T::name` expands it, and
+only a call back to the same definition is a `BackEdge`. The graph still
+names the callee by its key.
 
 ### One decision per predicate
 

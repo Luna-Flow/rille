@@ -836,7 +836,7 @@ msgstr ""
 #: manual/design/resolve.md:66
 #: manual/design/source.md:25
 #: manual/design/syntax.md:40
-#: manual/design/walk.md:70
+#: manual/design/walk.md:74
 msgid "Boundaries"
 msgstr "境界"
 
@@ -2272,26 +2272,26 @@ msgid "Expansion"
 msgstr "展開"
 
 #: manual/design/walk.md:45
-msgid "A resolved call is expanded when the callee is not already on the path from the root (otherwise `BackEdge`) and the depth allows (otherwise `DepthLimit`). An `extern` callee is `Unresolved(ExternStub)`."
-msgstr "解決された呼び出しは、呼び出し先がまだルートからの経路上になく（あれば `BackEdge`）、深さが許す（許さなければ `DepthLimit`）とき展開する。`extern` の呼び出し先は `Unresolved(ExternStub)` である。"
+msgid "A resolved call is expanded when the callee is not already on the path from the root (otherwise `BackEdge`) and the depth allows (otherwise `DepthLimit`). An `extern` callee is `Unresolved(ExternStub)`. The path is compared by exact definition identity, not by the printed key: a trait impl that calls an inherent method printing the same `T::name` expands it, and only a call back to the same definition is a `BackEdge`. The graph still names the callee by its key."
+msgstr ""
 
-#: manual/design/walk.md:49
+#: manual/design/walk.md:53
 msgid "One decision per predicate"
 msgstr "述語ごとに 1 つの判定"
 
-#: manual/design/walk.md:51
+#: manual/design/walk.md:55
 msgid "The walk makes each decision once on a path, the property rille's graphs are read for. rille's own graphs show it: drawn with `--depth 0`, none of the 103 functions of the core packages tests the same condition text twice (the only repeated texts are four `for .. in` loops that pass over the same collection twice), and a reading of the graphs of `Walker::walk_call`, `Walker::call` and `Resolver::type_home` finds no value tested twice under different texts (each was restructured to that end: the callee is matched once and an exit is decided only for a name with no definition; a call's body is matched once and handed to `walk_body`; a type's alias is matched once)."
 msgstr "走査は経路上で各判定を一度だけ行う。これは rille のグラフを読む目的となる性質である。rille 自身のグラフがそれを示している：`--depth 0` で描画すると、コアパッケージの 103 個の関数のどれも同じ条件テキストを二度判定しない（繰り返されるテキストは、同じコレクションを二度走る 4 つの `for .. in` ループだけである）。また `Walker::walk_call`、`Walker::call`、`Resolver::type_home` のグラフを読むと、異なるテキストのもとで二度判定される値は見つからない（いずれもそのために構造を変えた：呼び出し先は一度だけ照合し、脱出は定義のない名前に対してのみ決める。呼び出しの本体は一度だけ照合して `walk_body` に渡す。型の別名は一度だけ照合する）。"
 
-#: manual/design/walk.md:62
+#: manual/design/walk.md:66
 msgid "Tested by mutation"
 msgstr "ミューテーションによるテスト"
 
-#: manual/design/walk.md:64
+#: manual/design/walk.md:68
 msgid "Eight mutations of the walk were each killed by a test: dropping arm guards, skipping `else` branches, dropping the continuation after `guard`, ignoring the path (no back edges), the depth limit off by one, walking arguments after the call, dropping the unknown-target mark, and taking `abort`, `panic` or `fail` for an exit when the package defines it."
 msgstr "走査の 8 つのミューテーションは、それぞれテストによって検出された：アームのガードの削除、`else` 分岐の省略、`guard` の後の継続の削除、経路の無視（バックエッジなし）、深さ制限の 1 のずれ、呼び出しの後での引数の走査、ターゲット不明の印の削除、そしてパッケージが `abort`、`panic`、`fail` を定義しているのにそれらを脱出とみなすこと。"
 
-#: manual/design/walk.md:72
+#: manual/design/walk.md:76
 msgid "The walk reads syntax only; what `resolve` cannot resolve stays a call node with its reason."
 msgstr "走査は構文だけを読む。`resolve` が解決できないものは理由を伴う呼び出しノードのまま残る。"
 
@@ -4142,6 +4142,9 @@ msgstr "区間の積"
 #: manual/verification.md:170
 msgid "binary power"
 msgstr "binary のべき乗"
+
+#~ msgid "A resolved call is expanded when the callee is not already on the path from the root (otherwise `BackEdge`) and the depth allows (otherwise `DepthLimit`). An `extern` callee is `Unresolved(ExternStub)`."
+#~ msgstr "解決された呼び出しは、呼び出し先がまだルートからの経路上になく（あれば `BackEdge`）、深さが許す（許さなければ `DepthLimit`）とき展開する。`extern` の呼び出し先は `Unresolved(ExternStub)` である。"
 
 #~ msgid "A file whose condition in `moon.pkg` rille does not understand is read for every target. Its definitions carry `target = Unknown(file~)`, and the walk puts that mark on every call resolved to one of them, and on an ambiguous call one of whose definitions is in such a file, so a reader sees why the resolution may be wrong."
 #~ msgstr "`moon.pkg` にある条件を rille が理解できないファイルは、すべてのターゲットで読まれる。その定義は `target = Unknown(file~)` を持ち、走査はそのいずれかに解決されたすべての呼び出しと、定義の 1 つがそのようなファイルにある曖昧な呼び出しに印を付ける。こうして読み手は解決が誤っているかもしれない理由を知る。"

@@ -836,7 +836,7 @@ msgstr ""
 #: manual/design/resolve.md:66
 #: manual/design/source.md:25
 #: manual/design/syntax.md:40
-#: manual/design/walk.md:70
+#: manual/design/walk.md:74
 msgid "Boundaries"
 msgstr "边界"
 
@@ -2272,26 +2272,26 @@ msgid "Expansion"
 msgstr "展开"
 
 #: manual/design/walk.md:45
-msgid "A resolved call is expanded when the callee is not already on the path from the root (otherwise `BackEdge`) and the depth allows (otherwise `DepthLimit`). An `extern` callee is `Unresolved(ExternStub)`."
-msgstr "当被调用函数不在从根出发的路径上（否则为 `BackEdge`）且深度允许（否则为 `DepthLimit`）时，已解析的调用会被展开。`extern` 被调用函数为 `Unresolved(ExternStub)`。"
+msgid "A resolved call is expanded when the callee is not already on the path from the root (otherwise `BackEdge`) and the depth allows (otherwise `DepthLimit`). An `extern` callee is `Unresolved(ExternStub)`. The path is compared by exact definition identity, not by the printed key: a trait impl that calls an inherent method printing the same `T::name` expands it, and only a call back to the same definition is a `BackEdge`. The graph still names the callee by its key."
+msgstr ""
 
-#: manual/design/walk.md:49
+#: manual/design/walk.md:53
 msgid "One decision per predicate"
 msgstr "每个谓词只做一次决策"
 
-#: manual/design/walk.md:51
+#: manual/design/walk.md:55
 msgid "The walk makes each decision once on a path, the property rille's graphs are read for. rille's own graphs show it: drawn with `--depth 0`, none of the 103 functions of the core packages tests the same condition text twice (the only repeated texts are four `for .. in` loops that pass over the same collection twice), and a reading of the graphs of `Walker::walk_call`, `Walker::call` and `Resolver::type_home` finds no value tested twice under different texts (each was restructured to that end: the callee is matched once and an exit is decided only for a name with no definition; a call's body is matched once and handed to `walk_body`; a type's alias is matched once)."
 msgstr "遍历在一条路径上对每个决策只做一次，这正是阅读 rille 的图所要看的性质。rille 自己的图体现了这一点：用 `--depth 0` 绘制时，核心包的 103 个函数中没有一个对同一条件文本判定两次（唯一重复的文本是四个对同一集合遍历两次的 `for .. in` 循环）；阅读 `Walker::walk_call`、`Walker::call` 和 `Resolver::type_home` 的图，也找不到以不同文本判定两次的值（为此每个函数都经过了重构：被调用者只匹配一次，且只对没有定义的名称判定是否为退出；调用的函数体只匹配一次并交给 `walk_body`；类型的别名只匹配一次）。"
 
-#: manual/design/walk.md:62
+#: manual/design/walk.md:66
 msgid "Tested by mutation"
 msgstr "用变异测试检验"
 
-#: manual/design/walk.md:64
+#: manual/design/walk.md:68
 msgid "Eight mutations of the walk were each killed by a test: dropping arm guards, skipping `else` branches, dropping the continuation after `guard`, ignoring the path (no back edges), the depth limit off by one, walking arguments after the call, dropping the unknown-target mark, and taking `abort`, `panic` or `fail` for an exit when the package defines it."
 msgstr "对遍历的八种变异各自被一个测试杀死：丢弃分支守卫、跳过 `else` 分支、丢弃 `guard` 之后的后续部分、忽略路径（没有回边）、深度限制差一、在调用之后遍历参数、丢弃未知目标标记，以及在包定义了 `abort`、`panic` 或 `fail` 时仍把它们当作退出。"
 
-#: manual/design/walk.md:72
+#: manual/design/walk.md:76
 msgid "The walk reads syntax only; what `resolve` cannot resolve stays a call node with its reason."
 msgstr "遍历只读取语法；`resolve` 无法解析的调用保持为调用节点并附带原因。"
 
@@ -4142,6 +4142,9 @@ msgstr "区间乘法"
 #: manual/verification.md:170
 msgid "binary power"
 msgstr "二进制幂"
+
+#~ msgid "A resolved call is expanded when the callee is not already on the path from the root (otherwise `BackEdge`) and the depth allows (otherwise `DepthLimit`). An `extern` callee is `Unresolved(ExternStub)`."
+#~ msgstr "当被调用函数不在从根出发的路径上（否则为 `BackEdge`）且深度允许（否则为 `DepthLimit`）时，已解析的调用会被展开。`extern` 被调用函数为 `Unresolved(ExternStub)`。"
 
 #~ msgid "A file whose condition in `moon.pkg` rille does not understand is read for every target. Its definitions carry `target = Unknown(file~)`, and the walk puts that mark on every call resolved to one of them, and on an ambiguous call one of whose definitions is in such a file, so a reader sees why the resolution may be wrong."
 #~ msgstr "在 `moon.pkg` 中条件为 rille 所不理解的文件，对每个目标都被读取。它的定义带有 `target = Unknown(file~)`，遍历会把这个标记加在每个解析到其中某个定义的调用上，以及其某个定义位于这种文件中的歧义调用上，这样读者就能看到解析结果为什么可能出错。"

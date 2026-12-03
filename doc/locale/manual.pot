@@ -830,7 +830,7 @@ msgstr ""
 #: manual/design/resolve.md:66
 #: manual/design/source.md:25
 #: manual/design/syntax.md:40
-#: manual/design/walk.md:70
+#: manual/design/walk.md:74
 msgid "Boundaries"
 msgstr ""
 
@@ -2264,26 +2264,26 @@ msgid "Expansion"
 msgstr ""
 
 #: manual/design/walk.md:45
-msgid "A resolved call is expanded when the callee is not already on the path from the root (otherwise `BackEdge`) and the depth allows (otherwise `DepthLimit`). An `extern` callee is `Unresolved(ExternStub)`."
+msgid "A resolved call is expanded when the callee is not already on the path from the root (otherwise `BackEdge`) and the depth allows (otherwise `DepthLimit`). An `extern` callee is `Unresolved(ExternStub)`. The path is compared by exact definition identity, not by the printed key: a trait impl that calls an inherent method printing the same `T::name` expands it, and only a call back to the same definition is a `BackEdge`. The graph still names the callee by its key."
 msgstr ""
 
-#: manual/design/walk.md:49
+#: manual/design/walk.md:53
 msgid "One decision per predicate"
 msgstr ""
 
-#: manual/design/walk.md:51
+#: manual/design/walk.md:55
 msgid "The walk makes each decision once on a path, the property rille's graphs are read for. rille's own graphs show it: drawn with `--depth 0`, none of the 103 functions of the core packages tests the same condition text twice (the only repeated texts are four `for .. in` loops that pass over the same collection twice), and a reading of the graphs of `Walker::walk_call`, `Walker::call` and `Resolver::type_home` finds no value tested twice under different texts (each was restructured to that end: the callee is matched once and an exit is decided only for a name with no definition; a call's body is matched once and handed to `walk_body`; a type's alias is matched once)."
 msgstr ""
 
-#: manual/design/walk.md:62
+#: manual/design/walk.md:66
 msgid "Tested by mutation"
 msgstr ""
 
-#: manual/design/walk.md:64
+#: manual/design/walk.md:68
 msgid "Eight mutations of the walk were each killed by a test: dropping arm guards, skipping `else` branches, dropping the continuation after `guard`, ignoring the path (no back edges), the depth limit off by one, walking arguments after the call, dropping the unknown-target mark, and taking `abort`, `panic` or `fail` for an exit when the package defines it."
 msgstr ""
 
-#: manual/design/walk.md:72
+#: manual/design/walk.md:76
 msgid "The walk reads syntax only; what `resolve` cannot resolve stays a call node with its reason."
 msgstr ""
 

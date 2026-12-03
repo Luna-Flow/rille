@@ -635,3 +635,88 @@ test "Resolver::target is the workspace target" {
   }
   assert_eq(@resolve.Resolver::new(ws).target(), "js")
 }
+
+///|
+/// A trait impl and an inherent method that print the same key `m::T::run`.
+/// The impl calls `T::run`, which name lookup resolves to the inherent
+/// method (inherent first); the inherent method calls itself.
+let same_key_source : String =
+  #|struct T {}
+  #|trait Run {
+  #|  run(Self, Int) -> Int
+  #|}
+  #|impl Run for T with run(self, n) {
+  #|  T::run(self, n)
+  #|}
+  #|fn T::run(self : T, n : Int) -> Int {
+  #|  if n == 0 { 0 } else { T::run(self, n - 1) }
+  #|}
+
+///|
+fn draw_impl_run(depth : Int32) -> String {
+  let resolver = @resolve.Resolver::new(
+    workspace([("m", [("a.mbt", same_key_source)], [])]),
+  )
+  let key : @resolve.ExactDefinitionKey = {
+    package_path: "m",
+    file: "a.mbt",
+    kind: TraitImpl,
+    owner: "T",
+    name: "run",
+    start_line: 5,
+    start_col: 1,
+  }
+  try @walk.draw_exact(resolver, key, depth~) catch {
+    e => "error: \{e}"
+  } noraise {
+    graph => outline(graph)
+  }
+}
+
+///|
+// (outline written by hand from the literal source)
+test "same display key, different declarations: not a back edge" {
+  // The impl (line 5) calls the inherent method (line 8): a different
+  // function that prints the same key. It is expanded, not mistaken for a
+  // recursive call; the inherent method's call to itself is the back edge.
+  inspect(
+    draw_impl_run(3),
+    content=(
+      #|fn @5 `T::run`
+      #|  body: call @6 `T::run` -> m::T::run
+      #|    call: fn @8 `T::run`
+      #|      body: if @9 `n == 0`
+      #|        else: call @9 `T::run` back-edge m::T::run
+      #|
+    ),
+  )
+  // Depth still limits the nonrecursive call.
+  inspect(
+    draw_impl_run(0),
+    content=(
+      #|fn @5 `T::run`
+      #|  body: call @6 `T::run` depth-limit m::T::run
+      #|
+    ),
+  )
+}
+
+///|
+// (outline written by hand from the literal source)
+test "direct recursion is a back edge at any depth" {
+  let source =
+    #|fn f(n : Int) -> Int {
+    #|  if n == 0 { 0 } else { f(n - 1) }
+    #|}
+  for depth in [0, 1, 5] {
+    inspect(
+      draw_one(source, "f", depth~),
+      content=(
+        #|fn @1 `f`
+        #|  body: if @2 `n == 0`
+        #|    else: call @2 `f` back-edge m::f
+        #|
+      ),
+    )
+  }
+}
