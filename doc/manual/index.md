@@ -17,7 +17,7 @@ The tool reads syntax only. It never guesses: a call it cannot resolve from
 what is written stays in the graph, marked unresolved, with the reason.
 
 v0.0.4 adds a target-aware repository inventory, scoped scans, a persistent
-`rille.analysis/1` dataset with bounded queries, a parser-free semantic
+`rille.analysis/2` dataset with bounded queries, a parser-free semantic
 projection, conservative reaching definitions and effects, finite Boolean
 decisions, and evidence attached to the existing five structural rules. A
 structural candidate is still a hypothesis; semantic claims are separate and
@@ -56,7 +56,7 @@ The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later.
 | Rendering | `render` | text tree, test list, Mermaid and DOT, from the graph alone |
 | Inventory | `inventory` | target-aware repository, files, declarations, selection, accounting |
 | Scan | `scan` | repository/package/file/function scans, coverage, deduplicated findings |
-| Dataset | `dataset` | `rille.analysis/1`, candidate identity, bounded queries |
+| Dataset | `dataset` | `rille.analysis/2`, candidate identity, bounded queries |
 | Semantic | `semantic` | bindings, reaching definitions, regions, effects |
 | Reasoning | `reason` | finite Boolean decisions by exhaustive enumeration |
 | Evidence | `evidence` | propositions and rewrite obligations for structural findings |

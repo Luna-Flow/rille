@@ -47,7 +47,7 @@ unknown command or option, a missing value or a depth that is not a natural
 number prints a message and the usage.
 
 `inventory` prints one `rille.inventory/1` document; `scan` prints one
-`rille.scan/1` document, or writes a `rille.analysis/1` dataset when `--out`
+`rille.scan/1` document, or writes a `rille.analysis/2` dataset when `--out`
 is given. `findings` and `inspect` are bounded read-only queries over that
 dataset; a cursor is valid only for the snapshot and filters that produced
 it. See the [workflow tutorial](../../tutorial/workflow.md).

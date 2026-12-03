@@ -2,7 +2,7 @@
 
 ## Schema
 
-The dataset is `rille.analysis/1`:
+The dataset is `rille.analysis/2`:
 
 ```text
 analysis/

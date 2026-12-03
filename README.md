@@ -66,7 +66,7 @@ read for every target, and calls into it are marked `target_unknown`.
 
 v0.0.4 adds `inventory` (target-aware repository model), `scan` (scoped
 scans), `semantic` (bindings, reaching definitions, regions and effects),
-`reason` (finite Boolean decisions), `dataset` (the `rille.analysis/1`
+`reason` (finite Boolean decisions), `dataset` (the `rille.analysis/2`
 artifact and bounded queries) and `evidence` (claims attached to structural
 findings).
 
@@ -121,7 +121,7 @@ or function scope. `--package` and `--file` contribute scopes by union;
 `--profile structural` preserves the v0.0.3 analysis; `--profile evidence`
 adds local semantic evidence for the functions named by candidates.
 
-With `--out <dir>`, a scan writes the `rille.analysis/1` dataset described in
+With `--out <dir>`, a scan writes the `rille.analysis/2` dataset described in
 [the dataset design](doc/manual/design/dataset.md). `rille findings` and
 `rille inspect` query it with bounded responses, stable order and
 snapshot-bound cursors. Without `--out`, every command is stdout-only.
@@ -199,6 +199,7 @@ rille findings --db DIR [--rule R] [--package P] [--file F]
                 [--limit N] [--cursor C] [--max-output-bytes B]
 rille inspect --db DIR --id ID [--view summary|evidence|graph]
               [--max-nodes N] [--max-output-bytes B]
+rille validate --db DIR
 rille graph --module <root> --package <path> --entry <name>
             [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
             [--width N | --no-truncate]

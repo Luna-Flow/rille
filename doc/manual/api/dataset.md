@@ -1,6 +1,6 @@
 # `dataset`: API
 
-- `Dataset::build(ScanResult)` — the `rille.analysis/1` model.
+- `Dataset::build(ScanResult)` — the `rille.analysis/2` model.
 - `Dataset::files()` — every relative path and text; writing is the
   executable's job.
 - `Dataset::manifest_json`, `document` — manifest and in-memory document.

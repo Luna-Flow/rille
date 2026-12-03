@@ -114,6 +114,8 @@ rille findings --db <dir> [--rule R] [--package P] [--file F]
 rille inspect --db <dir> --id <candidate> [--view summary|evidence|graph]
               [--max-nodes N] [--max-output-bytes B]
 
+rille validate --db <dir>
+
 rille graph --module <root> --package <path> --entry <name>
             [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
 

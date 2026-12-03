@@ -23,7 +23,7 @@ All notable changes to this repository are recorded here. The format follows
   `--findings selected|reachable` separates reporting from resolution.
   `--profile structural|evidence` separates the v0.0.3 rules from local
   semantic evidence.
-- `rille.analysis/1`: a persistent dataset (`manifest.json`,
+- `rille.analysis/2`: a persistent dataset (`manifest.json`,
   `inventory.jsonl`, `entries.jsonl`, `candidates.jsonl`,
   `diagnostics.jsonl`, `statistics.json`, `evidence/`, `graphs/`) with
   structured snapshot, declaration, site, occurrence, candidate, rule and
@@ -67,6 +67,14 @@ All notable changes to this repository are recorded here. The format follows
 - `rille version` and every producer now report `0.0.4`.
 - The five structural rules are unchanged; their findings remain immutable
   observations. Evidence and rewrite obligations are attached separately.
+- `rille.analysis/2` replaces the draft `rille.analysis/1`. The manifest and
+  every record carry exact identity; `rille validate --db DIR` runs full
+  reference validation (entries, graphs, occurrence nodes, spans and sites)
+  and exits nonzero on any inconsistency.
+- `scan` reports structural, resolution and semantic coverage separately; a
+  structural-only profile never claims semantic completeness.
+- `inspect` resolves graphs by exact entry identity and enforces its byte
+  budget by raising instead of silently truncating.
 
 ## 0.0.3 - 2026-12-02
 
