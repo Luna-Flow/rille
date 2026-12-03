@@ -66,6 +66,7 @@ rille obligations --db <dir> --id <candidate> --kind <kind> [--site S]
                   [--max-output-bytes B]
 
 rille coverage --db <dir> [--status complete|partial|failed|not_run]
+               [--group-by package|reason|declaration-kind|status]
                [--limit N] [--cursor C] [--max-output-bytes B]
 
 rille ledger init --db <dir> --out <ledger>
@@ -90,7 +91,7 @@ What they add, in one line each:
 | `findings --group-by rule` | `rille.finding-groups/1` | dataset metadata only |
 | `inspect --id A --id B` | `rille.inspect-batch/1` in request order | the union of the planned artifacts, once each |
 | `obligations` | `rille.obligations/1`: the rewrite plan of one candidate for one named rewrite | the candidate's own evidence file |
-| `coverage` | `rille.coverage/1`: the accounting and `complete_claim`, plus a page of entry traces with selectors | dataset metadata and entry records only |
+| `coverage` | `rille.coverage/1`: a bounded summary of the accounting and `complete_claim`, plus a page of entry traces with selectors; with `--group-by`, `rille.coverage-groups/1`: a page of per-package, per-reason, per-kind or per-status counts | dataset metadata and entry records only |
 | `ledger ...` | `rille.ledger-*` documents | the dataset (read-only) and the ledger |
 
 `ledger query` selection: `--state` compares a candidate's investigation

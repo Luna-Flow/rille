@@ -88,11 +88,12 @@ priv enum Command {
     site~ : String?,
     max_output_bytes~ : Int32?,
   )
-  /// `rille coverage --db <dir> [--status S] [--limit N] [--cursor C]
-  /// [--max-output-bytes B]`
+  /// `rille coverage --db <dir> [--status S] [--group-by D] [--limit N]
+  /// [--cursor C] [--max-output-bytes B]`
   Coverage(
     db~ : String,
     status~ : String?,
+    group_by~ : String?,
     limit~ : Int32,
     cursor~ : String?,
     max_output_bytes~ : Int32?,
@@ -159,6 +160,7 @@ let usage : String =
   #|  rille obligations --db <dir> --id <id> --kind <kind> [--site S]
   #|                    [--max-output-bytes B]
   #|  rille coverage --db <dir> [--status complete|partial|failed|not_run]
+  #|                 [--group-by package|reason|declaration-kind|status]
   #|                 [--limit N] [--cursor C] [--max-output-bytes B]
   #|  rille ledger init --db <dir> --out <ledger>
   #|  rille ledger annotate --db <dir> --ledger <dir> --id <id>
@@ -271,11 +273,12 @@ let usage : String =
   #|coverage
   #|        every stored entry's trace — declaration, `selector` for
   #|        `scan --declaration-id`, file, target, status, reasons and
-  #|        per-stage coverage — paged by status, with the dataset's
-  #|        accounting: the selection it recorded, whether discovery was
-  #|        complete, and `complete_claim` (complete_known_scope,
-  #|        discovery_incomplete, partial or unknown). Reads only the entry
-  #|        records.
+  #|        per-stage coverage — paged by status, with a bounded summary of
+  #|        the dataset's accounting: the selection it recorded, whether
+  #|        discovery was complete, and `complete_claim` (complete_known_scope,
+  #|        discovery_incomplete, partial or unknown). `--group-by` pages the
+  #|        counts per package, reason, declaration kind or status instead
+  #|        (`rille.coverage-groups/1`). Reads only the entry records.
   #|ledger  the investigation ledger next to a dataset: an append-only chain
   #|        of annotations, claims, evidence and decisions. `init` records the
   #|        dataset identity and never overwrites an existing ledger;
@@ -714,6 +717,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
     ["coverage", .. rest] => {
       let mut db : String? = None
       let mut status : String? = None
+      let mut group_by : String? = None
       let mut limit = 20
       let mut cursor : String? = None
       let mut max_output_bytes : Int32? = None
@@ -738,6 +742,18 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
             }
             status = Some(value)
           }
+          "--group-by" => {
+            if group_by is Some(_) {
+              return Err("coverage: --group-by is given more than once")
+            }
+            if !@dataset.coverage_group_dimensions.contains(value) {
+              return Err(
+                "coverage: unknown --group-by \{value}; expected " +
+                @dataset.coverage_group_dimensions.join(", "),
+              )
+            }
+            group_by = Some(value)
+          }
           "--limit" =>
             limit = match parse_natural(value) {
               Some(n) if n > 0 => n
@@ -755,7 +771,16 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       }
       match db {
         Some(db) =>
-          Ok(Coverage(db~, status~, limit~, cursor~, max_output_bytes~))
+          Ok(
+            Coverage(
+              db~,
+              status~,
+              group_by~,
+              limit~,
+              cursor~,
+              max_output_bytes~,
+            ),
+          )
         None => Err("coverage: --db is required")
       }
     }

@@ -35,7 +35,13 @@ claim. Report `complete_claim` as it is:
 
 The summary shows the first 20 non-complete entries; the rest are never
 dropped. Page them with `rille coverage --db <dir> --status partial|failed|not_run`
-(`--limit`, `--cursor`, `--max-output-bytes` as in `findings`). Each trace has
+(`--limit`, `--cursor`, `--max-output-bytes` as in `findings`). A page carries
+only the counts, the checks, `complete_claim` and the number of discovery
+failures and declaration gaps, so its size does not grow with the module; the
+per-package, per-reason, per-kind and per-status counts are paged separately
+with `--group-by package|reason|declaration-kind|status`, in key order, with
+their own cursor (an entry cursor is refused there, and the other way round).
+Each trace has
 the exact declaration, file, start, target, status, reasons, per-stage
 (`structural`, `resolution`, `semantic`) status and a `selector`. To retry one
 entry, pass that selector to `scan --declaration-id` with a fresh `--out`: it

@@ -490,12 +490,101 @@ fn parse_coverage_cursor(
 }
 
 ///|
+/// The coverage dimensions `coverage --group-by` pages.
+pub let coverage_group_dimensions : Array[String] = [
+  "package", "reason", "declaration-kind", "status",
+]
+
+///|
+/// The summary every coverage page carries: the counts, the accounting checks
+/// and the claim, and only counts of discovery failures and declaration gaps.
+/// Nothing in it grows with the number of packages, reasons or kinds; those
+/// breakdowns are paged by `coverage_groups`.
+fn bounded_coverage_summary(summary : Json) -> Json {
+  let m : Map[String, Json] = Map([])
+  for
+    key in [
+      "selected", "records", "complete", "partial", "failed", "not_run", "bucket_sum",
+      "invariant_ok", "records_match_selection", "duplicate_records", "missing_records",
+      "unselected_records", "discovery_complete", "complete_claim", "claim_reason",
+      "target", "incomplete_files",
+    ] {
+    match json_field(summary, key) {
+      Some(value) => m[key] = value
+      None => ()
+    }
+  }
+  for key in ["discovery_failures", "declaration_gaps"] {
+    match json_field(summary, key) {
+      Some(list) =>
+        m[key + "_count"] = json_field(list, "count").unwrap_or(
+          Json::number(0.0),
+        )
+      None => ()
+    }
+  }
+  Json::object(m)
+}
+
+///|
+/// The largest window of at most `limit` of the `available` items whose page
+/// fits `budget`, built from the window only. Each item is built and
+/// serialized once; the page size of `n` items is the envelope's size with no
+/// items, plus the items' bytes, plus `n - 1` commas, and the page returned is
+/// measured once more as a whole. At most one item past the page is built. An
+/// item that alone does not fit is refused, never skipped, so a cursor always
+/// progresses.
+fn fit_window(
+  available : Int32,
+  limit : Int32,
+  budget : Int32?,
+  item : (Int32) -> Json,
+  envelope : (Int32, Array[Json]) -> Json,
+  blocked : (Int32) -> String,
+  what : String,
+) -> Json raise DatasetError {
+  let most = if limit < available { limit } else { available }
+  let budget = match budget {
+    None => return envelope(most, Array::makei(most, item))
+    Some(budget) => budget
+  }
+  let items : Array[Json] = []
+  let mut bytes = 0
+  while items.length() < most {
+    let next = item(items.length())
+    let size = @utf8.encode(next.stringify()).length()
+    let n = items.length() + 1
+    let total = serialized_length(envelope(n, [])) + bytes + size + (n - 1)
+    if total > budget {
+      break
+    }
+    items.push(next)
+    bytes += size
+  }
+  if items.length() == 0 && available > 0 {
+    raise BudgetTooSmall(
+      message="the next \{what} does not fit max_output_bytes=" +
+        budget.to_string(),
+      blocked=Some(blocked(0)),
+    )
+  }
+  let document = envelope(items.length(), items)
+  if serialized_length(document) > budget {
+    raise BudgetTooSmall(
+      message="no coverage page fits max_output_bytes=" + budget.to_string(),
+      blocked=None,
+    )
+  }
+  document
+}
+
+///|
 /// One page of entry traces, filtered by status (all when `None`), in stored
-/// order. The cursor is bound to the dataset and the filter; the page is the
-/// largest prefix that fits `max_output_bytes` (exact UTF-8 plus LF), and an
-/// entry that alone does not fit is refused rather than skipped, so a cursor
-/// always progresses. Only the stored entry records are read, never graphs or
-/// evidence.
+/// order, with the bounded summary. The cursor is bound to the dataset and the
+/// filter; the page is the longest prefix that fits `max_output_bytes` (exact
+/// UTF-8 plus LF), and an entry that alone does not fit is refused rather than
+/// skipped, so a cursor always progresses. Only the stored entry records are
+/// read, never graphs or evidence.
 pub fn DatasetView::coverage_page(
   self : DatasetView,
   status~ : String?,
@@ -527,54 +616,202 @@ pub fn DatasetView::coverage_page(
   }
   let total = selected.length()
   let start = if offset > total { total } else { offset }
-  let summary = self.coverage_summary()
-  let mut n = if limit > total - start { total - start } else { limit }
-  while n >= 0 {
-    let items : Array[Json] = []
-    for i in start..<(start + n) {
-      items.push(entry_trace(selected[i], snapshot, target))
-    }
-    let next = start + n
-    let page : Map[String, Json] = Map([])
-    page["schema"] = Json::string("rille.coverage/1")
-    page["dataset"] = Json::string(dataset)
-    page["source_snapshot"] = Json::string(snapshot)
-    page["target"] = Json::string(target)
-    page["status"] = match status {
-      Some(value) => Json::string(value)
-      None => Json::string("all")
-    }
-    page["summary"] = summary
-    page["total"] = Json::number(total.to_double())
-    page["returned"] = Json::number(items.length().to_double())
-    page["offset"] = Json::number(start.to_double())
-    page["truncated"] = Json::boolean(next < total)
-    if next < total {
-      page["next_cursor"] = Json::string(
-        "cov1:\{dataset}:\{status.unwrap_or("*")}:\{next}",
-      )
-    }
-    page["entries"] = Json::array(items)
-    let document = Json::object(page)
-    match max_output_bytes {
-      None => return document
-      Some(budget) =>
-        if serialized_length(document) <= budget {
-          if n == 0 && start < total {
-            raise BudgetTooSmall(
-              message="the next entry does not fit max_output_bytes=" +
-                budget.to_string(),
-              blocked=Some(coverage_entry_id(selected[start])),
-            )
-          }
-          return document
-        }
-    }
-    n -= 1
+  let summary = bounded_coverage_summary(self.coverage_summary())
+  let status_text = match status {
+    Some(value) => value
+    None => "all"
   }
-  raise BudgetTooSmall(
-    message="no coverage page fits max_output_bytes=" +
-      max_output_bytes.unwrap_or(0).to_string(),
-    blocked=None,
+  fit_window(
+    total - start,
+    limit,
+    max_output_bytes,
+    i => entry_trace(selected[start + i], snapshot, target),
+    (n, items) => {
+      let next = start + n
+      let page : Map[String, Json] = Map([])
+      page["schema"] = Json::string("rille.coverage/1")
+      page["dataset"] = Json::string(dataset)
+      page["source_snapshot"] = Json::string(snapshot)
+      page["target"] = Json::string(target)
+      page["status"] = Json::string(status_text)
+      page["summary"] = summary
+      page["total"] = Json::number(total.to_double())
+      page["returned"] = Json::number(n.to_double())
+      page["offset"] = Json::number(start.to_double())
+      page["truncated"] = Json::boolean(next < total)
+      if next < total {
+        page["next_cursor"] = Json::string(
+          "cov1:\{dataset}:\{status.unwrap_or("*")}:\{next}",
+        )
+      }
+      page["entries"] = Json::array(items)
+      Json::object(page)
+    },
+    i => coverage_entry_id(selected[start + i]),
+    "entry",
+  )
+}
+
+///|
+fn parse_coverage_group_cursor(
+  cursor : String,
+  dataset : String,
+  dimension : String,
+  status : String?,
+) -> Int32 raise DatasetError {
+  let parts = cursor.split(":").collect()
+  match parts {
+    [version, cursor_dataset, cursor_dimension, cursor_status, offset] => {
+      if version != "covg1" {
+        raise InvalidCursor(message="not a coverage aggregate cursor")
+      }
+      if cursor_dataset != dataset {
+        raise StaleCursor(
+          message="the cursor was made from \{cursor_dataset}, the dataset is \{dataset}",
+        )
+      }
+      if cursor_dimension != dimension {
+        raise StaleCursor(message="the cursor was made with another --group-by")
+      }
+      if cursor_status != status.unwrap_or("*") {
+        raise StaleCursor(message="the cursor was made with another --status")
+      }
+      match @frame.parse_cursor_offset(offset) {
+        Some(value) => value
+        None => raise InvalidCursor(message="bad offset \{offset}")
+      }
+    }
+    _ =>
+      raise InvalidCursor(
+        message="expected covg1:<dataset>:<group-by>:<status>:<offset>",
+      )
+  }
+}
+
+///|
+/// The groups of one dimension, in ascending key order, from the same
+/// accounting as the summary: `count` per group, and for packages and
+/// declaration kinds the per-status counts too.
+fn coverage_group_rows(accounting : Json, dimension : String) -> Array[Json] {
+  let field = match dimension {
+    "package" => "by_package"
+    "reason" => "by_reason"
+    "declaration-kind" => "by_declaration_kind"
+    _ => "by_status"
+  }
+  let map = match json_field(accounting, field) {
+    Some(Json::Object(map)) => map
+    _ => Map([])
+  }
+  let keys = map.keys().collect()
+  keys.sort()
+  keys.map(key => {
+    let row : Map[String, Json] = Map([])
+    row["key"] = Json::string(key)
+    match map.get(key) {
+      Some(Json::Number(_) as count) => row["count"] = count
+      Some(Json::Object(by_status) as nested) => {
+        let mut total = 0.0
+        for _, value in by_status {
+          match value {
+            Json::Number(n, ..) => total += n
+            _ => ()
+          }
+        }
+        row["count"] = Json::number(total)
+        row["by_status"] = nested
+      }
+      _ => row["count"] = Json::number(0.0)
+    }
+    Json::object(row)
+  })
+}
+
+///|
+/// One page of the coverage breakdown along `dimension` (`package`, `reason`,
+/// `declaration-kind` or `status`), over the entries with `status` (all when
+/// `None`). Groups come in ascending key order; the cursor is bound to the
+/// dataset, the dimension and the filter, and never accepted as an entry
+/// cursor. The budget rule is the entry page's.
+pub fn DatasetView::coverage_groups(
+  self : DatasetView,
+  group_by~ : String,
+  status~ : String?,
+  limit~ : Int32,
+  cursor~ : String?,
+  max_output_bytes~ : Int32?,
+) -> Json raise DatasetError {
+  if !coverage_group_dimensions.contains(group_by) {
+    raise InvalidCursor(
+      message="unknown --group-by \{group_by}; expected " +
+        coverage_group_dimensions.join(", "),
+    )
+  }
+  if limit <= 0 {
+    raise InvalidCursor(message="--limit must be at least 1")
+  }
+  match max_output_bytes {
+    Some(budget) if budget <= 0 =>
+      raise BudgetTooSmall(
+        message="--max-output-bytes must be positive",
+        blocked=None,
+      )
+    _ => ()
+  }
+  let dataset = self.dataset_id()
+  let snapshot = self.snapshot_id()
+  let target = manifest_target(self.manifest)
+  let offset = match cursor {
+    Some(value) => parse_coverage_group_cursor(value, dataset, group_by, status)
+    None => 0
+  }
+  let full = self.coverage_summary()
+  let accounting = match status {
+    None => full
+    Some(wanted) =>
+      coverage_accounting(
+        self.entries.filter(e => entry_status_of(e) == wanted),
+        selected=None,
+        discovery_complete=None,
+        discovery_failures=[],
+        declaration_gaps=[],
+        source_snapshot=snapshot,
+        target~,
+        examples=false,
+      )
+  }
+  let rows = coverage_group_rows(accounting, group_by)
+  let summary = bounded_coverage_summary(full)
+  let total = rows.length()
+  let start = if offset > total { total } else { offset }
+  fit_window(
+    total - start,
+    limit,
+    max_output_bytes,
+    i => rows[start + i],
+    (n, items) => {
+      let next = start + n
+      let page : Map[String, Json] = Map([])
+      page["schema"] = Json::string("rille.coverage-groups/1")
+      page["dataset"] = Json::string(dataset)
+      page["source_snapshot"] = Json::string(snapshot)
+      page["target"] = Json::string(target)
+      page["group_by"] = Json::string(group_by)
+      page["status"] = Json::string(status.unwrap_or("all"))
+      page["summary"] = summary
+      page["total"] = Json::number(total.to_double())
+      page["returned"] = Json::number(n.to_double())
+      page["offset"] = Json::number(start.to_double())
+      page["truncated"] = Json::boolean(next < total)
+      if next < total {
+        page["next_cursor"] = Json::string(
+          "covg1:\{dataset}:\{group_by}:\{status.unwrap_or("*")}:\{next}",
+        )
+      }
+      page["groups"] = Json::array(items)
+      Json::object(page)
+    },
+    i => json_string_field(rows[start + i], "key").unwrap_or(""),
+    "group",
   )
 }

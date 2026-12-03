@@ -209,8 +209,8 @@ formats, `scan --declaration-id <selector>`, and
 ```text
 rille obligations --db <dir> --id <candidate> --kind <kind> [--site <site>]
                   [--max-output-bytes B]
-rille coverage --db <dir> [--status S] [--limit N] [--cursor C]
-               [--max-output-bytes B]
+rille coverage --db <dir> [--status S] [--group-by D] [--limit N]
+               [--cursor C] [--max-output-bytes B]
 rille ledger init|annotate|claim|record|decide|query|validate ...
 ```
 

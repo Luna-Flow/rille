@@ -26,6 +26,8 @@ pub fn configuration_of_json(@json.Json, Array[String]) -> AnalysisConfiguration
 
 pub let coverage_entry_statuses : Array[String]
 
+pub let coverage_group_dimensions : Array[String]
+
 pub let current_semantic_versions : Array[String]
 
 pub fn dataset_revision(String, Array[ArtifactRef]) -> String
@@ -265,6 +267,7 @@ pub struct DatasetView {
 pub fn DatasetView::candidate(Self, id~ : String) -> @json.Json raise DatasetError
 pub fn DatasetView::candidate_evidence(Self, id~ : String, io~ : QueryIo) -> Array[CandidateEvidence] raise DatasetError
 pub fn DatasetView::candidates(Self) -> Array[@json.Json]
+pub fn DatasetView::coverage_groups(Self, group_by~ : String, status~ : String?, limit~ : Int32, cursor~ : String?, max_output_bytes~ : Int32?) -> @json.Json raise DatasetError
 pub fn DatasetView::coverage_page(Self, status~ : String?, limit~ : Int32, cursor~ : String?, max_output_bytes~ : Int32?) -> @json.Json raise DatasetError
 pub fn DatasetView::coverage_summary(Self) -> @json.Json raise DatasetError
 pub fn DatasetView::dataset_id(Self) -> String raise DatasetError

@@ -120,8 +120,8 @@ fn run(args : ArrayView[String]) -> String raise CliError {
     Ok(Validate(db~)) => run_validate(db)
     Ok(Obligations(db~, id~, kind~, site~, max_output_bytes~)) =>
       run_obligations(db, id, kind, site, max_output_bytes)
-    Ok(Coverage(db~, status~, limit~, cursor~, max_output_bytes~)) =>
-      run_coverage(db, status, limit, cursor, max_output_bytes)
+    Ok(Coverage(db~, status~, group_by~, limit~, cursor~, max_output_bytes~)) =>
+      run_coverage(db, status, group_by, limit, cursor, max_output_bytes)
     Ok(Audit(module_root~, package_path~, entries~, depth~, target~)) =>
       run_audit(module_root, package_path, entries, depth, target)
     Ok(
