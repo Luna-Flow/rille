@@ -62,8 +62,11 @@ rille inspect --db <dir> --id <candidate> [--id <candidate>...]
               [--view summary|evidence|graph]
               [--max-nodes N] [--max-output-bytes B]
 
-rille obligations --db <dir> --id <candidate> --kind <kind>
+rille obligations --db <dir> --id <candidate> --kind <kind> [--site S]
                   [--max-output-bytes B]
+
+rille coverage --db <dir> [--status complete|partial|failed|not_run]
+               [--limit N] [--cursor C] [--max-output-bytes B]
 
 rille ledger init --db <dir> --out <ledger>
 rille ledger annotate --db <dir> --ledger <dir> --id <id> --state <state> [--note T]
@@ -87,6 +90,7 @@ What they add, in one line each:
 | `findings --group-by rule` | `rille.finding-groups/1` | dataset metadata only |
 | `inspect --id A --id B` | `rille.inspect-batch/1` in request order | the union of the planned artifacts, once each |
 | `obligations` | `rille.obligations/1`: the rewrite plan of one candidate for one named rewrite | the candidate's own evidence file |
+| `coverage` | `rille.coverage/1`: the accounting and `complete_claim`, plus a page of entry traces with selectors | dataset metadata and entry records only |
 | `ledger ...` | `rille.ledger-*` documents | the dataset (read-only) and the ledger |
 
 `ledger query` selection: `--state` compares a candidate's investigation
@@ -106,26 +110,36 @@ input files named explicitly: `policy.ledger.example.json`.
 
 `obligations` answers one question: what would a rewrite of this kind have to
 prove for this candidate, and what does the dataset already establish? The
-obligation table belongs to the kind, not to the dataset, so three kinds are
-fixed names: `merge_repeated_condition` (rule
-`structural/repeated_condition_text`), `merge_similar_branches`
-(`structural/similar_branch_shape`) and `merge_similar_loops`
-(`structural/similar_loop_shape`). A metric rule — deep nesting, decision
-density — names no rewrite, and a kind asked for the wrong rule is a usage
-error that lists the kind the rule does take.
+obligation table belongs to the kind, not to the dataset. Seven kinds are fixed
+names, in this order: `remove_repeated_condition`, `hoist_condition`,
+`merge_branches`, `extract_function`, `fuse_loops`, `cache_value` and
+`remove_unreachable_branch`; `merge_repeated_condition`,
+`merge_similar_branches` and `merge_similar_loops` are deprecated aliases and
+the plan reports the canonical kind. A metric rule (decision density) names no
+rewrite, and a kind asked for a rule it does not apply to is a usage error that
+lists the kinds the rule takes. `--site <site>` names the one exact site a
+`remove_unreachable_branch` plan is about; without it that row is `unknown`
+with `specific_site_required` and the plan lists the available sites.
 
-Each obligation is evaluated only against records that state the same
-proposition. `proven` needs a proven record, `refuted` any refuting record (it
-outranks a proof), `unknown` a record that states the proposition without
-establishing it, and `missing` means no record states it at all — the dataset
-never asked. The plan's `status` is `blocked` (something is refuted),
-`incomplete` (nothing refuted, something unknown or missing) or
-`obligations_met`. None of them certifies a rewrite:
-`transformation_correctness` stays `unknown` and `certifies_transformation` is
-`false` in every plan. A record the producer marked `necessary` that the table
-does not plan is listed under `necessary_not_planned`, never dropped. A
-`--profile structural` dataset holds no records, so the command refuses it and
-says to rescan with `--profile evidence`.
+A row is judged only by records the validated evidence reader admits for it:
+the same candidate, source snapshot, target, corrected semantic model and
+assumptions, and a typed subject that covers exactly the sites the row is
+about. A matching proposition name is not enough, and a record from an older
+dataset without a subject is an observation. `proven` needs an admissible
+proof, `refuted` an admissible counterexample (it outranks a proof),
+`unknown` means the row applies but nothing admissible establishes it
+(including `proposal_scope_missing`, when the row needs a concrete interval or
+target the generic plan does not have), and `missing` means no record applies
+at all. The plan's `status` is `blocked` (something is refuted), `incomplete`
+(nothing refuted, something unknown or missing) or `obligations_met`. None of
+them certifies a rewrite: `transformation_correctness` stays `unknown` and
+`certifies_transformation` is `false` in every plan. A record the producer
+marked `necessary` that the table does not plan is listed under
+`necessary_not_planned` and keeps the plan incomplete while it is not proven.
+A `--profile structural` dataset holds no records, so the command refuses it
+and says to rescan with `--profile evidence`. See
+`references/transformations.md` for the rows and the two that analyzer records
+can discharge today.
 
 ## Ledger storage rules
 
@@ -216,12 +230,17 @@ analysis directory only.
 - `--entry` is repeatable and refines the selected scope. `name` matches a free
   function; `Type::name` matches a method. A bare name that only methods have
   lists them in the error.
-- `--declaration-id` selects one declaration by its exact canonical identity,
-  `<reference> kind=fn|method|impl` — the text `rille.inventory/1` prints as
-  `canonical`. There is no display-name or fuzzy fallback, so a wrong
-  `--package` or `--file` cannot widen the scan; a malformed id is a usage
-  error, an id outside the selected scope is an unknown entry naming its
-  canonical text, and an extern stub is excluded.
+- `--declaration-id` selects one declaration exactly. Prefer the `selector`
+  that `inventory` and `coverage` print (`rille.declaration/1:` followed by
+  length-prefixed fields): it decodes without delimiter guessing, so paths
+  with spaces or colons are exact, and it names the source snapshot and target,
+  so a selector from another snapshot or target is refused. The display text
+  `<reference> kind=fn|method|impl` (`canonical`) is still accepted when exactly
+  one declaration of the module prints it; two that print the same text are an
+  ambiguity error listing both. There is no display-name or fuzzy fallback, so
+  a wrong `--package` or `--file` cannot widen the scan; a malformed id is a
+  usage error, an id outside the selected scope is an unknown entry, and an
+  extern stub is excluded.
 - No selector means every eligible entry of every selected package.
 - An entry that matches two or more declarations is an error with the
   candidates. rille never picks one silently; add `--package` or `--file`.

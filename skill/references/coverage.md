@@ -18,6 +18,31 @@ not_run`), the exclusions by reason, the diagnostics by kind and
 itself was incomplete. Never report `all_files_known` when that field says
 otherwise.
 
+## The scan's claim and the full trace
+
+A scan's `coverage` object (and `rille coverage`) counts the entry records
+against the selection the scan recorded, not against the records it produced.
+`records_match_selection` says every selected declaration has exactly one
+record; `invariant_ok` is only the bucket arithmetic and is not a coverage
+claim. Report `complete_claim` as it is:
+
+| `complete_claim` | Meaning |
+| --- | --- |
+| `complete_known_scope` | every selected declaration completed, and discovery listed every directory and read, parsed and targeted every file |
+| `discovery_incomplete` | a directory could not be listed or classified (`discovery_failures`), or a file or package config could not be read, parsed or targeted (`declaration_gaps`): declarations may be missing from the selection |
+| `partial` | the selection is fully known, but some record is partial, failed or not run |
+| `unknown` | the dataset did not record its selection or discovery, or the records do not match the selection one to one |
+
+The summary shows the first 20 non-complete entries; the rest are never
+dropped. Page them with `rille coverage --db <dir> --status partial|failed|not_run`
+(`--limit`, `--cursor`, `--max-output-bytes` as in `findings`). Each trace has
+the exact declaration, file, start, target, status, reasons, per-stage
+(`structural`, `resolution`, `semantic`) status and a `selector`. To retry one
+entry, pass that selector to `scan --declaration-id` with a fresh `--out`: it
+is bound to the source snapshot and target, so a changed module or another
+target is refused instead of selecting a different declaration. Never edit
+the old dataset.
+
 ## Reading failures
 
 - A failed package keeps its reason and diagnostic; it is not omitted.

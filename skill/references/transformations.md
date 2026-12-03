@@ -25,46 +25,76 @@ blocks the rewrite; any `unknown` one leaves it unproven.
 
 ## The plan command (v0.0.5 working tree)
 
-`rille obligations --db <dir> --id <candidate> --kind <kind>` turns the table
-into a checklist for one candidate of an evidence dataset. Three rewrites have
-a static table, and the table depends on the kind, never on what the dataset
-happens to hold:
+`rille obligations --db <dir> --id <candidate> --kind <kind> [--site <site>]`
+turns the table above into a typed checklist for one candidate of an evidence
+dataset. The seven kinds and their rows are fixed; the table depends on the
+kind, never on what the dataset happens to hold:
 
-| Kind | Rule | Obligations, in plan order |
+| Kind | Rule(s) | Rows, in plan order |
 | --- | --- | --- |
-| `merge_repeated_condition` | `structural/repeated_condition_text` | `same_condition_text`, `same_lexical_bindings`, `same_reaching_definition`, `value_stability`, `same_runtime_value`, `predicate_equivalence` |
-| `merge_similar_branches` | `structural/similar_branch_shape` | `region_compatibility`, `same_effect_kinds`, `behavior_equivalence` |
-| `merge_similar_loops` | `structural/similar_loop_shape` | `region_compatibility`, `same_effect_kinds`, `behavior_equivalence` |
+| `remove_repeated_condition` | `repeated_condition_text` | `predicate_equivalence`, `path_execution_preserved`, `value_stability_interval`, `evaluation_effects_preserved`, `evaluation_order_preserved` |
+| `hoist_condition` | `repeated_condition_text` | `target_path_coverage`, `evaluation_frequency_preserved`, `evaluation_order_preserved`, `value_stability_interval`, `evaluation_effects_preserved`, `control_exits_preserved` |
+| `merge_branches` | `similar_branch_shape` | `branch_path_relation`, `binding_argument_equivalence`, `observable_effects_preserved`, `evaluation_order_preserved`, `result_equivalence`, `control_exits_preserved` |
+| `extract_function` | `similar_branch_shape`, `similar_loop_shape` | `free_captured_bindings_preserved`, `ownership_aliasing_preserved`, `control_exits_preserved`, `raise_effect_propagation_preserved`, `evaluation_order_preserved` |
+| `fuse_loops` | `similar_loop_shape` | `iteration_domain_equivalence`, `dependency_alias_freedom`, `control_exits_preserved`, `exception_behavior_preserved`, `observable_order_preserved` |
+| `cache_value` | `repeated_condition_text` | `referential_transparency`, `value_stability_interval`, `lifetime_ownership_preserved`, `evaluation_frequency_preserved`, `memory_cost_contract` |
+| `remove_unreachable_branch` | `repeated_condition_text`, `deep_nesting` | `path_unsatisfiable`, `reachable_behavior_preserved`, `reachable_effects_preserved`, `domain_coverage` |
 
-Read the plan as rille's own floor, not as this page's whole table: it names
-only propositions the analyzer computes, so a rewrite that needs a fact outside
-those lists — ownership, evaluation order, effect propagation — is not covered
-by it, and this page still applies.
+`merge_repeated_condition`, `merge_similar_branches` and
+`merge_similar_loops` are deprecated aliases of `remove_repeated_condition`,
+`merge_branches` and `fuse_loops`; the plan reports the canonical kind.
+`decision_density` is a metric and has no rewrite kind.
 
-Each obligation is judged only by records that state the same proposition:
+Only two rows can be discharged by an analyzer record today, and only through
+the validated evidence reader:
 
-- `proven` — a proven record states it;
-- `refuted` — any record refutes it, and a refutation outranks a proof;
-- `unknown` — a record states it but establishes nothing;
-- `missing` — no record states it. The dataset never asked, which is weaker
-  than `unknown` and never a proof.
+- `remove_repeated_condition.predicate_equivalence` by a global
+  `predicate_equivalence` record of corrected model `semantic-local/4`, under
+  the dataset's own program model and assumptions, whose typed subject covers
+  exactly every site of the candidate (a proof) or names a site pair of it with
+  a counterexample (a refutation);
+- `remove_unreachable_branch.path_unsatisfiable` by a `path_unsatisfiable`
+  record whose `exact_site` subject is the site named with `--site`. Without
+  `--site` that row is `unknown` with `specific_site_required` and the plan
+  lists the available sites.
 
-The plan's `status` is `blocked` if anything is refuted, `incomplete` if
-anything is unknown or missing, and `obligations_met` only when every
-obligation is proven. `obligations_met` is not a certificate: a plan describes
-a rewrite that has not been performed, so `transformation_correctness` stays
-`unknown` and `certifies_transformation` is `false`. A record the producer
-marked `necessary` outside the table appears under `necessary_not_planned`; do
-not drop it because the plan did not list it.
+No other proposition discharges a row. In particular `same_condition_text` is
+equal text, not semantic identity; `same_lexical_bindings` and
+`same_reaching_definition` are not runtime equality; `same_effect_kinds` is not
+observable-effect equality; `region_compatibility` (equal region kinds) says
+nothing about path coverage or execution frequency; `value_stability` is not
+stability over an arbitrary interval. These appear under `observations`. A
+refuted `same_reaching_definition` is reported as a `conservative_blocker` for
+a reuse proposal, not as proof that every rewrite fails.
+
+Row statuses:
+
+- `proven` — an admissible record (exact subject, model, assumptions) proves it;
+- `refuted` — an admissible record with a counterexample refutes it; a
+  refutation outranks a proof, and the conflict is reported;
+- `unknown` — the row applies but nothing admissible establishes it: an
+  undecided record, records under different models, a record without a typed
+  subject, or a row that needs a concrete proposal (`proposal_scope_missing`:
+  an interval or a target location the generic plan does not have);
+- `missing` — no record applies. The dataset never asked, which is weaker than
+  `unknown` and never a proof.
+
+The plan's `status` is `blocked` if a row is refuted, `incomplete` if a row is
+unknown or missing, and `obligations_met` only when every row is proven.
+`obligations_met` is not a certificate: a plan describes a rewrite that has not
+been performed, so `transformation_correctness` stays `unknown` and
+`certifies_transformation` is `false`. A record the producer marked `necessary`
+outside the table appears under `necessary_not_planned`, and while it is not
+proven the plan stays `incomplete`.
 
 Two consequences worth stating in a report:
 
 - A shape finding is a metric. Its plan always ends `incomplete`, because
-  `behavior_equivalence` is the behaviour itself and no observation of shape or
-  effect kinds establishes it. That is the machine-readable form of "a metric
-  is not a rewrite proposal".
+  the producer's necessary `behavior_equivalence` record is not proven and no
+  observation of shape or effect kinds establishes it. That is the
+  machine-readable form of "a metric is not a rewrite proposal".
 - A `--profile structural` dataset holds no records at all, so `obligations`
-  refuses it instead of printing six `missing` rows that read like a verdict.
+  refuses it instead of printing rows that read like a verdict.
 
 ## What this milestone does not do
 

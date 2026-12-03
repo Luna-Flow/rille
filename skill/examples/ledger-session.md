@@ -54,17 +54,21 @@ rille ledger record --db scratch/db --ledger scratch/ledger --input evidence.jso
 rille ledger decide --db scratch/db --ledger scratch/ledger --input decision.json
 ```
 
-`claim.json` (abbreviated):
+`claim.json` (every array is required, even when empty; a missing or `null`
+array is refused):
 
 ```json
 {"claim_id":"claim-001","candidate_ids":["cand-98432c18…"],
+ "root_cause_key":"semantics.changed_state.current",
  "kind":"correctness",
  "proposition":"the second `current > threshold` test reads a different value of `current` than the first",
  "locations":[{"file":"src/semantics/semantics.mbt","start":[13,3],"end":[15,4]}],
- "would_change_my_mind":"a proof that both tests always see the same value"}
+ "assumptions":[],"target_restrictions":[],"contract_refs":[],
+ "would_change_my_mind":"a proof that both tests always see the same value",
+ "proposed_remedy":null}
 ```
 
-`evidence.json` (abbreviated):
+`evidence.json`:
 
 ```json
 {"claim_id":"claim-001","evidence_id":"ev-source-1",
