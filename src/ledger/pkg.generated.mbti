@@ -87,6 +87,7 @@ pub(all) suberror LedgerError {
   ChainBroken(message~ : String, seq~ : Int32)
   UnknownReference(message~ : String)
   ExistingDestination(path~ : String)
+  NotFound(message~ : String)
   UnsafePath(message~ : String)
   BudgetTooSmall(message~ : String)
   IncompleteWrite(path~ : String)

@@ -84,6 +84,16 @@ What they add, in one line each:
 | `inspect --id A --id B` | `rille.inspect-batch/1` in request order | the union of the planned artifacts, once each |
 | `ledger ...` | `rille.ledger-*` documents | the dataset (read-only) and the ledger |
 
+`ledger query` selection: `--state` compares a candidate's investigation
+state and excludes source-only claims (they have no candidate state);
+`--kind` keeps candidate rows with at least one link of that kind and shows
+only those claims, and matches a source-only claim on its own kind; `--id` is
+exact (a candidate id, a linked claim id projected to that claim, or a
+source-only claim id) and an id that names both a candidate and a claim is
+refused. Each candidate row carries `latest_claim_decision` with the claim
+that made it, never an aggregate judgment; every decision shows
+`reviewed_claim_judgment` with `provenance: agent_submitted`.
+
 `--group-by` rejects `--cursor`, `--limit` and evidence. A compact cursor is
 `v2` and is never interpreted as the legacy `v1` cursor. A policy for the
 ledger must read the dataset, read and write the ledger, and read only the

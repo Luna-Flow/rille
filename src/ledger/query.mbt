@@ -1,6 +1,7 @@
-// Querying a ledger: candidates joined with investigation state and claim
-// references, plus claims that have no candidate. The order is candidate id,
-// then claim id, and the cursor is bound to the ledger head.
+// Querying a ledger: candidates joined with investigation state and claims,
+// plus claims that have no candidate. Selection is indexed once per replay,
+// the order is candidate id then claim id, and the cursor is bound to the
+// ledger head and the exact framed filter.
 
 ///|
 /// What a ledger query selects.
@@ -26,23 +27,31 @@ pub fn LedgerQuery::new(
 }
 
 ///|
+/// The canonical framing of a filter: every field is tagged with its presence,
+/// so "no state filter" and "state = unexamined" can never share a digest and
+/// no sentinel string can collide with a real id.
 fn query_digest(query : LedgerQuery) -> String {
   let buffer = StringBuilder()
-  buffer.write_string(
-    match query.state {
-      Some(state) => state.text()
-      None => "-"
-    },
-  )
-  buffer.write_char('\n')
-  buffer.write_string(
-    match query.kind {
-      Some(kind) => kind.text()
-      None => "-"
-    },
-  )
-  buffer.write_char('\n')
-  buffer.write_string(query.id.unwrap_or("-"))
+  let part = (tag : String, value : String) => {
+    buffer.write_string(tag)
+    buffer.write_char('=')
+    buffer.write_string(value.length().to_string())
+    buffer.write_char(':')
+    buffer.write_string(value)
+    buffer.write_char('\n')
+  }
+  match query.state {
+    Some(value) => part("state", value.text())
+    None => buffer.write_string("state?\n")
+  }
+  match query.kind {
+    Some(value) => part("kind", value.text())
+    None => buffer.write_string("kind?\n")
+  }
+  match query.id {
+    Some(value) => part("id", value)
+    None => buffer.write_string("id?\n")
+  }
   digest(buffer.to_string())
 }
 
@@ -50,7 +59,7 @@ fn query_digest(query : LedgerQuery) -> String {
 /// A decision as a query shows it. The judgment is an agent-submitted review
 /// record, so it carries that provenance explicitly; it is never a machine
 /// proof of the claim.
-fn decision_json_value(decision : LedgerDecision) -> Json {
+fn decision_json_value(decision : LedgerDecision, seq : Int32?) -> Json {
   {
     "judgment": decision.judgment.text(),
     "reviewed_claim_judgment": {
@@ -61,52 +70,178 @@ fn decision_json_value(decision : LedgerDecision) -> Json {
     "reason": decision.reason,
     "reviewer": decision.reviewer,
     "evidence_ids": decision.evidence_ids.map(Json::string),
+    "seq": match seq {
+      Some(value) => Json::number(value.to_double())
+      None => Json::null()
+    },
   }
 }
 
 ///|
-fn claim_record(claim : Claim, state : LedgerState) -> Json {
-  let latest : Json = match state.latest_decision(claim.claim_id) {
-    Some(decision) => decision_json_value(decision)
+/// One claim as a record shows it: its own latest decision, locations and
+/// identity. Source-only and linked claims share this projection.
+fn claim_projection(claim : Claim, state : LedgerState) -> Json {
+  let decision = state.latest_decision(claim.claim_id)
+  let latest : Json = match decision {
+    Some(value) =>
+      decision_json_value(value, state.decision_seq.get(claim.claim_id))
     None => Json::null()
+  }
+  let locations : Array[Json] = []
+  for location in claim.locations {
+    locations.push(location_json(location))
+  }
+  let evidence_ids : Array[String] = []
+  for id in state.evidence_order {
+    match state.evidence.get(id) {
+      Some(record) =>
+        if record.claim_id == claim.claim_id {
+          evidence_ids.push(id)
+        }
+      None => ()
+    }
   }
   {
     "claim_id": claim.claim_id,
     "kind": claim.kind.text(),
     "proposition": claim.proposition,
     "root_cause_key": claim.root_cause_key,
+    "locations": locations,
     "candidate_ids": claim.candidate_ids.map(Json::string),
-    "evidence_count": claim_evidence_count(claim.claim_id, state),
+    "evidence_count": evidence_ids.length(),
+    "evidence_refs": evidence_ids.map(Json::string),
     "latest_decision": latest,
   }
 }
 
 ///|
-fn claim_evidence_count(claim_id : String, state : LedgerState) -> Int32 {
-  let mut count = 0
-  for id in state.evidence_order {
-    match state.evidence.get(id) {
-      Some(record) => if record.claim_id == claim_id { count += 1 }
-      None => ()
-    }
-  }
-  count
+/// The index built once per replay: candidate -> ordered claim ids, and the
+/// claims that name no candidate.
+priv struct LedgerIndex {
+  by_candidate : Map[String, Array[String]]
+  source_only : Array[String]
 }
 
 ///|
-fn candidate_record(candidate : String, state : LedgerState) -> Json {
-  let claims = state.claims_for(candidate)
-  let claim_jsons : Array[Json] = []
-  let mut latest : LedgerDecision? = None
-  let mut latest_seq = -1
-  for claim in claims {
-    claim_jsons.push(claim_record(claim, state))
-    match state.decision_seq.get(claim.claim_id) {
-      Some(seq) =>
-        if seq > latest_seq {
-          latest_seq = seq
-          latest = state.latest_decision(claim.claim_id)
+fn build_index(state : LedgerState) -> LedgerIndex {
+  let by_candidate : Map[String, Array[String]] = Map([])
+  let source_only : Array[String] = []
+  for claim_id in state.claim_order {
+    match state.claims.get(claim_id) {
+      Some(claim) =>
+        if claim.candidate_ids.length() == 0 {
+          source_only.push(claim_id)
+        } else {
+          for candidate in claim.candidate_ids {
+            match by_candidate.get(candidate) {
+              Some(list) => list.push(claim_id)
+              None => by_candidate[candidate] = [claim_id]
+            }
+          }
         }
+      None => ()
+    }
+  }
+  { by_candidate, source_only, }
+}
+
+///|
+/// The claims of one candidate that survive the kind filter, in claim order.
+fn linked_claims(
+  index : LedgerIndex,
+  state : LedgerState,
+  candidate : String,
+  query : LedgerQuery,
+) -> Array[String] {
+  let out : Array[String] = []
+  match index.by_candidate.get(candidate) {
+    Some(ids) =>
+      for id in ids {
+        match state.claims.get(id) {
+          Some(claim) =>
+            match query.kind {
+              Some(kind) => if claim.kind == kind { out.push(id) }
+              None => out.push(id)
+            }
+          None => ()
+        }
+      }
+    None => ()
+  }
+  out
+}
+
+///|
+/// Whether a source-only claim row is selected.
+fn source_claim_matches(
+  state : LedgerState,
+  query : LedgerQuery,
+  claim_id : String,
+) -> Bool {
+  match state.claims.get(claim_id) {
+    Some(claim) => {
+      let kind_ok = match query.kind {
+        Some(kind) => claim.kind == kind
+        None => true
+      }
+      let id_ok = match query.id {
+        Some(wanted) => wanted == claim_id
+        None => true
+      }
+      kind_ok && id_ok
+    }
+    None => false
+  }
+}
+
+///|
+/// The latest decision among the claims of a candidate, with the claim that
+/// made it. It is a claim-level record, never an aggregate judgment about the
+/// candidate.
+fn latest_claim_decision(
+  state : LedgerState,
+  claim_ids : Array[String],
+) -> Json {
+  let mut best_seq = -1
+  let mut best_claim = ""
+  let mut best : LedgerDecision? = None
+  for claim_id in claim_ids {
+    match state.decision_seq.get(claim_id) {
+      Some(seq) =>
+        if seq > best_seq {
+          best_seq = seq
+          best_claim = claim_id
+          best = state.latest_decision(claim_id)
+        }
+      None => ()
+    }
+  }
+  match best {
+    Some(decision) => {
+      let m : Map[String, Json] = Map([])
+      m["claim_id"] = Json::string(best_claim)
+      m["decision"] = decision_json_value(decision, Some(best_seq))
+      Json::object(m)
+    }
+    None => Json::null()
+  }
+}
+
+///|
+fn candidate_record(
+  state : LedgerState,
+  candidate : String,
+  claim_ids : Array[String],
+  projected : Array[String]?,
+) -> Json {
+  let shown = match projected {
+    Some(value) => value
+    None => claim_ids
+  }
+  let claims : Array[Json] = []
+  for claim_id in shown {
+    match state.claims.get(claim_id) {
+      Some(claim) => claims.push(claim_projection(claim, state))
       None => ()
     }
   }
@@ -119,69 +254,18 @@ fn candidate_record(candidate : String, state : LedgerState) -> Json {
     Some(value) => record["note"] = Json::string(value.note)
     None => record["note"] = Json::null()
   }
-  record["claims"] = Json::array(claim_jsons)
-  record["latest_decision"] = match latest {
-    Some(decision) => decision_json_value(decision)
-    None => Json::null()
-  }
+  record["claims"] = Json::array(claims)
+  record["latest_claim_decision"] = latest_claim_decision(state, claim_ids)
   Json::object(record)
 }
 
 ///|
 fn source_claim_record(claim : Claim, state : LedgerState) -> Json {
-  let locations : Array[Json] = []
-  for location in claim.locations {
-    locations.push(location_json(location))
-  }
   let record : Map[String, Json] = Map([])
   record["type"] = Json::string("claim")
   record["id"] = Json::string(claim.claim_id)
-  record["kind"] = Json::string(claim.kind.text())
-  record["proposition"] = Json::string(claim.proposition)
-  record["locations"] = Json::array(locations)
-  record["evidence_count"] = Json::number(
-    claim_evidence_count(claim.claim_id, state).to_double(),
-  )
-  record["latest_decision"] = match state.latest_decision(claim.claim_id) {
-    Some(decision) => decision_json_value(decision)
-    None => Json::null()
-  }
+  record["claim"] = claim_projection(claim, state)
   Json::object(record)
-}
-
-///|
-fn record_matches(record : Json, query : LedgerQuery) -> Bool {
-  match field_of(record, "id") {
-    Some(Json::String(id)) =>
-      match query.id {
-        Some(wanted) => id == wanted
-        None => true
-      }
-    _ => false
-  }
-}
-
-///|
-/// Whether a claim record is selected: by its own id, by a candidate link, by
-/// kind, and by the state filter (which only constrains candidates).
-fn claim_matches(claim : Claim, query : LedgerQuery) -> Bool {
-  match query.kind {
-    Some(kind) => if claim.kind != kind { return false }
-    None => ()
-  }
-  match query.id {
-    Some(wanted) =>
-      if claim.claim_id != wanted && !claim.candidate_ids.contains(wanted) {
-        return false
-      }
-    None => ()
-  }
-  match query.state {
-    // A claim without a candidate is not a candidate state, so a state filter
-    // excludes it; it is never guessed into one.
-    Some(_) => claim.candidate_ids.length() == 0
-    None => true
-  }
 }
 
 ///|
@@ -249,7 +333,16 @@ fn parse_offset(text : StringView) -> Int32? {
 
 ///|
 /// One bounded page of the ledger: candidate records first, then claims that
-/// name no candidate. Nothing is inferred from a display name.
+/// name no candidate.
+///
+/// Selection:
+/// - `--state` compares the candidate's investigation state; it excludes every
+///   source-only claim row, which has no candidate state.
+/// - `--kind` keeps candidate rows with at least one link of that kind and
+///   shows only those claims; a source-only claim matches on its own kind.
+/// - `--id` is exact: a candidate id selects that candidate, a claim id selects
+///   the candidate rows that link it (projected to that claim) or the
+///   source-only claim, and an id that names both is refused as ambiguous.
 pub fn query_ledger(
   state : LedgerState,
   candidates : Array[String],
@@ -264,12 +357,22 @@ pub fn query_ledger(
       raise BudgetTooSmall(message="--max-output-bytes must be positive")
     _ => ()
   }
+  let index = build_index(state)
+  match query.id {
+    Some(wanted) =>
+      if candidates.contains(wanted) && state.claims.contains(wanted) {
+        raise InvalidLedger(
+          message="the id \{wanted} names both a candidate and a claim",
+        )
+      }
+    None => ()
+  }
   let head = cursor_head(state)
   let offset = match query.cursor {
     Some(value) => parse_cursor(value, head, dataset, query)
     None => 0
   }
-  let records : Array[Json] = []
+  let selected_candidates : Array[(String, Array[String]?)] = []
   let sorted = candidates.copy()
   sorted.sort()
   for candidate in sorted {
@@ -277,23 +380,46 @@ pub fn query_ledger(
       Some(wanted) => if state.state_of(candidate) != wanted { continue }
       None => ()
     }
-    let record = candidate_record(candidate, state)
-    if record_matches(record, query) {
-      records.push(record)
-    }
-  }
-  let claim_ids = state.claim_order.copy()
-  claim_ids.sort()
-  for claim_id in claim_ids {
-    match state.claims.get(claim_id) {
-      Some(claim) =>
-        if claim.candidate_ids.length() == 0 && claim_matches(claim, query) {
-          records.push(source_claim_record(claim, state))
+    let linked = linked_claims(index, state, candidate, query)
+    let projection : Array[String]? = match query.id {
+      Some(wanted) =>
+        if wanted == candidate {
+          None
+        } else if linked.contains(wanted) {
+          Some([wanted])
+        } else {
+          continue
         }
-      None => ()
+      None =>
+        if query.kind is Some(_) && linked.length() == 0 {
+          continue
+        } else {
+          None
+        }
+    }
+    selected_candidates.push((candidate, projection))
+  }
+  let selected_claims : Array[String] = []
+  let source_ids = index.source_only.copy()
+  source_ids.sort()
+  for claim_id in source_ids {
+    // A state filter is about candidates; a claim without one is never guessed
+    // into a state.
+    if query.state is Some(_) {
+      continue
+    }
+    if source_claim_matches(state, query, claim_id) {
+      selected_claims.push(claim_id)
     }
   }
-  let total = records.length()
+  let total = selected_candidates.length() + selected_claims.length()
+  match query.id {
+    Some(wanted) =>
+      if total == 0 {
+        raise NotFound(message="no candidate or claim has the id \{wanted}")
+      }
+    None => ()
+  }
   let start = if offset > total { total } else { offset }
   let mut limit = query.limit
   let remaining = total - start
@@ -305,7 +431,17 @@ pub fn query_ledger(
     let items : Array[Json] = []
     let mut i = start
     while i < start + n && i < total {
-      items.push(records[i])
+      if i < selected_candidates.length() {
+        let (candidate, projected) = selected_candidates[i]
+        let linked = linked_claims(index, state, candidate, query)
+        items.push(candidate_record(state, candidate, linked, projected))
+      } else {
+        let claim_id = selected_claims[i - selected_candidates.length()]
+        match state.claims.get(claim_id) {
+          Some(claim) => items.push(source_claim_record(claim, state))
+          None => ()
+        }
+      }
       i += 1
     }
     let next = start + n

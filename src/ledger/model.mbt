@@ -14,6 +14,7 @@ pub(all) suberror LedgerError {
   ChainBroken(message~ : String, seq~ : Int32)
   UnknownReference(message~ : String)
   ExistingDestination(path~ : String)
+  NotFound(message~ : String)
   UnsafePath(message~ : String)
   BudgetTooSmall(message~ : String)
   IncompleteWrite(path~ : String)
@@ -32,6 +33,7 @@ pub impl Show for LedgerError with fn output(self, logger) {
       logger.write_string("unknown reference: \{message}")
     ExistingDestination(path~) =>
       logger.write_string("the destination already exists: \{path}")
+    NotFound(message~) => logger.write_string("not found: \{message}")
     UnsafePath(message~) => logger.write_string("unsafe path: \{message}")
     BudgetTooSmall(message~) =>
       logger.write_string("budget too small: \{message}")
