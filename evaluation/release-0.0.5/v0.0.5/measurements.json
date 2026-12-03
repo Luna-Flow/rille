@@ -1,6 +1,6 @@
 {
   "schema": "rille.validation/2",
-  "workload": "testdata/acceptance/repo (package semantics) and docs/examples/motivating",
+  "workload": "testdata/acceptance/repo (package semantics) and doc/examples/motivating",
   "surfaces": {
     "scan-summary": {
       "bytes": 2068,

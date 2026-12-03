@@ -1,7 +1,7 @@
 # Verification: the motivating example on released 0.0.4
 
 This records what the *published* v0.0.4 analyzer (`ec895ad`) reports on
-`docs/examples/motivating`, and what each output does not establish. The raw
+`doc/examples/motivating`, and what each output does not establish. The raw
 responses are in this directory.
 
 ## Environment
@@ -11,7 +11,7 @@ responses are in this directory.
 | Analyzer | `rille 0.0.4`, built from the release worktree at `ec895ad` |
 | Toolchain | `moon 0.1.20261126 (ccd306a)`, `moonc v1.0.0-rc1+3c0520448` |
 | Module | `example/motivating`, source `src`, target `native` |
-| Fixture tests | `moon test` in `docs/examples/motivating`: 2 passed, 0 failed |
+| Fixture tests | `moon test` in `doc/examples/motivating`: 2 passed, 0 failed |
 | Module commit reported | `940132e` — the *containing* checkout, because the fixture lives inside the rille repository; it is not the fixture's own history |
 
 The analyzer was run from the release worktree, not from the v0.0.5 tree:
@@ -25,7 +25,7 @@ moon run src/cmd/rille -- version
 
 ```bash
 moon run src/cmd/rille -- scan \
-  --module /abs/docs/examples/motivating --target native --profile evidence \
+  --module /abs/doc/examples/motivating --target native --profile evidence \
   --out /abs/analysis/motivating
 ```
 
@@ -100,9 +100,9 @@ What the evidence does **not** say:
 ## 4. Look at the local decisions
 
 ```bash
-moon run src/cmd/rille -- graph --module /abs/docs/examples/motivating \
+moon run src/cmd/rille -- graph --module /abs/doc/examples/motivating \
   --package "" --entry repeated --format tests
-moon run src/cmd/rille -- graph --module /abs/docs/examples/motivating \
+moon run src/cmd/rille -- graph --module /abs/doc/examples/motivating \
   --package "" --entry state_changes --format tests
 ```
 
@@ -120,7 +120,7 @@ only the source says what changed between them.
 ## 5. The oracle
 
 ```bash
-cd docs/examples/motivating && moon test
+cd doc/examples/motivating && moon test
 # Total tests: 2, passed: 2, failed: 0.
 ```
 

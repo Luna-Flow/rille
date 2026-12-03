@@ -3,7 +3,7 @@
 语言模型能看出两处条件写法相同，但仅凭文本无法判断删掉其中一处是否安全。
 下面这个例子把问题摆出来，并说明一个有界分析器能在两边各放上什么。
 
-自行运行：`cd docs/examples/motivating && moon test`。下文引用的分析器输出来自
+自行运行：`cd doc/examples/motivating && moon test`。下文引用的分析器输出来自
 已发布的 v0.0.4，原始响应归档在
 [`motivating/verification.md`](motivating/verification.md)。
 
@@ -38,7 +38,7 @@ pub fn repeated_rewrite(alpha_flag : Bool, beta_flag : Bool) -> Int {
 ## rille 0.0.4 报告了什么
 
 ```bash
-rille scan --module /abs/docs/examples/motivating --target native \
+rille scan --module /abs/doc/examples/motivating --target native \
   --profile evidence --out /abs/analysis/motivating
 rille findings --db /abs/analysis/motivating --limit 10 --max-output-bytes 16384
 ```

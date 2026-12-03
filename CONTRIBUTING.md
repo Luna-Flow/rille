@@ -113,6 +113,8 @@ doc/
 │   ├── tutorial/<package>.md
 │   └── design/<package>.md
 ├── attachments/              Typst sources and images shared by all locales
+├── examples/                 worked examples with their own MoonBit modules
+├── release/<version>/        per-version change and validation reports
 └── locale/
     ├── manual.pot            generated, never edited
     ├── zh_CN/LC_MESSAGES/manual.po

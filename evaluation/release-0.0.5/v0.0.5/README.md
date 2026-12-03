@@ -15,7 +15,7 @@ moon run evaluation/release-0.0.5/v0.0.5/run_validation.mbtx
 (`mbtx <file>` does the same where that launcher is installed.) The script
 needs no pinned worktree: it runs `moon run src/cmd/rille -- …` against the
 checkout it is invoked from, so it measures the working tree. It reads only
-`testdata/acceptance/repo` and `docs/examples/motivating`, writes datasets
+`testdata/acceptance/repo` and `doc/examples/motivating`, writes datasets
 into a temporary directory, and prints one JSON document
 (`rille.validation/2`). That document is `measurements.json`, committed next
 to this file. Nothing in it publishes, merges, tags or bumps a version.
@@ -24,7 +24,7 @@ to this file. Nothing in it publishes, merges, tags or bumps a version.
 
 | Item | Value |
 | --- | --- |
-| Tree measured | `c27c840` plus the changes committed with these logs |
+| Tree measured | `e58f42e` plus the changes committed with these logs |
 | Module version under test | `0.0.4` (not bumped) |
 | Semantic model | `semantic-local/4` (0.0.4 datasets carry the older model; plans refuse to mix them) |
 | `moonc` | `v1.0.0-rc1+3c0520448 (2026-11-26)` |
@@ -91,7 +91,7 @@ reported beside the plan, not one of its rows. Both plans report
 
 A sweep of all seven kinds over every candidate of the three fixtures
 (`testdata/acceptance/repo`, `testdata/acceptance/boolean`,
-`docs/examples/motivating`): 38 plans (35 `incomplete`, 3 `blocked`, none
+`doc/examples/motivating`): 38 plans (35 `incomplete`, 3 `blocked`, none
 `obligations_met`), 39 kind/rule pairs refused, and no plan with a
 `transformation_correctness` other than `unknown`
 ([`70-plan-sweep.stdout`](logs/gate/70-plan-sweep.stdout)).

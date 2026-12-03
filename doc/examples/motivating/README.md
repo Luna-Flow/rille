@@ -29,7 +29,7 @@ pub fn repeated_rewrite(alpha_flag : Bool, beta_flag : Bool) -> Int {
 ## Run it
 
 ```bash
-cd docs/examples/motivating
+cd doc/examples/motivating
 moon test
 ```
 

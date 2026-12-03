@@ -220,7 +220,7 @@ fn main {
   let (name, value) = surface("inspect-evidence", inspect_status, inspect_text)
   surfaces[name] = value
   let (motivating_status, motivating_text, _) = rille([
-    "scan", "--module", "docs/examples/motivating", "--profile", "evidence",
+    "scan", "--module", "doc/examples/motivating", "--profile", "evidence",
     "--out", motivating, "--format", "summary",
   ])
   let (name, value) = surface(
@@ -293,7 +293,7 @@ fn main {
   let summary : Map[String, Json] = Map([])
   summary["schema"] = Json::string("rille.validation/2")
   summary["workload"] = Json::string(
-    "testdata/acceptance/repo (package semantics) and docs/examples/motivating",
+    "testdata/acceptance/repo (package semantics) and doc/examples/motivating",
   )
   summary["surfaces"] = Json::object(surfaces)
   summary["plans"] = Json::array(plans)

@@ -4,7 +4,7 @@ A language model can see that two conditions are spelled the same. It cannot,
 from the text alone, tell whether removing one is safe. This example shows the
 gap and what a bounded analyzer can put on each side of it.
 
-Run it yourself: `cd docs/examples/motivating && moon test`. The analyzer output
+Run it yourself: `cd doc/examples/motivating && moon test`. The analyzer output
 quoted below is from the published v0.0.4 and is archived in
 [`motivating/verification.md`](motivating/verification.md).
 
@@ -39,7 +39,7 @@ rewrite returns 0, because `enabled` is reassigned between the two tests.
 ## What rille 0.0.4 reports
 
 ```bash
-rille scan --module /abs/docs/examples/motivating --target native \
+rille scan --module /abs/doc/examples/motivating --target native \
   --profile evidence --out /abs/analysis/motivating
 rille findings --db /abs/analysis/motivating --limit 10 --max-output-bytes 16384
 ```
