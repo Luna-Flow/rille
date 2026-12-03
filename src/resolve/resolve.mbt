@@ -28,9 +28,49 @@ pub(all) struct Workspace {
 }
 
 ///|
+/// How a definition is written: part of its exact identity, so a free
+/// function, an inherent method and a trait implementation that print the
+/// same name are different definitions.
+#derive(Eq, Hash, Compare, Debug)
+pub(all) enum DefinitionKind {
+  Free
+  Inherent
+  TraitImpl
+}
+
+///|
+/// The exact identity of one definition: its package (a full path), its
+/// module-relative file, how it is written, its owner type (empty for a free
+/// function), its name and the start of its span. It is the resolver's view
+/// of the inventory's declaration identity, field for field; it never goes
+/// through name resolution.
+#derive(Eq, Hash, Compare, Debug)
+pub(all) struct ExactDefinitionKey {
+  package_path : String
+  file : String
+  kind : DefinitionKind
+  owner : String
+  name : String
+  start_line : Int32
+  start_col : Int32
+}
+
+///|
+/// `name` or `Type::name`, for messages.
+pub fn ExactDefinitionKey::display_name(self : ExactDefinitionKey) -> String {
+  if self.owner == "" {
+    self.name
+  } else {
+    "\{self.owner}::\{self.name}"
+  }
+}
+
+///|
 /// A function definition found by the resolver.
 pub struct Definition {
   key : @graph.FnKey
+  /// The exact identity of this definition.
+  exact : ExactDefinitionKey
   /// The package the definition is in.
   home : String
   params : Array[@syntax.Binder]
@@ -38,6 +78,11 @@ pub struct Definition {
   span : @source.Span
   /// Whether the definition's file was chosen by a known target condition.
   target : @graph.TargetChoice
+}
+
+///|
+pub fn Definition::exact(self : Definition) -> ExactDefinitionKey {
+  self.exact
 }
 
 ///|
@@ -71,6 +116,9 @@ priv struct PackageIndex {
   value_usings : Map[String, (String, String)]
   type_usings : Map[String, (String, String)]
   fields : Map[String, Map[String, @syntax.TypeName]]
+  /// Every definition by its exact identity, including those that `lookup`
+  /// shadows. Read only by `Resolver::exact`.
+  exact : Map[ExactDefinitionKey, Array[Definition]]
 }
 
 ///|
@@ -147,6 +195,7 @@ fn PackageIndex::build(source : PackageSource) -> PackageIndex {
     value_usings: Map([]),
     type_usings: Map([]),
     fields: Map([]),
+    exact: Map([]),
   }
   for file in source.files {
     let target : @graph.TargetChoice = if source.unknown_target_files.contains(
@@ -159,19 +208,36 @@ fn PackageIndex::build(source : PackageSource) -> PackageIndex {
     for item in @syntax.parse(file).items {
       match item {
         Function(def) => {
-          let (local_key, map) = match def.owner {
-            Free => (def.name, index.inherent)
-            Inherent(t) => ("\{t.name}::\{def.name}", index.inherent)
-            TraitImpl(t) => ("\{t.name}::\{def.name}", index.impls)
+          let (local_key, map, kind, owner) = match def.owner {
+            Free => (def.name, index.inherent, DefinitionKind::Free, "")
+            Inherent(t) =>
+              ("\{t.name}::\{def.name}", index.inherent, Inherent, t.name)
+            TraitImpl(t) =>
+              ("\{t.name}::\{def.name}", index.impls, TraitImpl, t.name)
           }
-          push_definition(map, local_key, {
+          let exact : ExactDefinitionKey = {
+            package_path: source.path,
+            file: def.span.file,
+            kind,
+            owner,
+            name: def.name,
+            start_line: def.span.start_line,
+            start_col: def.span.start_col,
+          }
+          let definition : Definition = {
             key: @graph.FnKey::new(source.path, local_key),
+            exact,
             home: source.path,
             params: def.params,
             body: def.body,
             span: def.span,
             target,
-          })
+          }
+          push_definition(map, local_key, definition)
+          match index.exact.get(exact) {
+            Some(defs) => defs.push(definition)
+            None => index.exact[exact] = [definition]
+          }
         }
         Record(name~, fields~) => index.fields[name] = Map::from_array(fields)
         UsingValue(package_alias~, local_name~, name~) =>
@@ -303,6 +369,33 @@ pub fn Resolver::function(
     Some((package_alias, original)) =>
       self.qualified(home~, package_alias~, name=original)
     None => Err(NoDefinition(name~, package_path=home))
+  }
+}
+
+///|
+/// The definition with exactly this identity. This is not name resolution:
+/// it never consults the inherent-first shadowing, `using` imports, method
+/// suggestions or any first match. An identity that names no definition, or
+/// (impossibly for parsed source) more than one, is an error.
+pub fn Resolver::exact(
+  self : Resolver,
+  key : ExactDefinitionKey,
+) -> Result[Definition, @graph.Unresolved] {
+  let index = match self.package_index(key.package_path) {
+    Ok(index) => index
+    Err(e) => return Err(e)
+  }
+  match index.exact.get(key) {
+    Some([def]) => Ok(def)
+    Some(defs) if defs.length() > 1 =>
+      Err(
+        Ambiguous(
+          name=key.display_name(),
+          definitions=defs.map(d => (d.key, d.span)),
+        ),
+      )
+    _ =>
+      Err(NoDefinition(name=key.display_name(), package_path=key.package_path))
   }
 }
 

@@ -2,6 +2,7 @@
 package "Luna-Flow/rille/syntax"
 
 import {
+  "Luna-Flow/rille/config",
   "Luna-Flow/rille/source",
   "moonbitlang/core/debug",
 }
@@ -84,6 +85,7 @@ pub(all) struct FunctionDef {
   params : Array[Binder]
   body : Body
   span : @source.Span
+  target_gate : TargetGate
 }
 
 #derive(@debug.Debug)
@@ -184,6 +186,14 @@ pub fn SemFunction::name(Self) -> String
 pub fn SemFunction::owner(Self) -> Owner
 pub fn SemFunction::params(Self) -> Array[SemBinder]
 pub fn SemFunction::span(Self) -> @source.Span
+
+#derive(@debug.Debug)
+pub(all) enum TargetGate {
+  Always
+  When(@config.TargetCondition, raw~ : String)
+  Unreadable(String)
+}
+pub fn TargetGate::holds(Self, String) -> Bool?
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TypeName {

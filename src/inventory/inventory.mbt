@@ -200,6 +200,57 @@ pub struct Declaration {
   /// True for a function with a MoonBit body (`extern` stubs have none and
   /// are not eligible entries).
   has_body : Bool
+  /// Whether its `#cfg` attributes admit the inventory's target.
+  target : DeclarationTarget
+}
+
+///|
+/// What a declaration's item-level `#cfg` condition says about the target
+/// the inventory was read for. The file-level condition is the file's.
+#derive(Eq, Debug)
+pub(all) enum DeclarationTarget {
+  /// No `#cfg`, or one that holds for the target.
+  Included
+  /// A `#cfg` that does not hold for the target, as written: the declaration
+  /// is not part of this target's build and is not an eligible entry.
+  Excluded(String)
+  /// A `#cfg` this reader does not understand, as written: the declaration is
+  /// kept, and its analysis is partial.
+  Unknown(String)
+}
+
+///|
+/// Whether the declaration can be an entry: it has a body and its `#cfg`
+/// does not exclude the target.
+pub fn Declaration::is_entry(self : Declaration) -> Bool {
+  self.has_body && !(self.target is Excluded(_))
+}
+
+///|
+pub fn Declaration::target(self : Declaration) -> DeclarationTarget {
+  self.target
+}
+
+///|
+/// The resolver's exact identity of this declaration, in the package
+/// `full_package` (the declaration's package as a full path).
+pub fn DeclarationId::exact_definition(
+  self : DeclarationId,
+  full_package~ : String,
+) -> @resolve.ExactDefinitionKey {
+  {
+    package_path: full_package,
+    file: self.file,
+    kind: match self.kind {
+      Free => @resolve.DefinitionKind::Free
+      Inherent => Inherent
+      TraitImpl => TraitImpl
+    },
+    owner: self.owner,
+    name: self.name,
+    start_line: self.start_line,
+    start_col: self.start_col,
+  }
 }
 
 ///|
@@ -547,9 +598,10 @@ pub fn Inventory::accounting(self : Inventory) -> Accounting {
 }
 
 ///|
-/// Every declaration that can be an entry: a function or method with a body.
+/// Every declaration that can be an entry: a function or method with a body
+/// that exists for the inventory's target.
 pub fn Inventory::entries(self : Inventory) -> Array[Declaration] {
-  self.declarations.filter(d => d.has_body)
+  self.declarations.filter(d => d.is_entry())
 }
 
 ///|

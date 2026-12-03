@@ -9,6 +9,8 @@ import {
 // Values
 pub fn draw(@resolve.Workspace, package_path~ : String, entry~ : String, depth~ : Int32) -> @graph.Graph raise DrawError
 
+pub fn draw_exact(@resolve.Resolver, @resolve.ExactDefinitionKey, depth~ : Int32) -> @graph.Graph raise DrawError
+
 pub fn draw_with(@resolve.Resolver, package_path~ : String, entry~ : String, depth~ : Int32) -> @graph.Graph raise DrawError
 
 // Errors

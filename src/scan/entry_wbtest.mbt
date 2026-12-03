@@ -1,6 +1,6 @@
 // Entry identity: an entry is its exact declaration plus the requested depth,
 // never a display name. Two declarations that share a name stay two entries,
-// and an ambiguous draw is retained as a failed entry with its reason.
+// and each is drawn from its own exact identity.
 
 ///|
 fn entry_file(path : String, text : String) -> @inventory.RepositoryFile {
@@ -117,30 +117,17 @@ test "two declarations with one display name stay two entries" {
   for entry in entries {
     ids.push(entry.id())
     files.push(entry.declaration().id().file())
-    // No entry is silently dropped: it either has a graph or says why not.
-    match entry.status() {
-      @inventory.CoverageStatus::Failed =>
-        assert_true(entry.reasons().collect().length() > 0)
-      _ => assert_true(entry.graph() is Some(_))
+    // Each entry is drawn from its own declaration: a graph whose root has
+    // that declaration's span.
+    assert_true(entry.status() is @inventory.CoverageStatus::Complete)
+    match entry.graph() {
+      Some(graph) => assert_eq(graph.root().span, entry.declaration().span())
+      None => fail("a drawable declaration must have a graph")
     }
   }
   assert_eq(ids[0].text(), ids[1].text())
   assert_true(ids[0] != ids[1])
   assert_true(files[0] != files[1])
-  // A draw that cannot select the requested declaration is a failed entry
-  // with its reason, never the other declaration's graph.
-  for entry in entries {
-    if entry.status() is @inventory.CoverageStatus::Failed {
-      let reason = entry.reasons().collect().join(" ")
-      // The resolver reports the ambiguity by name; a graph drawn for another
-      // declaration is reported as not belonging.
-      assert_true(
-        reason.contains("does not belong") ||
-        reason.contains("ambiguous") ||
-        reason.contains("2 definitions of"),
-      )
-    }
-  }
 }
 
 ///|

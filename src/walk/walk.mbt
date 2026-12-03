@@ -491,6 +491,43 @@ pub fn draw_with(
       raise Entry(reason, candidates~)
     }
   }
+  draw_definition(resolver, def, package_path~, entry~, depth~)
+}
+
+///|
+/// Draws the graph of a declaration already identified exactly: the root is
+/// retrieved by its exact identity, never by name resolution, so an inherent
+/// method cannot stand in for a selected trait implementation, an `extern`
+/// stub for a selected body, or another declaration of the same name for the
+/// selected one. Calls below the root are resolved exactly as `draw_with`
+/// resolves them. Same cache rules as `draw_with`.
+pub fn draw_exact(
+  resolver : @resolve.Resolver,
+  key : @resolve.ExactDefinitionKey,
+  depth~ : Int32,
+) -> @graph.Graph raise DrawError {
+  let def = match resolver.exact(key) {
+    Ok(def) => def
+    Err(reason) => raise Entry(reason, candidates=[])
+  }
+  draw_definition(
+    resolver,
+    def,
+    package_path=key.package_path,
+    entry=def.key.name,
+    depth~,
+  )
+}
+
+///|
+/// The one graph construction both entry points share.
+fn draw_definition(
+  resolver : @resolve.Resolver,
+  def : @resolve.Definition,
+  package_path~ : String,
+  entry~ : String,
+  depth~ : Int32,
+) -> @graph.Graph raise DrawError {
   guard def.body is Code(body) else { raise ExternEntry(def.key) }
   let (builder, root) = @graph.GraphBuilder::new(
     module_name=resolver.module_name(),

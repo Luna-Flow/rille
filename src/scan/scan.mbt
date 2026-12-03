@@ -726,12 +726,13 @@ pub fn scan(
     let full_package = repository.full_package_path(
       declaration.id().package_path(),
     )
-    let entry_name = declaration.id().display_name()
+    // The root is the selected declaration itself, retrieved by its exact
+    // identity: its display name is never looked up again, so another
+    // declaration of the same name cannot be drawn in its place.
     let outcome = try
-      @walk.draw_with(
+      @walk.draw_exact(
         resolver,
-        package_path=full_package,
-        entry=entry_name,
+        declaration.id().exact_definition(full_package~),
         depth~,
       )
     catch {
@@ -877,7 +878,16 @@ pub fn scan(
           inventory,
           declaration.id().file(),
         )
-        let status = if partial || parser_partial {
+        let gate_unknown = match declaration.target() {
+          Unknown(raw) => {
+            reasons.push(
+              "the declaration's \{raw} is not understood, so whether it is built for this target is unknown",
+            )
+            true
+          }
+          _ => false
+        }
+        let status = if partial || parser_partial || gate_unknown {
           if parser_partial {
             reasons.push("the declaration's file has parser diagnostics")
           }

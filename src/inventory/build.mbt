@@ -29,6 +29,7 @@ fn declaration_of_function(
   package_path : String,
   file : String,
   def : @syntax.FunctionDef,
+  target : String,
 ) -> Declaration {
   let (kind, owner) = match def.owner {
     Free => (Free, "")
@@ -48,7 +49,17 @@ fn declaration_of_function(
     Code(_) => true
     Extern => false
   }
-  { id, span: def.span, has_body, }
+  let target : DeclarationTarget = match def.target_gate {
+    Always => Included
+    When(condition, raw~) =>
+      if condition.holds(target) {
+        Included
+      } else {
+        Excluded(raw)
+      }
+    Unreadable(raw) => Unknown(raw)
+  }
+  { id, span: def.span, has_body, target, }
 }
 
 ///|
@@ -196,6 +207,7 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
                           pkg.path,
                           file.path,
                           def,
+                          repository.target,
                         )
                         let key : ResolutionKey = {
                           package_path: declaration.id.package_path(),

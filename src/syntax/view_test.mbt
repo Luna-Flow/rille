@@ -90,3 +90,44 @@ test "calls and receivers" {
     ),
   )
 }
+
+///|
+// (conditions read by hand from the literal source)
+test "item-level #cfg attributes become target gates" {
+  let text =
+    #|#cfg(any(target="js", target="wasm-gc"))
+    #|fn f() -> Int { 1 }
+    #|#cfg(target="native")
+    #|fn f() -> Int { 2 }
+    #|#cfg(not(target="js"))
+    #|impl Show for Box with output(self, logger) { () }
+    #|fn g() -> Int { 3 }
+    #|#cfg(platform="linux")
+    #|fn h() -> Int { 4 }
+    #|#inline
+    #|#cfg(all(target="native", not(target="wasm")))
+    #|fn k() -> Int { 5 }
+  let parsed = @syntax.parse({ path: "a.mbt", text, })
+  let gates = parsed.items.map(item => {
+    guard item is Function(def) else { return "-" }
+    let verdict = fn(target : String) {
+      match def.target_gate.holds(target) {
+        Some(true) => "y"
+        Some(false) => "n"
+        None => "?"
+      }
+    }
+    let kind = match def.target_gate {
+      Always => "always"
+      When(_, raw~) => "when \{raw}"
+      Unreadable(raw) => "unreadable \{raw}"
+    }
+    "\{def.name} \{verdict("native")}\{verdict("js")}\{verdict("wasm")} \{kind}"
+  })
+  // Columns: native, js, wasm.
+  assert_eq(gates, [
+    "f nyn when #cfg(any(target=\"js\", target=\"wasm-gc\"))", "f ynn when #cfg(target=\"native\")",
+    "output yny when #cfg(not(target=\"js\"))", "g yyy always", "h ??? unreadable #cfg(platform=\"linux\")",
+    "k ynn when #cfg(all(target=\"native\", not(target=\"wasm\")))",
+  ])
+}

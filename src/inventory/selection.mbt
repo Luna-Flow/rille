@@ -305,7 +305,7 @@ pub fn Inventory::select(
   }
   if selection.entries.length() == 0 && exact_ids.length() == 0 {
     for declaration in candidates {
-      if declaration.has_body {
+      if declaration.is_entry() {
         entries.push(declaration)
       }
     }
@@ -347,13 +347,18 @@ pub fn Inventory::select(
       let matches = candidates.filter(d => d.id == id)
       match matches {
         [declaration] =>
-          if declaration.has_body {
-            entries.push(declaration)
-          } else {
+          if !declaration.has_body {
             raise ExcludedFile(
               path=id.file,
               reason="the declaration has no MoonBit body (extern stub)",
             )
+          } else if declaration.target is Excluded(raw) {
+            raise ExcludedFile(
+              path=id.file,
+              reason="the declaration's \{raw} does not hold for this target",
+            )
+          } else {
+            entries.push(declaration)
           }
         [] => {
           let anywhere = self.declarations.filter(d => d.id == id)

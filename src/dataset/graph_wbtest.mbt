@@ -213,7 +213,10 @@ test "reading a graph excerpt does not rewrite the stored graph" {
 ///|
 test "an entry without a graph has no artifact" {
   // A declaration that the resolver cannot draw still yields an entry, but no
-  // graph artifact and no reference to one.
+  // graph artifact and no reference to one. Roots are drawn by exact
+  // declaration identity, so two same-named functions in different files are
+  // both drawable; the same file listed twice gives two declarations with one
+  // exact identity, which the resolver refuses rather than picking one.
   let repository = @inventory.Repository::new(
     module_name="m",
     source_dir="src",
@@ -225,7 +228,7 @@ test "an entry without a graph has no artifact" {
         config_error=None,
         files=[
           gw_file("src/p/a.mbt", gw_body("f")),
-          gw_file("src/p/b.mbt", gw_body("f")),
+          gw_file("src/p/a.mbt", gw_body("f")),
         ],
         unknown_targets=[],
       ),
@@ -247,7 +250,9 @@ test "an entry without a graph has no artifact" {
   let dataset = Dataset::build(result)
   let graphs = gw_graph_files(dataset)
   assert_eq(graphs.length(), 0)
+  let mut seen = 0
   for entry in dataset.entries() {
+    seen += 1
     assert_true(entry.graph_ref() is None)
     match entry.status() {
       @inventory.CoverageStatus::Failed =>
@@ -255,6 +260,7 @@ test "an entry without a graph has no artifact" {
       _ => fail("an undrawable entry must not be complete")
     }
   }
+  assert_true(seen > 0)
 }
 
 ///|

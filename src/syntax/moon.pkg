@@ -1,7 +1,9 @@
 import {
   "Luna-Flow/rille/source",
+  "Luna-Flow/rille/config",
   "moonbitlang/parser",
   "moonbitlang/parser/syntax" @ast,
+  "moonbitlang/parser/attribute",
   "moonbitlang/lexer/basic",
   "moonbitlang/core/list",
 }

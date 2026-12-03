@@ -54,6 +54,19 @@ fn declaration_json(
   }
   m["span"] = span_json(declaration.span)
   m["has_body"] = Json::boolean(declaration.has_body)
+  // Written only for a declaration whose `#cfg` excludes the target or is not
+  // understood, so the record of every other declaration is unchanged.
+  match declaration.target {
+    Included => ()
+    Excluded(raw) =>
+      m["target_gate"] = Json::object(
+        Map([("state", Json::string("excluded")), ("cfg", Json::string(raw))]),
+      )
+    Unknown(raw) =>
+      m["target_gate"] = Json::object(
+        Map([("state", Json::string("unknown")), ("cfg", Json::string(raw))]),
+      )
+  }
   Json::object(m)
 }
 
