@@ -450,10 +450,12 @@ struct RawFunction {
 
 ///|
 /// The semantic index: raw functions by key, models computed on demand and
-/// cached.
+/// cached. It also owns the source snapshot and target its models belong to.
 pub struct SemanticIndex {
   priv raw : Map[FunctionKey, RawFunction]
   priv models : Map[FunctionKey, SemanticModel?]
+  priv snapshot_id : String
+  priv target : String
 }
 
 ///|
@@ -477,6 +479,7 @@ fn find_source_file(
 pub fn SemanticIndex::build(
   repository : @inventory.Repository,
   declarations : Array[@inventory.Declaration],
+  snapshot_id~ : String,
 ) -> SemanticIndex {
   let parsed_files : Map[String, @syntax.ParsedSemanticFile] = Map([])
   let raw : Map[FunctionKey, RawFunction] = Map([])
@@ -519,7 +522,7 @@ pub fn SemanticIndex::build(
       None => ()
     }
   }
-  { raw, models: Map([]), }
+  { raw, models: Map([]), snapshot_id, target: repository.target, }
 }
 
 ///|
@@ -542,7 +545,7 @@ pub fn SemanticIndex::model(
     Some(cached) => cached
     None => {
       let model = match self.raw.get(key) {
-        Some(raw) => Some(analyze(raw))
+        Some(raw) => Some(analyze(raw, self.snapshot_id, self.target))
         None => None
       }
       self.models[key] = model
@@ -1477,16 +1480,44 @@ fn effect_of(analyzer : Analyzer, expr : @syntax.SemExpr) -> EffectSummary {
 }
 
 ///|
+/// The canonical encoding of a declaration, owned by `semantic` and supplied
+/// to `reason` as an opaque string. It is length-framed, so no two declarations
+/// can share an encoding by moving a character across a field boundary.
+fn declaration_identity(declaration : @inventory.DeclarationId) -> String {
+  fn atom(text : String) -> String {
+    @utf8.encode(text).length().to_string() + ":" + text
+  }
+  let fields = [
+    declaration.package_path(),
+    declaration.file(),
+    declaration.kind().name(),
+    declaration.owner(),
+    declaration.name(),
+    declaration.start_line().to_string(),
+    declaration.start_col().to_string(),
+  ]
+  let body = StringBuilder()
+  for field in fields {
+    body.write_string(atom(field))
+  }
+  atom("declaration/v2") + atom(fields.length().to_string()) + body.to_string()
+}
+
+///|
 fn bool_domain_of(
   analyzer : Analyzer,
   params : Array[Binding],
   key : FunctionKey,
+  snapshot_id : String,
+  target : String,
 ) -> (Array[Binding], @reason.Model?) {
   let out : Array[Binding] = []
   for binding in params {
     if binding.mutable {
       continue
     }
+    // The type must be the builtin `Bool`: a shadowed or unresolved name is
+    // not a proven builtin type, so it stays outside the supported domain.
     match binding.written_type {
       Some(name) if name.name == "Bool" && name.package_alias is None =>
         out.push(binding)
@@ -1501,22 +1532,26 @@ fn bool_domain_of(
     )
     return (out, None)
   }
-  let names = out.map(b => b.name + "#" + b.id.binder_ordinal.to_string())
-  let model = @reason.Model::new(
-    id=key.text() + "#bool-params",
+  let bindings = out.map(b => {
+    @reason.BindingDescriptor::new(
+      name=b.name + "#" + b.id.binder_ordinal.to_string(),
+      function_ordinal=b.id.function_ordinal,
+      binder_ordinal=b.id.binder_ordinal,
+    )
+  })
+  let model = @reason.Model::program(
+    source_snapshot_id=snapshot_id,
+    target~,
+    declaration=declaration_identity(key.declaration()),
     kind="immutable_bool_parameters",
-    origin=key.text(),
-    configuration="immutable_bool_parameters;max=\{model_max_variables};budget=\{model_evaluation_budget}",
+    semantic_version=model_version,
     assumptions=[
       "the parameters are immutable Bool values", "no unknown aliasing or captured state affects them",
       "the finite domain is enumerated exhaustively",
     ],
-    variable_names=names,
-    variable_bindings=Some(
-      out.map(b => (b.id.function_ordinal, b.id.binder_ordinal)),
-    ),
+    binding_domain=bindings,
     max_variables=model_max_variables,
-    budget=model_evaluation_budget,
+    evaluation_budget=model_evaluation_budget,
   ) catch {
     e => {
       analyzer.diagnose("invalid_domain", params[0].span, "\{e}")
@@ -1527,7 +1562,11 @@ fn bool_domain_of(
 }
 
 ///|
-fn analyze(raw : RawFunction) -> SemanticModel {
+fn analyze(
+  raw : RawFunction,
+  snapshot_id : String,
+  target : String,
+) -> SemanticModel {
   let function = raw.function
   let analyzer : Analyzer = {
     next_definition: 0,
@@ -1568,7 +1607,13 @@ fn analyze(raw : RawFunction) -> SemanticModel {
     }
     Code(body) => {
       collect_bindings(analyzer, body)
-      let (bool_domain, model) = bool_domain_of(analyzer, params, raw.key)
+      let (bool_domain, model) = bool_domain_of(
+        analyzer,
+        params,
+        raw.key,
+        snapshot_id,
+        target,
+      )
       let binding_vars : Map[@syntax.BindingId, @reason.VarId] = Map([])
       match model {
         Some(m) => {

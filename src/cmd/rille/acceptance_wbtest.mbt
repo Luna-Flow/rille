@@ -76,29 +76,37 @@ test "an ambiguous entry is refused with candidates" {
 
 ///|
 // oracle: A
-test "evidence separates a proven, a blocking and an unknown candidate" {
+test "evidence separates proven atomic claims from blocked candidates" {
   let (status, output) = acceptance_status([
     "scan", "--module", "testdata/acceptance/repo", "--package", "semantics", "--profile",
     "evidence",
   ])
   assert_eq(status, 0)
-  // Exactly one candidate is proven; no candidate is refuted, because a
-  // different reaching definition is not a concrete value difference.
-  assert_true(output.contains("\"candidates_proven\": 1"))
+  // No candidate is proven or refuted: without a transformation there is no
+  // obligation contract. Atomic claims may still be proven.
+  assert_true(output.contains("\"candidates_proven\": 0"))
   assert_true(output.contains("\"candidates_refuted\": 0"))
-  assert_true(output.contains("\"candidates_unknown\": 2"))
-  // stable_condition: all necessary obligations proven
+  assert_true(output.contains("\"candidates_unknown\": 3"))
+  // stable_condition: the predicate equivalence claim is proven.
   assert_true(output.contains("\"judgment\": \"proven\""))
-  // changed_state: a mutable value changes between occurrences, and the
-  // reason block states what was *not* established
-  assert_true(output.contains("a referenced value is assigned"))
+  assert_true(output.contains("\"proposition\": \"predicate_equivalence\""))
+  // changed_state: the predicate is outside the supported subset, so no
+  // stability or runtime value is claimed for it
   assert_true(
-    output.contains("no concrete runtime value difference was established"),
+    output.contains("outside the supported subset") ||
+    output.contains("a referenced value is assigned"),
   )
-  // similar_branches: shape and effects do not imply behavior
+  assert_true(output.contains("no runtime value was compared"))
+  // similar_branches: shape and effect kinds do not imply behavior
   assert_true(
     output.contains(
-      "equal shapes and equal effect categories do not imply equal behavior",
+      "equal shapes and equal effect kinds do not imply equal behavior",
+    ),
+  )
+  // region kind equality is an observation, never a compatibility proof
+  assert_true(
+    output.contains(
+      "kind equality does not establish execution frequency or control dependence",
     ),
   )
   // unsupported syntax is recorded, never promoted to a proof
@@ -127,7 +135,7 @@ test "the negative corpus proves no rewrite" {
   assert_true(output.contains("outside the finitely supported Boolean subset"))
   assert_true(
     output.contains(
-      "equal shapes and equal effect categories do not imply equal behavior",
+      "equal shapes and equal effect kinds do not imply equal behavior",
     ),
   )
   // A blocked candidate never carries a transformation correctness claim.

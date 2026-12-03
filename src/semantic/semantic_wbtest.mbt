@@ -41,7 +41,11 @@ fn model_of(source : String, name : String) -> SemanticModel raise {
   }
   let declaration = declarations[0]
   let key = FunctionKey::from_declaration(declaration.id())
-  let index = SemanticIndex::build(repository, [declaration])
+  let index = SemanticIndex::build(
+    repository,
+    [declaration],
+    snapshot_id="snapshot-test",
+  )
   match index.model(key) {
     Some(model) => model
     None => fail("no semantic model for " + name)

@@ -161,7 +161,7 @@ pub fn SemanticDiagnostic::new(kind~ : String, span~ : @source.Span, message~ : 
 pub struct SemanticIndex {
   // private fields
 }
-pub fn SemanticIndex::build(@inventory.Repository, Array[@inventory.Declaration]) -> Self
+pub fn SemanticIndex::build(@inventory.Repository, Array[@inventory.Declaration], snapshot_id~ : String) -> Self
 pub fn SemanticIndex::keys(Self) -> Array[FunctionKey]
 pub fn SemanticIndex::model(Self, FunctionKey) -> SemanticModel?
 

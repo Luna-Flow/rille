@@ -177,7 +177,7 @@ test "shadowing is not treated as the same binding" {
 
 ///|
 // oracle: A
-test "a complete obligation set is not transformation correctness" {
+test "a candidate without a transformation claims no obligation contract" {
   let source =
     #|pub fn f(alpha_flag : Bool, beta_flag : Bool) -> Int {
     #|  if alpha_flag && beta_flag { return 1 }
@@ -189,7 +189,23 @@ test "a complete obligation set is not transformation correctness" {
   let dataset = @dataset.Dataset::build(scan)
   enrich(dataset, scan, repository)
   let candidate = dataset.candidates().collect()[0]
-  assert_eq(candidate.obligation_status().text(), "proven")
+  // The atomic claims may all hold, but without a named transformation there
+  // is no obligation contract and therefore no candidate-level proof.
+  assert_eq(candidate.obligation_status().text(), "unknown")
+  let reason = match candidate.obligation_status() {
+    Unknown(reason~) => reason
+    _ => ""
+  }
+  assert_true(reason.contains("no transformation was specified"))
   assert_eq(candidate.transformation(), None)
   assert_eq(candidate.transformation_correctness().text(), "unknown")
+  // The proven atomic claim is still recorded and visible.
+  let mut proven_atoms = 0
+  for record in candidate.evidence_records {
+    if record.proposition() == "predicate_equivalence" &&
+      record.judgment().text() == "proven" {
+      proven_atoms += 1
+    }
+  }
+  assert_eq(proven_atoms, 1)
 }

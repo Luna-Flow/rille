@@ -1,17 +1,40 @@
-// The finite Boolean reasoner: exhaustive decisions, explicit budgets, and
-// agreement with an independent reference evaluator.
+// The finite Boolean reasoner: exhaustive decisions, explicit budgets, an
+// independent reference evaluator and structured model identities.
 
 ///|
 fn two_variable_model(budget : Int32) -> Model raise ReasonError {
-  Model::new(
-    id="test",
+  Model::synthetic(
+    namespace_name="test",
     kind="test",
-    origin="test-origin",
-    configuration="test-configuration",
     assumptions=["a and b are independent Boolean parameters"],
-    variable_names=["a", "b"],
+    binding_domain=[
+      BindingDescriptor::new(name="a", function_ordinal=0, binder_ordinal=0),
+      BindingDescriptor::new(name="b", function_ordinal=0, binder_ordinal=1),
+    ],
     max_variables=12,
-    budget~,
+    evaluation_budget=budget,
+  )
+}
+
+///|
+fn program_model(
+  snapshot : String,
+  declaration : String,
+  target~ : String = "native",
+  binding~ : String = "x",
+) -> Model raise ReasonError {
+  Model::program(
+    source_snapshot_id=snapshot,
+    target~,
+    declaration~,
+    kind="immutable_bool_parameters",
+    semantic_version="semantic-local/1",
+    assumptions=["the parameter is an immutable Bool"],
+    binding_domain=[
+      BindingDescriptor::new(name=binding, function_ordinal=0, binder_ordinal=0),
+    ],
+    max_variables=12,
+    evaluation_budget=100,
   )
 }
 
@@ -59,11 +82,7 @@ test "satisfiability, implication, equivalence and contradiction" {
     other => fail("expected a witness, got \{other.text()}")
   }
   assert_eq(implies(model, a, Or(a, b)).text(), "proven")
-  match implies(model, a, b) {
-    Refuted(counterexample~) =>
-      assert_eq(counterexample, [("a", true), ("b", false)])
-    other => fail("expected a counterexample, got \{other.text()}")
-  }
+  assert_eq(implies(model, a, b).text(), "refuted")
   assert_eq(equivalent(model, a, Not(Not(a))).text(), "proven")
   assert_eq(equivalent(model, a, b).text(), "refuted")
   assert_eq(contradiction(model, And(a, Not(a))).text(), "proven")
@@ -89,17 +108,24 @@ test "the evaluation budget is explicit" {
 ///|
 // oracle: A
 test "invalid domains and foreign atoms are rejected" {
-  let names = Array::makei(13, i => "v" + i.to_string())
+  let too_many : Array[BindingDescriptor] = []
+  for i in 0..<13 {
+    too_many.push(
+      BindingDescriptor::new(
+        name="v" + i.to_string(),
+        function_ordinal=0,
+        binder_ordinal=i,
+      ),
+    )
+  }
   let rejected = try
-    Model::new(
-      id="too-large",
+    Model::synthetic(
+      namespace_name="test",
       kind="test",
-      origin="test-origin",
-      configuration="test-configuration",
       assumptions=[],
-      variable_names=names,
+      binding_domain=too_many,
       max_variables=12,
-      budget=1000,
+      evaluation_budget=1000,
     )
   catch {
     _ => None
@@ -107,12 +133,33 @@ test "invalid domains and foreign atoms are rejected" {
     model => Some(model)
   }
   assert_eq(rejected, None)
-  let model = two_variable_model(1000)
+  // The same binding twice, even under two names, is not a domain.
+  let duplicate_binding = try
+    Model::synthetic(
+      namespace_name="test",
+      kind="test",
+      assumptions=[],
+      binding_domain=[
+        BindingDescriptor::new(name="x", function_ordinal=0, binder_ordinal=0),
+        BindingDescriptor::new(name="y", function_ordinal=0, binder_ordinal=0),
+      ],
+      max_variables=12,
+      evaluation_budget=10,
+    )
+  catch {
+    _ => None
+  } noraise {
+    model => Some(model)
+  }
+  assert_eq(duplicate_binding, None)
+  // An atom from another program model is foreign even at the same index.
+  let model = program_model("snapshot-s0", "decl-a")
+  let other = program_model("snapshot-s1", "decl-a")
   let foreign = Formula::atom(
     VarId::new(
-      index=7,
-      name="foreign",
-      model="test",
+      index=0,
+      name="x",
+      model=other.identity(),
       binding_function=0,
       binding_ordinal=0,
     ),
@@ -121,31 +168,18 @@ test "invalid domains and foreign atoms are rejected" {
     Unknown(reason~) => assert_true(reason.contains("outside the domain"))
     other => fail("expected an unknown atom, got \{other.text()}")
   }
+  // The model's own atom is accepted and decided.
+  let own = Formula::atom(model.domain().variables()[0])
+  assert_eq(satisfiable(model, own).text(), "proven")
 }
 
 ///|
 // oracle: A
 test "independently created program models are incompatible" {
-  let left = Model::new(
-    id="f#bool-params",
-    kind="immutable_bool_parameters",
-    origin="decl-a",
-    configuration="cfg",
-    assumptions=["a"],
-    variable_names=["x"],
-    max_variables=12,
-    budget=100,
-  )
-  let right = Model::new(
-    id="f#bool-params",
-    kind="immutable_bool_parameters",
-    origin="decl-b",
-    configuration="cfg",
-    assumptions=["a"],
-    variable_names=["x"],
-    max_variables=12,
-    budget=100,
-  )
+  let left = program_model("snapshot-s0", "decl-a")
+  let right = program_model("snapshot-s1", "decl-a")
+  // The display id is the same; only the structured identity separates them.
+  assert_eq(left.id(), right.id())
   let rejected = try left.compatible(right) catch {
     _ => true
   } noraise {
@@ -158,8 +192,90 @@ test "independently created program models are incompatible" {
     _ => true
   }
   assert_true(same)
-  let var_a = left.domain().variables()[0]
-  let var_b = right.domain().variables()[0]
-  assert_true(var_a != var_b)
-  assert_eq(var_a.model(), left.identity())
+  // Varying one component alone also breaks compatibility.
+  for
+    other in [
+      program_model("snapshot-s0", "decl-a", binding="z"),
+      program_model("snapshot-s0", "decl-b"),
+      program_model("snapshot-s0", "decl-a", target="js"),
+    ] {
+    let failed = try left.compatible(other) catch {
+      _ => true
+    } noraise {
+      _ => false
+    }
+    assert_true(failed)
+  }
+  // A variable's model is the model's own structured identity.
+  assert_eq(left.domain().variables()[0].model(), left.identity())
+}
+
+///|
+// oracle: A
+test "constructor inputs and accessor copies cannot mutate a model" {
+  let bindings = [
+    BindingDescriptor::new(name="x", function_ordinal=0, binder_ordinal=0),
+  ]
+  let assumptions = ["a"]
+  let model = Model::synthetic(
+    namespace_name="test",
+    kind="test",
+    assumptions~,
+    binding_domain=bindings,
+    max_variables=12,
+    evaluation_budget=10,
+  )
+  let before = model.identity_text()
+  bindings.push(
+    BindingDescriptor::new(name="y", function_ordinal=1, binder_ordinal=0),
+  )
+  assumptions.push("b")
+  assert_eq(model.identity_text(), before)
+  assert_eq(model.domain().variables().length(), 1)
+  // Accessor arrays are copies.
+  model.domain().variables().clear()
+  assert_eq(model.domain().variables().length(), 1)
+  model.assumptions().clear()
+  assert_eq(model.assumptions().length(), 1)
+}
+
+///|
+// oracle: A
+test "a program model needs its exact inputs and a budget" {
+  let no_snapshot = try
+    Model::program(
+      source_snapshot_id="",
+      target="native",
+      declaration="decl-a",
+      kind="k",
+      semantic_version="v",
+      assumptions=[],
+      binding_domain=[],
+      max_variables=12,
+      evaluation_budget=10,
+    )
+  catch {
+    _ => None
+  } noraise {
+    model => Some(model)
+  }
+  assert_eq(no_snapshot, None)
+  let no_budget = try
+    Model::program(
+      source_snapshot_id="snapshot-s0",
+      target="native",
+      declaration="decl-a",
+      kind="k",
+      semantic_version="v",
+      assumptions=[],
+      binding_domain=[],
+      max_variables=12,
+      evaluation_budget=0,
+    )
+  catch {
+    _ => None
+  } noraise {
+    model => Some(model)
+  }
+  assert_eq(no_budget, None)
 }

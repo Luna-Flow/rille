@@ -14,6 +14,8 @@ pub fn eval_reference(Formula, Map[Int32, Bool]) -> Bool?
 
 pub fn implies(Model, Formula, Formula) -> Decision
 
+pub let max_supported_variables : Int32
+
 pub fn satisfiable(Model, Formula) -> Decision
 
 pub fn tautology(Model, Formula) -> Decision
@@ -26,6 +28,16 @@ pub suberror ReasonError {
 pub impl Show for ReasonError
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub struct BindingDescriptor {
+  name : String
+  function_ordinal : Int32
+  binder_ordinal : Int32
+}
+pub fn BindingDescriptor::binding(Self) -> (Int32, Int32)
+pub fn BindingDescriptor::name(Self) -> String
+pub fn BindingDescriptor::new(name~ : String, function_ordinal~ : Int32, binder_ordinal~ : Int32) -> Self
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Decision {
   Proven(proof~ : Proof, witness~ : Array[(String, Bool)])
@@ -58,25 +70,33 @@ pub fn Formula::from_bool(Bool) -> Self
 
 #derive(Eq, @debug.Debug)
 pub struct Model {
-  id : String
-  kind : String
-  origin : String
-  configuration : String
-  assumptions : Array[String]
+  identity : ModelIdentity
   domain : Domain
-  max_variables : Int32
-  budget : Int32
 }
 pub fn Model::assumptions(Self) -> Array[String]
 pub fn Model::budget(Self) -> Int32
 pub fn Model::compatible(Self, Self) -> Unit raise ReasonError
-pub fn Model::configuration(Self) -> String
 pub fn Model::domain(Self) -> Domain
 pub fn Model::id(Self) -> String
-pub fn Model::identity(Self) -> String
+pub fn Model::identity(Self) -> ModelIdentity
+pub fn Model::identity_text(Self) -> String
 pub fn Model::kind(Self) -> String
-pub fn Model::new(id~ : String, kind~ : String, origin~ : String, configuration~ : String, assumptions~ : Array[String], variable_names~ : Array[String], variable_bindings? : Array[(Int32, Int32)]?, max_variables~ : Int32, budget~ : Int32) -> Self raise ReasonError
-pub fn Model::origin(Self) -> String
+pub fn Model::max_variables(Self) -> Int32
+pub fn Model::program(source_snapshot_id~ : String, target~ : String, declaration~ : String, kind~ : String, semantic_version~ : String, assumptions~ : Array[String], binding_domain~ : Array[BindingDescriptor], max_variables~ : Int32, evaluation_budget~ : Int32) -> Self raise ReasonError
+pub fn Model::synthetic(namespace_name~ : String, kind~ : String, assumptions~ : Array[String], binding_domain~ : Array[BindingDescriptor], max_variables~ : Int32, evaluation_budget~ : Int32) -> Self raise ReasonError
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ModelIdentity {
+  Program(source_snapshot_id~ : String, target~ : String, declaration~ : String, kind~ : String, semantic_version~ : String, max_variables~ : Int32, evaluation_budget~ : Int32, assumptions~ : Array[String], binding_domain~ : Array[BindingDescriptor])
+  Abstract(namespace_name~ : String, kind~ : String, max_variables~ : Int32, evaluation_budget~ : Int32, assumptions~ : Array[String], binding_domain~ : Array[BindingDescriptor])
+}
+pub fn ModelIdentity::assumptions(Self) -> Array[String]
+pub fn ModelIdentity::binding_domain(Self) -> Array[BindingDescriptor]
+pub fn ModelIdentity::evaluation_budget(Self) -> Int32
+pub fn ModelIdentity::kind(Self) -> String
+pub fn ModelIdentity::max_variables(Self) -> Int32
+pub fn ModelIdentity::program_inputs(Self) -> (String, String, String)?
+pub fn ModelIdentity::text(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub struct Proof {
@@ -92,20 +112,20 @@ pub fn Proof::domain_size(Self) -> Int32
 pub fn Proof::model(Self) -> String
 pub fn Proof::verification_method(Self) -> String
 
-#derive(Eq, Hash, @debug.Debug)
+#derive(Eq, @debug.Debug)
 pub struct VarId {
   index : Int32
   name : String
-  model : String
+  model : ModelIdentity
   binding_function : Int32
   binding_ordinal : Int32
 }
 pub fn VarId::binding_function(Self) -> Int32
 pub fn VarId::binding_ordinal(Self) -> Int32
 pub fn VarId::index(Self) -> Int32
-pub fn VarId::model(Self) -> String
+pub fn VarId::model(Self) -> ModelIdentity
 pub fn VarId::name(Self) -> String
-pub fn VarId::new(index~ : Int32, name~ : String, model~ : String, binding_function~ : Int32, binding_ordinal~ : Int32) -> Self
+pub fn VarId::new(index~ : Int32, name~ : String, model~ : ModelIdentity, binding_function~ : Int32, binding_ordinal~ : Int32) -> Self
 
 // Type aliases
 

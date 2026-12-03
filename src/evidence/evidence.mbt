@@ -203,7 +203,7 @@ fn model_ref(model : @semantic.SemanticModel) -> @dataset.ModelRef? {
     Some(domain) =>
       Some(
         @dataset.ModelRef::new(
-          id=domain.id(),
+          id=domain.identity_text(),
           kind=domain.kind(),
           assumptions=domain.assumptions(),
           domain=domain.domain().variables().map(v => v.name()),
@@ -351,8 +351,8 @@ fn repeated_condition_evidence(
     }
     for
       proposition in [
-        "same_lexical_bindings", "same_reaching_definition", "value_stability", "region_compatibility",
-        "same_runtime_value", "predicate_equivalence",
+        "same_lexical_bindings", "same_reaching_definition", "value_stability", "same_region_kind",
+        "region_compatibility", "same_runtime_value", "predicate_equivalence",
       ] {
       records.push(
         record(
@@ -362,8 +362,9 @@ fn repeated_condition_evidence(
           model,
           assumptions,
           "not_run",
-          proposition == "same_runtime_value" ||
-          proposition == "predicate_equivalence",
+          // Without a transformation there is no obligation contract: every
+          // record here is an observation that was not established.
+          false,
           reason,
         ),
       )
@@ -418,10 +419,20 @@ fn repeated_condition_evidence(
       .join(" | "),
     ),
   )
-  // Value stability.
-  let stable = facts.iter().all(all_stable)
-  let unstable_reason = if stable {
-    ""
+  // Value stability. A condition with no supported binding has no referenced
+  // value to be stable, and an unsupported expression is not a pure one, so
+  // neither an empty binding list nor an opaque expression is evidence.
+  let no_bindings = facts.iter().any(f => binding_ids(f).length() == 0)
+  let unsupported_expression = facts
+    .iter()
+    .any(f => f.unsupported().length() > 0)
+  let stable = !no_bindings &&
+    !unsupported_expression &&
+    facts.iter().all(all_stable)
+  let unstable_reason = if no_bindings {
+    "at least one condition has no supported Boolean binding, so there is no referenced value to analyze"
+  } else if unsupported_expression {
+    "at least one condition expression is outside the supported subset, so its stability is not established"
   } else {
     "a referenced value is assigned, loop-joined, or invalidated by an unknown call"
   }
@@ -434,62 +445,74 @@ fn repeated_condition_evidence(
           "every referenced binding has one stable reaching definition",
         )
       } else {
-        Unknown(
-          reason=unstable_reason +
-            "; no concrete runtime value difference was established",
-        )
+        Unknown(reason=unstable_reason)
       },
       model,
       assumptions,
       "reaching_definition_stability",
-      true,
+      false,
       facts.map(f => f.bindings().map(v => v.reason()).join(";")).join(" | "),
     ),
   )
-  // Region compatibility.
-  let regions = contexts.map(c => c.region_kind.unwrap_or("unknown"))
-  let regions_same = regions.iter().all(r => r == regions[0])
+  let region_kinds = contexts.map(c => c.region_kind)
+  let region_text = region_kinds
+    .map(kind => {
+      match kind {
+        Some(name) => name
+        None => "unknown"
+      }
+    })
+    .join(" | ")
   records.push(
     record(
       candidate,
-      "region_compatibility",
-      if regions_same {
-        judgement_proven("the conditions are in the same execution-region kind")
-      } else {
-        judgement_refuted(
-          "the conditions are in different execution-region kinds",
-        )
-      },
+      "same_region_kind",
+      region_kind_judgment(region_kinds),
       model,
       assumptions,
       "region_kind_equality",
       false,
-      regions.join(" | "),
+      region_text,
     ),
   )
-  // Same runtime value is only proven from abstract facts. A different
+  // Equal region kinds do not say anything about execution frequency or
+  // control dependence, so this observation is never promoted to a proof.
+  records.push(
+    record(
+      candidate,
+      "region_compatibility",
+      Unknown(
+        reason="kind equality does not establish execution frequency or control dependence",
+      ),
+      model,
+      assumptions,
+      "not_claimed",
+      false,
+      region_text,
+    ),
+  )
+  // Same runtime value is never proven here. The binding facts describe
+  // references, not the value of an arbitrary expression, and a different
   // reaching definition is not a concrete value difference.
-  let runtime = if bindings_same && reaching_same && stable {
-    judgement_proven(
-      "same lexical bindings, same reaching definitions, and stable values",
-    )
-  } else if !bindings_same {
-    Unknown(
-      reason="the lexical bindings differ; no concrete runtime value difference was established",
-    )
+  let runtime : @dataset.Judgment = if !bindings_same {
+    Unknown(reason="the lexical bindings differ; no runtime value was compared")
   } else if !reaching_same {
     Unknown(
-      reason="the reaching definitions differ; no concrete runtime value difference was established",
+      reason="the reaching definitions differ; no runtime value was compared",
+    )
+  } else if !stable {
+    Unknown(
+      reason="a referenced value is not stable; no runtime value was compared",
     )
   } else {
     Unknown(
-      reason="a referenced value is not stable; no concrete runtime value difference was established",
+      reason="same bindings, same reaching definitions and stable values were established, but no runtime value is computed in this release",
     )
   }
   records.push(
     record(
-      candidate, "same_runtime_value", runtime, model, assumptions, "binding_and_reaching_definition_conjunction",
-      true, "SameBinding + SameReachingDefinition + stability",
+      candidate, "same_runtime_value", runtime, model, assumptions, "not_claimed",
+      false, "binding and reaching-definition comparison only",
     ),
   )
   // Predicate equivalence only when both formulas are in the same finite
@@ -660,7 +683,7 @@ fn shape_evidence(
     records.push(
       record(
         candidate,
-        "same_effect_categories",
+        "same_effect_kinds",
         Unknown(reason~),
         model,
         assumptions,
@@ -671,26 +694,43 @@ fn shape_evidence(
     )
     return records
   }
-  let regions = contexts.map(c => c.region_kind.unwrap_or("unknown"))
-  let regions_same = regions.iter().all(r => r == regions[0])
+  let region_kinds = contexts.map(c => c.region_kind)
+  let region_text = region_kinds
+    .map(kind => {
+      match kind {
+        Some(name) => name
+        None => "unknown"
+      }
+    })
+    .join(" | ")
   records.push(
     record(
       candidate,
-      "region_compatibility",
-      if regions_same {
-        judgement_proven("the sites are in the same execution-region kind")
-      } else {
-        judgement_refuted("the sites are in different execution-region kinds")
-      },
+      "same_region_kind",
+      region_kind_judgment(region_kinds),
       model,
       assumptions,
       "region_kind_equality",
       false,
-      regions.join(" | "),
+      region_text,
+    ),
+  )
+  records.push(
+    record(
+      candidate,
+      "region_compatibility",
+      Unknown(
+        reason="kind equality does not establish execution frequency or control dependence",
+      ),
+      model,
+      assumptions,
+      "not_claimed",
+      false,
+      region_text,
     ),
   )
   let mut effect_judgment : @dataset.Judgment = Proven(
-    verification="all compared regions have equal effect-category sets",
+    verification="the compared regions have equal effect-kind sets",
   )
   let effect_details : Array[String] = []
   if candidate.rule().id() == "structural/similar_branch_shape" {
@@ -723,7 +763,7 @@ fn shape_evidence(
           if !same_kinds(then_kinds, else_kinds) {
             effect_judgment = Refuted(
               counterexample=[],
-              reason="the actual then and else regions have different effect-category sets",
+              reason="the actual then and else regions have different effect-kind sets",
             )
             break
           }
@@ -760,7 +800,7 @@ fn shape_evidence(
               if !same_kinds(first, kinds) {
                 effect_judgment = Refuted(
                   counterexample=[],
-                  reason="actual loop bodies have different effect-category sets",
+                  reason="actual loop bodies have different effect-kind sets",
                 )
                 break
               }
@@ -772,7 +812,7 @@ fn shape_evidence(
   records.push(
     record(
       candidate,
-      "same_effect_categories",
+      "same_effect_kinds",
       effect_judgment,
       model,
       assumptions,
@@ -786,13 +826,13 @@ fn shape_evidence(
       candidate,
       "behavior_equivalence",
       Unknown(
-        reason="equal shapes and equal effect categories do not imply equal behavior",
+        reason="equal shapes and equal effect kinds do not imply equal behavior",
       ),
       model,
       assumptions,
       "not_claimed",
       true,
-      "shape and effect categories are structural observations",
+      "shape and effect kinds are structural observations",
     ),
   )
   records
@@ -819,7 +859,11 @@ pub fn enrich(
     .inventory()
     .declaration_list()
     .filter(declaration => wanted.contains(declaration.id()))
-  let index = @semantic.SemanticIndex::build(repository, declarations)
+  let index = @semantic.SemanticIndex::build(
+    repository,
+    declarations,
+    snapshot_id=dataset.snapshot().id(),
+  )
   // One index for the whole enrichment: an occurrence lookup must never scan
   // every entry, and a graph must be found by its exact entry identity.
   let entry_by_id : Map[@scan.EntryId, @scan.ScannedEntry] = Map([])
@@ -852,7 +896,13 @@ pub fn enrich(
     }
     if records.length() > 0 {
       dataset.attach_evidence(candidate.id(), records)
-      let correctness = aggregate(records)
+      let correctness = match candidate.transformation() {
+        Some(_) => aggregate(records)
+        None =>
+          Unknown(
+            reason="no transformation was specified: the records are atomic observations, not an obligation contract",
+          )
+      }
       dataset.set_correctness(candidate.id(), correctness)
       dataset.set_benefit(
         candidate.id(),
@@ -877,5 +927,34 @@ fn context_error(
     model: None,
     region_kind: None,
     error: Some(message),
+  }
+}
+
+///|
+fn region_kind_judgment(regions : Array[String?]) -> @dataset.Judgment {
+  let known : Array[String] = []
+  for region in regions {
+    match region {
+      None =>
+        return Unknown(
+          reason="at least one occurrence has no known execution region",
+        )
+      Some(kind) => known.push(kind)
+    }
+  }
+  if known.length() == 0 {
+    return Unknown(reason="no execution region was established")
+  }
+  let first = known[0]
+  if known.iter().all(kind => kind == first) {
+    Proven(
+      verification="every occurrence is in the same execution-region kind (\{first})",
+    )
+  } else {
+    Refuted(
+      counterexample=[],
+      reason="the occurrences are in different execution-region kinds: " +
+        known.join(", "),
+    )
   }
 }

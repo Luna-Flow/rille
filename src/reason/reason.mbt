@@ -5,12 +5,12 @@
 
 ///|
 /// A Boolean variable in a finite domain.
-#derive(Eq, Hash, Debug)
+#derive(Eq, Debug)
 pub struct VarId {
   index : Int32
   name : String
-  /// The semantic model that owns this variable.
-  model : String
+  /// The model that owns this variable, structurally.
+  model : ModelIdentity
   /// The lexical binding this variable names.
   binding_function : Int32
   binding_ordinal : Int32
@@ -20,7 +20,7 @@ pub struct VarId {
 pub fn VarId::new(
   index~ : Int32,
   name~ : String,
-  model~ : String,
+  model~ : ModelIdentity,
   binding_function~ : Int32,
   binding_ordinal~ : Int32,
 ) -> VarId {
@@ -38,7 +38,7 @@ pub fn VarId::name(self : VarId) -> String {
 }
 
 ///|
-pub fn VarId::model(self : VarId) -> String {
+pub fn VarId::model(self : VarId) -> ModelIdentity {
   self.model
 }
 
@@ -132,20 +132,12 @@ pub fn Domain::variable(self : Domain, name : String) -> VarId? {
 }
 
 ///|
-/// A model: the finite domain, assumptions and evaluation budget. It is an
-/// explicit part of every proof.
+/// A model: a structural identity and the finite domain it defines. The
+/// identity is an explicit part of every proof.
 #derive(Eq, Debug)
 pub struct Model {
-  id : String
-  kind : String
-  /// Exact origin: source snapshot, target, declaration and configuration.
-  origin : String
-  /// The semantic-model configuration identity.
-  configuration : String
-  assumptions : Array[String]
+  identity : ModelIdentity
   domain : Domain
-  max_variables : Int32
-  budget : Int32
 }
 
 ///|
@@ -164,80 +156,165 @@ pub impl Show for ReasonError with fn output(self, logger) {
 }
 
 ///|
-/// Builds a model. The default maximum is 12 variables; the caller may pass
-/// a smaller limit, never a larger one than the implementation supports.
-pub fn Model::new(
-  id~ : String,
-  kind~ : String,
-  origin~ : String,
-  configuration~ : String,
-  assumptions~ : Array[String],
-  variable_names~ : Array[String],
-  variable_bindings~ : Array[(Int32, Int32)]? = None,
-  max_variables~ : Int32,
-  budget~ : Int32,
-) -> Model raise ReasonError {
-  if max_variables < 1 || max_variables > 12 {
+fn validate_domain(
+  bindings : Array[BindingDescriptor],
+  max_variables : Int32,
+) -> Unit raise ReasonError {
+  if max_variables < 1 || max_variables > max_supported_variables {
     raise InvalidDomain(
-      message="max_variables must be in 1..12, got \{max_variables}",
+      message="max_variables must be in 1..\{max_supported_variables}, got \{max_variables}",
     )
   }
-  if variable_names.length() > max_variables {
+  if bindings.length() > max_variables {
     raise InvalidDomain(
-      message="\{variable_names.length()} variables exceed the limit \{max_variables}",
+      message="\{bindings.length()} variables exceed the limit \{max_variables}",
     )
   }
-  if budget < 1 {
-    raise InvalidDomain(message="the evaluation budget must be positive")
-  }
-  let variables : Array[VarId] = []
-  for i in 0..<variable_names.length() {
-    let name = variable_names[i]
-    if name == "" {
+  let names : Map[String, Unit] = Map([])
+  let keys : Map[(Int32, Int32), Unit] = Map([])
+  for binding in bindings {
+    if binding.name == "" {
       raise InvalidDomain(message="a variable name is empty")
     }
-    if variables.iter().any(v => v.name == name) {
-      raise InvalidDomain(message="duplicate variable \{name}")
+    if names.contains(binding.name) {
+      raise InvalidDomain(message="duplicate variable \{binding.name}")
     }
-    let (binding_function, binding_ordinal) = match variable_bindings {
-      Some(bindings) if i < bindings.length() => bindings[i]
-      _ => (-1, i)
+    names[binding.name] = ()
+    let key = binding.binding()
+    if keys.contains(key) {
+      raise InvalidDomain(
+        message="duplicate binding \{key.0}:\{key.1} in the domain",
+      )
     }
+    keys[key] = ()
+  }
+}
+
+///|
+/// Builds the domain of an identity: one variable per binding, in order, each
+/// owned by the whole identity. There is no fallback binding ordinal.
+fn model_of(identity : ModelIdentity) -> Model {
+  let bindings = identity.binding_domain()
+  let variables : Array[VarId] = []
+  for i in 0..<bindings.length() {
+    let binding = bindings[i]
     variables.push(
       VarId::new(
         index=i,
-        name~,
-        model=id + "|" + origin + "|" + configuration,
-        binding_function~,
-        binding_ordinal~,
+        name=binding.name,
+        model=identity,
+        binding_function=binding.function_ordinal,
+        binding_ordinal=binding.binder_ordinal,
       ),
     )
   }
-  {
-    id,
-    kind,
-    origin,
-    configuration,
-    assumptions: assumptions.copy(),
-    domain: { variables, },
-    max_variables,
-    budget,
+  { identity, domain: { variables, }, }
+}
+
+///|
+/// A model of a concrete program function. The identity must name its source
+/// snapshot, target and exact declaration: a model with unknown origin cannot
+/// be used as a program claim.
+pub fn Model::program(
+  source_snapshot_id~ : String,
+  target~ : String,
+  declaration~ : String,
+  kind~ : String,
+  semantic_version~ : String,
+  assumptions~ : Array[String],
+  binding_domain~ : Array[BindingDescriptor],
+  max_variables~ : Int32,
+  evaluation_budget~ : Int32,
+) -> Model raise ReasonError {
+  if source_snapshot_id == "" {
+    raise InvalidDomain(
+      message="a program model needs an exact source snapshot id",
+    )
   }
+  if declaration == "" {
+    raise InvalidDomain(
+      message="a program model needs an exact declaration encoding",
+    )
+  }
+  if target == "" {
+    raise InvalidDomain(message="a program model needs a target")
+  }
+  if evaluation_budget < 1 {
+    raise InvalidDomain(message="the evaluation budget must be positive")
+  }
+  validate_domain(binding_domain, max_variables)
+  model_of(
+    Program(
+      source_snapshot_id~,
+      target~,
+      declaration~,
+      kind~,
+      semantic_version~,
+      max_variables~,
+      evaluation_budget~,
+      assumptions=assumptions.copy(),
+      binding_domain=binding_domain.copy(),
+    ),
+  )
+}
+
+///|
+/// A synthetic model for abstract reasoning. It names its namespace explicitly
+/// and can never be presented as a model of a program function.
+pub fn Model::synthetic(
+  namespace_name~ : String,
+  kind~ : String,
+  assumptions~ : Array[String],
+  binding_domain~ : Array[BindingDescriptor],
+  max_variables~ : Int32,
+  evaluation_budget~ : Int32,
+) -> Model raise ReasonError {
+  if namespace_name == "" {
+    raise InvalidDomain(message="an abstract model needs a namespace")
+  }
+  if evaluation_budget < 1 {
+    raise InvalidDomain(message="the evaluation budget must be positive")
+  }
+  validate_domain(binding_domain, max_variables)
+  model_of(
+    Abstract(
+      namespace_name~,
+      kind~,
+      max_variables~,
+      evaluation_budget~,
+      assumptions=assumptions.copy(),
+      binding_domain=binding_domain.copy(),
+    ),
+  )
+}
+
+///|
+pub fn Model::identity(self : Model) -> ModelIdentity {
+  self.identity
+}
+
+///|
+/// The canonical text of the identity, for proofs and records.
+pub fn Model::identity_text(self : Model) -> String {
+  self.identity.text()
 }
 
 ///|
 pub fn Model::id(self : Model) -> String {
-  self.id
+  match self.identity {
+    Program(declaration~, kind~, ..) => declaration + "#" + kind
+    Abstract(namespace_name~, kind~, ..) => namespace_name + "#" + kind
+  }
 }
 
 ///|
 pub fn Model::kind(self : Model) -> String {
-  self.kind
+  self.identity.kind()
 }
 
 ///|
 pub fn Model::assumptions(self : Model) -> Array[String] {
-  self.assumptions.copy()
+  self.identity.assumptions()
 }
 
 ///|
@@ -246,43 +323,27 @@ pub fn Model::domain(self : Model) -> Domain {
 }
 
 ///|
-pub fn Model::budget(self : Model) -> Int32 {
-  self.budget
+pub fn Model::max_variables(self : Model) -> Int32 {
+  self.identity.max_variables()
 }
 
 ///|
-/// Rejects combining two models with different domains or assumptions.
+pub fn Model::budget(self : Model) -> Int32 {
+  self.identity.evaluation_budget()
+}
+
+///|
+/// Rejects comparing two models that are not the same model. Equal ids or
+/// equal display names are not enough: the whole identity must match.
 pub fn Model::compatible(self : Model, other : Model) -> Unit raise ReasonError {
-  if self.id != other.id {
-    raise IncompatibleModels(message="the model ids differ")
-  }
-  if self.origin != other.origin {
-    raise IncompatibleModels(message="the model origins differ")
-  }
-  if self.configuration != other.configuration {
-    raise IncompatibleModels(message="the model configurations differ")
+  if self.identity != other.identity {
+    raise IncompatibleModels(
+      message="the model identities differ: \{self.identity.text()} vs \{other.identity.text()}",
+    )
   }
   if self.domain != other.domain {
     raise IncompatibleModels(message="the finite domains differ")
   }
-  if self.assumptions != other.assumptions {
-    raise IncompatibleModels(message="the assumptions differ")
-  }
-}
-
-///|
-pub fn Model::origin(self : Model) -> String {
-  self.origin
-}
-
-///|
-pub fn Model::configuration(self : Model) -> String {
-  self.configuration
-}
-
-///|
-pub fn Model::identity(self : Model) -> String {
-  self.id + "|" + self.origin + "|" + self.configuration
 }
 
 ///|
@@ -344,8 +405,8 @@ pub fn Decision::text(self : Decision) -> String {
 fn proof(model : Model, verification_method : String, checked : Int32) -> Proof {
   {
     verification_method,
-    model: model.id,
-    assumptions: model.assumptions.copy(),
+    model: model.identity_text(),
+    assumptions: model.assumptions(),
     domain_size: model.domain.length(),
     assignments_checked: checked,
   }
@@ -431,9 +492,9 @@ fn unsatisfiable(model : Model, formula : Formula) -> Decision {
   let total = 1 << model.domain.length()
   let mut checked = 0
   for mask in 0..<total {
-    if checked >= model.budget {
+    if checked >= model.budget() {
       return Unknown(
-        reason="the evaluation budget \{model.budget} was exhausted after \{checked} assignments",
+        reason="the evaluation budget \{model.budget()} was exhausted after \{checked} assignments",
       )
     }
     checked += 1
@@ -454,9 +515,9 @@ pub fn satisfiable(model : Model, formula : Formula) -> Decision {
   let total = 1 << model.domain.length()
   let mut checked = 0
   for mask in 0..<total {
-    if checked >= model.budget {
+    if checked >= model.budget() {
       return Unknown(
-        reason="the evaluation budget \{model.budget} was exhausted after \{checked} assignments",
+        reason="the evaluation budget \{model.budget()} was exhausted after \{checked} assignments",
       )
     }
     checked += 1
