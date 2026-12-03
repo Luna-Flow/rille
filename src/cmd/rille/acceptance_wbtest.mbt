@@ -637,25 +637,28 @@ test "obligations: a plan states what holds and what was never established" {
   ])
   assert_eq(status, 0)
   assert_true(plan.contains("\"schema\":\"rille.obligations/1\""))
-  assert_true(plan.contains("\"kind\":\"merge_repeated_condition\""))
-  // The table is the repeated-condition contract, first obligation to last.
+  assert_true(plan.contains("\"kind\":\"remove_repeated_condition\""))
+  // The old working-tree string is reported as a deprecated alias, never as
+  // the kind's name.
+  assert_true(plan.contains("\"alias\":\"merge_repeated_condition\""))
+  // The table is the repeated-condition contract: the global predicate row is
+  // the only one an analyzer record can discharge today.
   assert_true(
     plan.contains(
-      "\"obligation\":\"merge_repeated_condition.same_condition_text\"",
+      "\"obligation\":\"remove_repeated_condition.predicate_equivalence\"",
     ),
   )
   assert_true(
     plan.contains(
-      "\"obligation\":\"merge_repeated_condition.predicate_equivalence\"",
+      "\"obligation\":\"remove_repeated_condition.path_execution_preserved\"",
     ),
   )
-  // stable_condition: the source read establishes text, bindings, reaching
-  // definition, stability and predicate equivalence, but this release computes
-  // no runtime value, so the plan is incomplete rather than proven.
+  // stable_condition: the predicate is proven under one model, and the four
+  // rows with no analyzer proposition stay missing, so the plan is incomplete.
   assert_true(plan.contains("\"status\":\"incomplete\""))
-  assert_true(plan.contains("\"missing\":0"))
-  assert_true(plan.contains("\"proposition\":\"same_runtime_value\""))
-  assert_true(plan.contains("no runtime value is computed in this release"))
+  assert_true(plan.contains("\"proven\":1"))
+  assert_true(plan.contains("\"missing\":4"))
+  assert_true(plan.contains("\"required_oracle\""))
   // No aggregate of a plan ever certifies the rewrite.
   assert_true(plan.contains("\"certifies_transformation\":false"))
   assert_true(
@@ -671,20 +674,18 @@ test "obligations: a refuted obligation blocks the rewrite" {
     "obligations", "--db", dir, "--id", id, "--kind", "merge_repeated_condition",
   ])
   assert_eq(status, 0)
-  // changed_state assigns between the two occurrences, so the reaching
-  // definitions differ: the refutation is reported, not rounded to unknown.
+  // changed_state compares `current > threshold`, which is outside the finite
+  // Boolean subset, so no record states the global predicate obligation: the
+  // row is missing and names its oracle, not a proof and not a refutation.
   assert_true(
     plan.contains(
-      "\"obligation\":\"merge_repeated_condition.same_reaching_definition\"",
+      "\"obligation\":\"remove_repeated_condition.predicate_equivalence\"",
     ),
   )
-  assert_true(plan.contains("\"judgment\":\"refuted\""))
-  assert_true(
-    plan.contains("a referenced binding has a different reaching definition"),
-  )
-  assert_true(plan.contains("\"refuted\":1"))
-  assert_true(plan.contains("\"status\":\"blocked\""))
-  assert_true(plan.contains("do not propose the rewrite"))
+  assert_true(plan.contains("outside the finitely supported Boolean subset"))
+  assert_true(plan.contains("\"status\":\"missing\""))
+  assert_true(plan.contains("\"status\":\"incomplete\""))
+  assert_true(plan.contains("exhaustive finite Boolean enumeration"))
   assert_true(plan.contains("\"certifies_transformation\":false"))
 }
 
@@ -696,30 +697,28 @@ test "obligations: a shape finding can never discharge behaviour equivalence" {
     "obligations", "--db", dir, "--id", id, "--kind", "merge_similar_branches",
   ])
   assert_eq(status, 0)
-  assert_true(plan.contains("\"kind\":\"merge_similar_branches\""))
-  // The metric's necessary proposition is planned, reported as unknown, and
-  // keeps the plan from ever reaching `obligations_met`.
+  assert_true(plan.contains("\"kind\":\"merge_branches\""))
+  assert_true(plan.contains("\"alias\":\"merge_similar_branches\""))
+  // The shape table is planned in full and says what each row needs; none of
+  // its rows has an analyzer proposition, so none can be discharged here.
   assert_true(
-    plan.contains(
-      "\"obligation\":\"merge_similar_branches.behavior_equivalence\"",
-    ),
+    plan.contains("\"obligation\":\"merge_branches.branch_path_relation\""),
+  )
+  assert_true(
+    plan.contains("\"obligation\":\"merge_branches.result_equivalence\""),
   )
   assert_true(plan.contains("\"status\":\"incomplete\""))
-  assert_true(
-    plan.contains(
-      "equal shapes and equal effect kinds do not imply equal behavior",
-    ),
-  )
+  assert_true(plan.contains("\"missing\":6"))
   assert_true(plan.contains("\"certifies_transformation\":false"))
   // A plan for another rule is refused instead of silently planned.
   let (mismatch, message) = acceptance_status([
-    "obligations", "--db", dir, "--id", id, "--kind", "merge_repeated_condition",
+    "obligations", "--db", dir, "--id", id, "--kind", "fuse_loops",
   ])
   assert_true(mismatch != 0)
   assert_true(
     message.contains("does not apply to rule structural/similar_branch_shape"),
   )
-  assert_true(message.contains("merge_similar_branches"))
+  assert_true(message.contains("merge_branches"))
 }
 
 ///|
@@ -730,8 +729,8 @@ test "obligations: a kind, an id, a profile and a budget are refused" {
     "obligations", "--db", dir, "--id", id, "--kind", "rename_variable",
   ])
   assert_true(unknown_kind != 0)
-  assert_true(unknown_kind_message.contains("merge_repeated_condition"))
-  assert_true(unknown_kind_message.contains("merge_similar_branches"))
+  assert_true(unknown_kind_message.contains("remove_repeated_condition"))
+  assert_true(unknown_kind_message.contains("merge_branches"))
   let (unknown_id, unknown_id_message) = acceptance_status([
     "obligations", "--db", dir, "--id", "cand-deadbeef", "--kind", "merge_repeated_condition",
   ])

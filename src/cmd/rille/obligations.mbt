@@ -7,15 +7,28 @@ fn run_obligations(
   db : String,
   id : String,
   kind_text : String,
+  site : String?,
   max_output_bytes : Int32?,
 ) -> String raise CliError {
+  // Canonical names first; the three strings this branch published before the
+  // table was completed are accepted as explicit deprecated aliases.
+  let mut alias_text = ""
   let kind = match @obligation.RewriteKind::parse(kind_text) {
     Some(kind) => kind
     None =>
-      raise Usage(
-        "obligations: unknown --kind \{kind_text}; expected " +
-        @obligation.RewriteKind::names().join(", "),
-      )
+      match @obligation.RewriteKind::alias_of(kind_text) {
+        Some(kind) => {
+          alias_text = kind_text
+          kind
+        }
+        None =>
+          raise Usage(
+            "obligations: unknown --kind " +
+            kind_text +
+            "; expected " +
+            @obligation.RewriteKind::names().join(", "),
+          )
+      }
   }
   let view = read_metadata(db)
   // A structural dataset holds no evidence records at all, so every obligation
@@ -49,6 +62,8 @@ fn run_obligations(
     records~,
     dataset~,
     semantic_version~,
+    site~,
+    alias_text~,
   ) catch {
     @obligation.ObligationError::KindNotApplicable(_, ..) as e =>
       raise Usage("\{e}")

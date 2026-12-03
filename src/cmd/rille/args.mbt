@@ -85,6 +85,7 @@ priv enum Command {
     db~ : String,
     id~ : String,
     kind~ : String,
+    site~ : String?,
     max_output_bytes~ : Int32?,
   )
   /// `rille audit --module <root> --package <path> --entry <name>
@@ -145,7 +146,7 @@ let usage : String =
   #|  rille inspect --db <dir> --id <id> [--id <id>...]
   #|                [--view summary|evidence|graph]
   #|                [--max-nodes N] [--max-output-bytes B]
-  #|  rille obligations --db <dir> --id <id> --kind <kind>
+  #|  rille obligations --db <dir> --id <id> --kind <kind> [--site S]
   #|                    [--max-output-bytes B]
   #|  rille ledger init --db <dir> --out <ledger>
   #|  rille ledger annotate --db <dir> --ledger <dir> --id <id>
@@ -238,9 +239,15 @@ let usage : String =
   #|        question the dataset never asked is `missing`, not `unknown`.
   #|        A plan never certifies a transformation: it reports what is
   #|        proven, what is missing and what is refuted, and its
-  #|        `transformation_correctness` stays unknown. Kinds:
+  #|        `transformation_correctness` stays unknown. Kinds, in order:
+  #|        remove_repeated_condition, hoist_condition, merge_branches,
+  #|        extract_function, fuse_loops, cache_value and
+  #|        remove_unreachable_branch; decision density is a metric and
+  #|        names no rewrite. `--site` names the exact site a plan about one
+  #|        site needs. The earlier working-tree strings
   #|        merge_repeated_condition, merge_similar_branches and
-  #|        merge_similar_loops; a rule that is a metric names no rewrite.
+  #|        merge_similar_loops are accepted as deprecated aliases, and the
+  #|        plan reports the canonical kind.
   #|ledger  the investigation ledger next to a dataset: an append-only chain
   #|        of annotations, claims, evidence and decisions. `init` records the
   #|        dataset identity and never overwrites an existing ledger;
@@ -627,6 +634,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let mut db : String? = None
       let mut id : String? = None
       let mut kind : String? = None
+      let mut site : String? = None
       let mut max_output_bytes : Int32? = None
       let mut i = 0
       while i < rest.length() {
@@ -651,6 +659,12 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
             }
             kind = Some(value)
           }
+          "--site" => {
+            if site is Some(_) {
+              return Err("obligations: --site is given more than once")
+            }
+            site = Some(value)
+          }
           "--max-output-bytes" =>
             max_output_bytes = match parse_natural(value) {
               Some(n) if n > 0 => Some(n)
@@ -663,7 +677,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       }
       match (db, id, kind) {
         (Some(db), Some(id), Some(kind)) =>
-          Ok(Obligations(db~, id~, kind~, max_output_bytes~))
+          Ok(Obligations(db~, id~, kind~, site~, max_output_bytes~))
         (None, _, _) => Err("obligations: --db is required")
         (_, None, _) => Err("obligations: --id is required")
         _ => Err("obligations: --kind is required")

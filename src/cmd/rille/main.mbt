@@ -118,8 +118,8 @@ fn run(args : ArrayView[String]) -> String raise CliError {
     Ok(Inspect(db~, ids~, view~, max_nodes~, max_output_bytes~)) =>
       run_inspect(db, ids, view, max_nodes, max_output_bytes)
     Ok(Validate(db~)) => run_validate(db)
-    Ok(Obligations(db~, id~, kind~, max_output_bytes~)) =>
-      run_obligations(db, id, kind, max_output_bytes)
+    Ok(Obligations(db~, id~, kind~, site~, max_output_bytes~)) =>
+      run_obligations(db, id, kind, site, max_output_bytes)
     Ok(Audit(module_root~, package_path~, entries~, depth~, target~)) =>
       run_audit(module_root, package_path, entries, depth, target)
     Ok(

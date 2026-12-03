@@ -11,44 +11,73 @@
 
 ///|
 /// A named rewrite. Each kind names the structural rules that can produce it
-/// and one static obligation table: the propositions a proof of that rewrite
-/// would have to establish.
+/// and one static obligation table: the conditions a proof of that rewrite
+/// would have to establish. The table depends on the kind alone, never on what
+/// a dataset happens to have recorded.
 pub(all) enum RewriteKind {
-  /// Evaluate one shared occurrence of a condition that repeats textually.
-  MergeRepeatedCondition
-  /// Replace two branches that have the same shape with one.
-  MergeSimilarBranches
-  /// Replace two loops that have the same shape with one.
-  MergeSimilarLoops
+  RemoveRepeatedCondition
+  HoistCondition
+  MergeBranches
+  ExtractFunction
+  FuseLoops
+  CacheValue
+  RemoveUnreachableBranch
 }
 
 ///|
 pub fn RewriteKind::name(self : RewriteKind) -> String {
   match self {
-    MergeRepeatedCondition => "merge_repeated_condition"
-    MergeSimilarBranches => "merge_similar_branches"
-    MergeSimilarLoops => "merge_similar_loops"
+    RemoveRepeatedCondition => "remove_repeated_condition"
+    HoistCondition => "hoist_condition"
+    MergeBranches => "merge_branches"
+    ExtractFunction => "extract_function"
+    FuseLoops => "fuse_loops"
+    CacheValue => "cache_value"
+    RemoveUnreachableBranch => "remove_unreachable_branch"
   }
 }
 
 ///|
-/// The one-line intent of the rewrite, phrased as what the change does to the
-/// code rather than as what it is supposed to preserve.
 pub fn RewriteKind::intent(self : RewriteKind) -> String {
   match self {
-    MergeRepeatedCondition =>
-      "evaluate one shared occurrence of a condition that repeats textually"
-    MergeSimilarBranches => "replace two branches of the same shape with one"
-    MergeSimilarLoops => "replace two loops of the same shape with one"
+    RemoveRepeatedCondition =>
+      "evaluate a condition that repeats textually at one named site instead of twice"
+    HoistCondition =>
+      "evaluate a repeated condition earlier and reuse its value"
+    MergeBranches => "replace two branches of the same shape with one"
+    ExtractFunction => "move a shared body into a function and call it"
+    FuseLoops => "replace two loops of the same shape with one"
+    CacheValue => "bind a repeated value once and reuse it"
+    RemoveUnreachableBranch => "delete a branch whose path cannot be taken"
   }
 }
 
 ///|
+/// The canonical CLI string of a kind. Deprecated aliases are accepted by
+/// `alias_of`, never reported as the kind's name.
 pub fn RewriteKind::parse(text : String) -> RewriteKind? {
   match text {
-    "merge_repeated_condition" => Some(MergeRepeatedCondition)
-    "merge_similar_branches" => Some(MergeSimilarBranches)
-    "merge_similar_loops" => Some(MergeSimilarLoops)
+    "remove_repeated_condition" => Some(RemoveRepeatedCondition)
+    "hoist_condition" => Some(HoistCondition)
+    "merge_branches" => Some(MergeBranches)
+    "extract_function" => Some(ExtractFunction)
+    "fuse_loops" => Some(FuseLoops)
+    "cache_value" => Some(CacheValue)
+    "remove_unreachable_branch" => Some(RemoveUnreachableBranch)
+    _ => None
+  }
+}
+
+///|
+/// The three working-tree strings this branch published before the table was
+/// completed. Each maps to the canonical kind that performs the same operation,
+/// so a caller that used them keeps working; a plan reports the canonical name
+/// and says an alias was used.
+pub fn RewriteKind::alias_of(text : String) -> RewriteKind? {
+  match text {
+    "merge_repeated_condition" => Some(RemoveRepeatedCondition)
+    "merge_similar_branches" => Some(MergeBranches)
+    "merge_similar_loops" => Some(FuseLoops)
     _ => None
   }
 }
@@ -56,7 +85,15 @@ pub fn RewriteKind::parse(text : String) -> RewriteKind? {
 ///|
 /// Every kind, in the order a reader should try them.
 pub fn rewrite_kinds() -> Array[RewriteKind] {
-  [MergeRepeatedCondition, MergeSimilarBranches, MergeSimilarLoops]
+  [
+    RemoveRepeatedCondition,
+    HoistCondition,
+    MergeBranches,
+    ExtractFunction,
+    FuseLoops,
+    CacheValue,
+    RemoveUnreachableBranch,
+  ]
 }
 
 ///|
@@ -69,25 +106,68 @@ pub fn RewriteKind::names() -> Array[String] {
 /// metric names no rewrite, so its list is empty.
 pub fn RewriteKind::rules(self : RewriteKind) -> Array[String] {
   match self {
-    MergeRepeatedCondition => ["structural/repeated_condition_text"]
-    MergeSimilarBranches => ["structural/similar_branch_shape"]
-    MergeSimilarLoops => ["structural/similar_loop_shape"]
+    RemoveRepeatedCondition | HoistCondition | CacheValue =>
+      ["structural/repeated_condition_text"]
+    MergeBranches => ["structural/similar_branch_shape"]
+    ExtractFunction =>
+      ["structural/similar_branch_shape", "structural/similar_loop_shape"]
+    FuseLoops => ["structural/similar_loop_shape"]
+    RemoveUnreachableBranch =>
+      ["structural/repeated_condition_text", "structural/deep_nesting"]
   }
 }
 
 ///|
-/// The kinds that apply to one rule, possibly none: `simple_branch_shape`
-/// metrics such as deep nesting and decision density produce no rewrite.
+/// The kinds that apply to one rule, possibly none: metrics such as decision
+/// density produce no rewrite.
 pub fn RewriteKind::for_rule(rule : String) -> Array[RewriteKind] {
   rewrite_kinds().filter(kind => kind.rules().contains(rule))
 }
 
 ///|
-/// One obligation of a plan: the proposition that has to be established, and
-/// why the rewrite needs it.
+/// What an obligation is about: the part of the code a proof has to cover. An
+/// obligation about one exact site can never be discharged by a fact stated
+/// about a whole candidate.
+pub(all) enum ObligationSubject {
+  /// Every exact site of the candidate.
+  AllSites
+  /// One pair of sites.
+  Pair
+  /// An interval between two sites.
+  Interval
+  /// One named site.
+  ExactSite
+  /// Depends on the concrete proposal, so no record can cover it before the
+  /// proposal exists.
+  ProposalDependent
+}
+
+///|
+pub fn ObligationSubject::name(self : ObligationSubject) -> String {
+  match self {
+    AllSites => "all_sites"
+    Pair => "pair"
+    Interval => "interval"
+    ExactSite => "exact_site"
+    ProposalDependent => "proposal_dependent"
+  }
+}
+
+///|
+/// One obligation of a plan. `proposition` names the analyzer proposition that
+/// may discharge it, or is empty when no record of this release can: such an
+/// obligation is `missing` and names the independent oracle a caller needs.
 pub struct Obligation {
+  key : String
   proposition : String
+  subject : ObligationSubject
   requires : String
+  oracle : String
+}
+
+///|
+pub fn Obligation::key(self : Obligation) -> String {
+  self.key
 }
 
 ///|
@@ -96,66 +176,315 @@ pub fn Obligation::proposition(self : Obligation) -> String {
 }
 
 ///|
+pub fn Obligation::subject(self : Obligation) -> ObligationSubject {
+  self.subject
+}
+
+///|
 pub fn Obligation::requires(self : Obligation) -> String {
   self.requires
 }
 
 ///|
-/// The static table of a kind, cheapest and most local first, the semantic
-/// proof last.
+pub fn Obligation::oracle(self : Obligation) -> String {
+  self.oracle
+}
+
+///|
+fn row(
+  key : String,
+  proposition : String,
+  subject : ObligationSubject,
+  requires : String,
+  oracle : String,
+) -> Obligation {
+  { key, proposition, subject, requires, oracle, }
+}
+
+///|
+/// The static table of a kind, in the order a reader works through it.
 ///
-/// The propositions are the ones the analyzer already computes for these
-/// rules (`src/evidence`), so an obligation is never a proposition no record
-/// can state. A table is fixed: it does not grow or shrink with a dataset.
+/// Only two obligations name an analyzer proposition today — the global
+/// `predicate_equivalence` and the exact-site `path_unsatisfiable` — because
+/// those are the only two the analyzer can state. Every other row is still
+/// required: it is reported as `missing` with the independent oracle it needs,
+/// never dropped because it happens to be unavailable.
 pub fn RewriteKind::obligations(self : RewriteKind) -> Array[Obligation] {
-  let rows : Array[(String, String)] = match self {
-    MergeRepeatedCondition =>
+  match self {
+    RemoveRepeatedCondition =>
       [
-        (
-          "same_condition_text", "the repeated occurrences must be the same boolean expression, not merely the same text",
+        row(
+          "predicate_equivalence",
+          "predicate_equivalence",
+          AllSites,
+          "the repeated occurrences must accept exactly the same inputs in one finite Boolean model",
+          "exhaustive finite Boolean enumeration of both sites under one model",
         ),
-        (
-          "same_lexical_bindings", "every name in the condition must resolve to the same binding: shadowing makes equal text unequal",
+        row(
+          "path_execution_preserved",
+          "",
+          AllSites,
+          "removing one occurrence must not delete a reachable evaluation of the condition",
+          "differential test over both paths, or an independent path analysis",
         ),
-        (
-          "same_reaching_definition", "each referenced binding must reach the same definition at both occurrences",
+        row(
+          "value_stability_interval",
+          "",
+          Interval,
+          "no assignment, loop join or unknown call may change a referenced value between the occurrences",
+          "reaching-definition analysis over the interval, or a differential test",
         ),
-        (
-          "value_stability", "no assignment, loop join or unknown call may change a referenced value between the occurrences",
+        row(
+          "evaluation_effects_preserved",
+          "",
+          AllSites,
+          "the condition must have no effect whose count changes when one occurrence is removed",
+          "effect inspection of the condition, or a differential test",
         ),
-        (
-          "same_runtime_value", "the condition must compute the same value at both sites, which is what the merged site would compute",
-        ),
-        (
-          "predicate_equivalence", "the merged condition must accept exactly the inputs either occurrence accepted, in one finite boolean model",
+        row(
+          "evaluation_order_preserved",
+          "",
+          ProposalDependent,
+          "the surviving evaluation must not reorder observable effects",
+          "differential test against an unmodified reference build",
         ),
       ]
-    MergeSimilarBranches =>
+    HoistCondition =>
       [
-        (
-          "region_compatibility", "both branches must sit in the same execution-region kind, so the surviving code runs as often as either did",
+        row(
+          "target_path_coverage",
+          "",
+          AllSites,
+          "the hoisted site must execute on every path that reached either original site",
+          "path coverage argument or a differential test on both paths",
         ),
-        (
-          "same_effect_kinds", "the two branch regions must have the same effect kinds: a moved call or mutation changes what runs",
+        row(
+          "evaluation_frequency_preserved",
+          "",
+          Interval,
+          "the hoisted evaluation must happen as often as the original ones did",
+          "instrumented count comparison, not a region-kind observation",
         ),
-        (
-          "behavior_equivalence", "equal shape and equal effect kinds must not be mistaken for equal behaviour, and this obligation is the behaviour itself",
+        row(
+          "evaluation_order_preserved",
+          "",
+          ProposalDependent,
+          "hoisting must not move the evaluation across an effect it now observes earlier",
+          "differential test against an unmodified reference build",
+        ),
+        row(
+          "value_stability_interval",
+          "",
+          Interval,
+          "every referenced value must be stable between the new and the old evaluation point",
+          "reaching-definition analysis over the interval, or a differential test",
+        ),
+        row(
+          "evaluation_effects_preserved",
+          "",
+          AllSites,
+          "the condition's effects must be unchanged in kind and count",
+          "effect inspection, or a differential test",
+        ),
+        row(
+          "control_exits_preserved",
+          "",
+          AllSites,
+          "no return, raise or break may now escape from a different point",
+          "control-flow review plus a differential test on every exit",
         ),
       ]
-    MergeSimilarLoops =>
+    MergeBranches =>
       [
-        (
-          "region_compatibility", "both loop bodies must sit in the same execution-region kind, so merging does not change how often the body runs",
+        row(
+          "branch_path_relation",
+          "",
+          Pair,
+          "the two branches must be reachable under the same condition set, or one must subsume the other",
+          "path relation argument, not a shape comparison",
         ),
-        (
-          "same_effect_kinds", "the two loop bodies must have the same effect kinds: a moved call or mutation changes what runs",
+        row(
+          "binding_argument_equivalence",
+          "",
+          Pair,
+          "for every shared expression, equal bindings must hold equal values",
+          "source review plus a differential test on differing bindings",
         ),
-        (
-          "behavior_equivalence", "equal shape and equal effect kinds must not be mistaken for equal behaviour, and this obligation is the behaviour itself",
+        row(
+          "observable_effects_preserved",
+          "",
+          AllSites,
+          "the merged branch must perform the same observable effects",
+          "effect inspection, then a differential test",
+        ),
+        row(
+          "evaluation_order_preserved",
+          "",
+          ProposalDependent,
+          "merging must not reorder effects between the branches",
+          "differential test against an unmodified reference build",
+        ),
+        row(
+          "result_equivalence",
+          "",
+          Pair,
+          "both branches must produce the same result value on their shared inputs",
+          "exhaustive or representative differential test",
+        ),
+        row(
+          "control_exits_preserved",
+          "",
+          AllSites,
+          "return, raise and break must leave from the same logical point",
+          "control-flow review plus a differential test on every exit",
+        ),
+      ]
+    ExtractFunction =>
+      [
+        row(
+          "free_captured_bindings_preserved",
+          "",
+          AllSites,
+          "every free or captured binding must be passed explicitly and keep its value",
+          "binding inventory of the extracted body, reviewed against the call",
+        ),
+        row(
+          "ownership_aliasing_preserved",
+          "",
+          AllSites,
+          "ownership and aliasing of the moved values must not change",
+          "ownership review of the moved values, not an effect-category comparison",
+        ),
+        row(
+          "control_exits_preserved",
+          "",
+          AllSites,
+          "a return or break inside the extracted body must either be impossible or become explicit",
+          "control-flow review plus a differential test on every exit",
+        ),
+        row(
+          "raise_effect_propagation_preserved",
+          "",
+          AllSites,
+          "an error raised in the body must reach the same handler",
+          "error-path test for every raise site",
+        ),
+        row(
+          "evaluation_order_preserved",
+          "",
+          ProposalDependent,
+          "call arguments must be evaluated in an order that keeps observable effects",
+          "differential test against an unmodified reference build",
+        ),
+      ]
+    FuseLoops =>
+      [
+        row(
+          "iteration_domain_equivalence",
+          "",
+          Pair,
+          "both loops must iterate over the same domain, including bounds and empty ranges",
+          "boundary and empty-range tests on both loops",
+        ),
+        row(
+          "dependency_alias_freedom",
+          "",
+          Pair,
+          "the two bodies must not depend on or alias each other's state",
+          "dependency review plus a differential test on interleaved state",
+        ),
+        row(
+          "control_exits_preserved",
+          "",
+          AllSites,
+          "break, continue and return must keep their targets",
+          "control-flow review plus a differential test on every exit",
+        ),
+        row(
+          "exception_behavior_preserved",
+          "",
+          AllSites,
+          "an exception must leave the loop from the same position and with the same state",
+          "error-path test for every raise site",
+        ),
+        row(
+          "observable_order_preserved",
+          "",
+          ProposalDependent,
+          "the interleaving of the two bodies must not change observable order",
+          "differential test against an unmodified reference build",
+        ),
+      ]
+    CacheValue =>
+      [
+        row(
+          "referential_transparency",
+          "",
+          ProposalDependent,
+          "the cached expression must be a pure function of values that do not change for the cache lifetime",
+          "purity argument for the expression, then a differential test",
+        ),
+        row(
+          "value_stability_interval",
+          "",
+          Interval,
+          "no referenced value may change while the cached value is reused",
+          "reaching-definition analysis over the interval",
+        ),
+        row(
+          "lifetime_ownership_preserved",
+          "",
+          AllSites,
+          "the cached value must not outlive its inputs or be aliased where it was copied",
+          "ownership review of the cached value",
+        ),
+        row(
+          "evaluation_frequency_preserved",
+          "",
+          Interval,
+          "evaluation count must change only in the intended direction",
+          "instrumented count comparison, never a region-kind observation",
+        ),
+        row(
+          "memory_cost_contract",
+          "",
+          ProposalDependent,
+          "the added storage must be justified by a measured cost, not assumed",
+          "paired measurement of memory and time, or an explicit statement that none was taken",
+        ),
+      ]
+    RemoveUnreachableBranch =>
+      [
+        row(
+          "path_unsatisfiable",
+          "path_unsatisfiable",
+          ExactSite,
+          "the path reaching the branch must be unsatisfiable in one recorded model",
+          "finite Boolean enumeration of the recorded path for that exact site",
+        ),
+        row(
+          "reachable_behavior_preserved",
+          "",
+          ExactSite,
+          "the behaviour of every still-reachable path must be unchanged",
+          "differential test over the remaining paths",
+        ),
+        row(
+          "reachable_effects_preserved",
+          "",
+          ExactSite,
+          "the effects of every still-reachable path must be unchanged",
+          "effect inspection plus a differential test",
+        ),
+        row(
+          "domain_coverage",
+          "",
+          AllSites,
+          "the unsatifiability argument must cover the whole input domain of the branch, not a sample",
+          "argument over the full finite domain, or an explicit statement that it is partial",
         ),
       ]
   }
-  rows.map(row => { proposition: row.0, requires: row.1, })
 }
 
 ///|
@@ -266,33 +595,92 @@ fn require(candidate : Json, key : String) -> String raise ObligationError {
 }
 
 ///|
-/// The status of one proposition: a refutation outranks a proof, and records
-/// that disagree never add up to a proof.
-fn status_of(
-  proposition : String,
+/// Why an obligation ended up at its status. The reason is part of the output:
+/// an obligation is never reported `unknown` without saying what is missing.
+fn discharge(
+  obligation : Obligation,
   records : Array[@dataset.CandidateEvidence],
-) -> ObligationStatus {
-  let mut stated = false
+  site : String?,
+  legacy_predicate : Bool,
+) -> (ObligationStatus, String) {
+  let proposition = obligation.proposition()
+  if proposition == "" {
+    return (
+      Missing,
+      "no analyzer record in this release states this obligation; it needs the independent oracle named here",
+    )
+  }
+  let matching = records_of(proposition, records)
+  if matching.length() == 0 {
+    return (Missing, "no record states " + proposition)
+  }
+  if legacy_predicate && proposition == "predicate_equivalence" {
+    return (
+      Unknown,
+      "legacy_path_qualified_semantics: semantic-local/2 decided predicate equivalence on the sites' paths, so its record is not a global equivalence proof",
+    )
+  }
+  if obligation.subject() is ExactSite {
+    match site {
+      None =>
+        return (
+          Unknown,
+          "specific_site_required: this obligation is about one exact site and no --site was given",
+        )
+      Some(_) =>
+        return (
+          Unknown,
+          "the record does not name an exact site, so it cannot discharge an exact-site obligation",
+        )
+    }
+  }
+  let mut refutation = ""
   let mut proven = false
-  let mut unknown = false
-  for record in records {
-    if record.proposition() != proposition {
-      continue
-    }
-    stated = true
+  let mut reason = ""
+  for record in matching {
     match record.judgment() {
-      "refuted" => return Refuted
-      "proven" => proven = true
-      _ => unknown = true
+      "refuted" => if refutation == "" { refutation = record.detail() }
+      "proven" =>
+        match record.model_id() {
+          Some(_) => proven = true
+          None =>
+            if reason == "" {
+              reason = "the record states no model, so a syntactic observation cannot discharge a semantic obligation"
+            }
+        }
+      _ =>
+        if reason == "" {
+          reason = "the record states the proposition without establishing it"
+        }
     }
   }
-  if !stated {
-    Missing
-  } else if proven && !unknown {
-    Proven
+  if refutation != "" {
+    (Refuted, refutation)
+  } else if proven {
+    (Proven, "a record states the proposition under an exact model")
+  } else if reason != "" {
+    (Unknown, reason)
   } else {
-    Unknown
+    (Unknown, "no record establishes the proposition")
   }
+}
+
+///|
+/// The exact site references a candidate carries, for a plan that is asked to
+/// talk about one site.
+fn site_refs(candidate : Json) -> Array[String] {
+  let out : Array[String] = []
+  match field(candidate, "sites") {
+    Some(Json::Array(items)) =>
+      for item in items {
+        match string_field(item, "site") {
+          Some(text) => out.push(text)
+          None => ()
+        }
+      }
+    _ => ()
+  }
+  out
 }
 
 ///|
@@ -377,6 +765,8 @@ pub fn plan(
   records~ : Array[@dataset.CandidateEvidence],
   dataset~ : String,
   semantic_version~ : String = "",
+  site~ : String? = None,
+  alias_text~ : String = "",
 ) -> Json raise ObligationError {
   let id = require(candidate, "id")
   let rule = require(candidate, "rule")
@@ -399,21 +789,25 @@ pub fn plan(
   let models : Array[String] = []
   let rows : Array[(ObligationStatus, Json)] = []
   for obligation in planned {
-    let matching = records_of(obligation.proposition(), records)
-    let mut status = status_of(obligation.proposition(), records)
-    let mut note = ""
-    if legacy_predicate && obligation.proposition() == "predicate_equivalence" {
-      status = Unknown
-      note = "legacy_path_qualified_semantics: semantic-local/2 decided predicate equivalence on the sites' paths, so its record is not a global equivalence proof"
+    let (status, note) = discharge(obligation, records, site, legacy_predicate)
+    let matching = if obligation.proposition() == "" {
+      []
+    } else {
+      records_of(obligation.proposition(), records)
     }
     let m : Map[String, Json] = Map([])
-    m["obligation"] = Json::string(kind.name() + "." + obligation.proposition())
-    m["proposition"] = Json::string(obligation.proposition())
-    m["requires"] = Json::string(obligation.requires())
-    m["status"] = Json::string(status.text())
-    if note != "" {
-      m["note"] = Json::string(note)
+    m["obligation"] = Json::string(kind.name() + "." + obligation.key())
+    m["kind"] = Json::string(obligation.key())
+    m["proposition"] = if obligation.proposition() == "" {
+      Json::null()
+    } else {
+      Json::string(obligation.proposition())
     }
+    m["subject"] = Json::string(obligation.subject().name())
+    m["requires"] = Json::string(obligation.requires())
+    m["required_oracle"] = Json::string(obligation.oracle())
+    m["status"] = Json::string(status.text())
+    m["reason"] = Json::string(note)
     m["evidence"] = Json::array(
       matching.map(record => evidence_json(record, models)),
     )
@@ -450,26 +844,35 @@ pub fn plan(
     }
   }
   let mut first_open : Obligation? = None
+  let mut first_open_reason = ""
   for obligation in planned {
     if first_open is None {
-      let open_status = status_of(obligation.proposition(), records)
+      let (open_status, open_reason) = discharge(
+        obligation, records, site, legacy_predicate,
+      )
       if open_status is Missing || open_status is Unknown {
         first_open = Some(obligation)
+        first_open_reason = open_reason
       }
     }
   }
   let next_action = match status {
     Blocked =>
-      "a refuted obligation blocks \{kind.name()} on this candidate: do not propose the rewrite; record what changed, or choose another candidate"
+      "a refuted obligation blocks the rewrite on this candidate: do not propose it; record what changed, or choose another candidate"
     Incomplete =>
       match first_open {
         Some(obligation) =>
-          "record evidence that establishes \{obligation.proposition()}: \{obligation.requires()}"
+          "obtain the oracle for " +
+          obligation.key() +
+          " (" +
+          obligation.oracle() +
+          "); " +
+          first_open_reason
         None =>
           "record evidence for every obligation before proposing the rewrite"
       }
     ObligationsMet =>
-      "every obligation has a proven record; that still does not certify the rewrite: perform it and check the result with a named verifier"
+      "every obligation has a record that establishes it; that still does not certify the rewrite: perform it and check the result with a named verifier"
   }
   let obligation_count : Map[String, Json] = Map([])
   obligation_count["total"] = Json::number(rows.length().to_double())
@@ -486,8 +889,32 @@ pub fn plan(
   candidate_json["summary"] = Json::string(summary)
   let rewrite_json : Map[String, Json] = Map([])
   rewrite_json["kind"] = Json::string(kind.name())
+  if alias_text != "" {
+    rewrite_json["alias"] = Json::string(alias_text)
+    rewrite_json["alias_note"] = Json::string(
+      "this string is a deprecated alias; the plan reports the canonical kind",
+    )
+  }
   rewrite_json["intent"] = Json::string(kind.intent())
   rewrite_json["rules"] = Json::array(kind.rules().map(Json::string))
+  // What the rows are about, and which exact site a caller may name.
+  let subject_json : Map[String, Json] = Map([])
+  let needs_site = kind is RemoveUnreachableBranch
+  subject_json["kind"] = Json::string(
+    if needs_site {
+      "exact_site"
+    } else {
+      "candidate"
+    },
+  )
+  subject_json["requires_site"] = Json::boolean(needs_site)
+  subject_json["site"] = match site {
+    Some(text) => Json::string(text)
+    None => Json::null()
+  }
+  subject_json["available_sites"] = Json::array(
+    site_refs(candidate).map(Json::string),
+  )
   let correctness : Map[String, Json] = Map([])
   correctness["judgment"] = Json::string("unknown")
   correctness["reason"] = Json::string(
@@ -498,6 +925,8 @@ pub fn plan(
   m["dataset"] = Json::string(dataset)
   m["candidate"] = Json::object(candidate_json)
   m["rewrite"] = Json::object(rewrite_json)
+  m["subject"] = Json::object(subject_json)
+  m["semantic_model_version"] = Json::string(semantic_version)
   m["obligations"] = Json::array(rows.map(row => row.1))
   // Model ids are referenced by index from each evidence row: one id is long
   // and usually shared, so writing it once keeps the document bounded.
@@ -507,6 +936,9 @@ pub fn plan(
   m["necessary_not_planned"] = Json::object(unplanned_json)
   m["transformation_correctness"] = Json::object(correctness)
   m["certifies_transformation"] = Json::boolean(false)
+  m["noncertification"] = Json::string(
+    "a plan is a checklist of required obligations, not a proof of a rewrite: it never certifies a transformation, and obligations_met is not correctness",
+  )
   m["next_action"] = Json::string(next_action)
   Json::object(m)
 }

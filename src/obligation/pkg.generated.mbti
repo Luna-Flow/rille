@@ -9,7 +9,7 @@ import {
 // Values
 pub fn check_budget(@json.Json, Int32?) -> @json.Json raise ObligationError
 
-pub fn plan(kind~ : RewriteKind, candidate~ : @json.Json, records~ : Array[@dataset.CandidateEvidence], dataset~ : String, semantic_version? : String) -> @json.Json raise ObligationError
+pub fn plan(kind~ : RewriteKind, candidate~ : @json.Json, records~ : Array[@dataset.CandidateEvidence], dataset~ : String, semantic_version? : String, site? : String?, alias_text? : String) -> @json.Json raise ObligationError
 
 pub fn rewrite_kinds() -> Array[RewriteKind]
 
@@ -23,11 +23,17 @@ pub impl Show for ObligationError
 
 // Types and methods
 pub struct Obligation {
+  key : String
   proposition : String
+  subject : ObligationSubject
   requires : String
+  oracle : String
 }
+pub fn Obligation::key(Self) -> String
+pub fn Obligation::oracle(Self) -> String
 pub fn Obligation::proposition(Self) -> String
 pub fn Obligation::requires(Self) -> String
+pub fn Obligation::subject(Self) -> ObligationSubject
 
 #derive(Eq)
 pub(all) enum ObligationStatus {
@@ -38,6 +44,15 @@ pub(all) enum ObligationStatus {
 }
 pub fn ObligationStatus::text(Self) -> String
 
+pub(all) enum ObligationSubject {
+  AllSites
+  Pair
+  Interval
+  ExactSite
+  ProposalDependent
+}
+pub fn ObligationSubject::name(Self) -> String
+
 pub(all) enum PlanStatus {
   Blocked
   Incomplete
@@ -46,10 +61,15 @@ pub(all) enum PlanStatus {
 pub fn PlanStatus::text(Self) -> String
 
 pub(all) enum RewriteKind {
-  MergeRepeatedCondition
-  MergeSimilarBranches
-  MergeSimilarLoops
+  RemoveRepeatedCondition
+  HoistCondition
+  MergeBranches
+  ExtractFunction
+  FuseLoops
+  CacheValue
+  RemoveUnreachableBranch
 }
+pub fn RewriteKind::alias_of(String) -> Self?
 pub fn RewriteKind::for_rule(String) -> Array[Self]
 pub fn RewriteKind::intent(Self) -> String
 pub fn RewriteKind::name(Self) -> String
