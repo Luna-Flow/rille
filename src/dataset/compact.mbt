@@ -747,34 +747,31 @@ pub fn DatasetView::findings_compact(
     }
     candidate_id(a).compare(candidate_id(b))
   })
-  // Project once: the page loop reads this list.
-  let projected = selected.map(c => compact_of(self, c))
-  let total = projected.length()
+  let total = selected.length()
   let start = if offset > total { total } else { offset }
-  let mut n = limit
-  let remaining = total - start
-  if n > remaining {
-    n = remaining
-  }
-  while n >= 0 {
-    let items : Array[Json] = []
-    let mut i = start
-    while i < start + n && i < total {
-      let compact = projected[i]
-      let summary = if with_evidence {
-        Some(evidence_summary_of(self, compact, io))
-      } else {
-        None
-      }
-      items.push(compact_json(compact, summary))
-      i += 1
+  let window = if limit > total - start { total - start } else { limit }
+  // Only the page window is projected, and each record (with its evidence
+  // summary) is built and serialized at most once.
+  let items : Array[Json] = []
+  let item_bytes : Array[Int32] = []
+  let build_item = (i : Int32) => {
+    let compact = compact_of(self, selected[start + i])
+    let summary = if with_evidence {
+      Some(evidence_summary_of(self, compact, io))
+    } else {
+      None
     }
+    let item = compact_json(compact, summary)
+    items.push(item)
+    item_bytes.push(@utf8.encode(item.stringify()).length())
+  }
+  let envelope = (n : Int32, candidates : Array[Json]) => {
     let next = start + n
     let page : Map[String, Json] = Map([])
     page["schema"] = Json::string("rille.findings/2")
     page["dataset"] = Json::string(dataset)
     page["total"] = Json::number(total.to_double())
-    page["returned"] = Json::number(items.length().to_double())
+    page["returned"] = Json::number(n.to_double())
     page["offset"] = Json::number(start.to_double())
     page["limit"] = Json::number(n.to_double())
     page["truncated"] = Json::boolean(next < total)
@@ -783,30 +780,72 @@ pub fn DatasetView::findings_compact(
         make_compact_cursor(dataset, filter, with_evidence, next),
       )
     }
-    page["candidates"] = Json::array(items)
+    page["candidates"] = Json::array(candidates)
     page["detail"] = Json::string(
       "inspect --id <id> for occurrences and evidence",
     )
-    let document = Json::object(page)
-    match max_output_bytes {
-      None => return document
-      Some(budget) =>
-        if serialized_length(document) <= budget {
-          if n == 0 && start < total {
-            raise BudgetTooSmall(
-              message="the next candidate does not fit max_output_bytes=" +
-                budget.to_string(),
-              blocked=Some(projected[start].id),
-            )
-          }
-          return document
-        }
+    Json::object(page)
+  }
+  let budget = match max_output_bytes {
+    None => {
+      for i in 0..<window {
+        build_item(i)
+      }
+      return envelope(window, items)
+    }
+    Some(budget) => budget
+  }
+  // Compact JSON: a page of n records is its envelope with an empty
+  // `candidates` array, plus every record's bytes, plus n - 1 commas.
+  let shell = Array::makei(window + 1, n => serialized_length(envelope(n, [])))
+  let mut floor = shell[0]
+  for size in shell {
+    if size < floor {
+      floor = size
+    }
+  }
+  let mut sum = 0
+  for i in 0..<window {
+    build_item(i)
+    sum += item_bytes[i] + (if i > 0 { 1 } else { 0 })
+    // When records remain past the window every envelope carries a cursor
+    // and grows with `n`, so the first record that does not fit ends the
+    // search: it was attempted, not returned. A window that reaches the end
+    // has a smaller last envelope (no cursor), so only the smallest one
+    // bounds it.
+    let bound = if window < total - start { shell[i + 1] } else { floor }
+    if bound + sum > budget {
+      break
+    }
+  }
+  let mut prefix = 0
+  let sizes : Array[Int32] = [shell[0]]
+  for i in 0..<items.length() {
+    prefix += item_bytes[i] + (if i > 0 { 1 } else { 0 })
+    sizes.push(shell[i + 1] + prefix)
+  }
+  let mut n = items.length()
+  while n >= 0 {
+    if sizes[n] <= budget {
+      if n == 0 && start < total {
+        raise BudgetTooSmall(
+          message="the next candidate does not fit max_output_bytes=" +
+            budget.to_string(),
+          blocked=Some(candidate_id(selected[start])),
+        )
+      }
+      let document = envelope(n, items[:n].to_owned())
+      // The arithmetic is checked against the exact serialization.
+      if serialized_length(document) != sizes[n] {
+        raise InvalidJson(message="compact page size arithmetic disagrees")
+      }
+      return document
     }
     n -= 1
   }
   raise BudgetTooSmall(
     message="no compact findings page fits max_output_bytes=" +
-      max_output_bytes.unwrap_or(0).to_string(),
+      budget.to_string(),
     blocked=None,
   )
 }

@@ -916,6 +916,21 @@ pub fn validate_full(
           None => ()
         }
       }
+      // The same exact reader every consumer uses must accept the artifact,
+      // so validation never passes a record set the ledger or the rewrite
+      // plan would refuse (a model bound to another snapshot or target, a
+      // malformed judgment, a missing or duplicate declared id).
+      if candidate_ids.contains(owner) {
+        let io = QueryIo::new(loader=path => {
+          match files.get(path) {
+            Some(text) => text
+            None => raise InvalidJson(message="\{path} was not loaded")
+          }
+        })
+        ignore(view.candidate_evidence(id=owner, io~)) catch {
+          e => errors.push(item.path + ": \{e}")
+        }
+      }
     }
     if item.kind == "graph" {
       let text = files.get(item.path).unwrap_or("")
