@@ -23,6 +23,7 @@ usage:
   rille obligations --db <dir> --id <id> --kind <kind> [--site S]
                     [--max-output-bytes B]
   rille coverage --db <dir> [--status complete|partial|failed|not_run]
+                 [--group-by package|reason|declaration-kind|status]
                  [--limit N] [--cursor C] [--max-output-bytes B]
   rille ledger init --db <dir> --out <ledger>
   rille ledger annotate --db <dir> --ledger <dir> --id <id>
@@ -135,11 +136,12 @@ obligations
 coverage
         every stored entry's trace — declaration, `selector` for
         `scan --declaration-id`, file, target, status, reasons and
-        per-stage coverage — paged by status, with the dataset's
-        accounting: the selection it recorded, whether discovery was
-        complete, and `complete_claim` (complete_known_scope,
-        discovery_incomplete, partial or unknown). Reads only the entry
-        records.
+        per-stage coverage — paged by status, with a bounded summary of
+        the dataset's accounting: the selection it recorded, whether
+        discovery was complete, and `complete_claim` (complete_known_scope,
+        discovery_incomplete, partial or unknown). `--group-by` pages the
+        counts per package, reason, declaration kind or status instead
+        (`rille.coverage-groups/1`). Reads only the entry records.
 ledger  the investigation ledger next to a dataset: an append-only chain
         of annotations, claims, evidence and decisions. `init` records the
         dataset identity and never overwrites an existing ledger;

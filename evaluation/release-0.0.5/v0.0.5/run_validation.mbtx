@@ -257,6 +257,52 @@ fn main {
   ])
   let (name, value) = surface("coverage", coverage_status, coverage_text)
   surfaces[name] = value
+  // The coverage breakdowns, paged apart from the entry pages.
+  for dimension in ["package", "reason"] {
+    let (status, text, _) = rille([
+      "coverage", "--db", repo, "--group-by", dimension, "--limit", "20",
+    ])
+    let (name, value) = surface("coverage-groups-" + dimension, status, text)
+    surfaces[name] = value
+  }
+  // The models fixture: two functions with the same Boolean domain and one
+  // whose conditions have no variables (an empty-domain refutation).
+  let models = "\{root}/models"
+  let (models_status, models_text, _) = rille([
+    "scan", "--module", "testdata/acceptance/models", "--profile", "evidence",
+    "--out", models, "--format", "summary",
+  ])
+  let (name, value) = surface("models-scan-summary", models_status, models_text)
+  surfaces[name] = value
+  let (_, models_findings, _) = rille([
+    "findings", "--db", models, "--format", "compact", "--limit", "20",
+  ])
+  let model_plans : Array[Json] = []
+  let model_ids = candidate_ids(models_findings)
+  let model_rules = rule_names(models_findings)
+  for index in 0..<model_ids.length() {
+    let (status, text, err) = rille([
+      "obligations", "--db", models, "--id", model_ids[index], "--kind", "remove_repeated_condition",
+    ])
+    if status != 0 {
+      fail("obligations exited \{status}: \{err}\{text}")
+    }
+    model_plans.push(
+      plan_json(
+        model_ids[index],
+        model_rules[index],
+        "remove_repeated_condition",
+        text,
+      ),
+    )
+  }
+  let (models_evidence_status, models_evidence_text, _) = rille([
+    "findings", "--db", models, "--format", "compact", "--with-evidence",
+  ])
+  let (name, value) = surface(
+    "models-findings-with-evidence", models_evidence_status, models_evidence_text,
+  )
+  surfaces[name] = value
   let coverage = @json.parse(scan_text) catch { _ => Json::null() }
   let accounting = field(coverage, "coverage")
   // A ledger session over the fixture dataset, validated against the source.
@@ -293,10 +339,11 @@ fn main {
   let summary : Map[String, Json] = Map([])
   summary["schema"] = Json::string("rille.validation/2")
   summary["workload"] = Json::string(
-    "testdata/acceptance/repo (package semantics) and doc/examples/motivating",
+    "testdata/acceptance/repo (package semantics), doc/examples/motivating and testdata/acceptance/models",
   )
   summary["surfaces"] = Json::object(surfaces)
   summary["plans"] = Json::array(plans)
+  summary["model_plans"] = Json::array(model_plans)
   summary["candidates"] = Json::number(ids.length().to_double())
   summary["entries_total"] = Json::number(
     number_field(scan_text, "entries_total").to_double(),

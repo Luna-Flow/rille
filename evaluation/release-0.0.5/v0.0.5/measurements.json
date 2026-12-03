@@ -1,6 +1,6 @@
 {
   "schema": "rille.validation/2",
-  "workload": "testdata/acceptance/repo (package semantics) and doc/examples/motivating",
+  "workload": "testdata/acceptance/repo (package semantics), doc/examples/motivating and testdata/acceptance/models",
   "surfaces": {
     "scan-summary": {
       "bytes": 2068,
@@ -19,7 +19,7 @@
       "exit": 0
     },
     "findings-with-evidence": {
-      "bytes": 10066,
+      "bytes": 11752,
       "exit": 0
     },
     "inspect-evidence": {
@@ -31,7 +31,23 @@
       "exit": 0
     },
     "coverage": {
-      "bytes": 6271,
+      "bytes": 5967,
+      "exit": 0
+    },
+    "coverage-groups-package": {
+      "bytes": 906,
+      "exit": 0
+    },
+    "coverage-groups-reason": {
+      "bytes": 849,
+      "exit": 0
+    },
+    "models-scan-summary": {
+      "bytes": 1852,
+      "exit": 0
+    },
+    "models-findings-with-evidence": {
+      "bytes": 12107,
       "exit": 0
     },
     "validate": {
@@ -135,6 +151,152 @@
       "transformation_correctness": "unknown",
       "certifies_transformation": false,
       "bytes": 7056
+    }
+  ],
+  "model_plans": [
+    {
+      "candidate": "cand-43d8786c820ce13061923002a8b940cdf0ca12e982ec4270deb8f9e23c119e3c",
+      "rule": "structural/repeated_condition_text",
+      "kind": "remove_repeated_condition",
+      "semantic_model_version": "semantic-local/4",
+      "status": "incomplete",
+      "counts": {
+        "total": 5,
+        "proven": 1,
+        "refuted": 0,
+        "unknown": 2,
+        "missing": 2
+      },
+      "rows": [
+        {
+          "kind": "predicate_equivalence",
+          "subject": "all_sites",
+          "status": "proven"
+        },
+        {
+          "kind": "path_execution_preserved",
+          "subject": "all_sites",
+          "status": "missing"
+        },
+        {
+          "kind": "value_stability_interval",
+          "subject": "interval",
+          "status": "unknown"
+        },
+        {
+          "kind": "evaluation_effects_preserved",
+          "subject": "all_sites",
+          "status": "missing"
+        },
+        {
+          "kind": "evaluation_order_preserved",
+          "subject": "proposal_dependent",
+          "status": "unknown"
+        }
+      ],
+      "necessary_not_planned": {
+        "count": 0,
+        "items": []
+      },
+      "transformation_correctness": "unknown",
+      "certifies_transformation": false,
+      "bytes": 7010
+    },
+    {
+      "candidate": "cand-87706d0cf6c88a968d10109493c17ef077fd5d52950697fe815cd3d6993a86c4",
+      "rule": "structural/repeated_condition_text",
+      "kind": "remove_repeated_condition",
+      "semantic_model_version": "semantic-local/4",
+      "status": "incomplete",
+      "counts": {
+        "total": 5,
+        "proven": 1,
+        "refuted": 0,
+        "unknown": 2,
+        "missing": 2
+      },
+      "rows": [
+        {
+          "kind": "predicate_equivalence",
+          "subject": "all_sites",
+          "status": "proven"
+        },
+        {
+          "kind": "path_execution_preserved",
+          "subject": "all_sites",
+          "status": "missing"
+        },
+        {
+          "kind": "value_stability_interval",
+          "subject": "interval",
+          "status": "unknown"
+        },
+        {
+          "kind": "evaluation_effects_preserved",
+          "subject": "all_sites",
+          "status": "missing"
+        },
+        {
+          "kind": "evaluation_order_preserved",
+          "subject": "proposal_dependent",
+          "status": "unknown"
+        }
+      ],
+      "necessary_not_planned": {
+        "count": 0,
+        "items": []
+      },
+      "transformation_correctness": "unknown",
+      "certifies_transformation": false,
+      "bytes": 7017
+    },
+    {
+      "candidate": "cand-aad5657582c121a94909f077f3be9f1f806915431ee946daacb5f7510de87bcd",
+      "rule": "structural/repeated_condition_text",
+      "kind": "remove_repeated_condition",
+      "semantic_model_version": "semantic-local/4",
+      "status": "blocked",
+      "counts": {
+        "total": 5,
+        "proven": 0,
+        "refuted": 1,
+        "unknown": 2,
+        "missing": 2
+      },
+      "rows": [
+        {
+          "kind": "predicate_equivalence",
+          "subject": "all_sites",
+          "status": "refuted"
+        },
+        {
+          "kind": "path_execution_preserved",
+          "subject": "all_sites",
+          "status": "missing"
+        },
+        {
+          "kind": "value_stability_interval",
+          "subject": "interval",
+          "status": "unknown"
+        },
+        {
+          "kind": "evaluation_effects_preserved",
+          "subject": "all_sites",
+          "status": "missing"
+        },
+        {
+          "kind": "evaluation_order_preserved",
+          "subject": "proposal_dependent",
+          "status": "unknown"
+        }
+      ],
+      "necessary_not_planned": {
+        "count": 0,
+        "items": []
+      },
+      "transformation_correctness": "unknown",
+      "certifies_transformation": false,
+      "bytes": 7521
     }
   ],
   "candidates": 3,

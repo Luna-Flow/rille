@@ -3,70 +3,104 @@
   "runs": {
     "scan-self-evidence": [
       {
-        "seconds": 0.693,
+        "seconds": 0.716,
         "exit": 0,
-        "stdout_bytes": 3161
+        "stdout_bytes": 3206
       },
       {
-        "seconds": 0.688,
+        "seconds": 0.721,
         "exit": 0,
-        "stdout_bytes": 3161
+        "stdout_bytes": 3206
       },
       {
-        "seconds": 0.7,
+        "seconds": 0.711,
         "exit": 0,
-        "stdout_bytes": 3161
+        "stdout_bytes": 3206
       }
     ],
     "findings-compact-evidence-limit-50": [
       {
+        "seconds": 0.047,
+        "exit": 0,
+        "stdout_bytes": 59988
+      },
+      {
+        "seconds": 0.046,
+        "exit": 0,
+        "stdout_bytes": 59988
+      },
+      {
+        "seconds": 0.047,
+        "exit": 0,
+        "stdout_bytes": 59988
+      }
+    ],
+    "findings-compact-evidence-limit-50-budget-20000": [
+      {
+        "seconds": 0.046,
+        "exit": 0,
+        "stdout_bytes": 19825
+      },
+      {
         "seconds": 0.045,
         "exit": 0,
-        "stdout_bytes": 49239
+        "stdout_bytes": 19825
       },
       {
-        "seconds": 0.044,
+        "seconds": 0.045,
         "exit": 0,
-        "stdout_bytes": 49239
-      },
-      {
-        "seconds": 0.044,
-        "exit": 0,
-        "stdout_bytes": 49239
+        "stdout_bytes": 19825
       }
     ],
-    "findings-compact-evidence-budget-20000": [
+    "coverage-limit-20": [
       {
-        "seconds": 0.044,
+        "seconds": 0.046,
         "exit": 0,
-        "stdout_bytes": 19686
+        "stdout_bytes": 46456
       },
       {
-        "seconds": 0.044,
+        "seconds": 0.046,
         "exit": 0,
-        "stdout_bytes": 19686
+        "stdout_bytes": 46456
       },
       {
-        "seconds": 0.044,
+        "seconds": 0.046,
         "exit": 0,
-        "stdout_bytes": 19686
+        "stdout_bytes": 46456
       }
     ],
-    "validate-self": [
+    "coverage-groups-package": [
       {
-        "seconds": 0.255,
+        "seconds": 0.046,
         "exit": 0,
-        "stdout_bytes": 135
+        "stdout_bytes": 2099
       },
       {
-        "seconds": 0.254,
+        "seconds": 0.046,
         "exit": 0,
-        "stdout_bytes": 135
+        "stdout_bytes": 2099
       },
       {
-        "seconds": 0.253,
+        "seconds": 0.046,
         "exit": 0,
-        "stdout_bytes": 135
+        "stdout_bytes": 2099
+      }
+    ],
+    "validate": [
+      {
+        "seconds": 0.269,
+        "exit": 0,
+        "stdout_bytes": 139
+      },
+      {
+        "seconds": 0.268,
+        "exit": 0,
+        "stdout_bytes": 139
+      },
+      {
+        "seconds": 0.267,
+        "exit": 0,
+        "stdout_bytes": 139
       }
     ]
   }

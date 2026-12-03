@@ -1,9 +1,24 @@
 {
+  "fixtures": [
+    "testdata/acceptance/repo",
+    "testdata/acceptance/boolean",
+    "doc/examples/motivating",
+    "testdata/acceptance/models"
+  ],
+  "kinds": [
+    "remove_repeated_condition",
+    "hoist_condition",
+    "merge_branches",
+    "extract_function",
+    "fuse_loops",
+    "cache_value",
+    "remove_unreachable_branch"
+  ],
   "counts": {
-    "plans": 38,
-    "status:incomplete": 35,
-    "refused (rule does not admit kind)": 39,
-    "status:blocked": 3
+    "plans": 50,
+    "status:incomplete": 46,
+    "refused (rule does not admit kind)": 48,
+    "status:blocked": 4
   },
   "violations": []
 }
