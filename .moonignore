@@ -1,0 +1,13 @@
+# Development artifacts excluded from the published module. The skill bundle,
+# evaluation corpus, test fixtures, scripts and internal review notes are not
+# part of the `Luna-Flow/rille` module package.
+Rille-v0.0.4-review2-implementation-prompt.md
+implementation-report.md
+review-round-1.md
+review-round-2.md
+evaluation/
+scripts/
+skill/
+testdata/
+justfile
+doc/conf.json
