@@ -555,6 +555,19 @@ fn file_has_parser_diagnostics(
 }
 
 ///|
+/// Whether the inventory reports the target condition of `file` as not
+/// understood.
+fn file_has_unknown_target(
+  inventory : @inventory.Inventory,
+  file : String,
+) -> Bool {
+  inventory
+  .diagnostic_list()
+  .iter()
+  .any(d => d.kind is UnknownTarget && d.file is Some(path) && path == file)
+}
+
+///|
 /// Where a declaration starts: its package, file and the start of its span.
 /// No two declarations of one file start at the same position, so this names
 /// one declaration; the display name is checked against it, never used to
@@ -923,7 +936,22 @@ pub fn scan(
           }
           _ => false
         }
-        let status = if partial || parser_partial || gate_unknown {
+        // An item-level condition that holds does not settle whether the
+        // declaration is built for the target when its file's condition is
+        // not understood.
+        let file_unknown = file_has_unknown_target(
+          inventory,
+          declaration.id().file(),
+        )
+        if file_unknown {
+          reasons.push(
+            "the target condition of the declaration's file is not understood, so whether it is built for this target is unknown",
+          )
+        }
+        let status = if partial ||
+          parser_partial ||
+          gate_unknown ||
+          file_unknown {
           if parser_partial {
             reasons.push("the declaration's file has parser diagnostics")
           }

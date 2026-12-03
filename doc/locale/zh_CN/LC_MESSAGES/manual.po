@@ -181,7 +181,7 @@ msgstr "`version`（也可用 `--version`）打印 `rille <version> (commit <has
 #: manual/api/config.md:101
 #: manual/api/graph.md:393
 #: manual/api/render.md:133
-#: manual/api/resolve.md:136
+#: manual/api/resolve.md:140
 #: manual/api/source.md:64
 #: manual/api/syntax.md:207
 #: manual/api/walk.md:65
@@ -613,14 +613,16 @@ msgstr "解析器在首次需要时读取每个包一次，并保留其索引；
 msgid "`function(home~, name~)` finds `name` (or `Type::name`) as written in the package `home`: a definition of that package, else a value brought in by `using`. `qualified(home~, package_alias~, name~)` finds `@package_alias.name`. `type_method(type, method_name~)` finds `T::name` in the package that defines the written type `T`, inherent methods before `impl ... for T with name`. The errors are `NoDefinition`, `Ambiguous` (two or more definitions), `NotImported`, `OutsideModule` and, for `type_method`, `MissingMethod`."
 msgstr "`function(home~, name~)` 按包 `home` 中所写的样子查找 `name`（或 `Type::name`）：先找该包的定义，否则找由 `using` 引入的值。`qualified(home~, package_alias~, name~)` 查找 `@package_alias.name`。`type_method(type, method_name~)` 在定义所写类型 `T` 的包中查找 `T::name`，固有方法先于 `impl ... for T with name`。错误有 `NoDefinition`、`Ambiguous`（两个或更多定义）、`NotImported`、`OutsideModule`，以及 `type_method` 的 `MissingMethod`。"
 
-#: manual/api/resolve.md:84
+#: manual/api/resolve.md:85
 #, fuzzy
-#| msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted, in expected `O(1 + k)` per query (excluding string hashing) where `k` is the number of returned candidates: it is looked up in a reverse method index built once per package, and returns a defensive copy of the pre-sorted bucket, so a caller's mutation never changes the index. `methods_named_scan` is the linear suffix scan it replaces, kept public only as the differential oracle and benchmark baseline; production code uses `methods_named`. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
-msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted, in expected `O(1 + k)` per query (excluding string hashing) where `k` is the number of returned candidates: it is looked up in a reverse method index built once per package, and returns a defensive copy of the pre-sorted bucket, so a caller's mutation never changes the index. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
+#| msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted, in expected `O(1 + k)` per query (excluding string hashing) where `k` is the number of returned candidates: it is looked up in a reverse method index built once per package, and returns a defensive copy of the pre-sorted bucket, so a caller's mutation never changes the index. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`."
+msgid "`field_type` gives the written type of a field of a record type, if its declaration writes one. `methods_named(home~, method_name~)` lists every `T::method_name` of the package, sorted, in expected `O(1 + k)` per query (excluding string hashing) where `k` is the number of returned candidates: it is looked up in a reverse method index built once per package, and returns a defensive copy of the pre-sorted bucket, so a caller's mutation never changes the index. `file_target(file~)` is `Unknown(file~)` for a file of a package read so far whose target condition rille does not understand, else `Known`. `definition_target(span)` is the target choice of the indexed definition with that span: `Unknown` when its file's condition or its own `#cfg` is not understood, else `Known`."
 msgstr "如果记录类型的某个字段在声明中写出了类型，`field_type` 给出这个写出的类型。`methods_named(home~, method_name~)` 按排序列出该包中所有的 `T::method_name`：即接收者类型未写出的方法调用的候选。对已读取的包中目标条件为 rille 所不理解的文件，`file_target(file~)` 为 `Unknown(file~)`，否则为 `Known`。"
 
-#: manual/api/resolve.md:112
-msgid "A definition's `target` is `Unknown` when its file is one of the package's `unknown_target_files`. A `WrittenType` is a type name with the package it is written in, whose imports give its alias."
+#: manual/api/resolve.md:115
+#, fuzzy
+#| msgid "A definition's `target` is `Unknown` when its file is one of the package's `unknown_target_files`. A `WrittenType` is a type name with the package it is written in, whose imports give its alias."
+msgid "Only definitions whose `#cfg` does not exclude the workspace target are indexed. A definition's `target` is `Unknown` when its file is one of the package's `unknown_target_files` or its own `#cfg` is not understood. A `WrittenType` is a type name with the package it is written in, whose imports give its alias."
 msgstr "当定义所在的文件属于包的 `unknown_target_files` 时，该定义的 `target` 为 `Unknown`。`WrittenType` 是一个类型名连同它被写出时所在的包，该包的导入给出其别名。"
 
 #: manual/api/scan.md:1
@@ -831,7 +833,7 @@ msgstr ""
 #: manual/design/identity.md:117
 #: manual/design/query.md:35
 #: manual/design/render.md:52
-#: manual/design/resolve.md:49
+#: manual/design/resolve.md:66
 #: manual/design/source.md:25
 #: manual/design/syntax.md:40
 #: manual/design/walk.md:70
@@ -1938,14 +1940,24 @@ msgid "A `WrittenType` carries the package it was written in. The field `lo_ : @
 msgstr "`WrittenType` 携带它被写出时所在的包。`interval` 的 `Interval` 中的字段 `lo_ : @binary.Binary` 通过 `interval` 的导入解析 `@binary`，即使到达该字段的调用位于另一个包中。"
 
 #: manual/design/resolve.md:41
-msgid "Files of unknown target condition are marked"
-msgstr "目标条件未知的文件会被标记"
+msgid "Item-level conditions decide what is indexed"
+msgstr ""
 
 #: manual/design/resolve.md:43
-msgid "A file whose condition in `moon.pkg` rille does not understand is read for every target. Its definitions carry `target = Unknown(file~)`, and the walk puts that mark on every call resolved to one of them, and on an ambiguous call one of whose definitions is in such a file, so a reader sees why the resolution may be wrong."
-msgstr "在 `moon.pkg` 中条件为 rille 所不理解的文件，对每个目标都被读取。它的定义带有 `target = Unknown(file~)`，遍历会把这个标记加在每个解析到其中某个定义的调用上，以及其某个定义位于这种文件中的歧义调用上，这样读者就能看到解析结果为什么可能出错。"
+msgid "A definition's own `#cfg` is read with `TargetGate::holds`, the same decision the inventory makes. A definition whose condition does not hold for the workspace target is not indexed at all: no call resolves to it, it is never expanded, it is not listed by `methods_named`, and it cannot shadow an included trait implementation of the same name. Two definitions gated to different targets are therefore not ambiguous: for each target one of them exists. A definition whose `#cfg` rille does not understand is kept."
+msgstr ""
 
 #: manual/design/resolve.md:51
+#, fuzzy
+#| msgid "Files of unknown target condition are marked"
+msgid "Unknown target conditions are marked"
+msgstr "目标条件未知的文件会被标记"
+
+#: manual/design/resolve.md:53
+msgid "A file whose condition in `moon.pkg` rille does not understand is read for every target. Its definitions carry `target = Unknown(file~)`; so does a definition whose own `#cfg` is not understood, and a definition whose condition holds in a file whose condition is not understood (a known item-level condition does not settle the file's). The walk puts that mark on every call resolved to such a definition, and on an ambiguous call one of whose definitions is such a definition, so a reader sees why the resolution may be wrong. The scan reports the resolution of the calling entry as partial, and an entry whose own condition, or whose file's, is not understood as partial. A semantic judgment about a site in such a body is a statement about the Boolean formula only; it does not say that the body is built for, or runs on, the target."
+msgstr ""
+
+#: manual/design/resolve.md:68
 msgid "Generic types are resolved by their name only; `T?` and function types are not followed."
 msgstr "泛型类型只按名称解析；`T?` 和函数类型不跟进。"
 
@@ -4130,6 +4142,9 @@ msgstr "区间乘法"
 #: manual/verification.md:170
 msgid "binary power"
 msgstr "二进制幂"
+
+#~ msgid "A file whose condition in `moon.pkg` rille does not understand is read for every target. Its definitions carry `target = Unknown(file~)`, and the walk puts that mark on every call resolved to one of them, and on an ambiguous call one of whose definitions is in such a file, so a reader sees why the resolution may be wrong."
+#~ msgstr "在 `moon.pkg` 中条件为 rille 所不理解的文件，对每个目标都被读取。它的定义带有 `target = Unknown(file~)`，遍历会把这个标记加在每个解析到其中某个定义的调用上，以及其某个定义位于这种文件中的歧义调用上，这样读者就能看到解析结果为什么可能出错。"
 
 #~ msgid "For `structural/repeated_condition_text`, the evidence reports:"
 #~ msgstr "对 `structural/repeated_condition_text`，证据报告："

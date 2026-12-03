@@ -49,15 +49,18 @@ fn declaration_of_function(
     Code(_) => true
     Extern => false
   }
-  let target : DeclarationTarget = match def.target_gate {
-    Always => Included
-    When(condition, raw~) =>
-      if condition.holds(target) {
-        Included
-      } else {
-        Excluded(raw)
-      }
-    Unreadable(raw) => Unknown(raw)
+  // The same three-valued decision the resolver indexes by
+  // (`@syntax.TargetGate::holds`), so a declaration is an entry for a target
+  // exactly when the resolver indexes it for that target.
+  let raw = match def.target_gate {
+    Always => ""
+    When(_, raw~) => raw
+    Unreadable(raw) => raw
+  }
+  let target : DeclarationTarget = match def.target_gate.holds(target) {
+    Some(true) => Included
+    Some(false) => Excluded(raw)
+    None => Unknown(raw)
   }
   { id, span: def.span, has_body, target, }
 }

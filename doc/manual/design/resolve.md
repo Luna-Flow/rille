@@ -38,13 +38,30 @@ A `WrittenType` carries the package it was written in. The field
 `interval`'s imports even when the call that reaches the field is in another
 package.
 
-### Files of unknown target condition are marked
+### Item-level conditions decide what is indexed
+
+A definition's own `#cfg` is read with `TargetGate::holds`, the same
+decision the inventory makes. A definition whose condition does not hold for
+the workspace target is not indexed at all: no call resolves to it, it is
+never expanded, it is not listed by `methods_named`, and it cannot shadow an
+included trait implementation of the same name. Two definitions gated to
+different targets are therefore not ambiguous: for each target one of them
+exists. A definition whose `#cfg` rille does not understand is kept.
+
+### Unknown target conditions are marked
 
 A file whose condition in `moon.pkg` rille does not understand is read for
-every target. Its definitions carry `target = Unknown(file~)`, and the walk
-puts that mark on every call resolved to one of them, and on an ambiguous
-call one of whose definitions is in such a file, so a reader sees why the
-resolution may be wrong.
+every target. Its definitions carry `target = Unknown(file~)`; so does a
+definition whose own `#cfg` is not understood, and a definition whose
+condition holds in a file whose condition is not understood (a known
+item-level condition does not settle the file's). The walk puts that mark on
+every call resolved to such a definition, and on an ambiguous call one of
+whose definitions is such a definition, so a reader sees why the resolution
+may be wrong. The scan reports the resolution of the calling entry as
+partial, and an entry whose own condition, or whose file's, is not
+understood as partial. A semantic judgment about a site in such a body is a
+statement about the Boolean formula only; it does not say that the body is
+built for, or runs on, the target.
 
 ## Boundaries
 

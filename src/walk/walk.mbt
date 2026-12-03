@@ -364,14 +364,14 @@ fn Walker::walk_call(
 }
 
 ///|
-/// `Unknown` with the first definition whose file has an unknown target
-/// condition, else `Known`.
+/// `Unknown` with the first definition whose file or item-level target
+/// condition is not understood, else `Known`.
 fn Walker::target_of(
   self : Walker,
   definitions : Array[(@graph.FnKey, @source.Span)],
 ) -> @graph.TargetChoice {
   for d in definitions {
-    match self.resolver.file_target(file=d.1.file) {
+    match self.resolver.definition_target(d.1) {
       Unknown(_) as unknown => return unknown
       Known => ()
     }

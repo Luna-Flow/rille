@@ -119,6 +119,9 @@ priv struct PackageIndex {
   /// Every definition by its exact identity, including those that `lookup`
   /// shadows. Read only by `Resolver::exact`.
   exact : Map[ExactDefinitionKey, Array[Definition]]
+  /// The start (file, line, column) of every indexed definition whose target
+  /// condition, its file's or its own, is not understood.
+  unknown_definitions : Map[(String, Int32, Int32), @graph.TargetChoice]
 }
 
 ///|
@@ -185,7 +188,16 @@ fn reverse_method_index(
 }
 
 ///|
-fn PackageIndex::build(source : PackageSource) -> PackageIndex {
+/// The index of one package for `workspace_target`. A definition whose
+/// item-level `#cfg` excludes the target is not indexed at all, so no lookup,
+/// exact retrieval or method suggestion can reach it. One whose condition is
+/// not understood is kept and marked `Unknown`, like a file whose condition
+/// is not understood; so is every definition of such a file, whatever its own
+/// `#cfg` says.
+fn PackageIndex::build(
+  source : PackageSource,
+  workspace_target : String,
+) -> PackageIndex {
   let index : PackageIndex = {
     path: source.path,
     imports: source.imports,
@@ -196,9 +208,10 @@ fn PackageIndex::build(source : PackageSource) -> PackageIndex {
     type_usings: Map([]),
     fields: Map([]),
     exact: Map([]),
+    unknown_definitions: Map([]),
   }
   for file in source.files {
-    let target : @graph.TargetChoice = if source.unknown_target_files.contains(
+    let file_target : @graph.TargetChoice = if source.unknown_target_files.contains(
         file.path,
       ) {
       Unknown(file=file.path)
@@ -208,6 +221,12 @@ fn PackageIndex::build(source : PackageSource) -> PackageIndex {
     for item in @syntax.parse(file).items {
       match item {
         Function(def) => {
+          let definition_target : @graph.TargetChoice = match
+            def.target_gate.holds(workspace_target) {
+            Some(false) => continue
+            Some(true) => file_target
+            None => Unknown(file=file.path)
+          }
           let (local_key, map, kind, owner) = match def.owner {
             Free => (def.name, index.inherent, DefinitionKind::Free, "")
             Inherent(t) =>
@@ -231,7 +250,14 @@ fn PackageIndex::build(source : PackageSource) -> PackageIndex {
             params: def.params,
             body: def.body,
             span: def.span,
-            target,
+            target: definition_target,
+          }
+          if definition_target is Unknown(_) {
+            index.unknown_definitions[(
+              def.span.file,
+              def.span.start_line,
+              def.span.start_col,
+            )] = definition_target
           }
           push_definition(map, local_key, definition)
           match index.exact.get(exact) {
@@ -302,7 +328,7 @@ fn Resolver::index(self : Resolver, path : String) -> PackageIndex? {
           for file in source.unknown_target_files {
             self.unknown_target_files[file] = ()
           }
-          Some(PackageIndex::build(source))
+          Some(PackageIndex::build(source, self.workspace.target))
         }
         None => None
       }
@@ -515,4 +541,32 @@ pub fn Resolver::file_target(
   } else {
     Known
   }
+}
+
+///|
+/// The target choice of the indexed definition whose span is `span`: `Unknown`
+/// when its file's condition or its own `#cfg` is not understood, else
+/// `Known`. Only packages read so far are consulted.
+pub fn Resolver::definition_target(
+  self : Resolver,
+  span : @source.Span,
+) -> @graph.TargetChoice {
+  match self.file_target(file=span.file) {
+    Unknown(_) as unknown => return unknown
+    Known => ()
+  }
+  for _, index in self.packages {
+    match index {
+      Some(index) =>
+        match
+          index.unknown_definitions.get(
+            (span.file, span.start_line, span.start_col),
+          ) {
+          Some(choice) => return choice
+          None => ()
+        }
+      None => ()
+    }
+  }
+  Known
 }

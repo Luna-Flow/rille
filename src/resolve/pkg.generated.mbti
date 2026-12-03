@@ -54,6 +54,7 @@ pub(all) struct PackageSource {
 pub struct Resolver {
   // private fields
 }
+pub fn Resolver::definition_target(Self, @source.Span) -> @graph.TargetChoice
 pub fn Resolver::exact(Self, ExactDefinitionKey) -> Result[Definition, @graph.Unresolved]
 pub fn Resolver::field_type(Self, WrittenType, field~ : String) -> WrittenType?
 pub fn Resolver::file_target(Self, file~ : String) -> @graph.TargetChoice
