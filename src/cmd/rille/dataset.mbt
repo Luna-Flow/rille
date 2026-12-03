@@ -223,10 +223,58 @@ fn run_inspect(
   max_nodes : Int32,
   max_output_bytes : Int32?,
 ) -> String raise CliError {
-  let (view, errors) = read_validated(db)
-  if errors.length() > 0 {
-    raise Invalid("invalid dataset " + db + ": " + errors.join("; "))
+  let metadata = read_metadata(db)
+  let plan = metadata.inspect_plan(id~, view=view_name) catch {
+    @dataset.DatasetError::NotFound(id~) => raise Entry("no candidate \{id}")
+    e => raise Invalid("\{e}")
   }
+  // Only the planned artifacts are read, and each is checked against its
+  // reference before it is used.
+  let problems : Array[String] = []
+  let stored = match @dataset.stored_manifest(metadata.manifest(), problems) {
+    Some(stored) => stored
+    None => raise Invalid("invalid dataset " + db + ": " + problems.join("; "))
+  }
+  if problems.length() > 0 {
+    raise Invalid("invalid dataset " + db + ": " + problems.join("; "))
+  }
+  let evidence : Map[String, String] = Map([])
+  let graphs : Map[String, String] = Map([])
+  for path in plan {
+    let mut found : @dataset.ArtifactRef? = None
+    for item in stored.refs {
+      if item.path == path {
+        found = Some(item)
+      }
+    }
+    let item = match found {
+      Some(item) => item
+      None => raise Invalid("the dataset does not list the artifact " + path)
+    }
+    let text = @fs.read_file_to_string(db + "/" + path) catch {
+      _ => raise Unreadable("cannot read " + db + "/" + path)
+    }
+    let artifact_problems = @dataset.validate_artifact(item, text)
+    if artifact_problems.length() > 0 {
+      raise Invalid(
+        "corrupt artifact " + path + ": " + artifact_problems.join("; "),
+      )
+    }
+    if path.has_prefix("evidence/") {
+      evidence[path] = text
+    } else {
+      graphs[path] = text
+    }
+  }
+  let view = @dataset.DatasetView::new(
+    manifest=metadata.manifest(),
+    entries=metadata.entries(),
+    candidates=metadata.candidates(),
+    diagnostics=metadata.diagnostics(),
+    statistics=metadata.statistics(),
+    evidence~,
+    graphs~,
+  )
   let document = view.inspect(
     id~,
     view=view_name,

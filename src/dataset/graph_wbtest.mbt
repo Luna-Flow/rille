@@ -260,3 +260,80 @@ test "an entry without a graph has no artifact" {
     }
   }
 }
+
+///|
+/// The `span.file` of an excerpt's root node, or None when it cannot be read.
+fn gw_excerpt_root_file(excerpt : Json) -> String? {
+  let root = match gw_json_text(excerpt, "root") {
+    Some(root) => root
+    None => return None
+  }
+  let nodes = match gw_json_field(excerpt, "nodes") {
+    Some(Json::Array(values)) => values
+    _ => return None
+  }
+  for node in nodes {
+    if gw_json_text(node, "id") == Some(root) {
+      match gw_json_field(node, "span") {
+        Some(Json::Object(span)) =>
+          return match span.get("file") {
+            Some(Json::String(file)) => Some(file)
+            _ => None
+          }
+        _ => return None
+      }
+    }
+  }
+  None
+}
+
+///|
+// oracle: A
+test "inspect resolves each occurrence's graph by exact entry identity" {
+  let dataset = Dataset::build(gw_scan())
+  let view = ds_view(dataset)
+  let seen : Array[String] = []
+  for candidate_json in view.candidates() {
+    let id = match gw_json_text(candidate_json, "id") {
+      Some(id) => id
+      None => continue
+    }
+    let document = view.inspect(
+      id~,
+      view="graph",
+      max_nodes=80,
+      max_output_bytes=None,
+    ) catch {
+      e => fail("inspect failed: \{e}")
+    }
+    let graphs = match gw_json_field(document, "graphs") {
+      Some(Json::Array(values)) => values
+      _ => fail("the inspect response has no graphs field")
+    }
+    for item in graphs {
+      let entry = match gw_json_field(item, "entry") {
+        Some(entry) => entry
+        None => fail("a graph excerpt has no entry")
+      }
+      let entry_file = match gw_json_field(entry, "declaration") {
+        Some(Json::Object(declaration)) =>
+          match declaration.get("file") {
+            Some(Json::String(file)) => file
+            _ => ""
+          }
+        _ => ""
+      }
+      assert_true(entry_file != "")
+      let excerpt = match gw_json_field(item, "graph") {
+        Some(excerpt) => excerpt
+        None => continue
+      }
+      assert_eq(gw_excerpt_root_file(excerpt), Some(entry_file))
+      seen.push(entry_file)
+    }
+  }
+  // Both entries were inspected: the first entry's occurrences must never be
+  // answered from the last entry's graph.
+  assert_true(seen.contains("src/p/a.mbt"))
+  assert_true(seen.contains("src/p/b.mbt"))
+}

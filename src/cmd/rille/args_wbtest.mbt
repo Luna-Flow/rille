@@ -4,8 +4,8 @@ test "validate requires a database and refuses unknown options" {
   assert_true(parse_args(["validate", "--db", "out"]) is Ok(Validate(db="out")))
   assert_true(parse_args(["validate"]) is Err("validate: --db is required"))
   assert_true(
-    parse_args(["validate", "--db", "out", "--full", "yes"]) is
-    Err("validate: unknown option --full"),
+    parse_args(["validate", "--db", "out", "--full", "yes"])
+    is Err("validate: unknown option --full"),
   )
 }
 

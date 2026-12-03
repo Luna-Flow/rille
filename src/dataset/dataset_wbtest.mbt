@@ -149,17 +149,35 @@ test "bounded findings paginate with a snapshot-bound cursor" {
 
 ///|
 // oracle: A
-test "a byte bound is explicit and keeps valid JSON" {
+test "a byte bound is never exceeded and shrinks the page" {
   let dataset = Dataset::build(ds_scan())
   let view = ds_view(dataset)
-  let document = view.findings(
+  // A page that fits the budget is returned with its real UTF-8 length.
+  let page = view.findings(
     filter=FindingFilter::none(),
-    limit=2,
+    limit=10,
     cursor=None,
-    max_output_bytes=Some(800),
+    max_output_bytes=Some(4096),
   )
-  assert_eq(field(document, "truncated"), Some(Json::boolean(true)))
-  assert_true(document.stringify().length() <= 800)
+  assert_true(serialized_length(page) <= 4096)
+  // A budget below one candidate is an explicit error, not a silent drop.
+  let blocked = try {
+    ignore(
+      view.findings(
+        filter=FindingFilter::none(),
+        limit=10,
+        cursor=None,
+        max_output_bytes=Some(120),
+      ),
+    )
+    false
+  } catch {
+    DatasetError::BudgetTooSmall(..) => true
+    _ => false
+  } noraise {
+    _ => false
+  }
+  assert_true(blocked)
 }
 
 ///|
@@ -250,23 +268,26 @@ test "byte-limited cursors reconstruct the ordered candidate set" {
 
 ///|
 // oracle: A
-test "a tiny byte budget is explicit, never a silent omission" {
+test "a tiny byte budget is an explicit error, never an empty success" {
   let dataset = Dataset::build(ds_scan())
   let view = ds_view(dataset)
-  let page = view.findings(
-    filter=FindingFilter::none(),
-    limit=1,
-    cursor=None,
-    max_output_bytes=Some(10),
-  )
-  assert_eq(field(page, "truncated"), Some(Json::boolean(true)))
-  assert_true(
-    field(page, "error") is Some(Json::String(message)) &&
-    (
-      message == "max_output_bytes_too_small" ||
-      message.contains("does not fit")
-    ),
-  )
+  let rejected = try {
+    ignore(
+      view.findings(
+        filter=FindingFilter::none(),
+        limit=1,
+        cursor=None,
+        max_output_bytes=Some(10),
+      ),
+    )
+    false
+  } catch {
+    DatasetError::BudgetTooSmall(..) => true
+    _ => false
+  } noraise {
+    _ => false
+  }
+  assert_true(rejected)
 }
 
 ///|
