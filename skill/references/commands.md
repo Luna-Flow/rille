@@ -49,7 +49,8 @@ rille inventory --module <root> [--target T]
                 [--format full|summary] [--package <path>...]
 
 rille scan --module <root> [--package <path>...] [--file <path>...]
-           [--entry <name>...] [--depth N] [--target T]
+           [--entry <name>...] [--declaration-id ID...]
+           [--depth N] [--target T]
            [--profile structural|evidence] [--findings selected|reachable]
            [--out <dir>] [--format full|summary]
 
@@ -60,6 +61,9 @@ rille findings --db <dir> [--rule R] [--package P] [--file F]
 rille inspect --db <dir> --id <candidate> [--id <candidate>...]
               [--view summary|evidence|graph]
               [--max-nodes N] [--max-output-bytes B]
+
+rille obligations --db <dir> --id <candidate> --kind <kind>
+                  [--max-output-bytes B]
 
 rille ledger init --db <dir> --out <ledger>
 rille ledger annotate --db <dir> --ledger <dir> --id <id> --state <state> [--note T]
@@ -82,6 +86,7 @@ What they add, in one line each:
 | `findings --with-evidence` | the same plus a bounded evidence summary per listed candidate | the listed candidates' evidence files |
 | `findings --group-by rule` | `rille.finding-groups/1` | dataset metadata only |
 | `inspect --id A --id B` | `rille.inspect-batch/1` in request order | the union of the planned artifacts, once each |
+| `obligations` | `rille.obligations/1`: the rewrite plan of one candidate for one named rewrite | the candidate's own evidence file |
 | `ledger ...` | `rille.ledger-*` documents | the dataset (read-only) and the ledger |
 
 `ledger query` selection: `--state` compares a candidate's investigation
@@ -98,6 +103,29 @@ that made it, never an aggregate judgment; every decision shows
 `v2` and is never interpreted as the legacy `v1` cursor. A policy for the
 ledger must read the dataset, read and write the ledger, and read only the
 input files named explicitly: `policy.ledger.example.json`.
+
+`obligations` answers one question: what would a rewrite of this kind have to
+prove for this candidate, and what does the dataset already establish? The
+obligation table belongs to the kind, not to the dataset, so three kinds are
+fixed names: `merge_repeated_condition` (rule
+`structural/repeated_condition_text`), `merge_similar_branches`
+(`structural/similar_branch_shape`) and `merge_similar_loops`
+(`structural/similar_loop_shape`). A metric rule — deep nesting, decision
+density — names no rewrite, and a kind asked for the wrong rule is a usage
+error that lists the kind the rule does take.
+
+Each obligation is evaluated only against records that state the same
+proposition. `proven` needs a proven record, `refuted` any refuting record (it
+outranks a proof), `unknown` a record that states the proposition without
+establishing it, and `missing` means no record states it at all — the dataset
+never asked. The plan's `status` is `blocked` (something is refuted),
+`incomplete` (nothing refuted, something unknown or missing) or
+`obligations_met`. None of them certifies a rewrite:
+`transformation_correctness` stays `unknown` and `certifies_transformation` is
+`false` in every plan. A record the producer marked `necessary` that the table
+does not plan is listed under `necessary_not_planned`, never dropped. A
+`--profile structural` dataset holds no records, so the command refuses it and
+says to rescan with `--profile evidence`.
 
 ## Ledger storage rules
 
@@ -188,6 +216,12 @@ analysis directory only.
 - `--entry` is repeatable and refines the selected scope. `name` matches a free
   function; `Type::name` matches a method. A bare name that only methods have
   lists them in the error.
+- `--declaration-id` selects one declaration by its exact canonical identity,
+  `<reference> kind=fn|method|impl` — the text `rille.inventory/1` prints as
+  `canonical`. There is no display-name or fuzzy fallback, so a wrong
+  `--package` or `--file` cannot widen the scan; a malformed id is a usage
+  error, an id outside the selected scope is an unknown entry naming its
+  canonical text, and an extern stub is excluded.
 - No selector means every eligible entry of every selected package.
 - An entry that matches two or more declarations is an error with the
   candidates. rille never picks one silently; add `--package` or `--file`.
@@ -232,6 +266,12 @@ analysis directory only.
 - `rille.scan/1` — `scan` without `--out`; the `--out` summary.
 - `rille.findings/1` — `findings`.
 - `rille.inspect/1` — `inspect`.
+- `rille.obligations/1` — `obligations`: `candidate`, `rewrite` (kind, intent,
+  rules), `obligations` (one row per obligation with `proposition`, `requires`,
+  `status`, and the records that state it), `models` (each distinct model id
+  once, referenced by index from a row), `counts`, `status`,
+  `necessary_not_planned`, `transformation_correctness` and
+  `certifies_transformation`.
 - `rille.validate/1` — `validate`.
 - `rille.graph/1` — `graph --format json`.
 - `rille.audit/1` — `audit`.

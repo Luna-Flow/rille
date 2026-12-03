@@ -114,7 +114,12 @@ They reduce mechanical queries; they do not prove anything by themselves.
    is never a reason to reject a candidate. Fetch analyzer evidence when it is
    cheaper than reading the source, and read the graph excerpt only when the
    local flow matters.
-6. **Record what you did.** `rille ledger` keeps investigation state, claims,
+6. **Plan the obligations of a named rewrite.** `obligations --db <dir> --id
+   <candidate> --kind <kind>` lists what that rewrite would have to prove and
+   which of those the dataset already established. `missing` means the dataset
+   never asked the question; `blocked` means a record refuted one. No plan
+   certifies a rewrite, and `obligations_met` is still not a proof.
+7. **Record what you did.** `rille ledger` keeps investigation state, claims,
    evidence submissions and decisions next to the dataset, so a restarted
    process resumes instead of re-reading. The ledger never changes the
    dataset; it is the only command group here that writes beyond `--out`.
@@ -177,6 +182,9 @@ rille findings --db <dir> [--rule R] [--package P] [--file F]
 
 rille inspect --db <dir> --id <candidate> [--view summary|evidence|graph]
               [--max-nodes N] [--max-output-bytes B]
+
+rille obligations --db <dir> --id <candidate> --kind <kind>
+                  [--max-output-bytes B]
 
 rille validate --db <dir>
 

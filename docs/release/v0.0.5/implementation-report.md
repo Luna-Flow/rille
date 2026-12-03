@@ -1,9 +1,9 @@
 # Rille v0.0.5 — implementation report
 
-Status at this commit: the query and ledger half of the contract is
-implemented, tested and committed; the coverage, obligation and Boolean
-expansion stages (S4, S5, S6) are not implemented. No release is ready:
-`moon.mod` still says `0.0.4`, nothing was published, tagged or merged.
+Status at this commit: the query, ledger, coverage and obligation half of the
+contract is implemented, tested and committed; the Boolean expansion stage (S6)
+and the S7 integration run are not. No release is ready: `moon.mod` still says
+`0.0.4`, nothing was published, tagged or merged.
 
 ## Gates
 
@@ -14,10 +14,10 @@ expansion stages (S4, S5, S6) are not implemented. No release is ready:
 | S1 compact queries | PASS | commit `5b6b623`: `scan/inventory --format summary`, `findings --format compact\|--with-evidence\|--group-by`, batch `inspect`, v2 cursors, byte budgets, injected read boundary; 283/283 tests at that commit |
 | S2 ledger | PASS | commit `2be0c9c`: `src/ledger` (model, codec, replay, validate, query), `rille ledger init/annotate/claim/record/decide/query/validate`, `skill/policy.ledger.example.json`; 294/294 tests at that commit |
 | S3 skill protocol | PASS | commit `9bdff7b`: SKILL.md protocol section, `references/{triage,verification,claims,transformations,coverage}.md`, `examples/ledger-session.md`, v0.0.5 command table marked unpublished |
-| S4 coverage and recovery | NOT_STARTED | no trace of failed entries, no `--declaration-id` fallback, no before/after failed count. The existing `statistics` counters and diagnostics are reported by `scan --format summary`, but the contract's per-entry accounting is not implemented |
-| S5 typed obligations | NOT_STARTED | no `src/obligation`, no `rille obligations`. `transformation_correctness` remains `unknown` everywhere, as the contract requires until a named verifier exists |
+| S4 coverage and recovery | PASS | per-entry failure trace and `--declaration-id`; `coverage` in `rille.scan-summary/1`: the fixture accounts 15 selected, 14 complete, 1 partial, `invariant_ok` true, 334/334 tests at that commit |
+| S5 typed obligations | PASS | `src/obligation` with a static table per `RewriteKind`, `rille obligations`, `rille.obligations/1`; `missing` is not `unknown`, nothing certifies a transformation; 349/349 tests on four targets |
 | S6 bounded Boolean | NOT_STARTED | `src/semantic` and `src/evidence` are unchanged; no local Bool substitution, no path facts, no new semantic model version |
-| S7 integration | PARTIAL | fmt, `check --target all` and 297/297 tests on wasm-gc, native, js and wasm; the measurements below; no version bump, no release notes claim, no publishing |
+| S7 integration | PARTIAL | fmt, `check --target all` and 349/349 tests on wasm-gc, native, js and wasm; the measurements below; no version bump, no release notes claim, no publishing |
 
 No gate was claimed PASS without a command that ran. `moonbitlang/core@889712cf`
 and the RACB-003 runs are `NOT_RUN` for the reasons in
@@ -52,7 +52,7 @@ records.
   `rille.scan/1` reply are unchanged and covered by tests. New surfaces are
   additive: `rille.findings/2`, `rille.finding-groups/1`,
   `rille.inspect-batch/1`, `rille.scan-summary/1`,
-  `rille.inventory-summary/1`, `rille.ledger-*`.
+  `rille.inventory-summary/1`, `rille.obligations/1`, `rille.ledger-*`.
 - A legacy `v1` findings cursor keeps working; a compact `v2` cursor is never
   interpreted as `v1` and vice versa.
 - `skills/SKILL.md` documents the new commands as working-tree (v0.0.5)
@@ -70,10 +70,18 @@ records.
   text. That limitation is documented in `ValidatorInputs`.
 - **No `moon info`** in this harness; the interface baseline is the committed
   `pkg.generated.mbti` set plus the empty `git diff` after `moon check`.
-- **S4-S6 absent**: no coverage/recovery accounting beyond the existing
-  diagnostics, no typed obligation command, no Boolean substitution or path
-  facts. `obligation_status` stays `unknown`, so nothing in this milestone can
-  make a rewrite look safe.
+- **S6 absent**: no Boolean substitution and no path facts in `src/semantic`;
+  `value_stability` and `same_runtime_value` stay `unknown` where a value is
+  assigned, loop-joined or invalidated by an unknown call. Obligations are
+  planned but never certified, so nothing in this milestone makes a rewrite
+  look safe.
+- **A plan covers only what rille computes.** The obligation table of a rewrite
+  kind lists the propositions the analyzer can state, not every property the
+  rewrite depends on: ownership, evaluation order and effect propagation are
+  outside it, and `skill/references/transformations.md` still applies.
+- **A structural dataset answers no obligation.** It holds no evidence
+  records, so `rille obligations` refuses it instead of reporting `missing`
+  for every obligation.
 - The ledger is single-writer by design; parallel agents need separate ledgers,
   and concurrency safety is not promised.
 
@@ -82,7 +90,7 @@ records.
 ```bash
 moon fmt
 moon check --target all
-moon test --target wasm-gc   # and native, js, wasm: 297/297 each
+moon test --target wasm-gc   # and native, js, wasm: 349/349 each
 mbtx evaluation/release-0.0.5/baseline/run_baseline.mbtx   # v0.0.4 baseline
 ```
 

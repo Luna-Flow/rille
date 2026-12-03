@@ -1,0 +1,63 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/obligation"
+
+import {
+  "Luna-Flow/rille/dataset",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn check_budget(@json.Json, Int32?) -> @json.Json raise ObligationError
+
+pub fn plan(kind~ : RewriteKind, candidate~ : @json.Json, records~ : Array[@dataset.CandidateEvidence], dataset~ : String) -> @json.Json raise ObligationError
+
+pub fn rewrite_kinds() -> Array[RewriteKind]
+
+// Errors
+pub(all) suberror ObligationError {
+  KindNotApplicable(kind~ : String, rule~ : String, applies~ : Array[String])
+  MalformedCandidate(message~ : String)
+  BudgetTooSmall(message~ : String)
+}
+pub impl Show for ObligationError
+
+// Types and methods
+pub struct Obligation {
+  proposition : String
+  requires : String
+}
+pub fn Obligation::proposition(Self) -> String
+pub fn Obligation::requires(Self) -> String
+
+#derive(Eq)
+pub(all) enum ObligationStatus {
+  Proven
+  Refuted
+  Unknown
+  Missing
+}
+pub fn ObligationStatus::text(Self) -> String
+
+pub(all) enum PlanStatus {
+  Blocked
+  Incomplete
+  ObligationsMet
+}
+pub fn PlanStatus::text(Self) -> String
+
+pub(all) enum RewriteKind {
+  MergeRepeatedCondition
+  MergeSimilarBranches
+  MergeSimilarLoops
+}
+pub fn RewriteKind::for_rule(String) -> Array[Self]
+pub fn RewriteKind::intent(Self) -> String
+pub fn RewriteKind::name(Self) -> String
+pub fn RewriteKind::names() -> Array[String]
+pub fn RewriteKind::obligations(Self) -> Array[Obligation]
+pub fn RewriteKind::parse(String) -> Self?
+pub fn RewriteKind::rules(Self) -> Array[String]
+
+// Type aliases
+
+// Traits

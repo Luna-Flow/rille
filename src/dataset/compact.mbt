@@ -401,10 +401,25 @@ fn compact_json(compact : Compact, evidence_summary : Json?) -> Json {
 
 ///|
 /// The profile the dataset was produced with, from the manifest.
+///
+/// A `rille.analysis/2` manifest names the profile at the top level and inside
+/// `analysis_configuration`; reading `configuration` alone always returned the
+/// empty string, so nothing that depended on the profile — the structural
+/// short-circuit of a compact evidence summary, the refusal of a rewrite plan
+/// over a dataset that holds no evidence — could ever fire. `configuration` is
+/// kept last for a manifest that predates that layout.
 pub fn DatasetView::profile(self : DatasetView) -> String {
-  match field(at(self.manifest, "configuration"), "profile") {
-    Some(Json::String(text)) => text
-    _ => ""
+  match field(self.manifest, "profile") {
+    Some(Json::String(text)) if !text.is_empty() => text
+    _ =>
+      match field(at(self.manifest, "analysis_configuration"), "profile") {
+        Some(Json::String(text)) if !text.is_empty() => text
+        _ =>
+          match field(at(self.manifest, "configuration"), "profile") {
+            Some(Json::String(text)) => text
+            _ => ""
+          }
+      }
   }
 }
 
@@ -476,6 +491,31 @@ fn evidence_string(record : Json, key : String) -> String {
 }
 
 ///|
+/// The dataset identity an evidence record of `candidate` must name.
+///
+/// Since 0.0.4 a record stores the analysis key of the dataset that produced
+/// it, not the dataset id; `Dataset::attach_evidence` sets `dataset:
+/// analysis_key`. A manifest without an analysis key falls back to the dataset
+/// id, so a dataset written by another producer is still readable.
+fn expected_evidence_dataset(
+  view : DatasetView,
+  candidate : String,
+) -> String raise DatasetError {
+  let dataset_id = () => {
+    view.dataset_id() catch {
+      e =>
+        raise InvalidJson(
+          message="evidence of \{candidate}: the dataset identity cannot be read: \{e}",
+        )
+    }
+  }
+  match field(view.manifest(), "analysis_key") {
+    Some(Json::String(text)) => if text != "" { text } else { dataset_id() }
+    _ => dataset_id()
+  }
+}
+
+///|
 /// The bounded evidence summary of one candidate: counts over every record in
 /// its file plus at most three exact excerpts. A missing or invalid record is
 /// an error, never a zero.
@@ -508,26 +548,7 @@ fn evidence_summary_of(
   // producer's identity, unchanged since 0.0.4). A record that carries the
   // dataset id instead is a dataset written by a different producer, and is
   // accepted only when the manifest has no analysis key at all.
-  let expected_dataset = match field(view.manifest(), "analysis_key") {
-    Some(Json::String(text)) =>
-      if text != "" {
-        text
-      } else {
-        view.dataset_id() catch {
-          e =>
-            raise InvalidJson(
-              message="evidence of \{compact.id}: the dataset identity cannot be read: \{e}",
-            )
-        }
-      }
-    _ =>
-      view.dataset_id() catch {
-        e =>
-          raise InvalidJson(
-            message="evidence of \{compact.id}: the dataset identity cannot be read: \{e}",
-          )
-      }
-  }
+  let expected_dataset = expected_evidence_dataset(view, compact.id)
   let mut proven = 0
   let mut refuted = 0
   let mut unknown = 0

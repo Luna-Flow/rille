@@ -144,6 +144,24 @@ pub fn Candidate::to_json(Self) -> @json.Json
 pub fn Candidate::transformation(Self) -> String?
 pub fn Candidate::transformation_correctness(Self) -> Judgment
 
+pub struct CandidateEvidence {
+  id : String
+  proposition : String
+  judgment : String
+  necessary : Bool
+  verification_method : String
+  detail : String
+  model_id : String?
+}
+pub fn CandidateEvidence::detail(Self) -> String
+pub fn CandidateEvidence::id(Self) -> String
+pub fn CandidateEvidence::judgment(Self) -> String
+pub fn CandidateEvidence::model_id(Self) -> String?
+pub fn CandidateEvidence::necessary(Self) -> Bool
+pub fn CandidateEvidence::new(id~ : String, proposition~ : String, judgment~ : String, necessary~ : Bool, verification_method~ : String, detail~ : String, model_id~ : String?) -> Self
+pub fn CandidateEvidence::proposition(Self) -> String
+pub fn CandidateEvidence::verification_method(Self) -> String
+
 #derive(Eq, Hash, @debug.Debug)
 pub struct CandidateId {
   snapshot : String
@@ -213,6 +231,8 @@ pub struct DatasetView {
   evidence : Map[String, String]
   graphs : Map[String, String]
 }
+pub fn DatasetView::candidate(Self, id~ : String) -> @json.Json raise DatasetError
+pub fn DatasetView::candidate_evidence(Self, id~ : String, io~ : QueryIo) -> Array[CandidateEvidence] raise DatasetError
 pub fn DatasetView::candidates(Self) -> Array[@json.Json]
 pub fn DatasetView::dataset_id(Self) -> String raise DatasetError
 pub fn DatasetView::diagnostics(Self) -> Array[@json.Json]

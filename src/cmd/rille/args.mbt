@@ -79,6 +79,14 @@ priv enum Command {
     max_nodes~ : Int32,
     max_output_bytes~ : Int32?,
   )
+  /// `rille obligations --db <dir> --id <candidate> --kind <kind>
+  /// [--max-output-bytes B]`
+  Obligations(
+    db~ : String,
+    id~ : String,
+    kind~ : String,
+    max_output_bytes~ : Int32?,
+  )
   /// `rille audit --module <root> --package <path> --entry <name>
   /// [--entry <name>...] [--depth N] [--target T]`
   Audit(
@@ -137,6 +145,8 @@ let usage : String =
   #|  rille inspect --db <dir> --id <id> [--id <id>...]
   #|                [--view summary|evidence|graph]
   #|                [--max-nodes N] [--max-output-bytes B]
+  #|  rille obligations --db <dir> --id <id> --kind <kind>
+  #|                    [--max-output-bytes B]
   #|  rille ledger init --db <dir> --out <ledger>
   #|  rille ledger annotate --db <dir> --ledger <dir> --id <id>
   #|                        --state unexamined|investigating|deferred|examined
@@ -221,6 +231,16 @@ let usage : String =
   #|        Repeat --id (up to 32) to read several: the result is one
   #|        `rille.inspect-batch/1` envelope in request order, --max-nodes is
   #|        the total node budget, and an unknown id fails the request.
+  #|obligations
+  #|        the rewrite plan of one candidate for one named rewrite: the
+  #|        obligations that rewrite would have to prove, each evaluated
+  #|        only against records that state the same proposition, so a
+  #|        question the dataset never asked is `missing`, not `unknown`.
+  #|        A plan never certifies a transformation: it reports what is
+  #|        proven, what is missing and what is refuted, and its
+  #|        `transformation_correctness` stays unknown. Kinds:
+  #|        merge_repeated_condition, merge_similar_branches and
+  #|        merge_similar_loops; a rule that is a metric names no rewrite.
   #|ledger  the investigation ledger next to a dataset: an append-only chain
   #|        of annotations, claims, evidence and decisions. `init` records the
   #|        dataset identity and never overwrites an existing ledger;
@@ -601,6 +621,52 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       match db {
         Some(db) => Ok(Inspect(db~, ids~, view~, max_nodes~, max_output_bytes~))
         None => Err("inspect: --db is required")
+      }
+    }
+    ["obligations", .. rest] => {
+      let mut db : String? = None
+      let mut id : String? = None
+      let mut kind : String? = None
+      let mut max_output_bytes : Int32? = None
+      let mut i = 0
+      while i < rest.length() {
+        let flag = rest[i]
+        if i + 1 >= rest.length() {
+          return Err("obligations: \{flag} needs a value")
+        }
+        let value = rest[i + 1]
+        match flag {
+          "--db" => db = Some(value)
+          // One candidate and one rewrite per plan: a repeated selector would
+          // be a silent choice, so it is refused.
+          "--id" => {
+            if id is Some(_) {
+              return Err("obligations: --id is given more than once")
+            }
+            id = Some(value)
+          }
+          "--kind" => {
+            if kind is Some(_) {
+              return Err("obligations: --kind is given more than once")
+            }
+            kind = Some(value)
+          }
+          "--max-output-bytes" =>
+            max_output_bytes = match parse_natural(value) {
+              Some(n) if n > 0 => Some(n)
+              _ =>
+                return Err("obligations: --max-output-bytes needs a number > 0")
+            }
+          _ => return Err("obligations: unknown option \{flag}")
+        }
+        i += 2
+      }
+      match (db, id, kind) {
+        (Some(db), Some(id), Some(kind)) =>
+          Ok(Obligations(db~, id~, kind~, max_output_bytes~))
+        (None, _, _) => Err("obligations: --db is required")
+        (_, None, _) => Err("obligations: --id is required")
+        _ => Err("obligations: --kind is required")
       }
     }
     ["validate", .. rest] => {

@@ -604,3 +604,208 @@ test "scan: an entry name and its declaration id select the same entry" {
   assert_true(name_page.contains("\"complete\":1"))
   assert_true(id_page.contains("\"complete\":1"))
 }
+
+///|
+/// A fresh evidence dataset holding exactly the entry `entry`, and the id of
+/// its one candidate.
+fn obligation_fixture(name : String, entry : String) -> (String, String) raise {
+  let dir = "_build/compact-cli/" + name
+  integrity_remove_tree(dir)
+  ignore(
+    run(
+      [
+        "scan", "--module", "testdata/acceptance/repo", "--entry", entry, "--profile",
+        "evidence", "--out", dir, "--format", "summary",
+      ][:],
+    ),
+  )
+  let (_, page) = acceptance_status([
+    "findings", "--db", dir, "--format", "compact", "--limit", "5",
+  ])
+  match compact_cli_ids(page) {
+    [id, ..] => (dir, id)
+    [] => fail("no candidate for the entry " + entry)
+  }
+}
+
+///|
+// oracle: A
+test "obligations: a plan states what holds and what was never established" {
+  let (dir, id) = obligation_fixture("obligations-stable", "stable_condition")
+  let (status, plan) = acceptance_status([
+    "obligations", "--db", dir, "--id", id, "--kind", "merge_repeated_condition",
+  ])
+  assert_eq(status, 0)
+  assert_true(plan.contains("\"schema\":\"rille.obligations/1\""))
+  assert_true(plan.contains("\"kind\":\"merge_repeated_condition\""))
+  // The table is the repeated-condition contract, first obligation to last.
+  assert_true(
+    plan.contains(
+      "\"obligation\":\"merge_repeated_condition.same_condition_text\"",
+    ),
+  )
+  assert_true(
+    plan.contains(
+      "\"obligation\":\"merge_repeated_condition.predicate_equivalence\"",
+    ),
+  )
+  // stable_condition: the source read establishes text, bindings, reaching
+  // definition, stability and predicate equivalence, but this release computes
+  // no runtime value, so the plan is incomplete rather than proven.
+  assert_true(plan.contains("\"status\":\"incomplete\""))
+  assert_true(plan.contains("\"missing\":0"))
+  assert_true(plan.contains("\"proposition\":\"same_runtime_value\""))
+  assert_true(plan.contains("no runtime value is computed in this release"))
+  // No aggregate of a plan ever certifies the rewrite.
+  assert_true(plan.contains("\"certifies_transformation\":false"))
+  assert_true(
+    plan.contains("\"transformation_correctness\":{\"judgment\":\"unknown\""),
+  )
+}
+
+///|
+// oracle: B
+test "obligations: a refuted obligation blocks the rewrite" {
+  let (dir, id) = obligation_fixture("obligations-changed", "changed_state")
+  let (status, plan) = acceptance_status([
+    "obligations", "--db", dir, "--id", id, "--kind", "merge_repeated_condition",
+  ])
+  assert_eq(status, 0)
+  // changed_state assigns between the two occurrences, so the reaching
+  // definitions differ: the refutation is reported, not rounded to unknown.
+  assert_true(
+    plan.contains(
+      "\"obligation\":\"merge_repeated_condition.same_reaching_definition\"",
+    ),
+  )
+  assert_true(plan.contains("\"judgment\":\"refuted\""))
+  assert_true(
+    plan.contains("a referenced binding has a different reaching definition"),
+  )
+  assert_true(plan.contains("\"refuted\":1"))
+  assert_true(plan.contains("\"status\":\"blocked\""))
+  assert_true(plan.contains("do not propose the rewrite"))
+  assert_true(plan.contains("\"certifies_transformation\":false"))
+}
+
+///|
+// oracle: B
+test "obligations: a shape finding can never discharge behaviour equivalence" {
+  let (dir, id) = obligation_fixture("obligations-shape", "similar_branches")
+  let (status, plan) = acceptance_status([
+    "obligations", "--db", dir, "--id", id, "--kind", "merge_similar_branches",
+  ])
+  assert_eq(status, 0)
+  assert_true(plan.contains("\"kind\":\"merge_similar_branches\""))
+  // The metric's necessary proposition is planned, reported as unknown, and
+  // keeps the plan from ever reaching `obligations_met`.
+  assert_true(
+    plan.contains(
+      "\"obligation\":\"merge_similar_branches.behavior_equivalence\"",
+    ),
+  )
+  assert_true(plan.contains("\"status\":\"incomplete\""))
+  assert_true(
+    plan.contains(
+      "equal shapes and equal effect kinds do not imply equal behavior",
+    ),
+  )
+  assert_true(plan.contains("\"certifies_transformation\":false"))
+  // A plan for another rule is refused instead of silently planned.
+  let (mismatch, message) = acceptance_status([
+    "obligations", "--db", dir, "--id", id, "--kind", "merge_repeated_condition",
+  ])
+  assert_true(mismatch != 0)
+  assert_true(
+    message.contains("does not apply to rule structural/similar_branch_shape"),
+  )
+  assert_true(message.contains("merge_similar_branches"))
+}
+
+///|
+// oracle: A
+test "obligations: a kind, an id, a profile and a budget are refused" {
+  let (dir, id) = obligation_fixture("obligations-refusals", "stable_condition")
+  let (unknown_kind, unknown_kind_message) = acceptance_status([
+    "obligations", "--db", dir, "--id", id, "--kind", "rename_variable",
+  ])
+  assert_true(unknown_kind != 0)
+  assert_true(unknown_kind_message.contains("merge_repeated_condition"))
+  assert_true(unknown_kind_message.contains("merge_similar_branches"))
+  let (unknown_id, unknown_id_message) = acceptance_status([
+    "obligations", "--db", dir, "--id", "cand-deadbeef", "--kind", "merge_repeated_condition",
+  ])
+  assert_true(unknown_id != 0)
+  assert_true(unknown_id_message.contains("no candidate"))
+  // A dataset that holds no evidence is refused with the command that fixes
+  // it, instead of six `missing` obligations that read like a verdict.
+  let structural = "_build/compact-cli/obligations-structural"
+  integrity_remove_tree(structural)
+  ignore(
+    run(
+      [
+        "scan", "--module", "testdata/acceptance/repo", "--entry", "stable_condition",
+        "--out", structural, "--format", "summary",
+      ][:],
+    ),
+  )
+  let (structural_status, structural_message) = acceptance_status([
+    "obligations", "--db", structural, "--id", id, "--kind", "merge_repeated_condition",
+  ])
+  assert_true(structural_status != 0)
+  assert_true(structural_message.contains("--profile evidence"))
+  // The budget is the exact printed size plus its newline, as for inspect.
+  let (_, plan) = acceptance_status([
+    "obligations", "--db", dir, "--id", id, "--kind", "merge_repeated_condition",
+  ])
+  let exact = compact_cli_bytes(plan)
+  let (too_small, too_small_message) = acceptance_status([
+    "obligations",
+    "--db",
+    dir,
+    "--id",
+    id,
+    "--kind",
+    "merge_repeated_condition",
+    "--max-output-bytes",
+    (exact - 1).to_string(),
+  ])
+  assert_true(too_small != 0)
+  assert_true(too_small_message.contains("max_output_bytes"))
+  let (at_budget, _) = acceptance_status([
+    "obligations",
+    "--db",
+    dir,
+    "--id",
+    id,
+    "--kind",
+    "merge_repeated_condition",
+    "--max-output-bytes",
+    exact.to_string(),
+  ])
+  assert_eq(at_budget, 0)
+}
+
+///|
+// oracle: B
+test "a structural dataset reports no evidence rather than a zero" {
+  let dir = "_build/compact-cli/structural-evidence"
+  integrity_remove_tree(dir)
+  ignore(
+    run(
+      [
+        "scan", "--module", "testdata/acceptance/repo", "--entry", "stable_condition",
+        "--out", dir, "--format", "summary",
+      ][:],
+    ),
+  )
+  let (status, page) = acceptance_status([
+    "findings", "--db", dir, "--format", "compact", "--with-evidence", "--limit",
+    "1",
+  ])
+  assert_eq(status, 0)
+  // The dataset holds no evidence records at all: the summary says so instead
+  // of reporting zero proven and zero refuted as if it had looked.
+  assert_true(page.contains("\"status\":\"not_requested\""))
+  assert_true(page.contains("\"proven\":null"))
+}
