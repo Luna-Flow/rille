@@ -70,7 +70,7 @@ scans), `semantic` (bindings, reaching definitions, regions and effects),
 artifact and bounded queries) and `evidence` (claims attached to structural
 findings).
 
-See the [agent skill](skill/SKILL.md), the [workflow
+See the [agent skill](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md), the [workflow
 tutorial](doc/manual/tutorial/workflow.md) and the [design notes](doc/manual/design/dataset.md).
 
 | Layer | Package | Responsibility |
@@ -132,7 +132,7 @@ region compatibility and finite Boolean predicate equivalence. Necessary
 rewrite obligations are marked; a refuted obligation blocks the rewrite and
 an unknown one prevents claiming it proven. Equal shapes or equal effect
 categories never imply equal behavior. See the [agent
-skill](skill/SKILL.md) and the [workflow
+skill](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md) and the [workflow
 tutorial](doc/manual/tutorial/workflow.md).
 
 ## JSON schema
@@ -219,7 +219,7 @@ its commit, the package, entry, depth and target. `rille version` (or
 `--version`) prints the version and the commit rille was built from. A
 build from a source checkout says `commit unknown: not embedded`; a
 published build names its commit, written in by the publish workflow
-([`scripts/stamp-build-commit.sh`](scripts/stamp-build-commit.sh)). The
+([`scripts/stamp-build-commit.sh`](https://github.com/Luna-Flow/rille/blob/main/scripts/stamp-build-commit.sh)). The
 module's commit is the `HEAD` of its git checkout, read from git's files; a
 sandboxed run sees it only when its policy allows reading the `.git`.
 
@@ -228,10 +228,13 @@ target: wasm-gc by default, also `--target native`, `wasm` or `js`).
 
 ### As an agent skill
 
-[`skill/SKILL.md`](skill/SKILL.md) tells an agent when to call rille, how to
-run it sandboxed, and how to read its output, unresolved calls and exit
-statuses; [`skill/policy.example.json`](skill/policy.example.json) is the
-policy it runs under.
+[`skill/SKILL.md`](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md)
+tells an agent when to call rille, how to run it sandboxed, and how to read its
+output, unresolved calls and exit statuses. It runs under one of the three
+policies shipped with the skill:
+[readonly](https://github.com/Luna-Flow/rille/blob/main/skill/policy.readonly.example.json),
+[query](https://github.com/Luna-Flow/rille/blob/main/skill/policy.query.example.json) and
+[artifact](https://github.com/Luna-Flow/rille/blob/main/skill/policy.artifact.example.json).
 
 ### Exit status
 
@@ -295,7 +298,7 @@ know, it says:
   Use a published version, or cite the commit of the checkout yourself.
 - `module ... (commit unknown: ...)`: no `.git` at or above the module root,
   or a sandbox policy that does not allow reading it. Allow the `.git` (see
-  [the skill](skill/SKILL.md)), or cite the commit yourself. When the module
+  [the skill](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md)), or cite the commit yourself. When the module
   is a `git archive` of a commit, cite that commit.
 - The module commit is `HEAD`'s: changes in the working tree are not seen.
   Draw from a clean checkout or an archive when the graph is to be cited.
