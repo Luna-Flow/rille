@@ -201,6 +201,19 @@ fn repository_from_disk(
   let info = @config.module_info(moon_mod) catch {
     e => raise Invalid("\{root}/moon.mod: \{e}")
   }
+  // Every input is digested here, from the bytes just read, and never read a
+  // second time. Read errors are diagnostics; they are not part of identity.
+  let inputs : Array[@inventory.InputRecord] = []
+  let input_diagnostics : Array[String] = []
+  inputs.push(
+    @inventory.InputRecord::new(
+      relative_path="moon.mod",
+      kind=@inventory.InputKind::ModuleConfig,
+      state=@inventory.InputState::Read(@inventory.digest_text(moon_mod)),
+      target_condition=None,
+      target_unknown=false,
+    ),
+  )
   let source_prefix = if info.source_dir == "" {
     ""
   } else {
@@ -229,17 +242,67 @@ fn repository_from_disk(
       continue
     }
     let (imports, targets, unknown_targets, config_error) = if !has_package {
+      inputs.push(
+        @inventory.InputRecord::new(
+          relative_path=shown_dir + "moon.pkg",
+          kind=@inventory.InputKind::PackageConfig,
+          state=@inventory.InputState::Missing,
+          target_condition=None,
+          target_unknown=false,
+        ),
+      )
+      input_diagnostics.push("no moon.pkg in " + dir)
       (Map([]), Map([]), [], Some("no moon.pkg in " + dir))
     } else {
       match read_file_detail(moon_pkg_path) {
-        (Some(text), _) =>
-          try @config.package_config(text) catch {
-            e => (Map([]), Map([]), [], Some("\{e}"))
+        (Some(text), _) => {
+          let digest = @inventory.digest_text(text)
+          let outcome = try @config.package_config(text) catch {
+            e => Err("\{e}")
           } noraise {
-            config =>
-              (config.imports, config.targets, config.unknown_targets, None)
+            config => Ok(config)
           }
-        (None, reason) =>
+          match outcome {
+            Ok(config) => {
+              inputs.push(
+                @inventory.InputRecord::new(
+                  relative_path=shown_dir + "moon.pkg",
+                  kind=@inventory.InputKind::PackageConfig,
+                  state=@inventory.InputState::Read(digest),
+                  target_condition=None,
+                  target_unknown=false,
+                ),
+              )
+              (config.imports, config.targets, config.unknown_targets, None)
+            }
+            Err(message) => {
+              inputs.push(
+                @inventory.InputRecord::new(
+                  relative_path=shown_dir + "moon.pkg",
+                  kind=@inventory.InputKind::PackageConfig,
+                  state=@inventory.InputState::Invalid(digest),
+                  target_condition=None,
+                  target_unknown=false,
+                ),
+              )
+              input_diagnostics.push("\{moon_pkg_path}: \{message}")
+              (Map([]), Map([]), [], Some(message))
+            }
+          }
+        }
+        (None, reason) => {
+          inputs.push(
+            @inventory.InputRecord::new(
+              relative_path=shown_dir + "moon.pkg",
+              kind=@inventory.InputKind::PackageConfig,
+              state=@inventory.InputState::Unreadable,
+              target_condition=None,
+              target_unknown=false,
+            ),
+          )
+          input_diagnostics.push(
+            "cannot read \{moon_pkg_path}: " + reason.unwrap_or("unreadable"),
+          )
           (
             Map([]),
             Map([]),
@@ -248,12 +311,31 @@ fn repository_from_disk(
               "cannot read \{moon_pkg_path}: " + reason.unwrap_or("unreadable"),
             ),
           )
+        }
       }
     }
     let files : Array[@inventory.RepositoryFile] = []
     for name in file_names {
       let path = shown_dir + name
       let (text, read_error) = read_file_detail(dir + "/" + name)
+      match read_error {
+        Some(message) => input_diagnostics.push(path + ": " + message)
+        None => ()
+      }
+      let state = match text {
+        Some(content) =>
+          @inventory.InputState::Read(@inventory.digest_text(content))
+        None => @inventory.InputState::Unreadable
+      }
+      inputs.push(
+        @inventory.InputRecord::new(
+          relative_path=path,
+          kind=@inventory.InputKind::Source,
+          state~,
+          target_condition=targets.get(name),
+          target_unknown=unknown_targets.contains(name),
+        ),
+      )
       files.push(
         @inventory.RepositoryFile::new(
           path~,
@@ -274,10 +356,24 @@ fn repository_from_disk(
       ),
     )
   }
-  @inventory.Repository::new(
+  let manifest = @inventory.SourceInputManifest::new(
+    origin="disk",
+    module_name=info.name,
+    source_dir=info.source_dir,
+    target~,
+    discovery_complete=true,
+    inputs~,
+    diagnostics=input_diagnostics,
+  ) catch {
+    e => raise Invalid("\{e}")
+  }
+  @inventory.Repository::with_inputs(
     module_name=info.name,
     source_dir=info.source_dir,
     target~,
     packages~,
-  )
+    inputs=manifest,
+  ) catch {
+    e => raise Invalid("\{e}")
+  }
 }

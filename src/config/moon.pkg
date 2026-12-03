@@ -1,3 +1,4 @@
 import {
   "moonbitlang/moon_config",
+  "moonbitlang/core/encoding/utf8",
 }

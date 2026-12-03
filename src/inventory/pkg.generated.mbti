@@ -20,6 +20,12 @@ pub fn normalize_package_path(String) -> Result[String, String]
 pub fn normalize_source_path(String) -> Result[String, String]
 
 // Errors
+pub suberror InputIdentityError {
+  DuplicateInput(path~ : String, kind~ : String)
+  ManifestMismatch(field~ : String, manifest~ : String, repository~ : String)
+}
+pub impl Show for InputIdentityError
+
 pub suberror SelectorError {
   InvalidPath(path~ : String, reason~ : String)
   UnknownPackage(package_path~ : String, candidates~ : Array[String])
@@ -111,6 +117,39 @@ pub(all) enum ExclusionReason {
 }
 pub fn ExclusionReason::text(Self) -> String
 
+#derive(Eq, @debug.Debug)
+pub(all) enum InputKind {
+  ModuleConfig
+  PackageConfig
+  Source
+}
+pub fn InputKind::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct InputRecord {
+  relative_path : String
+  kind : InputKind
+  state : InputState
+  target_condition : @config.TargetCondition?
+  target_unknown : Bool
+}
+pub fn InputRecord::kind(Self) -> InputKind
+pub fn InputRecord::new(relative_path~ : String, kind~ : InputKind, state~ : InputState, target_condition~ : @config.TargetCondition?, target_unknown~ : Bool) -> Self
+pub fn InputRecord::relative_path(Self) -> String
+pub fn InputRecord::state(Self) -> InputState
+pub fn InputRecord::target_condition(Self) -> @config.TargetCondition?
+pub fn InputRecord::target_unknown(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InputState {
+  Read(String)
+  Missing
+  Unreadable
+  Invalid(String)
+}
+pub fn InputState::digest(Self) -> String
+pub fn InputState::text(Self) -> String
+
 #derive(@debug.Debug)
 pub struct Inventory {
   module_name : String
@@ -199,13 +238,16 @@ pub struct Repository {
   source_dir : String
   target : String
   packages : Array[RepositoryPackage]
+  inputs : SourceInputManifest
 }
 pub fn Repository::find_package(Self, String) -> RepositoryPackage?
 pub fn Repository::full_package_path(Self, String) -> String
+pub fn Repository::inputs(Self) -> SourceInputManifest
 pub fn Repository::module_name(Self) -> String
 pub fn Repository::new(module_name~ : String, source_dir~ : String, target~ : String, packages~ : Array[RepositoryPackage]) -> Self
 pub fn Repository::relative_package_path(Self, String) -> String?
 pub fn Repository::target(Self) -> String
+pub fn Repository::with_inputs(module_name~ : String, source_dir~ : String, target~ : String, packages~ : Array[RepositoryPackage], inputs~ : SourceInputManifest) -> Self raise InputIdentityError
 pub fn Repository::workspace(Self) -> @resolve.Workspace
 
 #derive(@debug.Debug)
@@ -253,6 +295,28 @@ pub fn Selection::files(Self) -> Iter[String]
 pub fn Selection::new(packages~ : Array[String], files~ : Array[String], entries~ : Array[String]) -> Self
 pub fn Selection::none() -> Self
 pub fn Selection::packages(Self) -> Iter[String]
+
+#derive(@debug.Debug)
+pub struct SourceInputManifest {
+  origin : String
+  module_name : String
+  source_dir : String
+  target : String
+  discovery_complete : Bool
+  inputs : Array[InputRecord]
+  diagnostics : Array[String]
+}
+pub fn SourceInputManifest::diagnostics(Self) -> Array[String]
+pub fn SourceInputManifest::digest(Self) -> String
+pub fn SourceInputManifest::discovery_complete(Self) -> Bool
+pub fn SourceInputManifest::encode(Self) -> String
+pub fn SourceInputManifest::id(Self) -> String
+pub fn SourceInputManifest::inputs(Self) -> Array[InputRecord]
+pub fn SourceInputManifest::module_name(Self) -> String
+pub fn SourceInputManifest::new(origin~ : String, module_name~ : String, source_dir~ : String, target~ : String, discovery_complete~ : Bool, inputs~ : Array[InputRecord], diagnostics~ : Array[String]) -> Self raise InputIdentityError
+pub fn SourceInputManifest::origin(Self) -> String
+pub fn SourceInputManifest::source_dir(Self) -> String
+pub fn SourceInputManifest::target(Self) -> String
 
 // Type aliases
 

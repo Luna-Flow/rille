@@ -5,4 +5,5 @@ import {
   "Luna-Flow/rille/graph",
   "Luna-Flow/rille/inventory",
   "Luna-Flow/rille/scan",
+  "Luna-Flow/rille/semantic",
 }

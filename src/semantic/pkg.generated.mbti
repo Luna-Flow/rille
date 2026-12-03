@@ -11,6 +11,11 @@ import {
 }
 
 // Values
+pub let model_evaluation_budget : Int32
+
+pub let model_max_variables : Int32
+
+pub let model_version : String
 
 // Errors
 

@@ -28,20 +28,36 @@ pub impl Show for DatasetError
 // Types and methods
 #derive(Eq, @debug.Debug)
 pub struct AnalysisConfiguration {
+  schema : String
   analyzer_version : String
+  analyzer_commit : @graph.Commit
+  target : String
   profile : String
   finding_scope : String
   depth : Int32
   rules : Array[RuleConfig]
+  semantic_model_version : String
+  semantic_max_variables : Int32
+  semantic_evaluation_budget : Int32
   scope_packages : Array[String]
   scope_files : Array[String]
   scope_entries : Array[String]
+  scope_declarations : Array[@inventory.DeclarationId]
 }
+pub fn AnalysisConfiguration::analyzer_commit(Self) -> @graph.Commit
+pub fn AnalysisConfiguration::analyzer_version(Self) -> String
 pub fn AnalysisConfiguration::depth(Self) -> Int32
+pub fn AnalysisConfiguration::encode(Self) -> String
 pub fn AnalysisConfiguration::finding_scope(Self) -> String
 pub fn AnalysisConfiguration::id(Self) -> String
-pub fn AnalysisConfiguration::new(analyzer_version~ : String, profile~ : String, finding_scope~ : String, depth~ : Int32, rules~ : Array[RuleConfig], scope_packages~ : Array[String], scope_files~ : Array[String], scope_entries~ : Array[String]) -> Self
+pub fn AnalysisConfiguration::new(schema~ : String, analyzer_version~ : String, analyzer_commit~ : @graph.Commit, target~ : String, profile~ : String, finding_scope~ : String, depth~ : Int32, rules~ : Array[RuleConfig], semantic_model_version~ : String, semantic_max_variables~ : Int32, semantic_evaluation_budget~ : Int32, scope_packages~ : Array[String], scope_files~ : Array[String], scope_entries~ : Array[String], scope_declarations~ : Array[@inventory.DeclarationId]) -> Self
 pub fn AnalysisConfiguration::profile(Self) -> String
+pub fn AnalysisConfiguration::rules(Self) -> Array[RuleConfig]
+pub fn AnalysisConfiguration::schema(Self) -> String
+pub fn AnalysisConfiguration::scope_declarations(Self) -> Array[@inventory.DeclarationId]
+pub fn AnalysisConfiguration::semantic_limits(Self) -> (Int32, Int32)
+pub fn AnalysisConfiguration::semantic_model_version(Self) -> String
+pub fn AnalysisConfiguration::target(Self) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Benefit {

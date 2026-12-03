@@ -61,23 +61,191 @@ pub fn RepositoryPackage::new(
 
 ///|
 /// A module as discovered from disk: its identity, its declared source
-/// directory, the requested target and every package.
+/// directory, the requested target, every package and the inputs those
+/// packages were built from.
 #derive(Debug)
 pub struct Repository {
   module_name : String
   source_dir : String
   target : String
   packages : Array[RepositoryPackage]
+  inputs : SourceInputManifest
 }
 
 ///|
+/// A repository built from explicit fixtures. Its input manifest is derived
+/// from the effective configuration of those fixtures and labelled
+/// `synthetic`, so it never claims to be a digest of files on disk.
 pub fn Repository::new(
   module_name~ : String,
   source_dir~ : String,
   target~ : String,
   packages~ : Array[RepositoryPackage],
 ) -> Repository {
-  { module_name, source_dir, target, packages: packages.copy(), }
+  let packages = packages.copy()
+  {
+    module_name,
+    source_dir,
+    target,
+    packages,
+    inputs: synthetic_manifest(module_name, source_dir, target, packages),
+  }
+}
+
+///|
+/// A repository with the input manifest a caller actually read. The manifest
+/// must describe this repository; a disagreement is an error, never a silent
+/// repair.
+pub fn Repository::with_inputs(
+  module_name~ : String,
+  source_dir~ : String,
+  target~ : String,
+  packages~ : Array[RepositoryPackage],
+  inputs~ : SourceInputManifest,
+) -> Repository raise InputIdentityError {
+  if inputs.module_name() != module_name {
+    raise ManifestMismatch(
+      field="module_name",
+      manifest=inputs.module_name(),
+      repository=module_name,
+    )
+  }
+  if inputs.source_dir() != source_dir {
+    raise ManifestMismatch(
+      field="source_dir",
+      manifest=inputs.source_dir(),
+      repository=source_dir,
+    )
+  }
+  if inputs.target() != target {
+    raise ManifestMismatch(
+      field="target",
+      manifest=inputs.target(),
+      repository=target,
+    )
+  }
+  { module_name, source_dir, target, packages: packages.copy(), inputs, }
+}
+
+///|
+/// The inputs this repository was read from, as one immutable record.
+pub fn Repository::inputs(self : Repository) -> SourceInputManifest {
+  self.inputs
+}
+
+///|
+/// The manifest of a fixture repository: the module's effective identity and
+/// every package's effective imports and target selection. Fixtures carry no
+/// file bytes for `moon.mod`/`moon.pkg`, so what is encoded is the parsed
+/// configuration, and `origin` says `synthetic`.
+fn synthetic_manifest(
+  module_name : String,
+  source_dir : String,
+  target : String,
+  packages : Array[RepositoryPackage],
+) -> SourceInputManifest {
+  let inputs : Array[InputRecord] = []
+  let diagnostics : Array[String] = []
+  inputs.push(
+    InputRecord::new(
+      relative_path="moon.mod",
+      kind=ModuleConfig,
+      state=Read(
+        digest_text(
+          identity_list("synthetic-module/v1", [
+            identity_atom(module_name),
+            identity_atom(source_dir),
+          ]),
+        ),
+      ),
+      target_condition=None,
+      target_unknown=false,
+    ),
+  )
+  let ordered = packages.copy()
+  ordered.sort_by((a, b) => a.path.compare(b.path))
+  for pkg in ordered {
+    let config_path = package_dir(source_dir, pkg.path) + "moon.pkg"
+    match pkg.config_error {
+      Some(message) => {
+        inputs.push(
+          InputRecord::new(
+            relative_path=config_path,
+            kind=PackageConfig,
+            state=Invalid(digest_text("synthetic-config-error/v1\n" + message)),
+            target_condition=None,
+            target_unknown=false,
+          ),
+        )
+        diagnostics.push(config_path + ": " + message)
+      }
+      None =>
+        inputs.push(
+          InputRecord::new(
+            relative_path=config_path,
+            kind=PackageConfig,
+            state=Read(synthetic_package_digest(pkg)),
+            target_condition=None,
+            target_unknown=false,
+          ),
+        )
+    }
+    for file in pkg.files {
+      match file.read_error {
+        Some(message) => diagnostics.push(file.path + ": " + message)
+        None => ()
+      }
+      let state = match file.text {
+        Some(text) => Read(digest_text(text))
+        None => Unreadable
+      }
+      inputs.push(
+        InputRecord::new(
+          relative_path=file.path,
+          kind=Source,
+          state~,
+          target_condition=file.target_condition,
+          target_unknown=file.unknown_target,
+        ),
+      )
+    }
+  }
+  manifest_unchecked(
+    origin="synthetic",
+    module_name~,
+    source_dir~,
+    target~,
+    discovery_complete=true,
+    inputs~,
+    diagnostics~,
+  )
+}
+
+///|
+/// The effective configuration of a fixture package: its sorted imports and
+/// its unknown-target file names. Nothing here is read from disk.
+fn synthetic_package_digest(pkg : RepositoryPackage) -> String {
+  let imports : Array[(String, String)] = []
+  for pair in pkg.imports {
+    imports.push(pair)
+  }
+  imports.sort_by((a, b) => a.0.compare(b.0))
+  let unknown = pkg.unknown_targets.copy()
+  unknown.sort()
+  digest_text(
+    identity_list("synthetic-package-config/v1", [
+      identity_list(
+        "imports",
+        imports.map(pair => {
+          identity_list("import/v1", [
+            identity_atom(pair.0),
+            identity_atom(pair.1),
+          ])
+        }),
+      ),
+      identity_list("unknown-targets", unknown.map(identity_atom)),
+    ]),
+  )
 }
 
 ///|

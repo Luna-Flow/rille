@@ -184,72 +184,120 @@ pub fn RuleConfig::version(self : RuleConfig) -> String {
 
 ///|
 /// The analysis configuration that produced a dataset, separate from the
-/// source snapshot.
+/// source snapshot. Its identity covers everything that can change the
+/// result: schema, analyzer build, target, rule order and versions, the
+/// semantic model and its limits, and the exact selected declarations.
 #derive(Eq, Debug)
 pub struct AnalysisConfiguration {
+  schema : String
   analyzer_version : String
+  analyzer_commit : @graph.Commit
+  target : String
   profile : String
   finding_scope : String
   depth : Int32
   rules : Array[RuleConfig]
+  semantic_model_version : String
+  semantic_max_variables : Int32
+  semantic_evaluation_budget : Int32
   scope_packages : Array[String]
   scope_files : Array[String]
   scope_entries : Array[String]
-}
-
-///|
-fn append_identity_field(buffer : StringBuilder, value : String) -> Unit {
-  buffer.write_string(value.length().to_string())
-  buffer.write_char(':')
-  buffer.write_string(value)
-  buffer.write_char('\n')
+  scope_declarations : Array[@inventory.DeclarationId]
 }
 
 ///|
 pub fn AnalysisConfiguration::new(
+  schema~ : String,
   analyzer_version~ : String,
+  analyzer_commit~ : @graph.Commit,
+  target~ : String,
   profile~ : String,
   finding_scope~ : String,
   depth~ : Int32,
   rules~ : Array[RuleConfig],
+  semantic_model_version~ : String,
+  semantic_max_variables~ : Int32,
+  semantic_evaluation_budget~ : Int32,
   scope_packages~ : Array[String],
   scope_files~ : Array[String],
   scope_entries~ : Array[String],
+  scope_declarations~ : Array[@inventory.DeclarationId],
 ) -> AnalysisConfiguration {
   {
+    schema,
     analyzer_version,
+    analyzer_commit,
+    target,
     profile,
     finding_scope,
     depth,
     rules: rules.copy(),
+    semantic_model_version,
+    semantic_max_variables,
+    semantic_evaluation_budget,
     scope_packages: scope_packages.copy(),
     scope_files: scope_files.copy(),
     scope_entries: scope_entries.copy(),
+    scope_declarations: scope_declarations.copy(),
   }
 }
 
 ///|
 pub fn AnalysisConfiguration::id(self : AnalysisConfiguration) -> String {
-  let buffer = StringBuilder()
-  append_identity_field(buffer, "rille.analysis/1")
-  append_identity_field(buffer, self.analyzer_version)
-  append_identity_field(buffer, self.profile)
-  append_identity_field(buffer, self.finding_scope)
-  append_identity_field(buffer, self.depth.to_string())
-  for rule in self.rules {
-    append_identity_field(buffer, rule.id)
-    append_identity_field(buffer, rule.version)
-  }
-  for pkg in self.scope_packages {
-    append_identity_field(buffer, pkg)
-  }
-  for file in self.scope_files {
-    append_identity_field(buffer, file)
-  }
-  for entry in self.scope_entries {
-    append_identity_field(buffer, entry)
-  }
-  "config-" + @inventory.digest_text(buffer.to_string())
+  "config-" + @inventory.digest_text(self.encode())
+}
+
+///|
+pub fn AnalysisConfiguration::schema(self : AnalysisConfiguration) -> String {
+  self.schema
+}
+
+///|
+pub fn AnalysisConfiguration::analyzer_version(
+  self : AnalysisConfiguration,
+) -> String {
+  self.analyzer_version
+}
+
+///|
+pub fn AnalysisConfiguration::analyzer_commit(
+  self : AnalysisConfiguration,
+) -> @graph.Commit {
+  self.analyzer_commit
+}
+
+///|
+pub fn AnalysisConfiguration::target(self : AnalysisConfiguration) -> String {
+  self.target
+}
+
+///|
+pub fn AnalysisConfiguration::rules(
+  self : AnalysisConfiguration,
+) -> Array[RuleConfig] {
+  self.rules.copy()
+}
+
+///|
+pub fn AnalysisConfiguration::semantic_model_version(
+  self : AnalysisConfiguration,
+) -> String {
+  self.semantic_model_version
+}
+
+///|
+pub fn AnalysisConfiguration::semantic_limits(
+  self : AnalysisConfiguration,
+) -> (Int32, Int32) {
+  (self.semantic_max_variables, self.semantic_evaluation_budget)
+}
+
+///|
+pub fn AnalysisConfiguration::scope_declarations(
+  self : AnalysisConfiguration,
+) -> Array[@inventory.DeclarationId] {
+  self.scope_declarations.copy()
 }
 
 ///|

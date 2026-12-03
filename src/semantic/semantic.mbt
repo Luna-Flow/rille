@@ -1493,11 +1493,11 @@ fn bool_domain_of(
       _ => ()
     }
   }
-  if out.length() > 12 {
+  if out.length() > model_max_variables {
     analyzer.diagnose(
       "domain_too_large",
       params[0].span,
-      "\{out.length()} Bool parameters exceed the maximum of 12",
+      "\{out.length()} Bool parameters exceed the maximum of \{model_max_variables}",
     )
     return (out, None)
   }
@@ -1506,7 +1506,7 @@ fn bool_domain_of(
     id=key.text() + "#bool-params",
     kind="immutable_bool_parameters",
     origin=key.text(),
-    configuration="immutable_bool_parameters;max=12;budget=1000000",
+    configuration="immutable_bool_parameters;max=\{model_max_variables};budget=\{model_evaluation_budget}",
     assumptions=[
       "the parameters are immutable Bool values", "no unknown aliasing or captured state affects them",
       "the finite domain is enumerated exhaustively",
@@ -1515,8 +1515,8 @@ fn bool_domain_of(
     variable_bindings=Some(
       out.map(b => (b.id.function_ordinal, b.id.binder_ordinal)),
     ),
-    max_variables=12,
-    budget=1000000,
+    max_variables=model_max_variables,
+    budget=model_evaluation_budget,
   ) catch {
     e => {
       analyzer.diagnose("invalid_domain", params[0].span, "\{e}")

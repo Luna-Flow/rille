@@ -264,6 +264,8 @@ pub fn ScannedEntry::findings(self : ScannedEntry) -> Iter[ScanFinding] {
 /// A complete scan result.
 pub struct ScanResult {
   inventory : @inventory.Inventory
+  /// The exact inputs this scan read, captured by the repository.
+  inputs : @inventory.SourceInputManifest
   producer : @graph.Producer
   scope : @inventory.SelectedScope
   profile : Profile
@@ -282,6 +284,12 @@ pub struct ScanResult {
 ///|
 pub fn ScanResult::inventory(self : ScanResult) -> @inventory.Inventory {
   self.inventory
+}
+
+///|
+/// The inputs this scan read, with their canonical identity.
+pub fn ScanResult::inputs(self : ScanResult) -> @inventory.SourceInputManifest {
+  self.inputs
 }
 
 ///|
@@ -726,6 +734,7 @@ pub fn scan(
   }
   {
     inventory,
+    inputs: repository.inputs(),
     producer,
     scope,
     profile,

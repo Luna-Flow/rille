@@ -90,6 +90,7 @@ pub fn ScanOccurrence::span(Self) -> @source.Span
 
 pub struct ScanResult {
   inventory : @inventory.Inventory
+  inputs : @inventory.SourceInputManifest
   producer : @graph.Producer
   scope : @inventory.SelectedScope
   profile : Profile
@@ -107,6 +108,7 @@ pub fn ScanResult::depth(Self) -> Int32
 pub fn ScanResult::entries(Self) -> Iter[ScannedEntry]
 pub fn ScanResult::finding_scope(Self) -> FindingScope
 pub fn ScanResult::findings(Self) -> Iter[ScanFinding]
+pub fn ScanResult::inputs(Self) -> @inventory.SourceInputManifest
 pub fn ScanResult::inventory(Self) -> @inventory.Inventory
 pub fn ScanResult::producer(Self) -> @graph.Producer
 pub fn ScanResult::profile(Self) -> Profile

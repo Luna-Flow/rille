@@ -11,24 +11,6 @@ fn append_field(buffer : StringBuilder, value : String) -> Unit {
 }
 
 ///|
-fn snapshot_digest(scan : @scan.ScanResult) -> String {
-  let inventory = scan.inventory()
-  let buffer = StringBuilder()
-  append_field(buffer, "rille.analysis/1")
-  append_field(buffer, inventory.module_name())
-  append_field(buffer, inventory.target())
-  match scan.producer().module_commit {
-    Known(hash) => append_field(buffer, "commit:" + hash)
-    Unknown(reason~) => append_field(buffer, "commit-unknown:" + reason)
-  }
-  for file in inventory.file_list() {
-    append_field(buffer, file.path)
-    append_field(buffer, file.digest)
-  }
-  @inventory.digest_text(buffer.to_string())
-}
-
-///|
 fn relative_package(module_name : String, full_path : String) -> String {
   if full_path == module_name {
     ""
@@ -261,22 +243,33 @@ pub fn Dataset::build(scan : @scan.ScanResult) -> Dataset {
     module_name=scan.inventory().module_name(),
     target=scan.inventory().target(),
     module_commit=scan.producer().module_commit,
-    digest=snapshot_digest(scan),
+    digest=scan.inputs().digest(),
   )
   let configuration = AnalysisConfiguration::new(
+    schema="rille.analysis/2",
     analyzer_version=scan.producer().version,
+    analyzer_commit=scan.producer().commit,
+    target=scan.inventory().target(),
     profile=scan.profile().text(),
     finding_scope=scan.finding_scope().text(),
     depth=scan.depth(),
     rules=scan
       .rule_configs()
       .map(pair => RuleConfig::new(id=pair.0, version=pair.1)),
+    semantic_model_version=@semantic.model_version,
+    semantic_max_variables=@semantic.model_max_variables,
+    semantic_evaluation_budget=@semantic.model_evaluation_budget,
     scope_packages=scan.scope().packages().collect(),
     scope_files=scan.scope().files().collect(),
     scope_entries=scan
       .scope()
       .entries()
       .map(declaration => declaration.id().reference())
+      .collect(),
+    scope_declarations=scan
+      .scope()
+      .entries()
+      .map(declaration => declaration.id())
       .collect(),
   )
   let dataset_id = "dataset-" +
