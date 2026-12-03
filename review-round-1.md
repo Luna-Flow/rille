@@ -189,10 +189,19 @@ over `testdata/acceptance`.
 
 ## Workspace archive
 
-`rille-v0.0.4-review1-workspace.zip` holds every git-tracked file plus a
-`SHA256SUMS` manifest inside the archive (one `sha256  path` line per file, with
-the baseline commit as a comment header), so `sha256sum -c SHA256SUMS` verifies
-a checkout of the archive. File names are UTF-8 (general-purpose flag bit 11)
-with no NUL bytes, entries are stored uncompressed, and the central directory
-and every CRC-32 were re-read and checked after writing. The archive's own
-SHA-256 is in `rille-v0.0.4-review1-workspace.zip.sha256`.
+`rille-v0.0.4-review1-workspace.zip` holds every git-tracked file **and the
+`.git` directory**, so the release can be reviewed as a diff rather than as a
+snapshot: unpack it and run
+`git diff a8d0b0f71c9e38b2ab4b1f99cfdf0540d1f8c6f8 HEAD`, `git log`, or
+`git show <commit>` directly.
+
+- `SHA256SUMS` inside the archive lists one `sha256  path` line for every
+  tracked file and every `.git` file, with the baseline commit as a comment
+  header, so `sha256sum -c SHA256SUMS` verifies an unpacked tree.
+- Names are UTF-8 (general-purpose flag bit 11) with no NUL bytes, entries are
+  stored uncompressed, and every local header, central-directory record and
+  CRC-32 was re-read and checked after writing.
+- Transient git files (`index.lock`, `HEAD.lock`, `gc.pid`, `shallow.lock`) are
+  excluded, and the worktree used to build the v0.0.3 baseline was pruned first,
+  so the archive holds exactly one worktree.
+- The archive's own SHA-256 is in `rille-v0.0.4-review1-workspace.zip.sha256`.
