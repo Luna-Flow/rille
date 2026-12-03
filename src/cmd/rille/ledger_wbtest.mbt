@@ -504,3 +504,244 @@ test "ledger: a query page respects its byte budget" {
   assert_eq(fits, 0)
   assert_true(page.length() <= 4000)
 }
+
+///|
+/// A claim about one candidate, with an explicit source location.
+fn ledger_claim_at(
+  claim_id : String,
+  candidate : String,
+  file : String,
+  start_line : Int32,
+  start_col : Int32,
+  end_line : Int32,
+  end_col : Int32,
+) -> String {
+  let text =
+    $|{
+    $|  "claim_id": "\{claim_id}",
+    $|  "candidate_ids": ["\{candidate}"],
+    $|  "root_cause_key": "review-1",
+    $|  "kind": "correctness",
+    $|  "proposition": "a testable statement",
+    $|  "locations": [
+    $|    {"file": "\{file}", "start": [\{start_line}, \{start_col}], "end": [\{end_line}, \{end_col}]}
+    $|  ],
+    $|  "assumptions": [],
+    $|  "target_restrictions": ["native"],
+    $|  "contract_refs": [],
+    $|  "would_change_my_mind": "a counterexample",
+    $|  "proposed_remedy": null
+    $|}
+  text
+}
+
+///|
+/// An analyzer_fact evidence record citing the given analyzer ids.
+fn ledger_analyzer_evidence_json(
+  claim_id : String,
+  evidence_id : String,
+  analyzer_ids : String,
+) -> String {
+  let text =
+    $|{
+    $|  "claim_id": "\{claim_id}",
+    $|  "evidence_id": "\{evidence_id}",
+    $|  "method": "analyzer_fact",
+    $|  "statement": "the analyzer reports a proposition",
+    $|  "artifact_refs": [],
+    $|  "analyzer_evidence_ids": [\{analyzer_ids}],
+    $|  "limitations": [],
+    $|  "counterexample": null
+    $|}
+  text
+}
+
+///|
+/// The first analyzer evidence id of a candidate, from the dataset itself.
+fn ledger_first_evidence_id(db : String, candidate : String) -> String raise {
+  let (status, output) = ledger_status([
+    "inspect", "--db", db, "--id", candidate, "--view", "evidence",
+  ])
+  if status != 0 {
+    fail("cannot inspect the candidate evidence")
+  }
+  match output.find("\"id\":\"ev-") {
+    Some(index) => {
+      let rest = output.clamped_view(start=index + 6).to_owned()
+      match rest.find("\"") {
+        Some(end) => rest[:end].to_owned()
+        None => fail("no closing quote")
+      }
+    }
+    None => fail("the candidate has no analyzer evidence")
+  }
+}
+
+///|
+/// The snapshot id inside a `ledger.json` text, for the forged-metadata test.
+fn ledger_snapshot_of(text : String) -> String raise {
+  let json = @dataset.parse_json(text)
+  match json {
+    Json::Object(map) =>
+      match map.get("source_snapshot_id") {
+        Some(Json::String(value)) => value
+        _ => fail("no snapshot field")
+      }
+    _ => fail("ledger.json is not an object")
+  }
+}
+
+///|
+// oracle: A
+test "ledger: a different dataset is refused on query and on append" {
+  let (_, ledger) = ledger_investigated("r1b-foreign")
+  let other_db = "_build/ledger-tests/r1b-foreign/other-db"
+  let (scanned, _) = ledger_status([
+    "scan", "--module", "testdata/acceptance/repo", "--package", "semantics", "--target",
+    "js", "--profile", "evidence", "--out", other_db, "--format", "summary",
+  ])
+  assert_eq(scanned, 0)
+  let before = ledger_digest_of_tree(ledger)
+  let (queried, message) = ledger_status([
+    "ledger", "query", "--db", other_db, "--ledger", ledger,
+  ])
+  assert_true(queried != 0)
+  assert_true(message.contains("names dataset"))
+  let candidate = ledger_first_candidate(other_db)
+  let claim = ledger_write(
+    "r1b-foreign-claim.json",
+    ledger_claim_at(
+      "claim-foreign", candidate, "src/alpha/alpha.mbt", 1, 1, 2, 2,
+    ),
+  )
+  let (annotated, annotate_message) = ledger_status([
+    "ledger", "annotate", "--db", other_db, "--ledger", ledger, "--id", candidate,
+    "--state", "investigating",
+  ])
+  assert_true(annotated != 0)
+  assert_true(annotate_message.contains("names dataset"))
+  let (appended, append_message) = ledger_status([
+    "ledger", "claim", "--db", other_db, "--ledger", ledger, "--input", claim,
+  ])
+  assert_true(appended != 0)
+  assert_true(append_message.contains("names dataset"))
+  assert_eq(ledger_digest_of_tree(ledger), before)
+}
+
+///|
+// oracle: A
+test "ledger: a forged snapshot is refused" {
+  let (db, ledger) = ledger_investigated("r1b-forged")
+  let path = ledger + "/ledger.json"
+  let original = @fs.read_file_to_string(path)
+  let snapshot = ledger_snapshot_of(original)
+  @fs.write_string_to_file(
+    path,
+    original.replace(old=snapshot, new="snapshot-forged"),
+  )
+  let (status, message) = ledger_status([
+    "ledger", "query", "--db", db, "--ledger", ledger,
+  ])
+  assert_true(status != 0)
+  assert_true(message.contains("source snapshot"))
+  @fs.write_string_to_file(path, original)
+}
+
+///|
+// oracle: A
+test "ledger: unknown candidates, source paths and coordinates are refused" {
+  let (db, ledger) = ledger_setup("r1b-references")
+  let candidate = ledger_first_candidate(db)
+  let before = ledger_digest_of_tree(ledger)
+  let (annotated, annotate_message) = ledger_status([
+    "ledger", "annotate", "--db", db, "--ledger", ledger, "--id", "cand-not-in-this-dataset",
+    "--state", "investigating",
+  ])
+  assert_true(annotated != 0)
+  assert_true(annotate_message.contains("unknown candidate"))
+  let unknown_claim = ledger_write(
+    "r1b-unknown-candidate.json",
+    ledger_claim_at(
+      "claim-unknown", "cand-not-in-this-dataset", "src/semantics/semantics.mbt",
+      1, 1, 2, 2,
+    ),
+  )
+  let (claimed, claim_message) = ledger_status([
+    "ledger", "claim", "--db", db, "--ledger", ledger, "--input", unknown_claim,
+  ])
+  assert_true(claimed != 0)
+  assert_true(claim_message.contains("unknown candidate"))
+  let outside = ledger_write(
+    "r1b-outside.json",
+    ledger_claim_at("claim-outside", candidate, "moon.mod", 1, 1, 2, 2),
+  )
+  let (outside_status, outside_message) = ledger_status([
+    "ledger", "claim", "--db", db, "--ledger", ledger, "--input", outside,
+  ])
+  assert_true(outside_status != 0)
+  assert_true(outside_message.contains("not a source input"))
+  let reversed = ledger_write(
+    "r1b-reversed.json",
+    ledger_claim_at(
+      "claim-reversed", candidate, "src/semantics/semantics.mbt", 9, 3, 4, 2,
+    ),
+  )
+  let (reversed_status, reversed_message) = ledger_status([
+    "ledger", "claim", "--db", db, "--ledger", ledger, "--input", reversed,
+  ])
+  assert_true(reversed_status != 0)
+  assert_true(reversed_message.contains("reversed"))
+  assert_eq(ledger_digest_of_tree(ledger), before)
+}
+
+///|
+// oracle: A
+test "ledger: analyzer evidence must resolve to real records" {
+  let (db, ledger) = ledger_setup("r1b-analyzer")
+  let candidate = ledger_first_candidate(db)
+  let claim = ledger_write(
+    "r1b-analyzer-claim.json",
+    ledger_claim_at(
+      "claim-analyzer", candidate, "src/semantics/semantics.mbt", 13, 3, 15, 4,
+    ),
+  )
+  let (claimed, _) = ledger_status([
+    "ledger", "claim", "--db", db, "--ledger", ledger, "--input", claim,
+  ])
+  assert_eq(claimed, 0)
+  let before = ledger_digest_of_tree(ledger)
+  let bogus = ledger_write(
+    "r1b-analyzer-bogus.json",
+    ledger_analyzer_evidence_json(
+      "claim-analyzer", "ev-bogus", "\"ev-does-not-exist\"",
+    ),
+  )
+  let (bogus_status, bogus_message) = ledger_status([
+    "ledger", "record", "--db", db, "--ledger", ledger, "--input", bogus,
+  ])
+  assert_true(bogus_status != 0)
+  assert_true(bogus_message.contains("unknown analyzer evidence"))
+  let (_, page) = ledger_status([
+    "findings", "--db", db, "--format", "compact", "--limit", "5",
+  ])
+  let ids = compact_cli_ids(page)
+  if ids.length() < 2 {
+    fail("the fixture needs two candidates")
+  }
+  let other = if ids[0] == candidate { ids[1] } else { ids[0] }
+  let foreign = ledger_first_evidence_id(db, other)
+  let crossed = ledger_write(
+    "r1b-analyzer-crossed.json",
+    ledger_analyzer_evidence_json(
+      "claim-analyzer",
+      "ev-crossed",
+      "\"" + foreign + "\"",
+    ),
+  )
+  let (crossed_status, crossed_message) = ledger_status([
+    "ledger", "record", "--db", db, "--ledger", ledger, "--input", crossed,
+  ])
+  assert_true(crossed_status != 0)
+  assert_true(crossed_message.contains("not to the claim"))
+  assert_eq(ledger_digest_of_tree(ledger), before)
+}

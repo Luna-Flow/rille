@@ -25,11 +25,11 @@ pub fn is_safe_artifact_path(path : String) -> Bool {
 }
 
 ///|
-fn append_annotation(
+fn check_annotation(
   state : LedgerState,
-  payload : Json,
+  annotation : Annotation,
 ) -> Unit raise LedgerError {
-  let annotation = annotation_of_json(payload)
+  ignore(state)
   if annotation.candidate == "" {
     raise InvalidLedger(message="an annotation names no candidate")
   }
@@ -38,12 +38,20 @@ fn append_annotation(
       message="deferring \{annotation.candidate} needs a note with its reason",
     )
   }
+}
+
+///|
+fn append_annotation(
+  state : LedgerState,
+  payload : Json,
+) -> Unit raise LedgerError {
+  let annotation = annotation_of_json(payload)
+  check_annotation(state, annotation)
   state.annotations[annotation.candidate] = annotation
 }
 
 ///|
-fn append_claim(state : LedgerState, payload : Json) -> Unit raise LedgerError {
-  let claim = claim_of_json(payload)
+fn check_claim(state : LedgerState, claim : Claim) -> Unit raise LedgerError {
   require_non_blank(claim.claim_id, "the claim id")
   require_non_blank(claim.proposition, "the proposition of \{claim.claim_id}")
   require_non_blank(
@@ -60,16 +68,21 @@ fn append_claim(state : LedgerState, payload : Json) -> Unit raise LedgerError {
       message="the claim \{claim.claim_id} already exists in this ledger",
     )
   }
+}
+
+///|
+fn append_claim(state : LedgerState, payload : Json) -> Unit raise LedgerError {
+  let claim = claim_of_json(payload)
+  check_claim(state, claim)
   state.claims[claim.claim_id] = claim
   state.claim_order.push(claim.claim_id)
 }
 
 ///|
-fn append_evidence(
+fn check_evidence(
   state : LedgerState,
-  payload : Json,
+  evidence : LedgerEvidence,
 ) -> Unit raise LedgerError {
-  let evidence = evidence_of_json(payload)
   require_non_blank(evidence.evidence_id, "the evidence id")
   require_non_blank(
     evidence.statement,
@@ -108,16 +121,24 @@ fn append_evidence(
       message="analyzer_fact evidence must cite the analyzer records it uses",
     )
   }
+}
+
+///|
+fn append_evidence(
+  state : LedgerState,
+  payload : Json,
+) -> Unit raise LedgerError {
+  let evidence = evidence_of_json(payload)
+  check_evidence(state, evidence)
   state.evidence[evidence.evidence_id] = evidence
   state.evidence_order.push(evidence.evidence_id)
 }
 
 ///|
-fn append_decision(
+fn check_decision(
   state : LedgerState,
-  payload : Json,
+  decision : LedgerDecision,
 ) -> Unit raise LedgerError {
-  let decision = decision_of_json(payload)
   if !state.claims.contains(decision.claim_id) {
     raise UnknownReference(
       message="the decision names an unknown claim \{decision.claim_id}",
@@ -142,6 +163,15 @@ fn append_decision(
         )
     }
   }
+}
+
+///|
+fn append_decision(
+  state : LedgerState,
+  payload : Json,
+) -> Unit raise LedgerError {
+  let decision = decision_of_json(payload)
+  check_decision(state, decision)
   match state.decisions.get(decision.claim_id) {
     Some(list) => list.push(decision)
     None => state.decisions[decision.claim_id] = [decision]
@@ -238,9 +268,8 @@ pub fn annotation_event(
   state : LedgerState,
   annotation : Annotation,
 ) -> LedgerEvent raise LedgerError {
-  let payload = annotation_json(annotation)
-  append_annotation(state, payload)
-  next_event(state, "annotation", payload)
+  check_annotation(state, annotation)
+  next_event(state, "annotation", annotation_json(annotation))
 }
 
 ///|
@@ -249,9 +278,8 @@ pub fn claim_event(
   state : LedgerState,
   claim : Claim,
 ) -> LedgerEvent raise LedgerError {
-  let payload = claim_json(claim)
-  append_claim(state, payload)
-  next_event(state, "claim", payload)
+  check_claim(state, claim)
+  next_event(state, "claim", claim_json(claim))
 }
 
 ///|
@@ -260,9 +288,8 @@ pub fn evidence_event(
   state : LedgerState,
   evidence : LedgerEvidence,
 ) -> LedgerEvent raise LedgerError {
-  let payload = evidence_json(evidence)
-  append_evidence(state, payload)
-  next_event(state, "evidence", payload)
+  check_evidence(state, evidence)
+  next_event(state, "evidence", evidence_json(evidence))
 }
 
 ///|
@@ -271,7 +298,6 @@ pub fn decision_event(
   state : LedgerState,
   decision : LedgerDecision,
 ) -> LedgerEvent raise LedgerError {
-  let payload = decision_json(decision)
-  append_decision(state, payload)
-  next_event(state, "decision", payload)
+  check_decision(state, decision)
+  next_event(state, "decision", decision_json(decision))
 }

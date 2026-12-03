@@ -181,31 +181,58 @@ pub fn validate_ledger(
       }
     }
   }
-  // A refuted claim needs something that contradicts it, not only an absence.
+  // Every annotation must name a candidate of this dataset, and a deferral
+  // must say why.
+  for candidate, annotation in state.annotations {
+    if !inputs.candidate_evidence.contains(candidate) {
+      problems.push("the annotation names unknown candidate \{candidate}")
+    }
+    if annotation.state is Deferred && annotation.note.trim().is_empty() {
+      problems.push("the deferred candidate \{candidate} has no reason")
+    }
+  }
+  // Every historical decision is checked, not only the latest: a decision that
+  // was invalid when it was appended cannot be hidden by a later valid one.
   for claim_id in state.claim_order {
-    match state.latest_decision(claim_id) {
-      Some(decision) =>
-        if decision.judgment is Refuted {
-          let mut concrete = false
+    match state.decisions.get(claim_id) {
+      Some(list) =>
+        for decision in list {
           for evidence_id in decision.evidence_ids {
             match state.evidence.get(evidence_id) {
-              Some(evidence) => {
-                if evidence.counterexample is Some(_) {
-                  concrete = true
+              Some(record) =>
+                if record.claim_id != claim_id {
+                  problems.push(
+                    "a decision of \{claim_id} cites evidence \{evidence_id} of \{record.claim_id}",
+                  )
                 }
-                match evidence.evidence_method {
-                  SourceRead | Contract | DifferentialTest | Proof =>
-                    concrete = true
-                  _ => ()
-                }
-              }
-              None => ()
+              None =>
+                problems.push(
+                  "a decision of \{claim_id} cites unknown evidence \{evidence_id}",
+                )
             }
           }
-          if !concrete {
-            problems.push(
-              "the refuted claim \{claim_id} has no contradiction or counterexample in its evidence",
-            )
+          if decision.judgment is Refuted {
+            let mut concrete = false
+            for evidence_id in decision.evidence_ids {
+              match state.evidence.get(evidence_id) {
+                Some(evidence) => {
+                  if evidence.counterexample is Some(_) {
+                    concrete = true
+                  }
+                  match evidence.evidence_method {
+                    SourceRead | Contract | DifferentialTest | Proof =>
+                      concrete = true
+                    _ => ()
+                  }
+                }
+                None => ()
+              }
+            }
+            if !concrete {
+              problems.push(
+                "the refuted claim \{claim_id} has no contradiction or counterexample in its evidence",
+              )
+            }
           }
         }
       None => ()

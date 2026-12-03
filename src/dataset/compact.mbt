@@ -504,11 +504,29 @@ fn evidence_summary_of(
   // Every record must be this candidate's, and the declared ids must match
   // the stored ones exactly.
   let stored : Map[String, Unit] = Map([])
-  let expected_dataset = view.dataset_id() catch {
-    e =>
-      raise InvalidJson(
-        message="evidence of \{compact.id}: the dataset identity cannot be read: \{e}",
-      )
+  // A stored evidence record names the analysis key of its dataset (the
+  // producer's identity, unchanged since 0.0.4). A record that carries the
+  // dataset id instead is a dataset written by a different producer, and is
+  // accepted only when the manifest has no analysis key at all.
+  let expected_dataset = match field(view.manifest(), "analysis_key") {
+    Some(Json::String(text)) =>
+      if text != "" {
+        text
+      } else {
+        view.dataset_id() catch {
+          e =>
+            raise InvalidJson(
+              message="evidence of \{compact.id}: the dataset identity cannot be read: \{e}",
+            )
+        }
+      }
+    _ =>
+      view.dataset_id() catch {
+        e =>
+          raise InvalidJson(
+            message="evidence of \{compact.id}: the dataset identity cannot be read: \{e}",
+          )
+      }
   }
   let mut proven = 0
   let mut refuted = 0

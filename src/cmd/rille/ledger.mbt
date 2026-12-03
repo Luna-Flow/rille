@@ -145,17 +145,65 @@ fn read_events(ledger : String) -> Array[Json] raise CliError {
 }
 
 ///|
-fn read_ledger(
+/// The ledger must name exactly the dataset it is opened against: the dataset
+/// id, the source snapshot and the analysis key. Every entry point checks this
+/// before it reads an event payload or writes anything.
+fn require_ledger_identity(
+  meta : @ledger.LedgerMeta,
+  view : @dataset.DatasetView,
+) -> Unit raise CliError {
+  let dataset_id = view.dataset_id() catch { e => raise Invalid("\{e}") }
+  let snapshot = view.snapshot_id() catch { e => raise Invalid("\{e}") }
+  let analysis_key = match json_string_field(view.manifest(), "analysis_key") {
+    Some(text) => text
+    _ => raise Invalid("the dataset has no analysis key")
+  }
+  if meta.dataset_id != dataset_id {
+    raise Invalid(
+      "the ledger names dataset \{meta.dataset_id}, the input dataset is \{dataset_id}",
+    )
+  }
+  if meta.source_snapshot_id != snapshot {
+    raise Invalid(
+      "the ledger names source snapshot \{meta.source_snapshot_id}, the input snapshot is \{snapshot}",
+    )
+  }
+  if meta.analysis_key != analysis_key {
+    raise Invalid(
+      "the ledger names analysis key \{meta.analysis_key}, the input analysis key is \{analysis_key}",
+    )
+  }
+}
+
+///|
+/// The ledger files, decoded: meta, raw events, replayed state and the dataset
+/// view they were checked against.
+fn load_ledger(
   db : String,
   ledger : String,
-) -> (@ledger.LedgerState, @dataset.DatasetView) raise CliError {
+) -> (
+  @ledger.LedgerMeta,
+  Array[Json],
+  @ledger.LedgerState,
+  @dataset.DatasetView,
+) raise CliError {
   let view = read_metadata(db)
   let ledger_json = read_json_file(ledger + "/ledger.json")
   let meta = @ledger.ledger_meta_of_json(ledger_json) catch {
     e => raise Invalid("\{e}")
   }
+  require_ledger_identity(meta, view)
   let events = read_events(ledger)
   let state = @ledger.replay(meta, events) catch { e => raise Invalid("\{e}") }
+  (meta, events, state, view)
+}
+
+///|
+fn read_ledger(
+  db : String,
+  ledger : String,
+) -> (@ledger.LedgerState, @dataset.DatasetView) raise CliError {
+  let (_, _, state, view) = load_ledger(db, ledger)
   (state, view)
 }
 
@@ -173,24 +221,49 @@ fn write_event(
 }
 
 ///|
-/// The event a command appends, or why it cannot: every write replays first,
-/// so a broken chain is never extended.
+/// Appends one event: replay, check the ledger against the dataset, build the
+/// event in memory, replay again with the proposed event, check again, and only
+/// then write. A rejected event leaves every byte untouched.
 fn append_ledger(
   db : String,
   ledger : String,
   build : (@ledger.LedgerState) -> @ledger.LedgerEvent raise CliError,
 ) -> String raise CliError {
-  let (state, view) = read_ledger(db, ledger)
-  ignore(view)
+  let (db_path, ledger_path) = ledger_paths(db, ledger)
+  let (meta, events, state, view) = load_ledger(db_path, ledger_path)
+  validate_external(state, view, db_path, ledger_path)
   let event = build(state)
-  write_event(ledger, event)
+  let proposed_events = events.copy()
+  proposed_events.push(@ledger.event_json(event))
+  let proposed = @ledger.replay(meta, proposed_events) catch {
+    e => raise Invalid("\{e}")
+  }
+  validate_external(proposed, view, db_path, ledger_path)
+  write_event(ledger_path, event)
   let report : Map[String, Json] = Map([])
   report["schema"] = Json::string("rille.ledger-event/1")
-  report["ledger"] = Json::string(ledger)
+  report["ledger"] = Json::string(ledger_path)
   report["seq"] = Json::number(event.seq.to_double())
   report["event_id"] = Json::string(event.event_id)
   report["type"] = Json::string(event.kind)
   Json::object(report).stringify() + "\n"
+}
+
+///|
+/// Refuses a ledger whose references do not hold against this dataset. The
+/// validator is the same one `ledger validate` runs, so a query or an append is
+/// never accepted on unchecked references.
+fn validate_external(
+  state : @ledger.LedgerState,
+  view : @dataset.DatasetView,
+  db : String,
+  ledger : String,
+) -> Unit raise CliError {
+  let inputs = validator_inputs(state, view, db, ledger)
+  let problems = @ledger.validate_ledger(state, inputs)
+  if problems.length() > 0 {
+    raise Invalid("the ledger does not validate: " + problems.join("; "))
+  }
 }
 
 ///|
@@ -233,9 +306,142 @@ fn analyzer_evidence_map(view : @dataset.DatasetView) -> Map[String, String] {
 }
 
 ///|
+/// The analyzer records this ledger actually cites, read from the dataset's own
+/// evidence artifacts and verified before they are trusted.
+fn cited_analyzer_records(
+  state : @ledger.LedgerState,
+  view : @dataset.DatasetView,
+  db : String,
+) -> Map[String, String] raise CliError {
+  let declared = analyzer_evidence_map(view)
+  let wanted : Map[String, Array[String]] = Map([])
+  for evidence_id in state.evidence_order {
+    match state.evidence.get(evidence_id) {
+      Some(evidence) =>
+        for analyzer_id in evidence.analyzer_evidence_ids {
+          match declared.get(analyzer_id) {
+            Some(candidate) =>
+              match wanted.get(candidate) {
+                Some(list) =>
+                  if !list.contains(analyzer_id) {
+                    list.push(analyzer_id)
+                  }
+                None => wanted[candidate] = [analyzer_id]
+              }
+            None => ()
+          }
+        }
+      None => ()
+    }
+  }
+  let found : Map[String, String] = Map([])
+  if wanted.length() == 0 {
+    return found
+  }
+  // A stored analyzer record names the analysis key of its dataset; fall back
+  // to the dataset id only for a dataset without one.
+  let expected_dataset = match
+    json_string_field(view.manifest(), "analysis_key") {
+    Some(text) =>
+      if text != "" {
+        text
+      } else {
+        view.dataset_id() catch {
+          e => raise Invalid("\{e}")
+        }
+      }
+    None => view.dataset_id() catch { e => raise Invalid("\{e}") }
+  }
+  let io = @dataset.QueryIo::new(loader=payload_loader(db, view.manifest()))
+  for candidate, ids in wanted {
+    let plan = view.inspect_plan(id=candidate, view="evidence") catch {
+      e => raise Invalid("\{e}")
+    }
+    for path in plan {
+      let text = io.read(path) catch {
+        e =>
+          raise Invalid(
+            "cannot read the analyzer evidence of \{candidate}: \{e}",
+          )
+      }
+      let records = @dataset.parse_jsonl(text) catch {
+        e => raise Invalid("\{path}: \{e}")
+      }
+      for record in records {
+        let id = match json_string_field(record, "id") {
+          Some(text) => text
+          _ => continue
+        }
+        if !ids.contains(id) {
+          continue
+        }
+        let owner = match json_string_field(record, "candidate") {
+          Some(text) => text
+          _ => ""
+        }
+        if owner != candidate {
+          raise Invalid(
+            "the analyzer record \{id} belongs to \{owner}, not to \{candidate}",
+          )
+        }
+        let dataset = match json_string_field(record, "dataset") {
+          Some(text) => text
+          _ => ""
+        }
+        if dataset != expected_dataset {
+          raise Invalid(
+            "the analyzer record \{id} belongs to dataset \{dataset}, the dataset is \{expected_dataset}",
+          )
+        }
+        found[id] = candidate
+      }
+    }
+    for id in ids {
+      if !found.contains(id) {
+        raise Invalid(
+          "the ledger cites analyzer evidence \{id}, which the dataset does not store for \{candidate}",
+        )
+      }
+    }
+  }
+  found
+}
+
+///|
+/// The exact contents of the artifacts this ledger cites. Only the referenced
+/// paths are read; a missing or unreadable file is an error, never empty text.
+fn cited_artifacts(
+  state : @ledger.LedgerState,
+  ledger : String,
+) -> Map[String, String] raise CliError {
+  let contents : Map[String, String] = Map([])
+  for evidence_id in state.evidence_order {
+    match state.evidence.get(evidence_id) {
+      Some(evidence) =>
+        for artifact in evidence.artifacts {
+          if contents.contains(artifact.path) {
+            continue
+          }
+          let text = @fs.read_file_to_string(ledger + "/" + artifact.path) catch {
+            _ =>
+              raise Unreadable(
+                "the evidence \{evidence_id} names the unreadable artifact \{artifact.path}",
+              )
+          }
+          contents[artifact.path] = text
+        }
+      None => ()
+    }
+  }
+  contents
+}
+
+///|
 /// The dataset facts a ledger is checked against.
 fn validator_inputs(
+  state : @ledger.LedgerState,
   view : @dataset.DatasetView,
+  db : String,
   ledger : String,
 ) -> @ledger.ValidatorInputs raise CliError {
   let candidate_evidence : Map[String, Array[String]] = Map([])
@@ -253,19 +459,6 @@ fn validator_inputs(
     }
     candidate_evidence[id] = ids
   }
-  let artifacts : Map[String, String] = Map([])
-  let artifact_dir = ledger + "/artifacts"
-  if @fs.path_exists(artifact_dir) {
-    let names = @fs.read_dir(artifact_dir) catch {
-      _ => raise Unreadable("cannot read " + artifact_dir)
-    }
-    for name in names {
-      let text = @fs.read_file_to_string(artifact_dir + "/" + name) catch {
-        _ => ""
-      }
-      artifacts["artifacts/" + name] = text
-    }
-  }
   @ledger.ValidatorInputs::new(
     dataset_id=view.dataset_id() catch { e => raise Invalid("\{e}") },
     source_snapshot_id=view.snapshot_id() catch { e => raise Invalid("\{e}") },
@@ -274,9 +467,9 @@ fn validator_inputs(
       _ => ""
     },
     candidate_evidence~,
-    evidence_candidate=analyzer_evidence_map(view),
+    evidence_candidate=cited_analyzer_records(state, view, db),
     source_paths=source_paths_of(view),
-    artifacts~,
+    artifacts=cited_artifacts(state, ledger),
   )
 }
 
@@ -400,6 +593,9 @@ fn run_ledger(
     "query" => {
       let ledger_path = require_ledger(ledger_arg)
       let (state, view) = read_ledger(db, ledger_path)
+      // A query never reports a ledger whose references do not hold against
+      // this dataset; the scope is the same validator the append path uses.
+      validate_external(state, view, db, ledger_path)
       let candidates : Array[String] = []
       for candidate in view.candidates() {
         match json_string_field(candidate, "id") {
@@ -443,8 +639,16 @@ fn run_ledger(
     }
     "validate" => {
       let ledger_path = require_ledger(ledger_arg)
+      // The explicit validator also checks the stored dataset itself, not only
+      // the references the ledger makes to it.
+      let (_, dataset_errors) = read_validated(db)
+      if dataset_errors.length() > 0 {
+        raise Invalid(
+          "the dataset does not validate: " + dataset_errors.join("; "),
+        )
+      }
       let (state, view) = read_ledger(db, ledger_path)
-      let inputs = validator_inputs(view, ledger_path)
+      let inputs = validator_inputs(state, view, db, ledger_path)
       let problems = @ledger.validate_ledger(state, inputs)
       let report : Map[String, Json] = Map([])
       report["schema"] = Json::string("rille.ledger-validate/1")
