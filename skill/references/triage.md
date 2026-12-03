@@ -29,18 +29,18 @@ Pass the rule ID to `--rule` exactly as `findings` prints it, with its
 Every command takes the same `--db "$DB"`; the ledger ones also take
 `--ledger "$L"`. P01 §A is the full sequence with budgets.
 
-1. `$R inventory --module "$ROOT" --target "$T" --package "$P" --format summary`
+1. `rille_run readonly inventory --module "$ROOT" --target "$T" --package "$P" --format summary`
    for the denominators.
-2. `$R scan --module "$ROOT" --target "$T" --package "$P" --profile evidence
+2. `rille_run artifact scan --module "$ROOT" --target "$T" --package "$P" --profile evidence
    --findings selected --out "$DB" --format summary`.
-3. `$R findings --db "$DB" --group-by rule --max-output-bytes 12000` to size
+3. `rille_run query findings --db "$DB" --group-by rule --max-output-bytes 12000` to size
    the families.
-4. `$R findings --db "$DB" --format compact --limit 10 --max-output-bytes 12000`
+4. `rille_run query findings --db "$DB" --format compact --limit 10 --max-output-bytes 12000`
    to choose candidates, mixing rules rather than exhausting one.
-5. `$R findings --db "$DB" --format compact --with-evidence --limit 10
-   --max-output-bytes 12000` for the shortlist, or `$R inspect --db "$DB"
+5. `rille_run query findings --db "$DB" --format compact --with-evidence --limit 10
+   --max-output-bytes 12000` for the shortlist, or `rille_run query inspect --db "$DB"
    --id "$A" --id "$B" --view evidence --max-output-bytes 48000`.
-6. Source at the reported span, then `$R inspect --db "$DB" --id "$C" --view
+6. Source at the reported span, then `rille_run query inspect --db "$DB" --id "$C" --view
    graph --max-nodes 40 --max-output-bytes 16000` only if the local control
    structure is needed.
 
@@ -62,9 +62,9 @@ Every command takes the same `--db "$DB"`; the ledger ones also take
 
 ## Cache what you already read
 
-Use the ledger: `$R ledger annotate --db "$DB" --ledger "$L" --id "$C"
+Use the ledger: `rille_run ledger ledger annotate --db "$DB" --ledger "$L" --id "$C"
 --state examined --note '<what you checked>'` after a real investigation, and
 `--state deferred --note '<the missing evidence>'` when you stop. A restarted
-process resumes from `$R ledger query --db "$DB" --ledger "$L" --state
+process resumes from `rille_run ledger ledger query --db "$DB" --ledger "$L" --state
 unexamined --limit 10 --max-output-bytes 12000` instead of re-reading. `same file` is not `same site`: two
 occurrences in one function are two sites with one file.

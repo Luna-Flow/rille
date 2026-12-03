@@ -9,21 +9,22 @@ facts they cite.
 
 ## Policies
 
-Four example policies ship. Replace the absolute paths before use. Every
-policy turns off capabilities it does not name: no network, environment or
-process access.
+Five example policies ship, one per `rille_run` class
+(`references/commands.md`, "Policies"). Replace the absolute paths before use.
+Every policy turns off capabilities it does not name: no network, environment
+or process access.
 
-| Policy | Reads | Writes | For |
-| --- | --- | --- | --- |
-| `policy.readonly.example.json` | the module | — | `inventory`, stdout `scan`, `graph`, `audit`, `parse` |
-| `policy.artifact.example.json` | the module and the analysis directory | the analysis directory | `scan --out <dir>` |
-| `policy.query.example.json` | the analysis directory | — | `findings`, `inspect`, `validate`, `obligations`, `coverage` |
-| `policy.ledger.example.json` | the analysis directory, the ledger and named inputs | the ledger | every `ledger` command |
+| Class | Policy | Reads | Writes | For |
+| --- | --- | --- | --- | --- |
+| `readonly` | `policy.readonly.example.json` | the module | — | `inventory`, stdout `scan`, `graph`, `audit`, `parse` |
+| `artifact` | `policy.artifact.example.json` | the module and the analysis directory | the analysis directory | `scan --out <dir>` |
+| `query` | `policy.query.example.json` | the analysis directory | — | `findings`, `inspect`, `validate`, `obligations`, `coverage` |
+| `ledger` | `policy.ledger.example.json` | the analysis directory, the ledger and named inputs | the ledger | every `ledger` command except `ledger validate --module` |
+| `ledger-module` | `policy.ledger-module.example.json` | the module, the analysis directory and the ledger | the ledger | `ledger validate --module` |
 
 The `query` policy deliberately does **not** grant write access: querying a
 dataset is read-only. The `artifact` policy grants write access only to the
-analysis directory, never to the module. `ledger validate --module` also needs
-read access to the module.
+analysis directory, never to the module.
 
 ## Invocation
 
@@ -36,8 +37,8 @@ moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 \
 
 The procedures need the unreleased v0.0.5 commands (`coverage`,
 `obligations`, `ledger`, compact findings): run a pinned local build of this
-branch, under a policy with `moonrun --policy`, as
-`references/commands.md` ("Running the pinned build") describes. A local
+branch through `rille_run` ([`scripts/rille-run.sh`](scripts/rille-run.sh)),
+as `references/commands.md` ("Running the pinned build") describes. A local
 build still prints `rille 0.0.4` from `rille version`; record the source
 revision.
 
@@ -50,6 +51,9 @@ revision.
 - `references/` — facts and schemas the procedures cite: commands, evidence,
   transformations, claims, coverage, troubleshooting, triage, verification,
   workflow and negative examples.
+- `scripts/rille-run.sh` — `rille_run`, the one way the procedures invoke
+  rille; `scripts/rille-run.test.sh` tests it.
+- `policy.*.example.json` — one example policy per `rille_run` class.
 - `examples/procedures/` — runnable probe modules for P10–P70;
   `examples/verification/` — the oracle fixture; `examples/ledger-session.md` —
   a ledger transcript.

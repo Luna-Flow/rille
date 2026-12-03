@@ -3,9 +3,9 @@
 These are the command sequences for the usual scopes. They locate sites and
 fill the queue; what to do with a candidate is decided by the procedure the
 handbook routes it to (`SKILL.md` §2), and every claim passes gates G0–G6.
-`$R` is the pinned v0.0.5 build run under a policy (`commands.md`, "Running
-the pinned build"); the published `@0.0.4` has no `--format summary`,
-`coverage`, `obligations` or `ledger`.
+Commands go through `rille_run <class>` from P00 (`commands.md`, "Running
+the pinned build"), which runs the pinned v0.0.5 build; the published `@0.0.4`
+has no `--format summary`, `coverage`, `obligations` or `ledger`.
 
 ## Terms to keep apart
 
@@ -20,11 +20,11 @@ the pinned build"); the published `@0.0.4` has no `--format summary`,
 
 1. Read the declaration and its contract first. For one obvious question, stop
    here and follow the procedure without a scan (P00 step 4).
-2. Find it: `$R inventory --module "$ROOT" --target "$T" --package "$P"
+2. Find it: `rille_run readonly inventory --module "$ROOT" --target "$T" --package "$P"
    --format summary`, or the full inventory for its `selector`.
-3. `$R scan --module "$ROOT" --target "$T" --declaration-id "$SELECTOR"
+3. `rille_run artifact scan --module "$ROOT" --target "$T" --declaration-id "$SELECTOR"
    --profile evidence --out "$DB" --format summary`, then P01 steps 3–7.
-4. `$R graph --module "$ROOT" --package "$P" --entry <name> --depth 1
+4. `rille_run readonly graph --module "$ROOT" --package "$P" --entry <name> --depth 1
    --format text` when the decision structure helps; it is a syntax-derived
    tree, not a CFG.
 
@@ -36,7 +36,7 @@ reported, never what is resolved.
 
 ## A repository
 
-1. `$R inventory --module "$ROOT" --target "$T" --format summary`; read
+1. `rille_run readonly inventory --module "$ROOT" --target "$T" --format summary`; read
    `complete_claim`, the exclusions and `accounting_violations` (which must be
    empty; `accounting` holds counters and is not expected to be).
 2. Choose the scope explicitly (packages, files or declarations) instead of

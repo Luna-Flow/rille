@@ -10,6 +10,7 @@
 | 3 | a required file or directory cannot be read (missing or policy-denied) | correct the path, or use the policy that grants that operation; widen a policy only within the authorized scope |
 | 4 | broken `moon.mod`/`moon.pkg`, parser reports, or invalid dataset | fix the manifest, or run `rille validate --db <dir>` and read the first error |
 | 5 | an entry cannot be drawn, or a candidate id is not found | add selectors to disambiguate the entry, or re-read the id from `findings` |
+| 125 | `rille_run` refused before starting rille: no mode, an unknown class, a relative path or a missing policy file (one line on stderr) | fix the P00 setup (`commands.md`, "Running the pinned build"); rille did not run |
 
 ## Common failure modes
 
@@ -45,8 +46,8 @@ The policy does not grant the needed read or write.
   analysis directory) plus read on the module.
 - Querying an existing dataset needs only the `query` policy (read on the
   analysis directory).
-- `ledger` commands need the `ledger` policy; `ledger validate --module`
-  also needs read on the module.
+- `ledger` commands need the `ledger` class; `ledger validate --module` needs
+  the `ledger-module` class, which also reads the module.
 - First check that the path is the one the task authorized. Use the policy
   that grants the operation, scoped to that path. Add a path to a policy only
   when it is inside the authorized scope; otherwise report the limitation and

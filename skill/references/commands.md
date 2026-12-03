@@ -27,17 +27,49 @@ module version is not bumped before release, and a build from a checkout
 embeds no commit. Record the repository revision yourself, and identify the
 build by its `rille help`, which lists `obligations`, `coverage` and `ledger`.
 
-Under a filesystem policy, run the wasm build with `moonrun`, the runtime that
-`moonx --experimental-policy` uses:
+Every procedure command goes through one shell function, `rille_run`,
+defined in [`scripts/rille-run.sh`](../scripts/rille-run.sh). P00 chooses the
+mode once:
 
 ```bash
-R="moonrun --policy $POLICY /abs/rille/_build/wasm/release/build/cmd/rille/rille.wasm"
-$R help
+. /abs/skill/scripts/rille-run.sh
+
+# wasm under a policy (moonrun is the runtime `moonx --experimental-policy` uses)
+RILLE_MODE=wasm
+RILLE_WASM=/abs/rille/_build/wasm/release/build/cmd/rille/rille.wasm
+RILLE_POLICY_DIR=/abs/policies    # readonly.json query.json artifact.json ledger.json ledger-module.json
+
+# or native, where the task authorizes running with the user's permissions
+RILLE_MODE=native
+RILLE_EXE=/abs/rille/_build/native/release/build/cmd/rille/rille.exe
 ```
 
+Then every command names the class of authority it needs, followed by the
+rille arguments:
+
+```bash
+rille_run readonly inventory --module "$ROOT" --target "$T" --format summary
+rille_run artifact scan --module "$ROOT" --target "$T" --out "$DB" --format summary
+rille_run query findings --db "$DB" --format compact --limit 10 --max-output-bytes 12000
+rille_run ledger ledger annotate --db "$DB" --ledger "$L" --id "$C" --state examined --note '...'
+rille_run ledger-module ledger validate --db "$DB" --ledger "$L" --module "$ROOT"
+```
+
+`ledger` appears twice in a ledger command: the first is the class, the second
+the rille command. In wasm mode the class selects
+`$RILLE_POLICY_DIR/<class>.json` and the command runs as `moonrun --policy
+<that file> "$RILLE_WASM" <arguments>`. Every argument reaches rille as one
+word: no splitting, globbing or `eval`, so paths with spaces or non-ASCII
+characters and notes with shell metacharacters arrive unchanged. The runner's
+own refusals (no mode, an unknown class, a relative path, a missing policy
+file) print one line on stderr and return 125 without starting rille; any
+other status is rille's (`troubleshooting.md`).
+[`scripts/rille-run.test.sh`](../scripts/rille-run.test.sh) checks all of this
+in bash and zsh against both builds.
+
 The native build reads and writes with the invoking user's permissions and
-enforces no policy; use it only where the task authorizes that, and say so in
-the record. It also follows a package directory that is a symlink out of the
+enforces no policy: in native mode the class is checked but not enforced. Use
+it only where the task authorizes that, and say so in the record. It also follows a package directory that is a symlink out of the
 module, which the wasm build under a policy does not (the v0.0.5 gate logs,
 steps 74): containment is the policy's, not rille's. `$POLICY` and every path
 inside a policy are absolute.
@@ -51,16 +83,18 @@ command; `scan --out` and `ledger init` accept an empty directory.
 
 ## Policies
 
-Four example policies ship with the skill. Replace the absolute paths before
-use. Each turns off every capability it does not name: no network, environment
-or process access.
+Five example policies ship with the skill, one per `rille_run` class. Copy
+each to `<class>.json` in the policy directory and replace the absolute paths
+before use. Each turns off every capability it does not name: no network,
+environment or process access.
 
-| Policy | Reads | Writes | For |
-| --- | --- | --- | --- |
-| `policy.readonly.example.json` | the module | — | `inventory`, stdout `scan`, `graph`, `audit`, `parse` |
-| `policy.artifact.example.json` | the module and the analysis directory | the analysis directory | `scan --out <dir>` |
-| `policy.query.example.json` | the analysis directory | — | `findings`, `inspect`, `validate`, `obligations`, `coverage` |
-| `policy.ledger.example.json` | the analysis directory, the ledger and the named input files | the ledger | every `ledger` command; add the module to reads for `ledger validate --module` |
+| Class | Policy | Reads | Writes | For |
+| --- | --- | --- | --- | --- |
+| `readonly` | `policy.readonly.example.json` | the module | — | `inventory`, stdout `scan`, `graph`, `audit`, `parse` |
+| `artifact` | `policy.artifact.example.json` | the module and the analysis directory | the analysis directory | `scan --out <dir>` |
+| `query` | `policy.query.example.json` | the analysis directory | — | `findings`, `inspect`, `validate`, `obligations`, `coverage` |
+| `ledger` | `policy.ledger.example.json` | the analysis directory, the ledger and the named input files | the ledger | every `ledger` command except `ledger validate --module` |
+| `ledger-module` | `policy.ledger-module.example.json` | the module, the analysis directory and the ledger | the ledger | `ledger validate --module` |
 
 A policy that denies a needed read or write fails with exit 3 and writes
 nothing. Use the policy for the operation; do not widen one beyond the
@@ -247,48 +281,47 @@ For the v0.0.5 commands, substitute the pinned build for the `moonx` prefix.
 POLICY=/absolute/path/policy.readonly.example.json
 QUERY=/absolute/path/policy.query.example.json
 ARTIFACT=/absolute/path/policy.artifact.example.json
-R="moonx --experimental-policy"
 
 # version
-$R "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 version
+moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 version
 
 # inventory
-$R "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 inventory --module /abs/module
+moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 inventory --module /abs/module
 
 # package scan (evidence profile, stdout only)
-$R "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 scan \
+moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 scan \
   --module /abs/module --package interval --profile evidence
 
 # file scan, still resolving the rest of the package
-$R "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 scan \
+moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 scan \
   --module /abs/module --file src/interval/mul.mbt --entry mul_interval_impl
 
 # persistent evidence dataset (writes under the artifact policy)
-$R "$ARTIFACT" Luna-Flow/rille/cmd/rille@0.0.4 scan \
+moonx --experimental-policy "$ARTIFACT" Luna-Flow/rille/cmd/rille@0.0.4 scan \
   --module /abs/module --package interval --profile evidence \
   --out /abs/analysis/interval
 
 # validate a stored dataset (read-only over the dataset)
-$R "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 validate --db /abs/analysis/interval
+moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 validate --db /abs/analysis/interval
 
 # findings (bounded)
-$R "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 findings \
+moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 findings \
   --db /abs/analysis/interval --limit 20
 
 # cursor pagination: pass next_cursor back unchanged
-$R "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 findings \
+moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 findings \
   --db /abs/analysis/interval --limit 20 --cursor '<next_cursor>'
 
 # inspect summary (reads no payload artifacts)
-$R "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 inspect \
+moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 inspect \
   --db /abs/analysis/interval --id <candidate> --view summary
 
 # inspect evidence (reads only that candidate's evidence file)
-$R "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 inspect \
+moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 inspect \
   --db /abs/analysis/interval --id <candidate> --view evidence
 
 # inspect graph (reads only the occurrence entries' graphs)
-$R "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 inspect \
+moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 inspect \
   --db /abs/analysis/interval --id <candidate> --view graph --max-nodes 80
 ```
 

@@ -6,22 +6,24 @@ this branch: the wasm build under `moonrun --policy`, one policy per
 operation (`references/commands.md`). The full commands, outputs and exit
 statuses are kept in
 `evaluation/release-0.0.5/v0.0.5/logs/skill/` (steps 30–99); the outputs
-below are excerpts of those logs, not reconstructions. `$DB`, `$L` and `$IN`
-are absolute paths; the dataset and ledger directories were created empty
-first, because `moonrun` resolves every policy root when it starts.
+below are excerpts of those logs, not reconstructions. The logs call
+`moonrun --policy <class>.json rille.wasm` directly; `rille_run <class>` in
+wasm mode runs exactly that command, and is how the commands are written
+here. `$DB`, `$L` and `$IN` are absolute paths; the dataset and ledger
+directories were created empty first, because `moonrun` resolves every policy
+root when it starts.
 
 ```bash
-W=/abs/rille/_build/wasm/release/build/cmd/rille/rille.wasm
-AR="moonrun --policy /abs/policy/artifact.json $W"
-Q="moonrun --policy /abs/policy/query.json $W"
-LG="moonrun --policy /abs/policy/ledger.json $W"
-LM="moonrun --policy /abs/policy/ledger-module.json $W"
+. /abs/skill/scripts/rille-run.sh
+RILLE_MODE=wasm
+RILLE_WASM=/abs/rille/_build/wasm/release/build/cmd/rille/rille.wasm
+RILLE_POLICY_DIR=/abs/policy   # artifact.json query.json ledger.json ledger-module.json
 ```
 
 ## 1. Persist a dataset with a bounded reply
 
 ```bash
-$AR scan --module "$MOD" --target native --profile evidence \
+rille_run artifact scan --module "$MOD" --target native --profile evidence \
   --findings selected --out "$DB" --format summary
 ```
 
@@ -31,7 +33,7 @@ $AR scan --module "$MOD" --target native --profile evidence \
 ## 2. Pick the candidates from the compact page
 
 ```bash
-$Q findings --db "$DB" --format compact --with-evidence \
+rille_run query findings --db "$DB" --format compact --with-evidence \
   --rule structural/repeated_condition_text --limit 10 --max-output-bytes 48000
 ```
 
@@ -55,14 +57,14 @@ immutable Bool parameters; for `twice_immutable` the same proposition is
 ## 3. A claim refuted by a witness
 
 ```bash
-$LG ledger init --db "$DB" --out "$L"
-$LG ledger annotate --db "$DB" --ledger "$L" --id "$CM" --state investigating \
+rille_run ledger ledger init --db "$DB" --out "$L"
+rille_run ledger ledger annotate --db "$DB" --ledger "$L" --id "$CM" --state investigating \
   --note "does the second ready && enabled test see the value the first saw?"
-$LG ledger claim  --db "$DB" --ledger "$L" --input "$IN/claim-mutable.json"
-$LG ledger record --db "$DB" --ledger "$L" --input "$IN/ev-mutable-witness.json"
-$LG ledger record --db "$DB" --ledger "$L" --input "$IN/ev-mutable-rd.json"
-$LG ledger decide --db "$DB" --ledger "$L" --input "$IN/decide-mutable.json"
-$LG ledger annotate --db "$DB" --ledger "$L" --id "$CM" --state examined \
+rille_run ledger ledger claim  --db "$DB" --ledger "$L" --input "$IN/claim-mutable.json"
+rille_run ledger ledger record --db "$DB" --ledger "$L" --input "$IN/ev-mutable-witness.json"
+rille_run ledger ledger record --db "$DB" --ledger "$L" --input "$IN/ev-mutable-rd.json"
+rille_run ledger ledger decide --db "$DB" --ledger "$L" --input "$IN/decide-mutable.json"
+rille_run ledger ledger annotate --db "$DB" --ledger "$L" --id "$CM" --state examined \
   --note "refuted by the (true, true) witness; see claim-mutable-merge"
 ```
 
@@ -151,9 +153,9 @@ A third candidate, the deep nesting in `p20::count_guarded`, is annotated
 ## 6. Validate, resume, and check the dataset was not written
 
 ```bash
-$LG ledger validate --db "$DB" --ledger "$L"
-$LM ledger validate --db "$DB" --ledger "$L" --module "$MOD"
-$LG ledger query --db "$DB" --ledger "$L" --state unexamined --limit 10 --max-output-bytes 12000
+rille_run ledger ledger validate --db "$DB" --ledger "$L"
+rille_run ledger-module ledger validate --db "$DB" --ledger "$L" --module "$MOD"
+rille_run ledger ledger query --db "$DB" --ledger "$L" --state unexamined --limit 10 --max-output-bytes 12000
 ```
 
 ```json
