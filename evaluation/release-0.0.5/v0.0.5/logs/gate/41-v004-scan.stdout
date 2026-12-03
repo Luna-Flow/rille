@@ -4,21 +4,21 @@
   "manifest": {
     "schema": "rille.analysis/2",
     "analysis_key": "analysis-a5b3714c19f126f5e1ca87c510d15de3fecd31db51cdb5b13cc02ee6eb813771",
-    "dataset_id": "dataset-95cf64f89004aa74ff49f969fcc091cd0ac4e81ce949fdd36025f08c05f0ad97",
+    "dataset_id": "dataset-359bc4760d3ac751eed0a1295174fcd156043e9bd652b964806f506a19412d0e",
     "source_snapshot_id": "snapshot-1f90e7321410de26f88aadc4800bf65e75bb3c8c52eabf04f1cf282e10bfc24f",
     "producer": {
       "name": "rille",
       "version": "0.0.4",
       "commit": null,
       "commit_unknown": "not embedded: built from a source checkout",
-      "module_commit": "c27c84054102762fff72348dd6558b9dfe6d6c2a"
+      "module_commit": "e58f42e1b2e4448d5f210b6159e3fab776494a4f"
     },
     "snapshot": {
       "id": "snapshot-1f90e7321410de26f88aadc4800bf65e75bb3c8c52eabf04f1cf282e10bfc24f",
       "module": "Test/acceptance",
       "target": "native",
       "digest": "1f90e7321410de26f88aadc4800bf65e75bb3c8c52eabf04f1cf282e10bfc24f",
-      "module_commit": "c27c84054102762fff72348dd6558b9dfe6d6c2a"
+      "module_commit": "e58f42e1b2e4448d5f210b6159e3fab776494a4f"
     },
     "source_inputs": {
       "format_version": "source-inputs/1",
@@ -461,105 +461,105 @@
         "kind": "graph",
         "owner": "entry-2f7f1798e606e6b8d955c61828cb1b68cd97bcadce0dfd4ebda197a8215e6c8c",
         "bytes": 1357,
-        "sha256": "cf667326b17a4d42ef4e8767bc970f3c0b85736f6734b5274b9834117e268516"
+        "sha256": "1d213bf146143ed7db6fea7acac66f10f5a3420b19c92c22c0b13dd2f78913d6"
       },
       {
         "path": "graphs/g-0fb1020f5cf7880ec65bbfab18356d8e49bb61a98f2c49cbe4b43cda97ff22f4.json",
         "kind": "graph",
         "owner": "entry-d085e3c4ab9d9c373e97e13d8700b54380c9fce23245f2cce12623154375009f",
         "bytes": 841,
-        "sha256": "7ee5c0fb3c5af69dfc4dc9bdccd4d02c1de6a6003d6d380b14cb72b61744a6ed"
+        "sha256": "ed1cca8b244cd745bcb5c825491e73be5e74e85de609df920359dcae8e9eb977"
       },
       {
         "path": "graphs/g-16f430764fb00d6410b667b2c0f7bd8984e9272acdef529710f04c3bed6ccb75.json",
         "kind": "graph",
         "owner": "entry-b4d9a4b4b011c404f543ab33504e7e477327ad3fcb9df42a2fd856bc024dbc2e",
         "bytes": 1302,
-        "sha256": "97f16f0455716de4b739749280cb17e6325ed979eef2d9d561f45a86fba28b50"
+        "sha256": "436571e56c8264800bb2968f2ab5f0a5833f4b6310a54fdc433890d50d042586"
       },
       {
         "path": "graphs/g-40a24c4e3ae26b99dc75cc6a834b31acf6d5cdb41e878c3c7175119e3266d880.json",
         "kind": "graph",
         "owner": "entry-a61224e864e4a0dd59d8529f316f8e0cb787fb0432ade962877be0816db13522",
         "bytes": 877,
-        "sha256": "e9ecff1b1c94dcf8d0261d51d165b4afb64f52fdd5ca09dec62addafb8388315"
+        "sha256": "9eff7e54b157b2ed23df2e061430459e9d3e8dbf3fc5b4e1da650dde4a0e0eea"
       },
       {
         "path": "graphs/g-6c63abd546b9950df13672bbae9331ac88bbf0e3ebdb5d321e7215223127c721.json",
         "kind": "graph",
         "owner": "entry-59578bf33d2502e0194b5c9364020528a19041372455e319e00a373957ecbe90",
         "bytes": 2475,
-        "sha256": "c4831772f8d7fccd17c32b27da51f0fdf9e1f8f79323eee44a5f541f5e370a91"
+        "sha256": "f0163fd758d1d15be1dfcbd03873cdd80a8d6ea5c040c6ab1e05bd56209e20ba"
       },
       {
         "path": "graphs/g-6f071fe75ceedf4255492c4bbadfcea3c1edaaf2f56f63e1cade193d4505a197.json",
         "kind": "graph",
         "owner": "entry-6550d6421a97be698c49fb8ba9fbaed4261a387b8fa3d1396155e8eede5c3723",
         "bytes": 1912,
-        "sha256": "1daeda93079182a8f0d1268e7f91d76ea7007571e65f8bfb4abfacc1ca08fe0d"
+        "sha256": "1dcfaa8a0e3f27b9ece77c48c490120624fb5ed11ef99db89ee8e4c36aea4537"
       },
       {
         "path": "graphs/g-9c1099bb49b4cfb728edeb3081fcb21b789ed75cbda9b41d38de6d2a673b7265.json",
         "kind": "graph",
         "owner": "entry-130f6cf852685344085892e470dbd959111d81a5fbf4371252b33cbc80d0043c",
         "bytes": 4038,
-        "sha256": "71c72841c9da186f99bea1a0fd0382da0830c759628c455ddde117d8f50bb303"
+        "sha256": "6d2c6a574462faf58396f37a56932c0f0819081e283c41d38ad15f38732be0ab"
       },
       {
         "path": "graphs/g-9dc41eee0df04a5b0b83d590eadded541896ef4bec5d111a3aa7e4f91bf6da32.json",
         "kind": "graph",
         "owner": "entry-1f5e230a43cd9ed3831c09d2f7eed819ec5d145fca48abbfca9d877c724216f5",
         "bytes": 2380,
-        "sha256": "b2b7a40ddaacf68925b43bb2312a9a7a36ab50342a997e755a3d1a884fdd03d6"
+        "sha256": "5c3fea96902fb2d0c6cb812f98a6c66449bfd41ed01f3d14298b2b133ac31a86"
       },
       {
         "path": "graphs/g-a7d1d5de20ee887d215c96018e178c23c724e4e6f765c78ce3b70b7387de5563.json",
         "kind": "graph",
         "owner": "entry-131f3dff0c488a4cdd230aff2e5ef056a618fbdea564974a6829ff5d0dc29656",
         "bytes": 1314,
-        "sha256": "e78398cef80ec5bc08adef7708efb2d44d5b4a36e8dbecd9d5fe2dfc5752ec04"
+        "sha256": "26b631b60a82d76ee0dae42f4debe8223d7430efff532dca475aa24b056bcbc1"
       },
       {
         "path": "graphs/g-ba0bf4e6ef3be9692efd56ba6431fd3640900e3ee0498b6113b08fec98ece705.json",
         "kind": "graph",
         "owner": "entry-8d49fd56b4bfa863f73af56fd4203f0a1056cb77a8b9a841eac113adfbb093dc",
         "bytes": 2482,
-        "sha256": "8442fc0c662e471570c32ad1d3030d0d2a75584fdbc0fcaea831a145857dbc02"
+        "sha256": "19965a5a17d0781a573d3e316d9ca5de4c4f36ba65a06e264dd50a8efc3881ae"
       },
       {
         "path": "graphs/g-c04b7daddee57784c7c634c3e6b67b25ef2160aafbae3a36d661501743b72295.json",
         "kind": "graph",
         "owner": "entry-bc87eefe55d6c2b9e2341256d65b4b4129a4368f6ecb831e9e51371025f9051f",
         "bytes": 2395,
-        "sha256": "60a601cec824b279c4594b547258614c6ea6c624964eca5c5952a100b683ea40"
+        "sha256": "d99ce7f4a752fdb6bd8befd94eb3a4ee0d67e0964a12779ce4d8f3a2ff850685"
       },
       {
         "path": "graphs/g-c2635eb497c93829d2a285b48e20543ea5abed5c103a8a1aa0e2427173efef4a.json",
         "kind": "graph",
         "owner": "entry-e83aeed65ab39cdbe2dd4f086ccaf290ab4b60d539eefc9af3b318a1fc332905",
         "bytes": 2095,
-        "sha256": "66d02611ba17690c041c31057e4c361e515f6a64ed85bbf99303f6d8ade100e2"
+        "sha256": "92361e63ce7587c31eb0ccda0044274aa5720cdb1b5b80aac9986bcf49f0946d"
       },
       {
         "path": "graphs/g-c26a666bdfe464a617b95e5c7786bed8fddf4d926ee2ea1caef238510d0f2274.json",
         "kind": "graph",
         "owner": "entry-700aae3805c0a64bd2646ad682e69f0c676b267d6303948c5a2fee4a7129e1e3",
         "bytes": 3006,
-        "sha256": "a0ef84e17138a0acf17538f8c508d9196fb14cf24bb924c00f661424706cb8a0"
+        "sha256": "3b9c59d27b4e546e11ecb7a4499f07146deb4e82826dc0da0e6354bff64aad45"
       },
       {
         "path": "graphs/g-d0dd255261b855e8659147a3854388a6e08ee1b2a44f5585f8908f34cb1976eb.json",
         "kind": "graph",
         "owner": "entry-149921ae5379fad9e9e37ccc14933a7e4a7bce9f619f64c1a8e983657051d1ef",
         "bytes": 1381,
-        "sha256": "e32c184e1cd73d3bdcea4ffa957cdb6531fc1d0a0d1ae9649d49aba351e4da1c"
+        "sha256": "8b736916a0c1f82285c83e2b654a978cc1ea12f9c9e11bf65242d091515c4de0"
       },
       {
         "path": "graphs/g-e4aef2343b499f685ecce28c8045ab4a878a1fa5793873b29099947015a56bbd.json",
         "kind": "graph",
         "owner": "entry-45daae870c2f8aeb2714337019655d93d3cff05c0ab4f53266a65ee58c2adbb4",
         "bytes": 2438,
-        "sha256": "6aa0bc0ce537e1e165da5e8a3c56b4e2b1a21714e8a5979f534a6877261940c6"
+        "sha256": "8fb10b8753d5d0c4936f670158024d3fcd5f734ac675327de304579535da279f"
       },
       {
         "path": "evidence/6ecd55e7cfdb3fb365fa1c3bf04b72b902615ec5ae9f2ea27bcff6f4201bb85d.jsonl",

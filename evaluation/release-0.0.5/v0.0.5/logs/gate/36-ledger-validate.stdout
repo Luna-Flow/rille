@@ -1,1 +1,1 @@
-{"schema":"rille.ledger-validate/1","ledger":"<scratch>/ledger","dataset":"dataset-cd52fafc4496e901951c2475622b190f34a7ccaf8c1370d01014613468d3ed15","events":0,"source_bounds_verified":false,"source_reference_validation":"manifest_paths_and_coordinate_shape_only","ok":true,"errors":[]}
+{"schema":"rille.ledger-validate/1","ledger":"<scratch>/ledger","dataset":"dataset-605781975eb8bdf1f54ff11c54f079f90f282f24557d475ed697ac27914cd218","events":0,"source_bounds_verified":false,"source_reference_validation":"manifest_paths_and_coordinate_shape_only","ok":true,"errors":[]}
