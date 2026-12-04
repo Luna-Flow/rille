@@ -1,0 +1,1 @@
+{ "fs": { "read": [ "<scratch>/skill-proc/mod", "<scratch>/skill-proc/db" ], "write": [ "<scratch>/skill-proc/db" ] } }

@@ -1,0 +1,1 @@
+{ "fs": { "read": [ "<scratch>/e2e/mod", "<scratch>/e2e/db", "<scratch>/e2e/ledger" ], "write": [ "<scratch>/e2e/ledger" ] } }

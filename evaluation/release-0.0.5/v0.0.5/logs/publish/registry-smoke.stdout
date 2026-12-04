@@ -1,0 +1,9 @@
+PASS published version
+PASS help lists obligations
+PASS help lists coverage
+PASS help lists ledger
+PASS readonly inventory
+PASS artifact scan
+PASS query validate
+PASS a scan under the readonly policy is denied
+PASS the denied scan wrote nothing

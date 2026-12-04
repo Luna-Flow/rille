@@ -1,0 +1,1 @@
+$ moonx --experimental-policy <query> Luna-Flow/rille/cmd/rille@0.0.5 findings --db <scratch>/e2e/db --format compact --with-evidence --rule structural/repeated_condition_text --limit 10 --max-output-bytes 48000
