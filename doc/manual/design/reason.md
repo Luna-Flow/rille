@@ -4,7 +4,8 @@
 
 A model is an ordered finite domain of immutable Boolean parameters from one
 semantic model and source snapshot. Names are unique; the default maximum is
-12 variables and the implementation rejects a larger maximum. Every model
+`model_max_variables` (the [semantic model limits](semantic.md#model-version-and-limits))
+and the implementation rejects a larger maximum. Every model
 records its id, kind, assumptions and evaluation budget.
 
 ## Formulas
@@ -20,6 +21,15 @@ subset is not approximated as an atom: the projection reports `unknown` with
 the unsupported reason. Consequently a concrete program equivalence is never
 claimed from opaque predicates.
 
+An immutable local `Bool` binding is not an atom: its definition is
+substituted, because a condition that names an alias and a condition that
+spells the expression out can only be compared through the definition. The
+substitution is bounded at `substitution_depth` aliases in a chain; a longer chain is reported
+as unsupported instead of followed, and the bindings the definition names stay
+part of the condition's value facts, so a stable alias cannot hide a parameter
+whose value moves. A mutable local is never substituted: it can change between
+the two uses.
+
 ## Decisions
 
 - `satisfiable(model, f)`: `Proven(proof, witness)` when a witness is found;
@@ -31,6 +41,17 @@ claimed from opaque predicates.
 - `equivalent`: both implications.
 - `contradiction`: no satisfying assignment.
 - `tautology`: no assignment satisfies the negation.
+
+`predicate_equivalence` is a universal statement over the candidate's exact
+sites: every site's condition is equivalent to every other's in one finite
+Boolean model, with no path assumed. It is not qualified by the branch
+decisions that reach the sites, because two sites' paths can be jointly
+unsatisfiable, and under such a premise any pair would be vacuously equal. One
+counterexample between two compatible sites refutes it; a site outside the
+subset, incompatible models or a missing site leave it `unknown`. What a path
+establishes is recorded separately for each site: `path_unsatisfiable`,
+`path_implies_condition` and `path_implies_negation`, where an unsatisfiable
+path makes both implications `unknown` rather than vacuously `proven`.
 
 Every proof records the method, model, assumptions, domain size and number of
 assignments checked. A proposition is proven only under those explicitly

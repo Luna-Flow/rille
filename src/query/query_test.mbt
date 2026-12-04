@@ -112,7 +112,7 @@ fn tiny() -> @graph.Graph {
 }
 
 ///|
-// oracle: A (hand-written ids and sites of the identical graph)
+// (hand-written ids and sites of the identical graph)
 test "occurrences group every node by site, in pre-order" {
   let graph = identical()
   let index = @query.GraphIndex::new(graph)
@@ -132,7 +132,7 @@ test "occurrences group every node by site, in pre-order" {
 }
 
 ///|
-// oracle: A (hand-written parents and subtrees of the identical graph)
+// (hand-written parents and subtrees of the identical graph)
 test "parent and subtree follow the tree" {
   let graph = identical()
   let index = @query.GraphIndex::new(graph)
@@ -158,7 +158,7 @@ test "parent and subtree follow the tree" {
 }
 
 ///|
-// oracle: A (hand-written grouping of the identical graph)
+// (hand-written grouping of the identical graph)
 test "same expansions group identical callee subtrees" {
   let graph = identical()
   let index = @query.GraphIndex::new(graph)
@@ -178,7 +178,7 @@ test "same expansions group identical callee subtrees" {
 }
 
 ///|
-// oracle: A (hand-written grouping of the different graph: no group)
+// (hand-written grouping of the different graph: no group)
 test "same expansions split callee subtrees whose resolutions differ" {
   let graph = different()
   let index = @query.GraphIndex::new(graph)
@@ -191,7 +191,7 @@ test "same expansions split callee subtrees whose resolutions differ" {
 }
 
 ///|
-// oracle: A (hand-written grouping of a graph with one expanded call: no
+// (hand-written grouping of a graph with one expanded call: no
 // group of one)
 test "same expansions never emit a group of one" {
   let f = @graph.FnKey::new("m", "f")
@@ -270,7 +270,7 @@ fn colliding_keys() -> @graph.Graph raise @graph.GraphError {
 }
 
 ///|
-// oracle: A (the two FnKeys collide as text but are unequal, so the two
+// (the two FnKeys collide as text but are unequal, so the two
 // expansions are not the same)
 test "FnKey encoding collisions stay distinct in same-expansion grouping" {
   let graph = colliding_keys()
@@ -343,7 +343,7 @@ fn local_kinds(index : @query.GraphIndex, id : @graph.NodeId) -> Array[String] {
 }
 
 ///|
-// oracle: A (a nested Function subtree is a callee, not the caller's own)
+// (a nested Function subtree is a callee, not the caller's own)
 test "local_nodes excludes an expanded callee's subtree" {
   let graph = with_callee()
   let index = @query.GraphIndex::new(graph)
@@ -351,7 +351,7 @@ test "local_nodes excludes an expanded callee's subtree" {
 }
 
 ///|
-// oracle: A (the recursive Function node has the same key as the root)
+// (the recursive Function node has the same key as the root)
 test "local_nodes excludes a recursive expansion even with the same key" {
   let graph = recursive()
   let index = @query.GraphIndex::new(graph)
@@ -359,7 +359,7 @@ test "local_nodes excludes a recursive expansion even with the same key" {
 }
 
 ///|
-// oracle: A (empty for an id that is not in the graph or is not a function)
+// (empty for an id that is not in the graph or is not a function)
 test "local_nodes is empty for invalid or non-function inputs" {
   let graph = with_callee()
   let index = @query.GraphIndex::new(graph)

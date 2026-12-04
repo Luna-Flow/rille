@@ -1,0 +1,13 @@
+diff --git a<scratch>/final-src/src/resolve/resolve.mbt b<scratch>/final-mutant-ambiguous-exact-first/src/resolve/resolve.mbt
+index 430c31c..bf162e8 100644
+--- a<scratch>/final-src/src/resolve/resolve.mbt
++++ b<scratch>/final-mutant-ambiguous-exact-first/src/resolve/resolve.mbt
+@@ -386,7 +386,7 @@ pub fn Resolver::exact(
+     Err(e) => return Err(e)
+   }
+   match index.exact.get(key) {
+-    Some([def]) => Ok(def)
++    Some([def, ..]) => Ok(def)
+     Some(defs) if defs.length() > 1 =>
+       Err(
+         Ambiguous(

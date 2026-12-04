@@ -1,0 +1,43 @@
+{
+  "note": "one dataset-reading command (coverage --limit 1) on modules of 1030 and 4120 one-function packages; three warm runs; wasm-gc through moonrun",
+  "runs": {
+    "db1030": {
+      "manifest_bytes": 1193695,
+      "entries_bytes": 606350,
+      "native": [
+        0.021,
+        0.02,
+        0.019
+      ],
+      "wasm-gc": [
+        0.554,
+        0.547,
+        0.549
+      ],
+      "wasm-gc version only": [
+        0.034,
+        0.034,
+        0.034
+      ]
+    },
+    "db4120": {
+      "manifest_bytes": 4787366,
+      "entries_bytes": 2438720,
+      "native": [
+        0.075,
+        0.071,
+        0.071
+      ],
+      "wasm-gc": [
+        2.102,
+        2.145,
+        2.07
+      ],
+      "wasm-gc version only": [
+        0.037,
+        0.07,
+        0.042
+      ]
+    }
+  }
+}

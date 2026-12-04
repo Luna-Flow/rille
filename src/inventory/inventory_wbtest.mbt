@@ -38,7 +38,6 @@ fn inventory_repository() -> Repository {
 }
 
 ///|
-// oracle: A
 test "dispositions and accounting invariants hold" {
   let inventory = Inventory::build(inventory_repository())
   let accounting = inventory.accounting()
@@ -52,7 +51,6 @@ test "dispositions and accounting invariants hold" {
 }
 
 ///|
-// oracle: A
 test "a missing package is failed, not omitted" {
   let inventory = Inventory::build(inventory_repository())
   let pkg = inventory.find_package_record("b").unwrap()
@@ -63,7 +61,6 @@ test "a missing package is failed, not omitted" {
 }
 
 ///|
-// oracle: A
 test "test files are excluded with a typed reason" {
   let inventory = Inventory::build(inventory_repository())
   let test_files = inventory
@@ -74,7 +71,6 @@ test "test files are excluded with a typed reason" {
 }
 
 ///|
-// oracle: A
 test "declaration identity is independent of display names" {
   let packages = [
     RepositoryPackage::new(
@@ -107,7 +103,7 @@ test "declaration identity is independent of display names" {
 }
 
 ///|
-// oracle: A (FIPS 180-2 test vectors)
+// (FIPS 180-2 test vectors)
 test "identity digests are SHA-256" {
   assert_eq(
     digest_text(""),
@@ -120,7 +116,6 @@ test "identity digests are SHA-256" {
 }
 
 ///|
-// oracle: S6
 test "ambiguous resolution names are flagged, not silently merged" {
   let packages = [
     RepositoryPackage::new(
@@ -151,7 +146,6 @@ test "ambiguous resolution names are flagged, not silently merged" {
 }
 
 ///|
-// oracle: S6
 test "inherent and trait-impl methods do not share a resolution name" {
   let inherent : ResolutionKey = {
     package_path: "p",

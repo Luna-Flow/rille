@@ -63,13 +63,35 @@ jobs:
           grep -q '^description: .' skill/SKILL.md
           for file in \
             README.md \
-            policy.readonly.example.json \
-            policy.query.example.json \
             policy.artifact.example.json \
+            policy.ledger-module.example.json \
+            policy.ledger.example.json \
+            policy.query.example.json \
+            policy.readonly.example.json \
+            examples/ledger-session.md \
+            examples/procedures/README.md \
+            examples/traces.md \
+            references/claims.md \
             references/commands.md \
-            references/workflow.md \
+            references/coverage.md \
             references/evidence.md \
-            references/troubleshooting.md; do
+            references/gates.md \
+            references/negative-examples.md \
+            references/procedures/P01-investigation.md \
+            references/procedures/P02-probes.md \
+            references/procedures/P10-branch-elimination.md \
+            references/procedures/P20-invariants.md \
+            references/procedures/P30-function-extraction.md \
+            references/procedures/P40-abstraction.md \
+            references/procedures/P50-nesting.md \
+            references/procedures/P60-loops.md \
+            references/procedures/P70-regression.md \
+            references/transformations.md \
+            references/triage.md \
+            references/troubleshooting.md \
+            references/verification.md \
+            references/workflow.md \
+            scripts/rille-run.sh; do
             test -f "skill/$file"
           done
           test -z "$(find skill -type l)"
@@ -79,6 +101,11 @@ jobs:
           echo "skill bundle: $files files, $bytes bytes"
           test "$files" -ge 9
           test "$bytes" -lt 1048576
+
+      - name: verify documentation facts
+        run: |
+          moon update
+          moon run scripts/doccheck/check.mbtx
 
       - name: publish
         env:

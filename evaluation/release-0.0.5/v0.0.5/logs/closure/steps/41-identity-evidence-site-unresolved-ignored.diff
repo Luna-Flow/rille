@@ -1,0 +1,12 @@
+diff --git a<scratch>/final-src/src/evidence/evidence.mbt b<scratch>/final-mutant-evidence-site-unresolved-ignored/src/evidence/evidence.mbt
+index 52b635e..0688610 100644
+--- a<scratch>/final-src/src/evidence/evidence.mbt
++++ b<scratch>/final-mutant-evidence-site-unresolved-ignored/src/evidence/evidence.mbt
+@@ -754,7 +754,6 @@ fn candidate_site(
+     .sites()
+     .filter(site => {
+       site.declaration() == anchor.declaration() &&
+-      site.unresolved() == unresolved &&
+       site.function_name == anchor.site().function.name &&
+       site.path == anchor.site().path
+     })

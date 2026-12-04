@@ -1,0 +1,1519 @@
+[
+ {
+  "declaration_identity": "builtin:builtin/show.mbt:145:1 StringView::escape_to kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt6:method10:StringView9:escape_to3:1451:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `StringView::escape_to`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/show.mbt:145:1 StringView::escape_to is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/show.mbt:218:1 StringView::escape_to kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt6:method10:StringView9:escape_to3:2181:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `StringView::escape_to`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/show.mbt:55:1 Byte::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt4:impl4:Byte9:to_string2:551:1",
+  "old_status": "failed",
+  "old_reason": "the drawn graph does not belong to the requested declaration builtin:builtin/show.mbt:55:1 Byte::to_string",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "complete",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/show.mbt:35:1 Int32::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt4:impl5:Int329:to_string2:351:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Int32::to_string`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/show.mbt:40:1 Int64::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt4:impl5:Int649:to_string2:401:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Int64::to_string`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/show.mbt:60:1 UInt16::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt4:impl6:UInt169:to_string2:601:1",
+  "old_status": "failed",
+  "old_reason": "the drawn graph does not belong to the requested declaration builtin:builtin/show.mbt:60:1 UInt16::to_string",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/show.mbt:45:1 UInt32::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt4:impl6:UInt329:to_string2:451:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `UInt32::to_string`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/show.mbt:50:1 UInt64::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt4:impl6:UInt649:to_string2:501:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `UInt64::to_string`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/array.mbt:874:1 Array::from_fixed_array kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/array.mbt6:method5:Array16:from_fixed_array3:8741:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Array::from_fixed_array`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 1,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/array.mbt:906:1 Array::from_fixed_array kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/array.mbt6:method5:Array16:from_fixed_array3:9061:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Array::from_fixed_array`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/array.mbt:906:1 Array::from_fixed_array is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes.mbt:493:1 Bytes::from_array kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/bytes.mbt6:method5:Bytes10:from_array3:4931:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Bytes::from_array`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes.mbt:550:1 Bytes::from_array kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/bytes.mbt6:method5:Bytes10:from_array3:5501:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Bytes::from_array`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/bytes.mbt:550:1 Bytes::from_array is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes.mbt:924:1 Bytes::bytes_add_impl kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/bytes.mbt6:method5:Bytes14:bytes_add_impl3:9241:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Bytes::bytes_add_impl`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes.mbt:946:1 Bytes::bytes_add_impl kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/bytes.mbt6:method5:Bytes14:bytes_add_impl3:9461:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Bytes::bytes_add_impl`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/bytes.mbt:946:1 Bytes::bytes_add_impl is not built for target native: its #cfg(target=\"js\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/error.mbt:20:1 Error::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/error.mbt4:impl5:Error9:to_string2:201:1",
+  "old_status": "failed",
+  "old_reason": "moonbitlang/core/builtin::Error::to_string is an extern stub",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/double.mbt:306:1 Double::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/double.mbt4:impl6:Double9:to_string3:3061:1",
+  "old_status": "failed",
+  "old_reason": "the drawn graph does not belong to the requested declaration builtin:builtin/double.mbt:306:1 Double::to_string",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "complete",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string.mbt:64:1 String::char_length kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String11:char_length2:641:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::char_length`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string.mbt:64:1 String::char_length is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string.mbt:114:1 String::char_length kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String11:char_length3:1141:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::char_length`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 1,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string.mbt:691:1 String::char_length_eq kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String14:char_length_eq3:6911:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::char_length_eq`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string.mbt:691:1 String::char_length_eq is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string.mbt:725:1 String::char_length_eq kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String14:char_length_eq3:7251:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::char_length_eq`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 1,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string.mbt:768:1 String::char_length_ge kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String14:char_length_ge3:7681:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::char_length_ge`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string.mbt:768:1 String::char_length_ge is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string.mbt:802:1 String::char_length_ge kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String14:char_length_ge3:8021:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::char_length_ge`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 1,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string.mbt:253:1 String::unsafe_range_equal kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String18:unsafe_range_equal3:2531:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::unsafe_range_equal`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string.mbt:253:1 String::unsafe_range_equal is not built for target native: its #cfg(target=\"wasm\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string.mbt:287:1 String::unsafe_range_equal kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String18:unsafe_range_equal3:2871:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::unsafe_range_equal`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/iterator.mbt:465:1 Iter::join kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin20:builtin/iterator.mbt6:method4:Iter4:join3:4651:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Iter::join`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/iterator.mbt:475:1 Iter::join kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin20:builtin/iterator.mbt6:method4:Iter4:join3:4751:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Iter::join`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/iterator.mbt:475:1 Iter::join is not built for target native: its #cfg(target=\"js\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/arrayview.mbt:1696:1 ArrayView::to_owned kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/arrayview.mbt6:method9:ArrayView8:to_owned4:16961:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `ArrayView::to_owned`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/arrayview.mbt:1722:1 ArrayView::to_owned kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/arrayview.mbt6:method9:ArrayView8:to_owned4:17221:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `ArrayView::to_owned`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/arrayview.mbt:1722:1 ArrayView::to_owned is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytesview.mbt:571:1 BytesView::bytesview_lexical_compare_impl kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/bytesview.mbt6:method9:BytesView30:bytesview_lexical_compare_impl3:5711:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `BytesView::bytesview_lexical_compare_impl`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 2,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytesview.mbt:622:1 BytesView::bytesview_lexical_compare_impl kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/bytesview.mbt6:method9:BytesView30:bytesview_lexical_compare_impl3:6221:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `BytesView::bytesview_lexical_compare_impl`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/bytesview.mbt:622:1 BytesView::bytesview_lexical_compare_impl is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/to_string.mbt:209:1 Int32::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method5:Int329:to_string3:2091:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Int32::to_string`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 2,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/to_string.mbt:309:1 Int32::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method5:Int329:to_string3:3091:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Int32::to_string`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/to_string.mbt:309:1 Int32::to_string is not built for target native: its #cfg(target=\"js\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/to_string.mbt:546:1 Int64::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method5:Int649:to_string3:5461:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Int64::to_string`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 2,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/to_string.mbt:641:1 Int64::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method5:Int649:to_string3:6411:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Int64::to_string`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/to_string.mbt:641:1 Int64::to_string is not built for target native: its #cfg(target=\"js\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/to_string.mbt:267:1 UInt32::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method6:UInt329:to_string3:2671:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `UInt32::to_string`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/to_string.mbt:323:1 UInt32::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method6:UInt329:to_string3:3231:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `UInt32::to_string`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/to_string.mbt:323:1 UInt32::to_string is not built for target native: its #cfg(target=\"js\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/to_string.mbt:603:1 UInt64::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method6:UInt649:to_string3:6031:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `UInt64::to_string`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/to_string.mbt:653:1 UInt64::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method6:UInt649:to_string3:6531:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `UInt64::to_string`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/to_string.mbt:653:1 UInt64::to_string is not built for target native: its #cfg(target=\"js\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes_find.mbt:342:1 find_short kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:10:find_short3:3421:1",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `find_short`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/bytes_find.mbt:342:1 find_short is not built for target native: its #cfg(any(target=\"js\", target=\"wasm-gc\")) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes_find.mbt:376:1 find_short kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:10:find_short3:3761:1",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `find_short`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes_find.mbt:108:1 find_byte_from_view kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:19:find_byte_from_view3:1081:1",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `find_byte_from_view`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/bytes_find.mbt:108:1 find_byte_from_view is not built for target native: its #cfg(any(target=\"js\", target=\"wasm-gc\")) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes_find.mbt:126:1 find_byte_from_view kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:19:find_byte_from_view3:1261:1",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `find_byte_from_view`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes_find.mbt:171:1 rev_find_byte_from_view kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:23:rev_find_byte_from_view3:1711:1",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `rev_find_byte_from_view`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/bytes_find.mbt:171:1 rev_find_byte_from_view is not built for target native: its #cfg(any(target=\"js\", target=\"wasm-gc\")) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes_find.mbt:190:1 rev_find_byte_from_view kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:23:rev_find_byte_from_view3:1901:1",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `rev_find_byte_from_view`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes_find.mbt:587:1 rev_find_by_byte_scanner kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:24:rev_find_by_byte_scanner3:5871:1",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `rev_find_by_byte_scanner`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/bytes_find.mbt:587:1 rev_find_by_byte_scanner is not built for target native: its #cfg(any(target=\"js\", target=\"wasm-gc\")) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes_find.mbt:627:1 rev_find_by_byte_scanner kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:24:rev_find_by_byte_scanner3:6271:1",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `rev_find_by_byte_scanner`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/fixedarray.mbt:646:1 FixedArray::from_array kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/fixedarray.mbt6:method10:FixedArray10:from_array3:6461:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `FixedArray::from_array`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/fixedarray.mbt:679:1 FixedArray::from_array kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/fixedarray.mbt6:method10:FixedArray10:from_array3:6791:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `FixedArray::from_array`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/fixedarray.mbt:679:1 FixedArray::from_array is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_join.mbt:25:1 join_string_views kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin23:builtin/string_join.mbt2:fn0:17:join_string_views2:251:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `join_string_views`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 1,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_join.mbt:82:1 join_string_views kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin23:builtin/string_join.mbt2:fn0:17:join_string_views2:821:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `join_string_views`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_join.mbt:82:1 join_string_views is not built for target native: its #cfg(target=\"js\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes_unsafe.mbt:595:1 Bytes::unsafe_range_equal kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin24:builtin/bytes_unsafe.mbt6:method5:Bytes18:unsafe_range_equal3:5951:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Bytes::unsafe_range_equal`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/bytes_unsafe.mbt:595:1 Bytes::unsafe_range_equal is not built for target native: its #cfg(target=\"wasm\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/bytes_unsafe.mbt:626:1 Bytes::unsafe_range_equal kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin24:builtin/bytes_unsafe.mbt6:method5:Bytes18:unsafe_range_equal3:6261:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `Bytes::unsafe_range_equal`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2601:1 ascii_case_copy kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:15:ascii_case_copy4:26011:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `ascii_case_copy`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2642:1 ascii_case_copy kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:15:ascii_case_copy4:26421:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `ascii_case_copy`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_methods.mbt:2642:1 ascii_case_copy is not built for target native: its #cfg(not(any(target=\"js\", target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:978:1 string_trim_end_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:21:string_trim_end_ascii3:9781:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `string_trim_end_ascii`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_methods.mbt:978:1 string_trim_end_ascii is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:994:1 string_trim_end_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:21:string_trim_end_ascii3:9941:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `string_trim_end_ascii`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:921:1 string_trim_start_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:23:string_trim_start_ascii3:9211:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `string_trim_start_ascii`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_methods.mbt:921:1 string_trim_start_ascii is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:939:1 string_trim_start_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:23:string_trim_start_ascii3:9391:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `string_trim_start_ascii`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:827:1 string_contains_any_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:25:string_contains_any_ascii3:8271:1",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `string_contains_any_ascii`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_methods.mbt:827:1 string_contains_any_ascii is not built for target native: its #cfg(target=\"js\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:861:1 string_contains_any_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:25:string_contains_any_ascii3:8611:1",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `string_contains_any_ascii`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_methods.mbt:861:1 string_contains_any_ascii is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\", target=\"js\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:879:1 string_contains_any_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:25:string_contains_any_ascii3:8791:1",
+  "old_status": "failed",
+  "old_reason": "3 definitions of `string_contains_any_ascii`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:562:1 string_contains_code_unit kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:25:string_contains_code_unit3:5621:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `string_contains_code_unit`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_methods.mbt:562:1 string_contains_code_unit is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:576:1 string_contains_code_unit kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:25:string_contains_code_unit3:5761:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `string_contains_code_unit`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2454:1 find_ascii_lowercase_code_unit kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:30:find_ascii_lowercase_code_unit4:24541:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `find_ascii_lowercase_code_unit`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_methods.mbt:2454:1 find_ascii_lowercase_code_unit is not built for target native: its #cfg(not(any(target=\"js\", target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2571:1 find_ascii_lowercase_code_unit kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:30:find_ascii_lowercase_code_unit4:25711:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `find_ascii_lowercase_code_unit`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 1,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2436:1 find_ascii_uppercase_code_unit kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:30:find_ascii_uppercase_code_unit4:24361:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `find_ascii_uppercase_code_unit`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_methods.mbt:2436:1 find_ascii_uppercase_code_unit is not built for target native: its #cfg(not(any(target=\"js\", target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2547:1 find_ascii_uppercase_code_unit kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:30:find_ascii_uppercase_code_unit4:25471:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `find_ascii_uppercase_code_unit`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 1,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2684:1 String::to_lower kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method6:String8:to_lower4:26841:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::to_lower`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2720:1 String::to_lower kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method6:String8:to_lower4:27201:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::to_lower`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_methods.mbt:2720:1 String::to_lower is not built for target native: its #cfg(target=\"js\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2802:1 String::to_upper kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method6:String8:to_upper4:28021:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::to_upper`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2838:1 String::to_upper kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method6:String8:to_upper4:28381:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `String::to_upper`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_methods.mbt:2838:1 String::to_upper is not built for target native: its #cfg(target=\"js\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2668:1 StringView::to_lower kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method10:StringView8:to_lower4:26681:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `StringView::to_lower`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2697:1 StringView::to_lower kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method10:StringView8:to_lower4:26971:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `StringView::to_lower`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_methods.mbt:2697:1 StringView::to_lower is not built for target native: its #cfg(target=\"js\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2786:1 StringView::to_upper kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method10:StringView8:to_upper4:27861:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `StringView::to_upper`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_methods.mbt:2815:1 StringView::to_upper kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method10:StringView8:to_upper4:28151:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `StringView::to_upper`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_methods.mbt:2815:1 StringView::to_upper is not built for target native: its #cfg(target=\"js\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/stringbuilder_buffer.mbt:109:1 FixedArray::unsafe_blit_from_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin32:builtin/stringbuilder_buffer.mbt6:method10:FixedArray23:unsafe_blit_from_string3:1091:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `FixedArray::unsafe_blit_from_string`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/stringbuilder_buffer.mbt:124:1 FixedArray::unsafe_blit_from_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin32:builtin/stringbuilder_buffer.mbt6:method10:FixedArray23:unsafe_blit_from_string3:1241:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `FixedArray::unsafe_blit_from_string`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/stringbuilder_buffer.mbt:124:1 FixedArray::unsafe_blit_from_string is not built for target native: its #cfg(target=\"wasm\") does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/stringbuilder_buffer.mbt:266:1 StringBuilder::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin32:builtin/stringbuilder_buffer.mbt4:impl13:StringBuilder9:to_string3:2661:1",
+  "old_status": "failed",
+  "old_reason": "the drawn graph does not belong to the requested declaration builtin:builtin/stringbuilder_buffer.mbt:266:1 StringBuilder::to_string",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 0,
+  "resolution_stage": "complete",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_find_code_unit.mbt:97:1 find_code_unit_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:26:find_code_unit_from_string2:971:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `find_code_unit_from_string`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_find_code_unit.mbt:97:1 find_code_unit_from_string is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\", target=\"js\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_find_code_unit.mbt:126:1 find_code_unit_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:26:find_code_unit_from_string3:1261:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `find_code_unit_from_string`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 3,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_find_code_unit.mbt:108:1 rev_find_code_unit_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:30:rev_find_code_unit_from_string3:1081:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `rev_find_code_unit_from_string`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_find_code_unit.mbt:108:1 rev_find_code_unit_from_string is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\", target=\"js\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_find_code_unit.mbt:185:1 rev_find_code_unit_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:30:rev_find_code_unit_from_string3:1851:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `rev_find_code_unit_from_string`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 3,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_find_code_unit.mbt:528:1 find_two_anchor_candidate_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:37:find_two_anchor_candidate_from_string3:5281:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `find_two_anchor_candidate_from_string`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_find_code_unit.mbt:528:1 find_two_anchor_candidate_from_string is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_find_code_unit.mbt:561:1 find_two_anchor_candidate_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:37:find_two_anchor_candidate_from_string3:5611:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `find_two_anchor_candidate_from_string`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 1,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_find_code_unit.mbt:543:1 rev_find_two_anchor_candidate_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:41:rev_find_two_anchor_candidate_from_string3:5431:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `rev_find_two_anchor_candidate_from_string`",
+  "new_status": "not_an_entry",
+  "new_reason": "declaration builtin:builtin/string_find_code_unit.mbt:543:1 rev_find_two_anchor_candidate_from_string is not built for target native: its #cfg(not(any(target=\"native\", target=\"wasm\"))) does not hold",
+  "root_matches": null,
+  "finding_count": 0,
+  "resolution_stage": null,
+  "semantic_stage": null,
+  "retry": {
+   "exit": 2,
+   "stderr": ""
+  }
+ },
+ {
+  "declaration_identity": "builtin:builtin/string_find_code_unit.mbt:623:1 rev_find_two_anchor_candidate_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:41:rev_find_two_anchor_candidate_from_string3:6231:1",
+  "old_status": "failed",
+  "old_reason": "2 definitions of `rev_find_two_anchor_candidate_from_string`",
+  "new_status": "complete",
+  "new_reason": "",
+  "root_matches": true,
+  "finding_count": 1,
+  "resolution_stage": "partial",
+  "semantic_stage": "complete",
+  "retry": {
+   "exit": 0,
+   "entries": 1,
+   "status": "complete",
+   "root_matches": true,
+   "same_entry_id": true
+  }
+ }
+]

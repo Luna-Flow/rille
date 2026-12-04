@@ -1,0 +1,18 @@
+[Luna-Flow/rille] test scan/scan_wbtest.mbt:81 ("selected reporting does not restrict dependency resolution") failed: src/scan/scan_wbtest.mbt:84:3-84:55@Luna-Flow/rille FAILED: `1 != 0`
+diff:
+-1 +0
+[Luna-Flow/rille] test scan/scan_wbtest.mbt:111 ("selected reporting respects function-level scope") failed: src/scan/scan_wbtest.mbt:141:3-141:55@Luna-Flow/rille FAILED: `1 != 0`
+diff:
+-1 +0
+[Luna-Flow/rille] test scan/ownership_wbtest.mbt:80 ("repeated expansions of one callee stay one owned candidate") failed
+expect test failed at <scratch>/final-mutant-owner-is-root/src/scan/ownership_wbtest.mbt:123:3-126:4
+Diff: (- expected, + actual)
+----
+-helper@1,helper@1 from caller,caller,caller,caller,helper,helper
+\ No newline at end of file
++caller@6,caller@6 from caller,caller,caller,caller
++helper@1,helper@1 from helper,helper
+\ No newline at end of file
+----
+
+Total tests: 473, passed: 470, failed: 3.

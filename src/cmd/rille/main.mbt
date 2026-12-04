@@ -75,23 +75,26 @@ fn run(args : ArrayView[String]) -> String raise CliError {
         module_root, package_path, entry, depth, format, target, cut, fold, hide,
       )
     Ok(Parse(dirs~)) => run_parse(dirs) + "\n"
-    Ok(Inventory(module_root~, target~)) => run_inventory(module_root, target)
+    Ok(Inventory(module_root~, target~, packages~, format~)) =>
+      run_inventory(module_root, target, packages, format)
     Ok(
       Scan(
         module_root~,
         packages~,
         files~,
         entries~,
+        declaration_ids~,
         depth~,
         target~,
         profile~,
         findings~,
         out~,
+        format~,
       ),
     ) =>
       run_scan(
-        module_root, packages, files, entries, depth, target, profile, findings,
-        out,
+        module_root, packages, files, entries, declaration_ids, depth, target, profile,
+        findings, out, format,
       )
     Ok(
       Findings(
@@ -100,18 +103,59 @@ fn run(args : ArrayView[String]) -> String raise CliError {
         package_path~,
         file~,
         limit~,
+        limit_given~,
         cursor~,
         max_output_bytes~,
+        format~,
+        with_evidence~,
+        group_by~,
       ),
     ) =>
       run_findings(
-        db, rule, package_path, file, limit, cursor, max_output_bytes,
+        db, rule, package_path, file, limit, limit_given, cursor, max_output_bytes,
+        format, with_evidence, group_by,
       )
-    Ok(Inspect(db~, id~, view~, max_nodes~, max_output_bytes~)) =>
-      run_inspect(db, id, view, max_nodes, max_output_bytes)
+    Ok(Inspect(db~, ids~, view~, max_nodes~, max_output_bytes~)) =>
+      run_inspect(db, ids, view, max_nodes, max_output_bytes)
     Ok(Validate(db~)) => run_validate(db)
+    Ok(Obligations(db~, id~, kind~, site~, max_output_bytes~)) =>
+      run_obligations(db, id, kind, site, max_output_bytes)
+    Ok(Coverage(db~, status~, group_by~, limit~, cursor~, max_output_bytes~)) =>
+      run_coverage(db, status, group_by, limit, cursor, max_output_bytes)
     Ok(Audit(module_root~, package_path~, entries~, depth~, target~)) =>
       run_audit(module_root, package_path, entries, depth, target)
+    Ok(
+      Ledger(
+        action~,
+        db~,
+        out~,
+        ledger~,
+        id~,
+        state~,
+        note~,
+        input~,
+        kind~,
+        limit~,
+        cursor~,
+        max_output_bytes~,
+        module_root~,
+      ),
+    ) =>
+      run_ledger(
+        action,
+        db,
+        out,
+        ledger,
+        id,
+        state,
+        note,
+        input,
+        kind,
+        limit,
+        cursor,
+        max_output_bytes,
+        module_root~,
+      )
     Err(message) => raise Usage("\{message}\n\{usage}")
   }
 }

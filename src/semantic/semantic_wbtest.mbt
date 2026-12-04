@@ -53,7 +53,6 @@ fn model_of(source : String, name : String) -> SemanticModel raise {
 }
 
 ///|
-// oracle: A
 test "bool parameters form a finite domain and conditions have formulas" {
   let source =
     #|fn f(alpha : Bool, beta : Bool) -> Int {
@@ -72,7 +71,6 @@ test "bool parameters form a finite domain and conditions have formulas" {
 }
 
 ///|
-// oracle: A
 test "mutable reassignment and branch joins are conservative" {
   let source =
     #|fn f(flag : Bool) -> Int {
@@ -91,7 +89,6 @@ test "mutable reassignment and branch joins are conservative" {
 }
 
 ///|
-// oracle: A
 test "lexical shadowing gives distinct binding ids" {
   let source =
     #|fn f(flag : Bool) -> Int {
@@ -105,7 +102,6 @@ test "lexical shadowing gives distinct binding ids" {
 }
 
 ///|
-// oracle: A
 test "unknown calls and unsupported constructs invalidate facts" {
   let source =
     #|fn f(value : Int) -> Int {
@@ -119,7 +115,6 @@ test "unknown calls and unsupported constructs invalidate facts" {
 }
 
 ///|
-// oracle: A
 test "loop regions are classified and loops may diverge" {
   let source =
     #|fn f(flag : Bool, value : Int) -> Int {
@@ -138,7 +133,6 @@ test "loop regions are classified and loops may diverge" {
 }
 
 ///|
-// oracle: A
 test "an unsupported match is not lowered to an empty step" {
   let source =
     #|fn f(value : Int) -> Int {
@@ -152,15 +146,274 @@ test "an unsupported match is not lowered to an empty step" {
 }
 
 ///|
-// oracle: A
 test "state copy and join keep every reaching definition" {
   let id = @syntax.BindingId::new(function_ordinal=0, binder_ordinal=0)
-  let left : State = { values: Map([]), invalidated: Map([]), }
+  let left : State = {
+    values: Map([]),
+    invalidated: Map([]),
+    aliases: Map([]),
+    in_loop: false,
+    bool_path: Some({ premise: @reason.Formula::True, nodes: 1, origin: Root, }),
+  }
   left.values[id] = [7]
   let same = @syntax.BindingId::new(function_ordinal=0, binder_ordinal=0)
   assert_eq(left.values.get(same), Some([7]))
-  let right : State = { values: Map([]), invalidated: Map([]), }
+  let right : State = {
+    values: Map([]),
+    invalidated: Map([]),
+    aliases: Map([]),
+    in_loop: false,
+    bool_path: Some({ premise: @reason.Formula::True, nodes: 1, origin: Root, }),
+  }
   right.values[id] = [8]
   assert_eq(state_copy(left).values.get(id), Some([7]))
   assert_eq(state_join(left, right).values.get(id), Some([7, 8]))
+}
+
+///|
+test "a local Bool alias is analyzed through its definition" {
+  let source =
+    #|fn f(alpha : Bool, beta : Bool) -> Int {
+    #|  let is_enabled = alpha && beta
+    #|  if is_enabled {
+    #|    return 1
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(source, "f") catch { e => fail("\{e}") }
+  let condition = model.conditions()[0]
+  // The alias is substituted, so the condition is a formula over the parameters
+  // rather than an unsupported name.
+  assert_true(condition.atoms() == ["alpha#0", "beta#1"])
+  assert_eq(condition.unsupported().length(), 0)
+  // The fact keeps the alias and the bindings it was defined from: a stable
+  // alias must not hide a parameter whose value moves.
+  assert_eq(condition.bindings().length(), 3)
+  // A condition that every path reaches has no path facts.
+  assert_eq(condition.path().length(), 0)
+}
+
+///|
+test "an alias chain longer than the bound is refused, not followed" {
+  let short =
+    #|fn f(alpha : Bool, beta : Bool) -> Int {
+    #|  let c1 = alpha && beta
+    #|  let c2 = c1
+    #|  let c3 = c2
+    #|  let c4 = c3
+    #|  if c4 {
+    #|    return 1
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(short, "f") catch { e => fail("\{e}") }
+  assert_eq(model.conditions()[0].unsupported().length(), 0)
+  let long =
+    #|fn g(alpha : Bool, beta : Bool) -> Int {
+    #|  let c1 = alpha && beta
+    #|  let c2 = c1
+    #|  let c3 = c2
+    #|  let c4 = c3
+    #|  let c5 = c4
+    #|  if c5 {
+    #|    return 1
+    #|  }
+    #|  0
+    #|}
+  let deep = model_of(long, "g") catch { e => fail("\{e}") }
+  let condition = deep.conditions()[0]
+  assert_eq(condition.atoms().length(), 0)
+  assert_true(condition.unsupported().join("; ").contains("nests deeper than"))
+}
+
+///|
+test "a condition records the branch decisions that reach it" {
+  let source =
+    #|fn f(alpha : Bool, beta : Bool) -> Int {
+    #|  if alpha {
+    #|    return 1
+    #|  } else {
+    #|    if beta {
+    #|      return 2
+    #|    }
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(source, "f") catch { e => fail("\{e}") }
+  let conditions = model.conditions()
+  assert_eq(conditions.length(), 2)
+  // The first condition is reached by every path.
+  assert_eq(conditions[0].path().length(), 0)
+  // The second sits in the else branch of the first.
+  let path = conditions[1].path()
+  assert_eq(path.length(), 1)
+  assert_eq(path[0].condition(), 0)
+  assert_false(path[0].positive())
+  // A then-branch records the same decision with the other polarity.
+  let then_source =
+    #|fn g(alpha : Bool, beta : Bool) -> Int {
+    #|  if alpha {
+    #|    if beta {
+    #|      return 1
+    #|    }
+    #|  }
+    #|  0
+    #|}
+  let then_model = model_of(then_source, "g") catch { e => fail("\{e}") }
+  let then_path = then_model.conditions()[1].path()
+  assert_eq(then_path.length(), 1)
+  assert_eq(then_path[0].condition(), 0)
+  assert_true(then_path[0].positive())
+}
+
+///|
+test "a function without parameters still has a one-valuation domain" {
+  // `if true` is a Boolean condition in a function with no parameters. The
+  // empty domain is one valuation, not a missing model, and nothing may index
+  // the parameter list to build it.
+  let source =
+    #|fn always() -> Int {
+    #|  if true {
+    #|    return 1
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(source, "always") catch { e => fail("\{e}") }
+  assert_eq(model.bool_domain().length(), 0)
+  assert_true(model.domain_model() is Some(_))
+  let condition = model.conditions()[0]
+  assert_true(condition.formula() is Some(_))
+  assert_eq(condition.atoms().length(), 0)
+}
+
+///|
+test "a condition wider than the node budget is refused, a narrower one is not" {
+  // 130 atoms and 129 connectives visit 259 nodes: over the 256-node budget.
+  let mut wide_body = "alpha"
+  let mut terms = 0
+  while terms < 129 {
+    wide_body = wide_body + " && alpha"
+    terms += 1
+  }
+  let wide_source = "fn wide(alpha : Bool) -> Int {\n  if " +
+    wide_body +
+    " {\n    return 1\n  }\n  0\n}\n"
+  let wide = model_of(wide_source, "wide") catch { e => fail("\{e}") }
+  let refused = wide.conditions()[0]
+  assert_true(refused.formula() is None)
+  assert_true(refused.unsupported().join("; ").contains("exceeds"))
+  // 120 atoms and 119 connectives visit 239 nodes: inside the budget.
+  let mut narrow_body = "alpha"
+  let mut narrow_terms = 0
+  while narrow_terms < 119 {
+    narrow_body = narrow_body + " && alpha"
+    narrow_terms += 1
+  }
+  let narrow_source = "fn narrow(alpha : Bool) -> Int {\n  if " +
+    narrow_body +
+    " {\n    return 1\n  }\n  0\n}\n"
+  let narrow = model_of(narrow_source, "narrow") catch { e => fail("\{e}") }
+  let accepted = narrow.conditions()[0]
+  assert_true(accepted.formula() is Some(_))
+  assert_eq(accepted.unsupported().length(), 0)
+}
+
+///|
+// These tests use the existing semantic projection, not a mock evaluator.
+test "local path implication is separate from global equivalence" {
+  let source =
+    #|fn f(a : Bool, b : Bool) -> Int {
+    #|  if a {
+    #|    if a || b { return 1 }
+    #|    if !a { return 2 }
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(source, "f") catch { e => fail("\{e}") }
+  let facts = model.conditions()
+  assert_eq(facts.length(), 3)
+  let (unsat, positive, _) = facts[1].local_path_decisions(model.domain_model())
+  assert_eq(unsat.text(), "refuted")
+  assert_eq(positive.text(), "proven")
+  // A separate branch is used below: a preceding return makes the joined
+  // continuation conservatively unavailable in the current control model.
+  let negative_source =
+    #|fn g(a : Bool) -> Int {
+    #|  if a {
+    #|    if !a { return 2 }
+    #|  }
+    #|  0
+    #|}
+  let negative_model = model_of(negative_source, "g") catch {
+    e => fail("\{e}")
+  }
+  let (reachable, _, negative) = negative_model.conditions()[1].local_path_decisions(
+    negative_model.domain_model(),
+  )
+  assert_eq(reachable.text(), "refuted")
+  assert_eq(negative.text(), "proven")
+}
+
+///|
+test "unreachable path never yields actionable vacuous implications" {
+  let source =
+    #|fn f(a : Bool, b : Bool) -> Int {
+    #|  if a {
+    #|    if !a {
+    #|      if b { return 1 }
+    #|    }
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(source, "f") catch { e => fail("\{e}") }
+  let (unsat, positive, negative) = model.conditions()[2].local_path_decisions(
+    model.domain_model(),
+  )
+  assert_eq(unsat.text(), "proven")
+  assert_eq(positive.text(), "unknown")
+  assert_eq(negative.text(), "unknown")
+}
+
+///|
+test "unknown call invalidates an otherwise supported local alias" {
+  let source =
+    #|fn f(alpha_flag : Bool) -> Int {
+    #|  let local_value = alpha_flag
+    #|  if local_value { touch(alpha_flag) }
+    #|  if local_value { return 1 }
+    #|  0
+    #|}
+  let model = model_of(source, "f") catch { e => fail("\{e}") }
+  assert_true(model.conditions()[0].formula() is Some(_))
+  assert_true(model.conditions()[1].formula() is None)
+  let (unsat, positive, negative) = model.conditions()[1].local_path_decisions(
+    model.domain_model(),
+  )
+  assert_eq(unsat.text(), "unknown")
+  assert_eq(positive.text(), "unknown")
+  assert_eq(negative.text(), "unknown")
+}
+
+///|
+test "loop facts cannot discharge local path propositions" {
+  let source =
+    #|fn f(a : Bool, b : Bool) -> Int {
+    #|  while a {
+    #|    let local_value = b
+    #|    if local_value { return 1 }
+    #|    return 2
+    #|  }
+    #|  0
+    #|}
+  let model = model_of(source, "f") catch { e => fail("\{e}") }
+  let facts = model.conditions()
+  assert_true(facts[1].formula() is None)
+  for fact in facts {
+    let (unsat, positive, negative) = fact.local_path_decisions(
+      model.domain_model(),
+    )
+    assert_eq(unsat.text(), "unknown")
+    assert_eq(positive.text(), "unknown")
+    assert_eq(negative.text(), "unknown")
+  }
 }

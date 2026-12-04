@@ -1,0 +1,1 @@
+$ (cd <repo>) <scratch>/closure-before/_build/native/release/build/cmd/rille/rille.exe scan --module <core-export> --package builtin --target native --profile evidence --out <scratch>/core-before --format summary

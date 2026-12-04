@@ -1,0 +1,5 @@
+# rille 0.0.4 (commit unknown: not embedded: built from a source checkout); module Test/acceptance (commit unknown: reading <scratch>/pol/mod/.git is denied (under moonrun or moonx, the policy must allow reading it)); package Test/acceptance/semantics; entry changed_state; depth 1; target native
+fn changed_state  [src/semantics/semantics.mbt:11:1]
+  T1 if current > threshold  :13
+  T2 if current > threshold  :16
+    then: return 1  :17

@@ -241,11 +241,42 @@ fn run_findings(
   package_path : String?,
   file : String?,
   limit : Int32,
+  limit_given : Bool,
   cursor : String?,
   max_output_bytes : Int32?,
+  format : String,
+  with_evidence : Bool,
+  group_by : String?,
 ) -> String raise CliError {
+  ignore(limit_given)
   let view = read_metadata(db)
   let filter = @dataset.FindingFilter::new(rule~, package_path~, file~)
+  if group_by is Some(_) {
+    let document = view.finding_groups(filter~, max_output_bytes~) catch {
+      @dataset.DatasetError::BudgetTooSmall(message~, ..) =>
+        raise Usage(message)
+      e => raise Invalid("\{e}")
+    }
+    return document.stringify() + "\n"
+  }
+  if format == "compact" {
+    let io = @dataset.QueryIo::new(loader=payload_loader(db, view.manifest()))
+    let document = view.findings_compact(
+      filter~,
+      limit~,
+      cursor~,
+      max_output_bytes~,
+      with_evidence~,
+      io~,
+    ) catch {
+      @dataset.DatasetError::StaleCursor(message~) => raise Usage(message)
+      @dataset.DatasetError::InvalidCursor(message~) => raise Usage(message)
+      @dataset.DatasetError::BudgetTooSmall(message~, ..) =>
+        raise Usage(message)
+      e => raise Invalid("\{e}")
+    }
+    return document.stringify() + "\n"
+  }
   let document = view.findings(filter~, limit~, cursor~, max_output_bytes~) catch {
     @dataset.DatasetError::StaleCursor(message~) => raise Usage(message)
     @dataset.DatasetError::InvalidCursor(message~) => raise Usage(message)
@@ -257,73 +288,81 @@ fn run_findings(
 ///|
 fn run_inspect(
   db : String,
-  id : String,
+  ids : Array[String],
   view_name : String,
   max_nodes : Int32,
   max_output_bytes : Int32?,
 ) -> String raise CliError {
   let metadata = read_metadata(db)
-  let plan = metadata.inspect_plan(id~, view=view_name) catch {
-    @dataset.DatasetError::NotFound(id~) => raise Entry("no candidate \{id}")
-    e => raise Invalid("\{e}")
-  }
-  // Only the planned artifacts are read, and each is checked against its
-  // reference before it is used.
-  let problems : Array[String] = []
-  let stored = match @dataset.stored_manifest(metadata.manifest(), problems) {
-    Some(stored) => stored
-    None => raise Invalid("invalid dataset " + db + ": " + problems.join("; "))
-  }
-  if problems.length() > 0 {
-    raise Invalid("invalid dataset " + db + ": " + problems.join("; "))
-  }
-  let evidence : Map[String, String] = Map([])
-  let graphs : Map[String, String] = Map([])
-  for path in plan {
-    let mut found : @dataset.ArtifactRef? = None
-    for item in stored.refs {
-      if item.path == path {
-        found = Some(item)
-      }
-    }
-    let item = match found {
-      Some(item) => item
-      None => raise Invalid("the dataset does not list the artifact " + path)
-    }
-    let text = @fs.read_file_to_string(db + "/" + path) catch {
-      _ => raise Unreadable("cannot read " + db + "/" + path)
-    }
-    let artifact_problems = @dataset.validate_artifact(item, text)
-    if artifact_problems.length() > 0 {
-      raise Invalid(
-        "corrupt artifact " + path + ": " + artifact_problems.join("; "),
-      )
-    }
-    if path.has_prefix("evidence/") {
-      evidence[path] = text
-    } else {
-      graphs[path] = text
-    }
-  }
-  let view = @dataset.DatasetView::new(
-    manifest=metadata.manifest(),
-    entries=metadata.entries(),
-    candidates=metadata.candidates(),
-    diagnostics=metadata.diagnostics(),
-    statistics=metadata.statistics(),
-    evidence~,
-    graphs~,
-  )
-  let document = view.inspect(
-    id~,
+  let io = @dataset.QueryIo::new(loader=payload_loader(db, metadata.manifest()))
+  let document = metadata.inspect_batch(
+    ids~,
     view=view_name,
     max_nodes~,
     max_output_bytes~,
+    io~,
   ) catch {
     @dataset.DatasetError::NotFound(id~) => raise Entry("no candidate \{id}")
+    @dataset.DatasetError::BudgetTooSmall(message~, ..) => raise Usage(message)
     e => raise Invalid("\{e}")
   }
   document.stringify() + "\n"
+}
+
+///|
+/// The read boundary of a query: one artifact at a time, validated against its
+/// artifact reference. The dataset layer decides which paths to ask for, and
+/// caches each one for the invocation.
+fn payload_loader(
+  db : String,
+  manifest : Json,
+) -> (String) -> String raise @dataset.DatasetError {
+  let problems : Array[String] = []
+  let stored = @dataset.stored_manifest(manifest, problems)
+  let refs : Map[String, @dataset.ArtifactRef] = Map([])
+  match stored {
+    Some(value) =>
+      for item in value.refs {
+        refs[item.path()] = item
+      }
+    None => ()
+  }
+  let invalid : String? = if problems.length() > 0 {
+    Some(problems.join("; "))
+  } else if stored is None {
+    Some("the manifest has no usable artifact references")
+  } else {
+    None
+  }
+  path => {
+    match invalid {
+      Some(message) =>
+        raise @dataset.DatasetError::InvalidManifest(
+          message="invalid dataset " + db + ": " + message,
+        )
+      None => ()
+    }
+    let item = match refs.get(path) {
+      Some(item) => item
+      None =>
+        raise @dataset.DatasetError::InvalidManifest(
+          message="the dataset does not list the artifact " + path,
+        )
+    }
+    let text = @fs.read_file_to_string(db + "/" + path) catch {
+      _ =>
+        raise @dataset.DatasetError::InvalidManifest(
+          message="cannot read " + db + "/" + path,
+        )
+    }
+    let artifact_problems = @dataset.validate_artifact(item, text)
+    if artifact_problems.length() > 0 {
+      raise @dataset.DatasetError::InvalidManifest(
+        message="corrupt artifact " + path + ": " + artifact_problems.join("; "),
+      )
+    }
+    text
+  }
 }
 
 ///|

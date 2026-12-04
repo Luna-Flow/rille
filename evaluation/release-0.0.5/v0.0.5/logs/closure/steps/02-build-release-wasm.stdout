@@ -1,0 +1,2 @@
+Artifacts:
+  Luna-Flow/rille/cmd/rille  wasm  <repo>/_build/wasm/release/build/cmd/rille/rille.wasm

@@ -1,0 +1,90 @@
+[Luna-Flow/rille] test evidence/evidence_wbtest.mbt:210 ("same-name declarations in one file keep their own owners and models") failed: src/evidence/evidence_wbtest.mbt:240:3-240:36@Luna-Flow/rille FAILED: `1 != 2`
+diff:
+-1 +2
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:245 ("reachable scan: same-name declarations expanded below an impl") failed
+expect test failed at <scratch>/final-mutant-root-by-name/src/scan/site_anchor_wbtest.mbt:290:3-296:4
+Diff: (- expected, + actual)
+----
+-method@5,method@5 from method:6,method:7,impl:6,impl:7
+-impl@10,impl@10 from impl:11,impl:12
+\ No newline at end of file
++method@5,method@5 from method:6,method:7
+\ No newline at end of file
+----
+
+[Luna-Flow/rille] test scan/ownership_wbtest.mbt:69 ("same-name method and impl in one file are two owned candidates") failed
+expect test failed at <scratch>/final-mutant-root-by-name/src/scan/ownership_wbtest.mbt:70:3-76:4
+Diff: (- expected, + actual)
+----
+-method@5,method@5 occurrences=2
+-impl@10,impl@10 occurrences=2
+\ No newline at end of file
++method@5,method@5 occurrences=2
+\ No newline at end of file
+----
+
+[Luna-Flow/rille] test scan/exact_root_wbtest.mbt:102 ("same display name in different files: one graph each") failed
+expect test failed at <scratch>/final-mutant-root-by-name/src/scan/exact_root_wbtest.mbt:114:3-120:4
+Diff: (- expected, + actual)
+----
+-fn f src/p/a.mbt:1 complete root 1 same-span
+-fn f src/p/b.mbt:3 complete root 3 same-span
+\ No newline at end of file
++fn f src/p/a.mbt:1 failed no graph: 2 definitions of `f`
++fn f src/p/b.mbt:3 failed no graph: 2 definitions of `f`
+\ No newline at end of file
+----
+
+[Luna-Flow/rille] test scan/exact_root_wbtest.mbt:124 ("parser-only: two declarations with one name in one file") failed
+expect test failed at <scratch>/final-mutant-root-by-name/src/scan/exact_root_wbtest.mbt:135:3-141:4
+Diff: (- expected, + actual)
+----
+-fn f src/p/a.mbt:1 complete root 1 same-span
+-fn f src/p/a.mbt:4 complete root 4 same-span
+\ No newline at end of file
++fn f src/p/a.mbt:1 failed no graph: 2 definitions of `f`
++fn f src/p/a.mbt:4 failed no graph: 2 definitions of `f`
+\ No newline at end of file
+----
+
+[Luna-Flow/rille] test scan/exact_root_wbtest.mbt:145 ("an inherent method does not replace a trait impl of the same name") failed
+expect test failed at <scratch>/final-mutant-root-by-name/src/scan/exact_root_wbtest.mbt:163:3-169:4
+Diff: (- expected, + actual)
+----
+ method T::render src/p/a.mbt:5 complete root 5 same-span
+-impl T::render src/p/a.mbt:8 complete root 8 same-span
+\ No newline at end of file
++impl T::render src/p/a.mbt:8 failed no graph: the drawn graph does not belong to the requested declaration p:src/p/a.mbt:8:1 T::render
+\ No newline at end of file
+----
+
+[Luna-Flow/rille] test scan/exact_root_wbtest.mbt:183 ("an extern stub does not replace a body of the same name") failed
+expect test failed at <scratch>/final-mutant-root-by-name/src/scan/exact_root_wbtest.mbt:196:3-199:4
+Diff: (- expected, + actual)
+----
+-fn g src/p/b.mbt:1 complete root 1 same-span
++fn g src/p/b.mbt:1 failed no graph: 2 definitions of `g`
+----
+
+[Luna-Flow/rille] test scan/exact_root_wbtest.mbt:331 ("ambiguous callees stay unresolved and explicit name lookup stays an error") failed
+expect test failed at <scratch>/final-mutant-root-by-name/src/scan/exact_root_wbtest.mbt:343:3-350:4
+Diff: (- expected, + actual)
+----
+-fn k src/p/a.mbt:1 complete root 1 same-span
+-fn k src/p/b.mbt:1 complete root 1 same-span
++fn k src/p/a.mbt:1 failed no graph: 2 definitions of `k`
++fn k src/p/b.mbt:1 failed no graph: 2 definitions of `k`
+ fn caller src/p/c.mbt:1 complete root 1 same-span
+\ No newline at end of file
+----
+
+[Luna-Flow/rille] test scan/exact_root_wbtest.mbt:450 ("an impl is not refused because an inherent stub shares its name") failed
+expect test failed at <scratch>/final-mutant-root-by-name/src/scan/exact_root_wbtest.mbt:466:3-469:4
+Diff: (- expected, + actual)
+----
+-impl E::text src/p/a.mbt:6 complete root 6 same-span
++impl E::text src/p/a.mbt:6 failed no graph: m/p::E::text is an extern stub
+----
+
+[Luna-Flow/rille] test scan/entry_wbtest.mbt:105 ("two declarations with one display name stay two entries") failed: src/scan/entry_wbtest.mbt:122:5-122:71@Luna-Flow/rille FAILED: `false` is not true
+Total tests: 510, passed: 500, failed: 10.

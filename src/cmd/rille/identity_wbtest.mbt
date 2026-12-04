@@ -22,7 +22,6 @@ fn find_input(
 }
 
 ///|
-// oracle: A
 test "the disk repository records every input it read" {
   let repository = repository_from_disk("testdata/acceptance/repo", "native")
   let manifest = repository.inputs()
@@ -77,7 +76,6 @@ test "the disk repository records every input it read" {
 }
 
 ///|
-// oracle: A
 test "the disk identity is deterministic and target-sensitive" {
   let native = repository_from_disk("testdata/acceptance/repo", "native")
   let again = repository_from_disk("testdata/acceptance/repo", "native")

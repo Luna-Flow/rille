@@ -1,0 +1,1 @@
+$ moonrun --policy <scratch>/sop/policy/artifact.json <repo>/_build/wasm/release/build/cmd/rille/rille.wasm scan --module <scratch>/sop/mod --target native --profile evidence --findings selected --out <scratch>/sop/db --format summary

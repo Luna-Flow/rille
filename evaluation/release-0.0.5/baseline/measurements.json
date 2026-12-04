@@ -1,0 +1,201 @@
+{
+  "worktree": "scratch/baseline-worktree",
+  "worktree_head": "ec895ad6bb55c3d5c84123c029438fcb691907b6",
+  "released_commit": "ec895ad6bb55c3d5c84123c029438fcb691907b6",
+  "head_matches_release": true,
+  "moon_version": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+  "moon_version_all": "moon 0.1.20261126 (ccd306a 2026-11-26) ~/.moon/bin/moon\nmoonc v1.0.0-rc1+3c0520448 (2026-11-26) ~/.moon/bin/moonc\nmoonrun 0.1.20261126 (ccd306a 2026-11-26) ~/.moon/bin/moonrun",
+  "host_machine": "arm64",
+  "fmt_changed_files": "",
+  "check_all_exit": 0,
+  "tests": [
+    {
+      "target": "native",
+      "exit": 0,
+      "stdout_bytes": 42,
+      "stderr_bytes": 35
+    },
+    {
+      "target": "wasm-gc",
+      "exit": 0,
+      "stdout_bytes": 42,
+      "stderr_bytes": 0
+    },
+    {
+      "target": "js",
+      "exit": 0,
+      "stdout_bytes": 42,
+      "stderr_bytes": 0
+    },
+    {
+      "target": "wasm",
+      "exit": 0,
+      "stdout_bytes": 42,
+      "stderr_bytes": 0
+    }
+  ],
+  "mbti_diff": "",
+  "mbti_source": "committed pkg.generated.mbti at ec895ad, refreshed by moon check",
+  "analyzer_build_exit": 0,
+  "fixture_graph_json_bytes": 1460,
+  "fixture_inventory_bytes": 16962,
+  "fixture_scan_structural_bytes": 17218,
+  "fixture_scan_summary_bytes": 16321,
+  "fixture_scan_summary_schema": "rille.scan/1",
+  "fixture_manifest_bytes": 11283,
+  "fixture_findings_bytes": 2024,
+  "fixture_candidates": 3,
+  "findings_repeated_package_entries": 2,
+  "findings_distinct_packages": 3,
+  "findings_repeated_file_entries": 2,
+  "findings_distinct_files": 3,
+  "findings_without_first_site": 3,
+  "fixture_example_candidate": "cand-98432c18678186f435884cb6433bf33250881dd77a305f82bf3bb263344f65a7",
+  "fixture_inspect_summary_bytes": 3391,
+  "fixture_inspect_evidence_bytes": 15653,
+  "fixture_evidence_records": 9,
+  "fixture_necessary_unknown": 1,
+  "fixture_validate_exit": 0,
+  "self_scan_bytes": 1011649,
+  "self_scan_statistics": null,
+  "self_inventory_bytes": 685437,
+  "not_run": [
+    "moonbitlang/core 889712cf is not available offline: the builtin matched workload is NOT_RUN.",
+    "External agent benchmark runs are not re-measured here."
+  ],
+  "runs": [
+    {
+      "command": "moon version",
+      "exit": 0,
+      "stdout_bytes": 39,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/moon-version.log"
+    },
+    {
+      "command": "moon version --all",
+      "exit": 0,
+      "stdout_bytes": 176,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/moon-version-all.log"
+    },
+    {
+      "command": "moon fmt",
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stderr_bytes": 30,
+      "log": "scratch/s0/logs/fmt.log"
+    },
+    {
+      "command": "moon check --target all",
+      "exit": 0,
+      "stdout_bytes": 0,
+      "stderr_bytes": 30,
+      "log": "scratch/s0/logs/check-all.log"
+    },
+    {
+      "command": "moon test --target native",
+      "exit": 0,
+      "stdout_bytes": 42,
+      "stderr_bytes": 35,
+      "log": "scratch/s0/logs/test-native.log"
+    },
+    {
+      "command": "moon test --target wasm-gc",
+      "exit": 0,
+      "stdout_bytes": 42,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/test-wasm-gc.log"
+    },
+    {
+      "command": "moon test --target js",
+      "exit": 0,
+      "stdout_bytes": 42,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/test-js.log"
+    },
+    {
+      "command": "moon test --target wasm",
+      "exit": 0,
+      "stdout_bytes": 42,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/test-wasm.log"
+    },
+    {
+      "command": "moon build --target native --release src/cmd/rille",
+      "exit": 0,
+      "stdout_bytes": 166,
+      "stderr_bytes": 30,
+      "log": "scratch/s0/logs/build-native.log"
+    },
+    {
+      "command": "moon run src/cmd/rille -- graph --module /Users/kcn/Desktop/repos/LunaFlowRepo/rille/scratch/baseline-worktree/testdata/acceptance/repo --package alpha --entry same_name --format json",
+      "exit": 0,
+      "stdout_bytes": 1460,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/graph-json.log"
+    },
+    {
+      "command": "moon run src/cmd/rille -- inventory --module /Users/kcn/Desktop/repos/LunaFlowRepo/rille/scratch/baseline-worktree/testdata/acceptance/repo --target native",
+      "exit": 0,
+      "stdout_bytes": 16962,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/inventory.log"
+    },
+    {
+      "command": "moon run src/cmd/rille -- scan --module /Users/kcn/Desktop/repos/LunaFlowRepo/rille/scratch/baseline-worktree/testdata/acceptance/repo --package semantics",
+      "exit": 0,
+      "stdout_bytes": 17218,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/scan-structural.log"
+    },
+    {
+      "command": "moon run src/cmd/rille -- scan --module /Users/kcn/Desktop/repos/LunaFlowRepo/rille/scratch/baseline-worktree/testdata/acceptance/repo --package semantics --profile evidence --out /Users/kcn/Desktop/repos/LunaFlowRepo/rille/scratch/s0/fixture-semantics-db",
+      "exit": 0,
+      "stdout_bytes": 16321,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/scan-evidence.log"
+    },
+    {
+      "command": "moon run src/cmd/rille -- findings --db /Users/kcn/Desktop/repos/LunaFlowRepo/rille/scratch/s0/fixture-semantics-db --limit 20",
+      "exit": 0,
+      "stdout_bytes": 2024,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/findings.log"
+    },
+    {
+      "command": "moon run src/cmd/rille -- inspect --db /Users/kcn/Desktop/repos/LunaFlowRepo/rille/scratch/s0/fixture-semantics-db --id cand-98432c18678186f435884cb6433bf33250881dd77a305f82bf3bb263344f65a7 --view summary",
+      "exit": 0,
+      "stdout_bytes": 3391,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/inspect-summary.log"
+    },
+    {
+      "command": "moon run src/cmd/rille -- inspect --db /Users/kcn/Desktop/repos/LunaFlowRepo/rille/scratch/s0/fixture-semantics-db --id cand-98432c18678186f435884cb6433bf33250881dd77a305f82bf3bb263344f65a7 --view evidence",
+      "exit": 0,
+      "stdout_bytes": 15653,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/inspect-evidence.log"
+    },
+    {
+      "command": "moon run src/cmd/rille -- validate --db /Users/kcn/Desktop/repos/LunaFlowRepo/rille/scratch/s0/fixture-semantics-db",
+      "exit": 0,
+      "stdout_bytes": 150,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/validate.log"
+    },
+    {
+      "command": "moon run src/cmd/rille -- scan --module /Users/kcn/Desktop/repos/LunaFlowRepo/rille/scratch/baseline-worktree --package dataset --profile evidence --target native",
+      "exit": 0,
+      "stdout_bytes": 1011649,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/self-scan.log"
+    },
+    {
+      "command": "moon run src/cmd/rille -- inventory --module /Users/kcn/Desktop/repos/LunaFlowRepo/rille/scratch/baseline-worktree --target native",
+      "exit": 0,
+      "stdout_bytes": 685437,
+      "stderr_bytes": 0,
+      "log": "scratch/s0/logs/self-inventory.log"
+    }
+  ]
+}

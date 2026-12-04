@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "example/procedures/p40"
+
+// Values
+pub fn byte(Int32) -> Int32
+
+pub fn byte_before(Int32) -> Int32
+
+pub fn clamp(Int32, Int32, Int32) -> Int32
+
+pub fn clamp_exclusive(Int32, Int32, Int32) -> Int32
+
+pub fn percent(Int32) -> Int32
+
+pub fn percent_before(Int32) -> Int32
+
+pub fn wrap_degrees(Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

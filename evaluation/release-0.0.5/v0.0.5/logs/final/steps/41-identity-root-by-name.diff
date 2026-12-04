@@ -1,0 +1,17 @@
+diff --git a<scratch>/final-src/src/scan/scan.mbt b<scratch>/final-mutant-root-by-name/src/scan/scan.mbt
+index faa4113..416cc92 100644
+--- a<scratch>/final-src/src/scan/scan.mbt
++++ b<scratch>/final-mutant-root-by-name/src/scan/scan.mbt
+@@ -771,9 +771,10 @@ pub fn scan(
+     // identity: its display name is never looked up again, so another
+     // declaration of the same name cannot be drawn in its place.
+     let outcome = try
+-      @walk.draw_exact(
++      @walk.draw_with(
+         resolver,
+-        declaration.id().exact_definition(full_package~),
++        package_path=full_package,
++        entry=declaration.id().display_name(),
+         depth~,
+       )
+     catch {

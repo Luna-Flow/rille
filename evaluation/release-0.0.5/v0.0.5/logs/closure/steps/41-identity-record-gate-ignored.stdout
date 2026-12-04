@@ -1,0 +1,13 @@
+[Luna-Flow/rille] test scan/target_resolution_wbtest.mbt:477 ("a record excluded for the target does not type its fields") failed
+expect test failed at <scratch>/final-mutant-record-gate-ignored/src/scan/target_resolution_wbtest.mbt:480:3-486:4
+Diff: (- expected, + actual)
+----
+-call h.inner.get expanded NativeBox::get known
+-fn NativeBox::get src/p/a.mbt:3
+\ No newline at end of file
++call h.inner.get expanded JsBox::get known
++fn JsBox::get src/p/a.mbt:4
+\ No newline at end of file
+----
+
+Total tests: 510, passed: 509, failed: 1.

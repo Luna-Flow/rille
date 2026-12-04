@@ -1,0 +1,12 @@
+[Luna-Flow/rille] test dataset/graph_wbtest.mbt:214 ("an entry without a graph has no artifact") failed: src/dataset/graph_wbtest.mbt:252:3-252:32@Luna-Flow/rille FAILED: `1 != 0`
+diff:
+-1 +0
+[Luna-Flow/rille] test scan/exact_root_wbtest.mbt:424 ("one exact identity listed twice is ambiguous, never the first") failed
+expect test failed at <scratch>/final-mutant-ambiguous-exact-first/src/scan/exact_root_wbtest.mbt:446:3-446:56
+Diff: (- expected, + actual)
+----
+-error: 2 definitions of `f`
++drawn
+----
+
+Total tests: 510, passed: 508, failed: 2.

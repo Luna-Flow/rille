@@ -66,6 +66,10 @@ fn site_json(site : SiteRef) -> Json {
       m["declaration"] = Json::string(declaration.reference())
     None => m["declaration"] = Json::null()
   }
+  match site.unresolved {
+    Some(occurrence) => m["unresolved_occurrence"] = unresolved_json(occurrence)
+    None => ()
+  }
   Json::object(m)
 }
 
@@ -139,6 +143,83 @@ fn model_json(model : ModelRef) -> Json {
 }
 
 ///|
+/// The occurrence a site of unknown owner was observed at.
+fn unresolved_json(occurrence : (String, String)) -> Json {
+  Json::object(
+    Map([
+      ("entry_id", Json::string(occurrence.0)),
+      ("node", Json::string(occurrence.1)),
+    ]),
+  )
+}
+
+///|
+/// Reads `unresolved_occurrence` back strictly: absent is `Ok(None)`; present,
+/// it must be an object of exactly a string `entry_id` and a string `node`.
+fn decode_unresolved(site : Json) -> Result[(String, String)?, Unit] {
+  match site {
+    Json::Object(map) =>
+      match map.get("unresolved_occurrence") {
+        None => Ok(None)
+        Some(Json::Object(o)) if o.length() == 2 =>
+          match (o.get("entry_id"), o.get("node")) {
+            (Some(Json::String(entry)), Some(Json::String(node))) =>
+              Ok(Some((entry, node)))
+            _ => Err(())
+          }
+        Some(_) => Err(())
+      }
+    _ => Ok(None)
+  }
+}
+
+///|
+/// One subject site: the candidate's structural site and its exact
+/// declaration identity, structurally.
+fn subject_site_json(site : SiteRef) -> Json {
+  let m : Map[String, Json] = Map([])
+  m["site"] = Json::string(site.text())
+  m["package"] = Json::string(site.function_package)
+  m["function"] = Json::string(site.function_name)
+  m["path"] = Json::string(site.path)
+  // Structured, not the canonical text: a file path with a space or a colon
+  // does not round-trip through text, while these fields always do.
+  match site.declaration {
+    Some(declaration) => m["declaration"] = declaration_id_json(declaration)
+    None => m["declaration"] = Json::null()
+  }
+  match site.unresolved {
+    Some(occurrence) => m["unresolved_occurrence"] = unresolved_json(occurrence)
+    None => ()
+  }
+  Json::object(m)
+}
+
+///|
+/// The typed subject of an evidence record, versioned by its own schema.
+pub fn EvidenceSubject::to_json(self : EvidenceSubject) -> Json {
+  let m : Map[String, Json] = Map([])
+  m["schema"] = Json::string(evidence_subject_schema)
+  m["scope"] = Json::string(self.scope.text())
+  m["sites"] = Json::array(self.sites.map(subject_site_json))
+  m["source_snapshot"] = Json::string(self.source_snapshot)
+  m["target"] = Json::string(self.target)
+  match self.path {
+    None => ()
+    Some(path) => {
+      let p : Map[String, Json] = Map([])
+      match path.formula {
+        Some(formula) => p["formula"] = Json::string(formula)
+        None => p["formula"] = Json::null()
+      }
+      p["provenance"] = Json::array(path.provenance.map(Json::string))
+      m["path"] = Json::object(p)
+    }
+  }
+  Json::object(m)
+}
+
+///|
 /// One evidence record. `necessary` is explicit; an empty obligation set is
 /// never turned into a proof.
 pub fn EvidenceRecord::to_json(self : EvidenceRecord) -> Json {
@@ -156,6 +237,11 @@ pub fn EvidenceRecord::to_json(self : EvidenceRecord) -> Json {
   m["verification_method"] = Json::string(self.verification_method)
   m["necessary"] = Json::boolean(self.necessary)
   m["details"] = Json::string(self.details)
+  // Additive: a record without a typed subject keeps the 0.0.4 shape.
+  match self.subject {
+    Some(subject) => m["subject"] = subject.to_json()
+    None => ()
+  }
   Json::object(m)
 }
 
@@ -261,6 +347,18 @@ pub fn EntryRecord::to_json(self : EntryRecord) -> Json {
       }
     }
     None => m["nodes"] = Json::number(0)
+  }
+  if self.stages.length() > 0 {
+    let stages : Map[String, Json] = Map([])
+    for stage in self.stages {
+      stages[stage.dimension] = Json::object(
+        Map([
+          ("status", Json::string(stage.status.text())),
+          ("reasons", Json::array(stage.reasons.map(Json::string))),
+        ]),
+      )
+    }
+    m["stages"] = Json::object(stages)
   }
   Json::object(m)
 }

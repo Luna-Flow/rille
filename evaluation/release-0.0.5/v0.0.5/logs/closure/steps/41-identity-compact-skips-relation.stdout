@@ -1,0 +1,2 @@
+[Luna-Flow/rille] test dataset/unresolved_site_wbtest.mbt:359 ("well-formed but contradicted unresolved occurrences are refused by every reader") failed: src/dataset/unresolved_site_wbtest.mbt:393:5-393:70@Luna-Flow/rille FAILED: owned site: invalid JSON: candidate cand-da271d90985803c57761fa0ed16c0afb641983d1a66f90ee68b4fbd99e3e2d10: occurrence site p::f#body0 is not a declared site
+Total tests: 510, passed: 509, failed: 1.

@@ -94,7 +94,7 @@ fn summaries(rule : @audit.Rule, graph : @graph.Graph) -> String {
 }
 
 ///|
-// oracle: A (a threshold of 0 is rejected, a positive one is not)
+// (a threshold of 0 is rejected, a positive one is not)
 test "thresholds are validated" {
   let a = try @structural.repeated_condition_text(min_length=0) catch {
     _ => "invalid"
@@ -123,7 +123,7 @@ test "thresholds are validated" {
 }
 
 ///|
-// oracle: A (the one repeated text, and none above its length)
+// (the one repeated text, and none above its length)
 test "repeated_condition_text compares normalized text, not bindings" {
   inspect(
     summaries(@structural.repeated_condition_text(min_length=1), sample()),
@@ -145,7 +145,7 @@ test "repeated_condition_text compares normalized text, not bindings" {
 }
 
 ///|
-// oracle: A (the nested if is one decision deep)
+// (the nested if is one decision deep)
 test "deep_nesting finds tests below the threshold depth" {
   inspect(
     summaries(@structural.deep_nesting(min_depth=1), nested()),
@@ -162,7 +162,7 @@ test "deep_nesting finds tests below the threshold depth" {
 }
 
 ///|
-// oracle: A (f makes four decisions)
+// (f makes four decisions)
 test "decision_density counts a function's own tests" {
   inspect(
     summaries(@structural.decision_density(min_decisions=4), sample()),
@@ -175,7 +175,7 @@ test "decision_density counts a function's own tests" {
 }
 
 ///|
-// oracle: A (both ifs have then/return and else/return)
+// (both ifs have then/return and else/return)
 test "similar_branch_shape compares projected branch shapes" {
   inspect(
     summaries(@structural.similar_branch_shape(), sample()),
@@ -184,7 +184,7 @@ test "similar_branch_shape compares projected branch shapes" {
 }
 
 ///|
-// oracle: A (the two loops share one body shape)
+// (the two loops share one body shape)
 test "similar_loop_shape compares projected loop bodies" {
   inspect(
     summaries(@structural.similar_loop_shape(), sample()),
@@ -355,7 +355,7 @@ fn callee_expansion() -> @graph.Graph raise @graph.GraphError {
 }
 
 ///|
-// oracle: A (the branches share only their first child, so they are not
+// (the branches share only their first child, so they are not
 // similar)
 test "different trailing children break branch similarity" {
   inspect(
@@ -365,7 +365,7 @@ test "different trailing children break branch similarity" {
 }
 
 ///|
-// oracle: A (the loop bodies share only their first child, so they are not
+// (the loop bodies share only their first child, so they are not
 // similar)
 test "different trailing children break loop similarity" {
   inspect(
@@ -375,7 +375,7 @@ test "different trailing children break loop similarity" {
 }
 
 ///|
-// oracle: A (equal pre-order kinds but different nesting are not similar)
+// (equal pre-order kinds but different nesting are not similar)
 test "equal preorder kinds with different nesting are not similar" {
   inspect(
     summaries(@structural.similar_branch_shape(), nesting_differs()),
@@ -384,7 +384,7 @@ test "equal preorder kinds with different nesting are not similar" {
 }
 
 ///|
-// oracle: A (expanding a callee does not change the local branch shape)
+// (expanding a callee does not change the local branch shape)
 test "an expanded callee does not change a local branch shape" {
   inspect(
     summaries(@structural.similar_branch_shape(), callee_expansion()),

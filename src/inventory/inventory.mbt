@@ -74,6 +74,124 @@ pub fn DeclarationId::reference(self : DeclarationId) -> String {
 }
 
 ///|
+/// The exact, copyable identity of a declaration: its reference plus its kind.
+/// Unlike `reference`, this parses back into exactly the same identity.
+pub fn DeclarationId::canonical(self : DeclarationId) -> String {
+  self.reference() + " kind=" + self.kind.name()
+}
+
+///|
+/// The canonical encoding of a declaration inside a program model identity:
+/// a length-framed `declaration/v2` list, so no two declarations share an
+/// encoding by moving a character across a field boundary. `semantic` writes
+/// it into every model it builds; readers compare it, never a display name.
+pub fn DeclarationId::model_declaration(self : DeclarationId) -> String {
+  @frame.identity_list("declaration/v2", [
+    @frame.identity_atom(self.package_path),
+    @frame.identity_atom(self.file),
+    @frame.identity_atom(self.kind.name()),
+    @frame.identity_atom(self.owner),
+    @frame.identity_atom(self.name),
+    @frame.identity_atom(self.start_line.to_string()),
+    @frame.identity_atom(self.start_col.to_string()),
+  ])
+}
+
+///|
+fn parse_declaration_index(text : StringView) -> Result[Int32, String] {
+  if text.length() == 0 || text.length() > 9 {
+    return Err("not a non-negative integer: \{text}")
+  }
+  let mut value = 0
+  for c in text {
+    if c < '0' || c > '9' {
+      return Err("not a non-negative integer: \{text}")
+    }
+    value = value * 10 + (c.to_int() - '0'.to_int())
+  }
+  Ok(value)
+}
+
+///|
+/// Parses `DeclarationId::canonical`. Anything that does not round-trip to the
+/// same text is refused, so a near-miss can never select a different
+/// declaration.
+pub fn parse_canonical_declaration(
+  text : String,
+) -> Result[DeclarationId, String] {
+  let marker = " kind="
+  let marker_at = match text.rev_find(marker) {
+    Some(index) => index
+    None => return Err("the id has no ` kind=` suffix")
+  }
+  let body = text.clamped_view(end=marker_at).to_owned()
+  let kind_text = text.clamped_view(start=marker_at + 6).to_owned()
+  let kind = match kind_text {
+    "fn" => Free
+    "method" => Inherent
+    "impl" => TraitImpl
+    other => return Err("unknown declaration kind \{other}")
+  }
+  let space_at = match body.find(" ") {
+    Some(index) => index
+    None => return Err("the id has no display name")
+  }
+  let locator = body.clamped_view(end=space_at).to_owned()
+  let display = body.clamped_view(start=space_at + 1).to_owned()
+  let col_at = match locator.rev_find(":") {
+    Some(index) => index
+    None => return Err("the id has no column")
+  }
+  let col_text = locator.clamped_view(start=col_at + 1)
+  let before_col = locator.clamped_view(end=col_at).to_owned()
+  let line_at = match before_col.rev_find(":") {
+    Some(index) => index
+    None => return Err("the id has no line")
+  }
+  let line_text = before_col.clamped_view(start=line_at + 1)
+  let rest = before_col.clamped_view(end=line_at).to_owned()
+  let package_at = match rest.find(":") {
+    Some(index) => index
+    None => return Err("the id has no package")
+  }
+  let package_text = rest.clamped_view(end=package_at).to_owned()
+  let file = rest.clamped_view(start=package_at + 1).to_owned()
+  let start_line = match parse_declaration_index(line_text) {
+    Ok(value) => value
+    Err(reason) => return Err(reason)
+  }
+  let start_col = match parse_declaration_index(col_text) {
+    Ok(value) => value
+    Err(reason) => return Err(reason)
+  }
+  let package_path = if package_text == "<root>" { "" } else { package_text }
+  let (owner, name) = match display.find("::") {
+    Some(index) =>
+      (
+        display.clamped_view(end=index).to_owned(),
+        display.clamped_view(start=index + 2).to_owned(),
+      )
+    None => ("", display)
+  }
+  if file == "" || name == "" {
+    return Err("the id names no file or declaration")
+  }
+  let id = DeclarationId::new(
+    package_path~,
+    file~,
+    kind~,
+    owner~,
+    name~,
+    start_line~,
+    start_col~,
+  )
+  if id.canonical() != text {
+    return Err("the id is not in canonical form")
+  }
+  Ok(id)
+}
+
+///|
 /// A declaration found by the inventory.
 #derive(Debug)
 pub struct Declaration {
@@ -82,6 +200,57 @@ pub struct Declaration {
   /// True for a function with a MoonBit body (`extern` stubs have none and
   /// are not eligible entries).
   has_body : Bool
+  /// Whether its `#cfg` attributes admit the inventory's target.
+  target : DeclarationTarget
+}
+
+///|
+/// What a declaration's item-level `#cfg` condition says about the target
+/// the inventory was read for. The file-level condition is the file's.
+#derive(Eq, Debug)
+pub(all) enum DeclarationTarget {
+  /// No `#cfg`, or one that holds for the target.
+  Included
+  /// A `#cfg` that does not hold for the target, as written: the declaration
+  /// is not part of this target's build and is not an eligible entry.
+  Excluded(String)
+  /// A `#cfg` this reader does not understand, as written: the declaration is
+  /// kept, and its analysis is partial.
+  Unknown(String)
+}
+
+///|
+/// Whether the declaration can be an entry: it has a body and its `#cfg`
+/// does not exclude the target.
+pub fn Declaration::is_entry(self : Declaration) -> Bool {
+  self.has_body && !(self.target is Excluded(_))
+}
+
+///|
+pub fn Declaration::target(self : Declaration) -> DeclarationTarget {
+  self.target
+}
+
+///|
+/// The resolver's exact identity of this declaration, in the package
+/// `full_package` (the declaration's package as a full path).
+pub fn DeclarationId::exact_definition(
+  self : DeclarationId,
+  full_package~ : String,
+) -> @resolve.ExactDefinitionKey {
+  {
+    package_path: full_package,
+    file: self.file,
+    kind: match self.kind {
+      Free => @resolve.DefinitionKind::Free
+      Inherent => Inherent
+      TraitImpl => TraitImpl
+    },
+    owner: self.owner,
+    name: self.name,
+    start_line: self.start_line,
+    start_col: self.start_col,
+  }
 }
 
 ///|
@@ -180,6 +349,10 @@ pub(all) enum InventoryDiagnosticKind {
   MissingPackage
   UnknownTarget
   DuplicateDeclaration
+  /// A declaration whose item-level `#cfg` does not hold for the target: it
+  /// is not built, so it is not an entry. Recorded so that the declarations
+  /// left out of the entries stay counted.
+  TargetExcludedDeclaration
 }
 
 ///|
@@ -190,6 +363,7 @@ pub fn InventoryDiagnosticKind::text(self : InventoryDiagnosticKind) -> String {
     MissingPackage => "missing_package"
     UnknownTarget => "unknown_target"
     DuplicateDeclaration => "duplicate_declaration"
+    TargetExcludedDeclaration => "target_excluded_declaration"
   }
 }
 
@@ -429,9 +603,10 @@ pub fn Inventory::accounting(self : Inventory) -> Accounting {
 }
 
 ///|
-/// Every declaration that can be an entry: a function or method with a body.
+/// Every declaration that can be an entry: a function or method with a body
+/// that exists for the inventory's target.
 pub fn Inventory::entries(self : Inventory) -> Array[Declaration] {
-  self.declarations.filter(d => d.has_body)
+  self.declarations.filter(d => d.is_entry())
 }
 
 ///|

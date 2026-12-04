@@ -1,4 +1,5 @@
 import {
+  "Luna-Flow/rille/internal/frame",
   "Luna-Flow/rille/source",
   "moonbitlang/core/json",
   "moonbitlang/core/encoding/utf8",
@@ -6,4 +7,5 @@ import {
   "Luna-Flow/rille/inventory",
   "Luna-Flow/rille/scan",
   "Luna-Flow/rille/semantic",
+  "Luna-Flow/rille/reason",
 }

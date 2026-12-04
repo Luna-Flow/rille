@@ -1,0 +1,1 @@
+rille: rewrite kind hoist_condition does not apply to rule structural/deep_nesting; it takes remove_unreachable_branch

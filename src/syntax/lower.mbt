@@ -400,6 +400,70 @@ fn Text::body(self : Text, body : @ast.DeclBody) -> Body {
 }
 
 ///|
+/// A `#cfg` argument as a target condition: `target="t"`, and `any`, `all`
+/// and `not` over such arguments. Anything else is not understood.
+fn cfg_condition(prop : @attribute.Prop) -> @config.TargetCondition? {
+  match prop {
+    Labeled("target", String(target)) =>
+      Some(@config.TargetCondition::Target(target))
+    Expr(Apply(id, props)) => {
+      let parts : Array[@config.TargetCondition] = []
+      for p in props {
+        match cfg_condition(p) {
+          Some(c) => parts.push(c)
+          None => return None
+        }
+      }
+      match id.name {
+        "any" if id.qual is None => Some(@config.TargetCondition::Any(parts))
+        "all" if id.qual is None => Some(@config.TargetCondition::All(parts))
+        "not" if id.qual is None => Some(@config.TargetCondition::Not(parts))
+        _ => None
+      }
+    }
+    _ => None
+  }
+}
+
+///|
+/// The conjunction of the `#cfg` attributes of a definition.
+fn target_gate(attrs : @list.List[@attribute.Attribute]) -> TargetGate {
+  let conditions : Array[@config.TargetCondition] = []
+  let raws : Array[String] = []
+  for attr in attrs {
+    guard attr.name() is Some("cfg") else { continue }
+    raws.push(attr.raw)
+    let condition = match attr.parsed {
+      Some(Apply(_, props)) => {
+        let parts : Array[@config.TargetCondition] = []
+        let mut understood = true
+        for p in props {
+          match cfg_condition(p) {
+            Some(c) => parts.push(c)
+            None => understood = false
+          }
+        }
+        if understood && parts.length() > 0 {
+          Some(@config.TargetCondition::All(parts))
+        } else {
+          None
+        }
+      }
+      _ => None
+    }
+    match condition {
+      Some(c) => conditions.push(c)
+      None => return Unreadable(attr.raw)
+    }
+  }
+  match conditions {
+    [] => Always
+    [c] => When(c, raw=raws[0])
+    _ => When(@config.TargetCondition::All(conditions), raw=raws.join(" "))
+  }
+}
+
+///|
 fn Text::items(self : Text, impls : @list.List[@ast.Impl]) -> Array[Item] {
   let out = []
   for item in impls {
@@ -420,10 +484,11 @@ fn Text::items(self : Text, impls : @list.List[@ast.Impl]) -> Array[Item] {
             params: self.params(fun_decl.decl_params, self_type),
             body: self.body(decl_body),
             span: self.span(loc),
+            target_gate: target_gate(fun_decl.attrs),
           }),
         )
       }
-      TopImpl(self_ty=Some(ty), method_name~, params~, body~, loc~, ..) =>
+      TopImpl(self_ty=Some(ty), method_name~, params~, body~, loc~, attrs~, ..) =>
         match written_type(ty) {
           Some(t) =>
             out.push(
@@ -433,11 +498,12 @@ fn Text::items(self : Text, impls : @list.List[@ast.Impl]) -> Array[Item] {
                 params: self.params(Some(params), Some(t)),
                 body: self.body(body),
                 span: self.span(loc),
+                target_gate: target_gate(attrs),
               }),
             )
           None => ()
         }
-      TopTypeDef({ tycon, components: Record(fields~, ..), .. }) => {
+      TopTypeDef({ tycon, components: Record(fields~, ..), attrs, .. }) => {
         let typed = []
         for field in fields {
           match written_type(field.ty) {
@@ -445,9 +511,12 @@ fn Text::items(self : Text, impls : @list.List[@ast.Impl]) -> Array[Item] {
             None => ()
           }
         }
-        out.push(Record(name=tycon, fields=typed))
+        out.push(
+          Record(name=tycon, fields=typed, target_gate=target_gate(attrs)),
+        )
       }
-      TopUsing(pkg~, names~, ..) =>
+      TopUsing(pkg~, names~, attrs~, ..) => {
+        let gate = target_gate(attrs)
         for entry in names {
           let (target, kind) = entry
           // `using @p { x as y }`: the binder is the local name `y`, the
@@ -459,11 +528,18 @@ fn Text::items(self : Text, impls : @list.List[@ast.Impl]) -> Array[Item] {
           }
           let package_alias = strip_at(pkg.name)
           match kind {
-            Value => out.push(UsingValue(package_alias~, local_name~, name~))
-            Type => out.push(UsingType(package_alias~, local_name~, name~))
+            Value =>
+              out.push(
+                UsingValue(package_alias~, local_name~, name~, target_gate=gate),
+              )
+            Type =>
+              out.push(
+                UsingType(package_alias~, local_name~, name~, target_gate=gate),
+              )
             Trait => ()
           }
         }
+      }
       _ => ()
     }
   }

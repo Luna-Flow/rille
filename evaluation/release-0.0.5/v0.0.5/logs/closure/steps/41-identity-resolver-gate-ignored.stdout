@@ -1,0 +1,35 @@
+[Luna-Flow/rille] test scan/target_resolution_wbtest.mbt:144 ("mutually exclusive callees: only the target's definition is expanded") failed
+expect test failed at <scratch>/final-mutant-resolver-gate-ignored/src/scan/target_resolution_wbtest.mbt:156:3-162:4
+Diff: (- expected, + actual)
+----
+-call choose expanded choose known
+-fn choose src/p/a.mbt:1
+\ No newline at end of file
++call choose unresolved ambiguous known
+\ No newline at end of file
+----
+
+[Luna-Flow/rille] test scan/target_resolution_wbtest.mbt:197 ("an excluded-only callee is unresolved, never expanded") failed
+expect test failed at <scratch>/final-mutant-resolver-gate-ignored/src/scan/target_resolution_wbtest.mbt:209:3-212:4
+Diff: (- expected, + actual)
+----
+-call js_only unresolved no_definition known
+\ No newline at end of file
++call js_only expanded js_only known
++fn js_only src/p/a.mbt:1
+\ No newline at end of file
+----
+
+[Luna-Flow/rille] test scan/target_resolution_wbtest.mbt:233 ("parser-only: an excluded inherent method does not shadow an included impl") failed
+expect test failed at <scratch>/final-mutant-resolver-gate-ignored/src/scan/target_resolution_wbtest.mbt:254:3-260:4
+Diff: (- expected, + actual)
+----
+ call T::run expanded T::run known
+-fn T::run src/p/a.mbt:9
+\ No newline at end of file
++fn T::run src/p/a.mbt:5
+\ No newline at end of file
+----
+
+[Luna-Flow/rille] test scan/target_resolution_wbtest.mbt:423 ("inventory and resolver agree on every supported gate and target") failed: src/scan/target_resolution_wbtest.mbt:442:7-442:60@Luna-Flow/rille FAILED: #cfg(target="native") js
+Total tests: 510, passed: 506, failed: 4.

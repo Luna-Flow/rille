@@ -1,0 +1,4 @@
+[example/procedures] test p70/p70_test.mbt:45 ("regression: the corrected scan agrees with the oracle exhaustively") failed: src/p70/p70_test.mbt:50:7-50:55@example/procedures FAILED: `None != Some(0)`
+diff:
+-None +Some(0)
+Total tests: 21, passed: 20, failed: 1.

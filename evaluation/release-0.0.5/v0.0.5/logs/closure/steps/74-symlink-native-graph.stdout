@@ -1,0 +1,3 @@
+# rille 0.0.4 (commit unknown: not embedded: built from a source checkout); module Test/acceptance (commit unknown: no git checkout at or above <scratch>/pol/mod/repo); package Test/acceptance/linked; entry secret; depth 1; target native
+fn secret  [src/linked/x.mbt:1:1]
+  T1 if b  :1

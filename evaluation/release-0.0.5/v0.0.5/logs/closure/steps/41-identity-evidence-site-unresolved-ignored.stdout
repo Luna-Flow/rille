@@ -1,0 +1,31 @@
+[Luna-Flow/rille] test evidence/unresolved_anchor_wbtest.mbt:6 ("an unknown-owner anchor matches only the site of its own occurrence") failed: src/evidence/unresolved_anchor_wbtest.mbt:62:3-62:75@Luna-Flow/rille FAILED: `None != Some(
+  {
+    function_package: "p",
+    function_name: "f",
+    path: "body0",
+    declaration: None,
+    unresolved: Some(
+      (
+        "entry-708ad2899599598fdf338e980bb1677c9f761cd0653861128b64ca9f019ee84a",
+        "n1",
+      ),
+    ),
+  },
+)`
+diff:
+-None
++Some(
+  {
+    function_package: "p",
+    function_name: "f",
+    path: "body0",
+    declaration: None,
+    unresolved: Some(
+      (
+        "entry-708ad2899599598fdf338e980bb1677c9f761cd0653861128b64ca9f019ee84a",
+        "n1",
+      ),
+    ),
+  },
+)
+Total tests: 510, passed: 509, failed: 1.

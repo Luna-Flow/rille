@@ -1,0 +1,9 @@
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:474 ("the legacy scan reply lists each bare site id once") failed
+expect test failed at <scratch>/final-mutant-scan-reply-repeats-sites/src/scan/site_anchor_wbtest.mbt:500:7-503:8
+Diff: (- expected, + actual)
+----
+-["m/p::T::f#body0"]
++["m/p::T::f#body0","m/p::T::f#body0"]
+----
+
+Total tests: 510, passed: 509, failed: 1.

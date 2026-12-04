@@ -63,7 +63,6 @@ fn run_scoped_scan(findings : FindingScope) -> ScanResult raise {
 }
 
 ///|
-// oracle: A
 test "a file scan resolves a callee from another file of the package" {
   let result = run_scoped_scan(FindingScope::Reachable)
   let entries = result.entries().collect()
@@ -79,7 +78,6 @@ test "a file scan resolves a callee from another file of the package" {
 }
 
 ///|
-// oracle: A
 test "selected reporting does not restrict dependency resolution" {
   let selected = run_scoped_scan(FindingScope::Selected)
   let reachable = run_scoped_scan(FindingScope::Reachable)
@@ -110,7 +108,6 @@ fn scope_repository(source : String) -> @inventory.Repository {
 }
 
 ///|
-// oracle: A
 test "selected reporting respects function-level scope" {
   let source =
     #|pub fn entry(value : Int, threshold : Int) -> Int { other(value, threshold) }
@@ -146,7 +143,6 @@ test "selected reporting respects function-level scope" {
 }
 
 ///|
-// oracle: A
 test "a drawn graph is checked against the requested declaration" {
   let source =
     #|pub type T
@@ -175,7 +171,6 @@ test "a drawn graph is checked against the requested declaration" {
 }
 
 ///|
-// oracle: S6
 test "coverage reports structural, resolution and semantic dimensions" {
   let result = run_scoped_scan(FindingScope::Reachable)
   let coverage = result.coverage().collect()

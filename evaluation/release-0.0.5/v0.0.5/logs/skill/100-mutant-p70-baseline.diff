@@ -1,0 +1,13 @@
+diff --git a<scratch>/sop/mod/src/p70/p70.mbt b<scratch>/sop/mutant-p70-baseline/src/p70/p70.mbt
+index a53a127..5677425 100644
+--- a<scratch>/sop/mod/src/p70/p70.mbt
++++ b<scratch>/sop/mutant-p70-baseline/src/p70/p70.mbt
+@@ -19,7 +19,7 @@ pub fn last_index_before_fix(xs : Array[Int32], x : Int32) -> Int32? {
+ /// The correction: the scan includes index 0.
+ pub fn last_index(xs : Array[Int32], x : Int32) -> Int32? {
+   let mut i = xs.length() - 1
+-  while i >= 0 {
++  while i > 0 {
+     if xs[i] == x {
+       return Some(i)
+     }

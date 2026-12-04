@@ -73,14 +73,19 @@ fn finding_json(finding : ScanFinding) -> Json {
   m["rule_version"] = Json::string(finding.rule_version)
   m["summary"] = Json::string(finding.summary)
   m["evidence"] = Json::string(finding.evidence)
-  m["sites"] = Json::array(
-    finding.sites.map(site => Json::string(site.site.to_string())),
-  )
+  // The reply lists bare site ids, each once, as it always has; which
+  // declaration owns each site is in the dataset, not in this reply.
+  let bare : Array[String] = []
+  for site in finding.sites {
+    let text = site.site.to_string()
+    if !bare.contains(text) {
+      bare.push(text)
+    }
+  }
+  m["sites"] = Json::array(bare.map(Json::string))
   m["occurrences"] = Json::array(finding.occurrences.map(occurrence_json))
   Json::object(m)
 }
-
-///|
 
 ///|
 /// The exact declaration identity of an entry, structurally. Display text is

@@ -51,7 +51,7 @@ fn mv_dataset() -> Dataset raise {
     depth=0,
     producer={
       name: "rille",
-      version: "0.0.4-review",
+      version: "0.0.4",
       commit: @graph.Known("abc"),
       module_commit: @graph.Known("def"),
     },
@@ -194,14 +194,12 @@ fn mv_first_key(files : Map[String, String], prefix : String) -> String {
 }
 
 ///|
-// oracle: A
 test "a freshly written dataset validates completely" {
   let files = mv_files(mv_dataset())
   assert_eq(mv_errors(files), [])
 }
 
 ///|
-// oracle: A
 test "a missing evidence artifact is rejected even when it would be empty" {
   let files = mv_files(mv_dataset())
   let path = mv_first_key(files, "evidence/")
@@ -213,7 +211,6 @@ test "a missing evidence artifact is rejected even when it would be empty" {
 }
 
 ///|
-// oracle: A
 test "a missing graph artifact is rejected" {
   let files = mv_files(mv_dataset())
   let path = mv_first_key(files, "graphs/")
@@ -224,7 +221,6 @@ test "a missing graph artifact is rejected" {
 }
 
 ///|
-// oracle: A
 test "swapping two graph files is rejected even with valid checksums" {
   let files = mv_files(mv_dataset())
   let mut first = ""
@@ -253,7 +249,6 @@ test "swapping two graph files is rejected even with valid checksums" {
 }
 
 ///|
-// oracle: A
 test "a modified graph payload is rejected" {
   let files = mv_files(mv_dataset())
   let path = mv_first_key(files, "graphs/")
@@ -262,7 +257,6 @@ test "a modified graph payload is rejected" {
 }
 
 ///|
-// oracle: A
 test "a graph edge that points nowhere is rejected with valid hashes" {
   let files = mv_files(mv_dataset())
   let path = mv_first_key(files, "graphs/")
@@ -311,7 +305,6 @@ test "a graph edge that points nowhere is rejected with valid hashes" {
 }
 
 ///|
-// oracle: A
 test "a duplicate candidate is rejected with valid hashes" {
   let files = mv_files(mv_dataset())
   let text = files.get("candidates.jsonl").unwrap_or("")
@@ -321,7 +314,6 @@ test "a duplicate candidate is rejected with valid hashes" {
 }
 
 ///|
-// oracle: A
 test "a duplicate graph node is rejected with valid hashes" {
   let files = mv_files(mv_dataset())
   let path = mv_first_key(files, "graphs/")
@@ -345,7 +337,6 @@ test "a duplicate graph node is rejected with valid hashes" {
 }
 
 ///|
-// oracle: A
 test "corrupt JSONL is rejected with valid hashes" {
   let files = mv_files(mv_dataset())
   files["candidates.jsonl"] = files.get("candidates.jsonl").unwrap_or("") +
@@ -363,7 +354,6 @@ test "corrupt JSONL is rejected with valid hashes" {
 }
 
 ///|
-// oracle: A
 test "an edited configuration with a stale id is rejected" {
   let files = mv_files(mv_dataset())
   let manifest = mv_object(
@@ -388,7 +378,6 @@ test "an edited configuration with a stale id is rejected" {
 }
 
 ///|
-// oracle: A
 test "an edited source manifest with a stale id is rejected" {
   let files = mv_files(mv_dataset())
   let manifest = mv_object(
@@ -411,7 +400,6 @@ test "an edited source manifest with a stale id is rejected" {
 }
 
 ///|
-// oracle: A
 test "edited statistics are rejected with valid hashes" {
   let files = mv_files(mv_dataset())
   let statistics = mv_object(
@@ -432,7 +420,6 @@ test "edited statistics are rejected with valid hashes" {
 }
 
 ///|
-// oracle: A
 test "an extra managed artifact is rejected" {
   let files = mv_files(mv_dataset())
   files["graphs/g-extra.json"] = "{}\n"
@@ -442,7 +429,6 @@ test "an extra managed artifact is rejected" {
 }
 
 ///|
-// oracle: A
 test "a transformation correctness claim without a transformation is rejected" {
   let files = mv_files(mv_dataset())
   let lines = files.get("candidates.jsonl").unwrap_or("").split("\n").collect()
@@ -468,7 +454,6 @@ test "a transformation correctness claim without a transformation is rejected" {
 }
 
 ///|
-// oracle: A
 test "a path traversal in an artifact reference is rejected" {
   let files = mv_files(mv_dataset())
   let manifest = mv_object(
@@ -500,7 +485,6 @@ test "a path traversal in an artifact reference is rejected" {
 }
 
 ///|
-// oracle: A
 test "an old draft dataset schema is rejected explicitly" {
   let files = mv_files(mv_dataset())
   let manifest = mv_object(
@@ -520,7 +504,6 @@ test "an old draft dataset schema is rejected explicitly" {
 }
 
 ///|
-// oracle: A
 test "a dataset without a manifest is rejected" {
   let files = mv_files(mv_dataset())
   files.remove("manifest.json")
@@ -529,7 +512,6 @@ test "a dataset without a manifest is rejected" {
 }
 
 ///|
-// oracle: D
 test "an altered top-level profile is rejected without touching the configuration" {
   let files = mv_files(mv_dataset())
   let manifest = mv_object(
@@ -548,7 +530,6 @@ test "an altered top-level profile is rejected without touching the configuratio
 }
 
 ///|
-// oracle: D
 test "an altered findings_scope is rejected without touching the configuration" {
   let files = mv_files(mv_dataset())
   let manifest = mv_object(
@@ -570,7 +551,6 @@ test "an altered findings_scope is rejected without touching the configuration" 
 }
 
 ///|
-// oracle: D
 test "an altered snapshot id is rejected without touching the source inputs" {
   let files = mv_files(mv_dataset())
   let manifest = mv_object(
@@ -598,7 +578,6 @@ test "an altered snapshot id is rejected without touching the source inputs" {
 }
 
 ///|
-// oracle: D
 test "an altered source_snapshot_id is rejected" {
   let files = mv_files(mv_dataset())
   let manifest = mv_object(
@@ -658,7 +637,6 @@ fn mv_mutate_first_occurrence(
 }
 
 ///|
-// oracle: C
 test "an occurrence with an altered entry is rejected" {
   let files = mv_files(mv_dataset())
   mv_mutate_first_occurrence(files, occ => {
@@ -671,7 +649,6 @@ test "an occurrence with an altered entry is rejected" {
 }
 
 ///|
-// oracle: C
 test "an occurrence with an altered node is rejected" {
   let files = mv_files(mv_dataset())
   mv_mutate_first_occurrence(files, occ => {
@@ -682,7 +659,6 @@ test "an occurrence with an altered node is rejected" {
 }
 
 ///|
-// oracle: C
 test "an occurrence with an altered site is rejected" {
   let files = mv_files(mv_dataset())
   mv_mutate_first_occurrence(files, occ => {
@@ -695,7 +671,6 @@ test "an occurrence with an altered site is rejected" {
 }
 
 ///|
-// oracle: C
 test "an occurrence with an altered span is rejected" {
   let files = mv_files(mv_dataset())
   mv_mutate_first_occurrence(files, occ => {
@@ -705,4 +680,60 @@ test "an occurrence with an altered span is rejected" {
   })
   mv_refresh(files)
   assert_true(mv_contains(mv_errors(files), "span does not match"))
+}
+
+///|
+/// The candidates file with the first candidate's sites replaced by
+/// `change(sites)`.
+fn mv_change_sites(
+  files : Map[String, String],
+  change : (Array[Json]) -> Array[Json],
+) -> Unit raise {
+  let lines = parse_jsonl(files.get("candidates.jsonl").unwrap_or(""))
+  let first = mv_object(lines[0])
+  let sites = match first.get("sites") {
+    Some(Json::Array(items)) => items
+    _ => []
+  }
+  let copy : Map[String, Json] = Map([])
+  for key, value in first {
+    copy[key] = value
+  }
+  copy["sites"] = Json::array(change(sites))
+  lines[0] = Json::object(copy)
+  files["candidates.jsonl"] = lines.map(l => l.stringify()).join("\n") + "\n"
+  mv_refresh(files)
+}
+
+///|
+test "an occurrence whose exact site is missing from the sites is rejected" {
+  let files = mv_files(mv_dataset())
+  mv_change_sites(files, sites => [sites[0]])
+  assert_true(
+    mv_contains(
+      mv_errors(files),
+      "has an occurrence whose site is not one of its sites",
+    ),
+  )
+}
+
+///|
+test "a site with another owner than its occurrences is rejected" {
+  // Same site id, owner erased: the relation compares the whole site.
+  let files = mv_files(mv_dataset())
+  mv_change_sites(files, sites => {
+    sites.map(site => {
+      let m : Map[String, Json] = Map([])
+      for key, value in mv_object(site) {
+        m[key] = value
+      }
+      m["declaration"] = Json::null()
+      Json::object(m)
+    })
+  })
+  let errors = mv_errors(files)
+  assert_true(
+    mv_contains(errors, "has an occurrence whose site is not one of its sites"),
+  )
+  assert_true(mv_contains(errors, "has a site with no occurrence"))
 }

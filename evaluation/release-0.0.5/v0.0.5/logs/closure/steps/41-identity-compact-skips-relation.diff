@@ -1,0 +1,15 @@
+diff --git a<scratch>/final-src/src/dataset/compact.mbt b<scratch>/final-mutant-compact-skips-relation/src/dataset/compact.mbt
+index ad75876..82079d4 100644
+--- a<scratch>/final-src/src/dataset/compact.mbt
++++ b<scratch>/final-mutant-compact-skips-relation/src/dataset/compact.mbt
+@@ -258,10 +258,6 @@ fn compact_of(
+   let what = "candidate \{id}"
+   // The relation full validation checks, checked here too, so a listing
+   // never reads an owner or an occurrence that the dataset contradicts.
+-  match unresolved_relation_errors(candidate) {
+-    [problem, ..] => raise InvalidJson(message="\{what}: \{problem}")
+-    [] => ()
+-  }
+   let rule = require_string(candidate, "rule", what)
+   let summary = require_string(candidate, "summary", what)
+   let module_name = view.module_name()

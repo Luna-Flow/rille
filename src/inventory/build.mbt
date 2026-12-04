@@ -29,6 +29,7 @@ fn declaration_of_function(
   package_path : String,
   file : String,
   def : @syntax.FunctionDef,
+  target : String,
 ) -> Declaration {
   let (kind, owner) = match def.owner {
     Free => (Free, "")
@@ -48,7 +49,20 @@ fn declaration_of_function(
     Code(_) => true
     Extern => false
   }
-  { id, span: def.span, has_body, }
+  // The same three-valued decision the resolver indexes by
+  // (`@syntax.TargetGate::holds`), so a declaration is an entry for a target
+  // exactly when the resolver indexes it for that target.
+  let raw = match def.target_gate {
+    Always => ""
+    When(_, raw~) => raw
+    Unreadable(raw) => raw
+  }
+  let target : DeclarationTarget = match def.target_gate.holds(target) {
+    Some(true) => Included
+    Some(false) => Excluded(raw)
+    None => Unknown(raw)
+  }
+  { id, span: def.span, has_body, target, }
 }
 
 ///|
@@ -196,6 +210,7 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
                           pkg.path,
                           file.path,
                           def,
+                          repository.target,
                         )
                         let key : ResolutionKey = {
                           package_path: declaration.id.package_path(),
@@ -216,6 +231,19 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
                           )
                         } else {
                           seen_declarations[key] = ()
+                        }
+                        if declaration.target is Excluded(raw) {
+                          package_diagnostics.push(
+                            diagnostic(
+                              TargetExcludedDeclaration,
+                              pkg.path,
+                              Some(declaration.id.file),
+                              Some(declaration.span),
+                              "declaration " +
+                              declaration.id.reference() +
+                              " is not built for target \{repository.target}: its \{raw} does not hold",
+                            ),
+                          )
                         }
                         file_declarations.push(declaration.id)
                         declarations.push(declaration)

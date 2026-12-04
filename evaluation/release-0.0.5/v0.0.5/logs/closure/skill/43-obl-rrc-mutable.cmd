@@ -1,0 +1,1 @@
+$ moonrun --policy <scratch>/sop/policy/query.json <repo>/_build/wasm/release/build/cmd/rille/rille.wasm obligations --db <scratch>/sop/db --id cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8 --kind remove_repeated_condition --max-output-bytes 48000

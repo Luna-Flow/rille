@@ -1,0 +1,1 @@
+{ "fs": { "read": [ "/absolute/path/to/analysis", "/absolute/path/to/ledger", "/absolute/path/to/explicitly-allowlisted-input.json" ], "write": [ "/absolute/path/to/ledger" ] } }

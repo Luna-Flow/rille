@@ -104,7 +104,7 @@ fn draw_one(source : String, entry : String, depth~ : Int32 = 1) -> String {
 }
 
 ///|
-// oracle: A (outline written by hand from the literal source)
+// (outline written by hand from the literal source)
 test "if, else if, else" {
   let source =
     #|fn f(x : Int) -> Int {
@@ -129,7 +129,7 @@ test "if, else if, else" {
 }
 
 ///|
-// oracle: A (outline written by hand from the literal source)
+// (outline written by hand from the literal source)
 test "guard, match arms with guards, early exits" {
   let source =
     #|fn f(x : Int?, y : Int) -> Int raise {
@@ -165,7 +165,7 @@ test "guard, match arms with guards, early exits" {
 }
 
 ///|
-// oracle: A (outline written by hand from the literal source; the shape of
+// (outline written by hand from the literal source; the shape of
 // the zero arms of floating's `Binary::div_ctx`)
 test "arm guards are tests, with the steps of their condition under them" {
   let source =
@@ -207,7 +207,7 @@ test "arm guards are tests, with the steps of their condition under them" {
 }
 
 ///|
-// oracle: A (outline written by hand from the literal source)
+// (outline written by hand from the literal source)
 test "loops and try" {
   let source =
     #|fn f(xs : Array[Int]) -> Int {
@@ -237,7 +237,7 @@ test "loops and try" {
 }
 
 ///|
-// oracle: A (outline written by hand from the literal source)
+// (outline written by hand from the literal source)
 test "calls: order of arguments, closures, local functions" {
   let source =
     #|fn f(x : Int) -> Int {
@@ -263,7 +263,7 @@ test "calls: order of arguments, closures, local functions" {
 }
 
 ///|
-// oracle: A (outline written by hand from the literal source)
+// (outline written by hand from the literal source)
 test "unresolved calls stay in the graph with their reason" {
   let source =
     #|fn f(x : Int, t : T) -> Unit {
@@ -308,7 +308,7 @@ test "unresolved calls stay in the graph with their reason" {
 }
 
 ///|
-// oracle: A (outline written by hand from the literal source)
+// (outline written by hand from the literal source)
 test "back edges: a function on the path is not expanded again" {
   let source =
     #|fn even(n : Int) -> Bool {
@@ -332,7 +332,7 @@ test "back edges: a function on the path is not expanded again" {
 }
 
 ///|
-// oracle: A (outline written by hand from the literal source)
+// (outline written by hand from the literal source)
 test "depth limit" {
   let source =
     #|fn a() -> Unit { b() }
@@ -371,7 +371,7 @@ test "depth limit" {
 }
 
 ///|
-// oracle: A (outline written by hand from the literal source)
+// (outline written by hand from the literal source)
 test "packages, methods, written types and using" {
   let main =
     #|using @num { type Num, half }
@@ -412,7 +412,7 @@ test "packages, methods, written types and using" {
 }
 
 ///|
-// oracle: A (outline written by hand from the literal source)
+// (outline written by hand from the literal source)
 test "trait impl methods and self without a written type" {
   let source =
     #|struct P {}
@@ -434,7 +434,7 @@ test "trait impl methods and self without a written type" {
 }
 
 ///|
-// oracle: A (outline written by hand from the literal source)
+// (outline written by hand from the literal source)
 test "entry errors" {
   let ws = workspace([
     (
@@ -461,7 +461,7 @@ test "entry errors" {
 }
 
 ///|
-// oracle: A (candidates written by hand from the literal source)
+// (candidates written by hand from the literal source)
 test "an unqualified entry that only methods have suggests them" {
   let source =
     #|struct A { x : Int }
@@ -488,7 +488,7 @@ test "an unqualified entry that only methods have suggests them" {
 }
 
 ///|
-// oracle: A (outline written by hand from the literal source)
+// (outline written by hand from the literal source)
 test "ids: same source, same ids; an edit above a function keeps its ids" {
   let body =
     #|fn f(x : Int) -> Int {
@@ -504,7 +504,7 @@ test "ids: same source, same ids; an edit above a function keeps its ids" {
   let g1 = @walk.draw(ws1, package_path="m", entry="f", depth=1)
   let g1_again = @walk.draw(ws1, package_path="m", entry="f", depth=1)
   let g2 = @walk.draw(ws2, package_path="m", entry="f", depth=1)
-  // oracle: S (the same input twice gives the same bytes)
+  // (the same input twice gives the same bytes)
   assert_eq(g1.to_json().stringify(), g1_again.to_json().stringify())
   let ids1 = g1.nodes().map(n => (n.id, n.site)).collect()
   let ids2 = g2.nodes().map(n => (n.id, n.site)).collect()
@@ -526,7 +526,7 @@ test "ids: same source, same ids; an edit above a function keeps its ids" {
 }
 
 ///|
-// oracle: A (outline written by hand; b.mbt and d.mbt are marked by hand as
+// (outline written by hand; b.mbt and d.mbt are marked by hand as
 // files of unknown target condition)
 test "calls into files of unknown target condition are marked" {
   let source =
@@ -568,7 +568,7 @@ test "calls into files of unknown target condition are marked" {
 }
 
 ///|
-// oracle: A (outline written by hand: the package's own `fail` is a call,
+// (outline written by hand: the package's own `fail` is a call,
 // `abort` of core is an exit)
 test "a package's own fail is a call, not an exit" {
   let source =
@@ -589,7 +589,7 @@ test "a package's own fail is a call, not an exit" {
 }
 
 ///|
-// oracle: A (counting loader: each package is read once per resolver; draw
+// (counting loader: each package is read once per resolver; draw
 // delegates to draw_with and gives the same bytes)
 test "draw_with reuses the resolver cache; draw delegates" {
   let loads : Ref[Int32] = { val: 0, }
@@ -626,7 +626,7 @@ test "draw_with reuses the resolver cache; draw delegates" {
 }
 
 ///|
-// oracle: A (the resolver reports the target of its workspace)
+// (the resolver reports the target of its workspace)
 test "Resolver::target is the workspace target" {
   let ws : @resolve.Workspace = {
     module_name: "m",
@@ -634,4 +634,89 @@ test "Resolver::target is the workspace target" {
     load: _ => None,
   }
   assert_eq(@resolve.Resolver::new(ws).target(), "js")
+}
+
+///|
+/// A trait impl and an inherent method that print the same key `m::T::run`.
+/// The impl calls `T::run`, which name lookup resolves to the inherent
+/// method (inherent first); the inherent method calls itself.
+let same_key_source : String =
+  #|struct T {}
+  #|trait Run {
+  #|  run(Self, Int) -> Int
+  #|}
+  #|impl Run for T with run(self, n) {
+  #|  T::run(self, n)
+  #|}
+  #|fn T::run(self : T, n : Int) -> Int {
+  #|  if n == 0 { 0 } else { T::run(self, n - 1) }
+  #|}
+
+///|
+fn draw_impl_run(depth : Int32) -> String {
+  let resolver = @resolve.Resolver::new(
+    workspace([("m", [("a.mbt", same_key_source)], [])]),
+  )
+  let key : @resolve.ExactDefinitionKey = {
+    package_path: "m",
+    file: "a.mbt",
+    kind: TraitImpl,
+    owner: "T",
+    name: "run",
+    start_line: 5,
+    start_col: 1,
+  }
+  try @walk.draw_exact(resolver, key, depth~) catch {
+    e => "error: \{e}"
+  } noraise {
+    graph => outline(graph)
+  }
+}
+
+///|
+// (outline written by hand from the literal source)
+test "same display key, different declarations: not a back edge" {
+  // The impl (line 5) calls the inherent method (line 8): a different
+  // function that prints the same key. It is expanded, not mistaken for a
+  // recursive call; the inherent method's call to itself is the back edge.
+  inspect(
+    draw_impl_run(3),
+    content=(
+      #|fn @5 `T::run`
+      #|  body: call @6 `T::run` -> m::T::run
+      #|    call: fn @8 `T::run`
+      #|      body: if @9 `n == 0`
+      #|        else: call @9 `T::run` back-edge m::T::run
+      #|
+    ),
+  )
+  // Depth still limits the nonrecursive call.
+  inspect(
+    draw_impl_run(0),
+    content=(
+      #|fn @5 `T::run`
+      #|  body: call @6 `T::run` depth-limit m::T::run
+      #|
+    ),
+  )
+}
+
+///|
+// (outline written by hand from the literal source)
+test "direct recursion is a back edge at any depth" {
+  let source =
+    #|fn f(n : Int) -> Int {
+    #|  if n == 0 { 0 } else { f(n - 1) }
+    #|}
+  for depth in [0, 1, 5] {
+    inspect(
+      draw_one(source, "f", depth~),
+      content=(
+        #|fn @1 `f`
+        #|  body: if @2 `n == 0`
+        #|    else: call @2 `f` back-edge m::f
+        #|
+      ),
+    )
+  }
 }

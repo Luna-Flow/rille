@@ -7,18 +7,23 @@
 | 0 | success | — |
 | 1 | internal defect of rille | record the exact command and output; report it |
 | 2 | usage error, bad option, ambiguous/unknown selector, stale cursor | re-read the entry name (use `Type::name` for methods), add `--package`/`--file` to disambiguate, or pass the exact `next_cursor` back |
-| 3 | a required file or directory cannot be read (missing or policy-denied) | add the absolute path to the policy's `fs.read`, or correct the path |
+| 3 | a required file or directory cannot be read (missing or policy-denied) | correct the path, or use the policy that grants that operation; widen a policy only within the authorized scope |
 | 4 | broken `moon.mod`/`moon.pkg`, parser reports, or invalid dataset | fix the manifest, or run `rille validate --db <dir>` and read the first error |
 | 5 | an entry cannot be drawn, or a candidate id is not found | add selectors to disambiguate the entry, or re-read the id from `findings` |
+| 125 | `rille_run` refused before starting rille: no mode, an unknown class, a relative path or a missing policy file (one line on stderr) | fix the P00 setup (`commands.md`, "Running the pinned build"); rille did not run |
 
 ## Common failure modes
 
-### "budget too small" (nonzero, from `findings` or `inspect`)
+### "budget too small" (nonzero, from a bounded query)
 
-The response cannot fit `--max-output-bytes`.
+The response cannot fit `--max-output-bytes` (`findings`, `inspect`,
+`obligations`, `coverage`, `ledger query`).
 
+- For a paged query: lower `--limit` first; a page that fits is returned with
+  its cursor.
 - For `inspect --view graph`: reduce `--max-nodes`.
-- Otherwise: raise `--max-output-bytes` within the task's limits.
+- If one record still cannot fit, read the source directly, or raise
+  `--max-output-bytes` within the task's limits.
 - rille never silently truncates; a smaller successful response is not returned
   when the full response does not fit `inspect`.
 
@@ -41,8 +46,12 @@ The policy does not grant the needed read or write.
   analysis directory) plus read on the module.
 - Querying an existing dataset needs only the `query` policy (read on the
   analysis directory).
-- Add the missing absolute path to the policy; do not widen the policy to
-  network, environment or process access.
+- `ledger` commands need the `ledger` class; `ledger validate --module` needs
+  the `ledger-module` class, which also reads the module.
+- First check that the path is the one the task authorized. Use the policy
+  that grants the operation, scoped to that path. Add a path to a policy only
+  when it is inside the authorized scope; otherwise report the limitation and
+  stop. Never widen a policy to network, environment or process access.
 
 ### Partial / failed / not_run entries
 

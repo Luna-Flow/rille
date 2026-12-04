@@ -8,4 +8,5 @@ import {
   "Luna-Flow/rille/reason",
   "Luna-Flow/rille/dataset",
   "Luna-Flow/rille/flow",
+  "moonbitlang/core/encoding/utf8",
 }

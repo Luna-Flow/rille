@@ -1,0 +1,18 @@
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:96 ("two expansions with equal site ids give two exact sites") failed
+expect test failed at <scratch>/final-mutant-site-first-owner/src/scan/site_anchor_wbtest.mbt:114:3-120:4
+Diff: (- expected, + actual)
+----
+-m/p::T::f#body0 method@5
+-m/p::T::f#body0 impl@8
+\ No newline at end of file
++m/p::T::f#body0 method@5
+\ No newline at end of file
+----
+
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:364 ("two unknown-owner expansions with equal site ids stay two sites") failed: src/scan/site_anchor_wbtest.mbt:382:3-382:33@Luna-Flow/rille FAILED: `1 != 2`
+diff:
+-1 +2
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:474 ("the legacy scan reply lists each bare site id once") failed: src/scan/site_anchor_wbtest.mbt:489:3-489:33@Luna-Flow/rille FAILED: `1 != 2`
+diff:
+-1 +2
+Total tests: 510, passed: 507, failed: 3.

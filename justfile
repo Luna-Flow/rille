@@ -53,10 +53,17 @@ info:
 tree:
     moon tree
 
+doc-check:
+    moon run scripts/doccheck/check.mbtx
+
+doc-check-mutations:
+    moon run scripts/doccheck/check.mbtx -- --mutations scripts/doccheck/mutations.json
+
 ready:
     moon fmt
     moon check --target all
     moon info
+    moon run scripts/doccheck/check.mbtx
     moon clean
     moon coverage clean
     moon test --enable-coverage

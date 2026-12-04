@@ -4,5 +4,4 @@ import {
   "Luna-Flow/rille/inventory",
   "Luna-Flow/rille/flow",
   "Luna-Flow/rille/reason",
-  "moonbitlang/core/encoding/utf8",
 }

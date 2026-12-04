@@ -1,0 +1,1 @@
+$ moonrun --policy <scratch>/sop/policy/ledger.json <repo>/_build/wasm/release/build/cmd/rille/rille.wasm ledger record --db <scratch>/sop/db --ledger <scratch>/sop/ledger --input <scratch>/sop/input/ev-mutable-witness.json

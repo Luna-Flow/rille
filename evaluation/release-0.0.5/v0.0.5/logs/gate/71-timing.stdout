@@ -1,0 +1,107 @@
+{
+  "note": "warm runs only (no page-cache flush); release native build; workload = this repository's own module",
+  "runs": {
+    "scan-self-evidence": [
+      {
+        "seconds": 0.718,
+        "exit": 0,
+        "stdout_bytes": 3206
+      },
+      {
+        "seconds": 0.705,
+        "exit": 0,
+        "stdout_bytes": 3206
+      },
+      {
+        "seconds": 0.732,
+        "exit": 0,
+        "stdout_bytes": 3206
+      }
+    ],
+    "findings-compact-evidence-limit-50": [
+      {
+        "seconds": 0.047,
+        "exit": 0,
+        "stdout_bytes": 60659
+      },
+      {
+        "seconds": 0.047,
+        "exit": 0,
+        "stdout_bytes": 60659
+      },
+      {
+        "seconds": 0.046,
+        "exit": 0,
+        "stdout_bytes": 60659
+      }
+    ],
+    "findings-compact-evidence-limit-50-budget-20000": [
+      {
+        "seconds": 0.046,
+        "exit": 0,
+        "stdout_bytes": 19825
+      },
+      {
+        "seconds": 0.045,
+        "exit": 0,
+        "stdout_bytes": 19825
+      },
+      {
+        "seconds": 0.046,
+        "exit": 0,
+        "stdout_bytes": 19825
+      }
+    ],
+    "coverage-limit-20": [
+      {
+        "seconds": 0.046,
+        "exit": 0,
+        "stdout_bytes": 46456
+      },
+      {
+        "seconds": 0.047,
+        "exit": 0,
+        "stdout_bytes": 46456
+      },
+      {
+        "seconds": 0.046,
+        "exit": 0,
+        "stdout_bytes": 46456
+      }
+    ],
+    "coverage-groups-package": [
+      {
+        "seconds": 0.046,
+        "exit": 0,
+        "stdout_bytes": 2099
+      },
+      {
+        "seconds": 0.046,
+        "exit": 0,
+        "stdout_bytes": 2099
+      },
+      {
+        "seconds": 0.046,
+        "exit": 0,
+        "stdout_bytes": 2099
+      }
+    ],
+    "validate": [
+      {
+        "seconds": 0.267,
+        "exit": 0,
+        "stdout_bytes": 139
+      },
+      {
+        "seconds": 0.269,
+        "exit": 0,
+        "stdout_bytes": 139
+      },
+      {
+        "seconds": 0.267,
+        "exit": 0,
+        "stdout_bytes": 139
+      }
+    ]
+  }
+}

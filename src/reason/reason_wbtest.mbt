@@ -39,7 +39,7 @@ fn program_model(
 }
 
 ///|
-// oracle: A (hand-written truth table)
+// (hand-written truth table)
 test "finite connectives agree with the reference evaluator" {
   let model = two_variable_model(1000)
   let variables = model.domain().variables()
@@ -71,7 +71,6 @@ test "finite connectives agree with the reference evaluator" {
 }
 
 ///|
-// oracle: A
 test "satisfiability, implication, equivalence and contradiction" {
   let model = two_variable_model(1000)
   let variables = model.domain().variables()
@@ -90,7 +89,6 @@ test "satisfiability, implication, equivalence and contradiction" {
 }
 
 ///|
-// oracle: A
 test "the evaluation budget is explicit" {
   let model = try two_variable_model(2) catch {
     _ => fail("the model should be valid")
@@ -106,7 +104,6 @@ test "the evaluation budget is explicit" {
 }
 
 ///|
-// oracle: A
 test "invalid domains and foreign atoms are rejected" {
   let too_many : Array[BindingDescriptor] = []
   for i in 0..<13 {
@@ -174,7 +171,6 @@ test "invalid domains and foreign atoms are rejected" {
 }
 
 ///|
-// oracle: A
 test "independently created program models are incompatible" {
   let left = program_model("snapshot-s0", "decl-a")
   let right = program_model("snapshot-s1", "decl-a")
@@ -211,7 +207,6 @@ test "independently created program models are incompatible" {
 }
 
 ///|
-// oracle: A
 test "constructor inputs and accessor copies cannot mutate a model" {
   let bindings = [
     BindingDescriptor::new(name="x", function_ordinal=0, binder_ordinal=0),
@@ -240,7 +235,6 @@ test "constructor inputs and accessor copies cannot mutate a model" {
 }
 
 ///|
-// oracle: A
 test "a program model needs its exact inputs and a budget" {
   let no_snapshot = try
     Model::program(

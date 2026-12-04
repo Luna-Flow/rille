@@ -55,7 +55,7 @@ fn entries() -> Array[@audit.BatchEntry] {
 }
 
 ///|
-// oracle: A (the loader is called once for the whole batch, and the middle
+// (the loader is called once for the whole batch, and the middle
 // entry's failure is recorded while the rest still run)
 test "the batch reuses one resolver and keeps per-entry results" {
   let loads : Ref[Int32] = { val: 0, }
@@ -99,7 +99,7 @@ test "the batch reuses one resolver and keeps per-entry results" {
 }
 
 ///|
-// oracle: A (a second build over the same inputs gives the same bytes)
+// (a second build over the same inputs gives the same bytes)
 test "the audit document is deterministic" {
   let loads1 : Ref[Int32] = { val: 0, }
   let loads2 : Ref[Int32] = { val: 0, }

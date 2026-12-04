@@ -14,7 +14,14 @@ It is written in MoonBit and serves the feedback loop of
 [floating](https://github.com/Luna-Flow/floating), where route reviews start
 from decision graphs that are drawn by hand today.
 
-Status: v0.0.4. `rille` is a composable repository and evidence analyzer:
+Status: the published release is v0.0.4. This branch carries the unreleased
+v0.0.5 working tree (`moon.mod` still says `0.0.4`); its additional commands —
+compact and grouped `findings`, `obligations`, `coverage` and the investigation
+`ledger` — are not in the published package. They are described in the
+[agent skill](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md) and
+the [v0.0.5 implementation report](doc/release/v0.0.5/implementation-report.md).
+
+In v0.0.4, `rille` is a composable repository and evidence analyzer:
 `rille inventory` lists the module for a target, `rille scan` runs the
 structural rules over a repository, package, file or function scope, and
 `rille findings` / `rille inspect` query a bounded evidence dataset.
@@ -128,10 +135,11 @@ snapshot-bound cursors. Without `--out`, every command is stdout-only.
 
 For `repeated_condition_text`, evidence separates text equality, lexical
 binding correspondence, reaching-definition correspondence, value stability,
-region compatibility and finite Boolean predicate equivalence. Necessary
-rewrite obligations are marked; a refuted obligation blocks the rewrite and
-an unknown one prevents claiming it proven. Equal shapes or equal effect
-categories never imply equal behavior. See the [agent
+region kind and finite Boolean predicate equivalence; region compatibility
+and the runtime value are always `unknown`. Necessary rewrite obligations are
+marked; a refuted obligation blocks the rewrite and an unknown one prevents
+claiming it proven. Equal shapes or equal effect kinds never imply equal
+behavior. See the [agent
 skill](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md) and the [workflow
 tutorial](doc/manual/tutorial/workflow.md).
 
@@ -286,7 +294,7 @@ produced it. Copy the producer line of the output as it is, or, from JSON,
 document's `package`, `entry`, `depth` and `target`:
 
 ```text
-# rille 0.0.3 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
+# rille 0.0.4 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
 ```
 
 The same rille version on the same module commit with the same package,
@@ -411,12 +419,27 @@ just check        # type-check the default target
 just check-all    # type-check every target
 just test         # run the tests
 just info         # regenerate pkg.generated.mbti
-just ready        # format, check all targets, regenerate interfaces, test with coverage
+just doc-check    # check the documentation facts against the code
+just ready        # format, check all targets, regenerate interfaces, check documentation facts, test with coverage
 ```
+
+The documentation facts that the code decides (commands, flags, kinds,
+rule ids, tables, links, versions, interfaces) are registered in
+[`scripts/doccheck/facts.json`](scripts/doccheck/facts.json) and checked by
+[`scripts/doccheck/`](scripts/doccheck/README.md) in CI.
 
 The manual starts at [`doc/manual/index.md`](doc/manual/index.md).
 See [CONTRIBUTING.md](CONTRIBUTING.md) for code style, testing, documentation
 and commit conventions.
+
+## A motivating example
+
+[Why a repeated condition is not a rewrite](doc/examples/motivating-example.md)
+([中文](doc/examples/motivating-example.zh-CN.md)) walks through three small
+MoonBit functions, the candidates and atomic evidence that released rille
+0.0.4 reports for them, and the exhaustive test that decides the rewrite. The
+runnable module, its policies and the raw analyzer output are under
+[`doc/examples/motivating/`](doc/examples/motivating/README.md).
 
 ## License
 

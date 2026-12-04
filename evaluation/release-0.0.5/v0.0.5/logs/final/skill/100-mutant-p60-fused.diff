@@ -1,0 +1,18 @@
+diff --git a<scratch>/sop/mod/src/p60/p60.mbt b<scratch>/sop/mutant-p60-fused/src/p60/p60.mbt
+index c8c38a3..4d5615f 100644
+--- a<scratch>/sop/mod/src/p60/p60.mbt
++++ b<scratch>/sop/mutant-p60-fused/src/p60/p60.mbt
+@@ -7,12 +7,10 @@
+ pub fn two_pass_next(src : Array[Int32], trace : Array[String]) -> Array[Int32] {
+   let n = src.length()
+   let out = Array::make(n, 0)
++  let res = Array::make(n, 0)
+   for i in 0..<n {
+     trace.push("A\{i}")
+     out[i] = src[i] * 2
+-  }
+-  let res = Array::make(n, 0)
+-  for i in 0..<n {
+     trace.push("B\{i}")
+     res[i] = out[i] + (if i + 1 < n { out[i + 1] } else { 0 })
+   }

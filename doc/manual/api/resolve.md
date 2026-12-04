@@ -73,12 +73,13 @@ written type `T`, inherent methods before `impl ... for T with name`. The
 errors are `NoDefinition`, `Ambiguous` (two or more definitions),
 `NotImported`, `OutsideModule` and, for `type_method`, `MissingMethod`.
 
-### `Resolver::field_type`, `Resolver::methods_named`, `Resolver::file_target`
+### `Resolver::field_type`, `Resolver::methods_named`, `Resolver::file_target`, `Resolver::definition_target`
 
 ```mbti
 pub fn Resolver::field_type(Self, WrittenType, field~ : String) -> WrittenType?
 pub fn Resolver::methods_named(Self, home~ : String, method_name~ : String) -> Array[@graph.FnKey]
 pub fn Resolver::file_target(Self, file~ : String) -> @graph.TargetChoice
+pub fn Resolver::definition_target(Self, @source.Span) -> @graph.TargetChoice
 ```
 
 `field_type` gives the written type of a field of a record type, if its
@@ -89,7 +90,9 @@ it is looked up in a reverse method index built once per package, and
 returns a defensive copy of the pre-sorted bucket, so a caller's mutation
 never changes the index. `file_target(file~)` is
 `Unknown(file~)` for a file of a package read so far whose target condition
-rille does not understand, else `Known`.
+rille does not understand, else `Known`. `definition_target(span)` is the
+target choice of the indexed definition with that span: `Unknown` when its
+file's condition or its own `#cfg` is not understood, else `Known`.
 
 ### `Definition`, `WrittenType`
 
@@ -109,8 +112,9 @@ pub struct WrittenType {
 pub fn WrittenType::new(home~ : String, name~ : @syntax.TypeName) -> WrittenType
 ```
 
-A definition's `target` is `Unknown` when its file is one of the package's
-`unknown_target_files`. A `WrittenType` is a type name with the package it
+Only definitions whose `#cfg` does not exclude the workspace target are
+indexed. A definition's `target` is `Unknown` when its file is one of the
+package's `unknown_target_files` or its own `#cfg` is not understood. A `WrittenType` is a type name with the package it
 is written in, whose imports give its alias.
 
 ```moonbit

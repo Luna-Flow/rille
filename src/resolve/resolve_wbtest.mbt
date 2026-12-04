@@ -57,7 +57,7 @@ fn scan_methods_named(
 }
 
 ///|
-// oracle: A (the old linear scan is the reference for the new index)
+// (the old linear scan is the reference for the new index)
 test "methods_named agrees with the linear scan on every name" {
   let source =
     #|fn free_a() -> Unit { () }
@@ -85,7 +85,7 @@ test "methods_named agrees with the linear scan on every name" {
 }
 
 ///|
-// oracle: A (names written by hand from the literal source)
+// (names written by hand from the literal source)
 test "methods_named returns inherent and trait-impl methods, inherent first" {
   let source =
     #|fn free_a() -> Unit { () }
@@ -132,7 +132,7 @@ fn generated_source(types : Int32, methods : Int32) -> String {
 }
 
 ///|
-// oracle: A (the old linear scan is the reference for the new index)
+// (the old linear scan is the reference for the new index)
 test "methods_named agrees with the linear scan on generated fixtures" {
   let resolver = Resolver::new(
     test_workspace([("m", [("a.mbt", generated_source(20, 5))], [])]),
@@ -154,7 +154,7 @@ test "methods_named agrees with the linear scan on generated fixtures" {
 }
 
 ///|
-// oracle: A (a mutation of one result never changes the stored index)
+// (a mutation of one result never changes the stored index)
 test "methods_named returns a defensive copy" {
   let source =
     #|struct A {}

@@ -1,0 +1,10 @@
+[example/procedures] test p40/p40_test.mbt:4 ("both use sites keep their results at every boundary") failed: src/p40/p40_test.mbt:16:5-16:41@example/procedures FAILED: `99 != 100`
+diff:
+-99 +100
+[example/procedures] test p40/p40_test.mbt:27 ("the helper obeys its law on a small exhaustive domain") failed: src/p40/p40_test.mbt:36:9-36:44@example/procedures FAILED: `-3 != -2`
+diff:
+--3 +-2
+[example/procedures] test p40/p40_test.mbt:43 ("the near-miss does not obey the law") failed: src/p40/p40_test.mbt:47:3-47:42@example/procedures FAILED: `358 != 359`
+diff:
+-358 +359
+Total tests: 21, passed: 18, failed: 3.

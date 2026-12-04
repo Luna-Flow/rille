@@ -2,6 +2,7 @@
 package "Luna-Flow/rille/syntax"
 
 import {
+  "Luna-Flow/rille/config",
   "Luna-Flow/rille/source",
   "moonbitlang/core/debug",
 }
@@ -84,6 +85,7 @@ pub(all) struct FunctionDef {
   params : Array[Binder]
   body : Body
   span : @source.Span
+  target_gate : TargetGate
 }
 
 #derive(@debug.Debug)
@@ -96,9 +98,9 @@ pub(all) struct Guarded {
 #derive(@debug.Debug)
 pub(all) enum Item {
   Function(FunctionDef)
-  Record(name~ : String, fields~ : Array[(String, TypeName)])
-  UsingValue(package_alias~ : String, local_name~ : String, name~ : String)
-  UsingType(package_alias~ : String, local_name~ : String, name~ : String)
+  Record(name~ : String, fields~ : Array[(String, TypeName)], target_gate~ : TargetGate)
+  UsingValue(package_alias~ : String, local_name~ : String, name~ : String, target_gate~ : TargetGate)
+  UsingType(package_alias~ : String, local_name~ : String, name~ : String, target_gate~ : TargetGate)
 }
 
 #derive(Eq, @debug.Debug)
@@ -127,6 +129,7 @@ pub fn ParsedSemanticFile::path(Self) -> String
 
 #derive(@debug.Debug)
 pub struct SemBinder {
+  simple_name : Bool
   id : BindingId
   name : String
   written_type : TypeName?
@@ -136,6 +139,7 @@ pub struct SemBinder {
 pub fn SemBinder::id(Self) -> BindingId
 pub fn SemBinder::mutable(Self) -> Bool
 pub fn SemBinder::name(Self) -> String
+pub fn SemBinder::simple_name(Self) -> Bool
 pub fn SemBinder::written_type(Self) -> TypeName?
 
 #derive(@debug.Debug)
@@ -182,6 +186,14 @@ pub fn SemFunction::name(Self) -> String
 pub fn SemFunction::owner(Self) -> Owner
 pub fn SemFunction::params(Self) -> Array[SemBinder]
 pub fn SemFunction::span(Self) -> @source.Span
+
+#derive(@debug.Debug)
+pub(all) enum TargetGate {
+  Always
+  When(@config.TargetCondition, raw~ : String)
+  Unreadable(String)
+}
+pub fn TargetGate::holds(Self, String) -> Bool?
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TypeName {

@@ -33,13 +33,40 @@ fn declaration_id_json(id : DeclarationId) -> Json {
 }
 
 ///|
-fn declaration_json(declaration : Declaration) -> Json {
+fn declaration_json(
+  declaration : Declaration,
+  source_snapshot : String?,
+  target : String,
+) -> Json {
   let m : Map[String, Json] = Map([])
   m["id"] = declaration_id_json(declaration.id)
   m["display"] = Json::string(declaration.id.display_name())
   m["reference"] = Json::string(declaration.id.reference())
+  m["canonical"] = Json::string(declaration.id.canonical())
+  // The exact, copyable token for `--declaration-id`, bound to the snapshot
+  // and target this inventory was read for.
+  match source_snapshot {
+    Some(snapshot) =>
+      m["selector"] = Json::string(
+        declaration.id.selector(source_snapshot=snapshot, target~),
+      )
+    None => ()
+  }
   m["span"] = span_json(declaration.span)
   m["has_body"] = Json::boolean(declaration.has_body)
+  // Written only for a declaration whose `#cfg` excludes the target or is not
+  // understood, so the record of every other declaration is unchanged.
+  match declaration.target {
+    Included => ()
+    Excluded(raw) =>
+      m["target_gate"] = Json::object(
+        Map([("state", Json::string("excluded")), ("cfg", Json::string(raw))]),
+      )
+    Unknown(raw) =>
+      m["target_gate"] = Json::object(
+        Map([("state", Json::string("unknown")), ("cfg", Json::string(raw))]),
+      )
+  }
   Json::object(m)
 }
 
@@ -112,16 +139,25 @@ fn accounting_json(accounting : Accounting) -> Json {
 ///|
 /// The inventory document. `accounting_violations` is normally empty; a
 /// non-empty array names an internal inconsistency rather than hiding it.
-pub fn Inventory::to_json(self : Inventory) -> Json {
+pub fn Inventory::to_json(
+  self : Inventory,
+  source_snapshot~ : String? = None,
+) -> Json {
   let m : Map[String, Json] = Map([])
   let accounting = self.accounting()
   m["schema"] = Json::string("rille.inventory/1")
+  match source_snapshot {
+    Some(snapshot) => m["source_snapshot"] = Json::string(snapshot)
+    None => ()
+  }
   m["module"] = Json::string(self.module_name)
   m["source"] = Json::string(self.source_dir)
   m["target"] = Json::string(self.target)
   m["packages"] = Json::array(self.packages.map(package_json))
   m["files"] = Json::array(self.files.map(file_json))
-  m["declarations"] = Json::array(self.declarations.map(declaration_json))
+  m["declarations"] = Json::array(
+    self.declarations.map(d => declaration_json(d, source_snapshot, self.target)),
+  )
   m["diagnostics"] = Json::array(self.diagnostics.map(diagnostic_json))
   m["accounting"] = accounting_json(accounting)
   m["accounting_violations"] = Json::array(

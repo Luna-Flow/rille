@@ -1,0 +1,1 @@
+$ moonrun --policy <scratch>/sop/policy/query.json <repo>/_build/wasm/release/build/cmd/rille/rille.wasm inspect --db <scratch>/sop/db --id cand-77fcd77960724a73c7b557a53507abc9c9d7e539ad036aacd3a2b574cce162ac --id cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8 --view summary --max-output-bytes 24000

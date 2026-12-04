@@ -1,0 +1,8 @@
+Warning: [0002]
+     ╭─[ <scratch>/final-mutant-evidence-site-unresolved-ignored/src/evidence/evidence.mbt:748:7 ]
+     │
+ 748 │   let unresolved = anchor
+     │       ─────┬────  
+     │            ╰────── Warning (unused_value): Unused variable 'unresolved'
+─────╯
+opendir: No such file or directory

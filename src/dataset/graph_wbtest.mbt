@@ -116,7 +116,6 @@ fn gw_root_name(graph_text : String) -> String? raise {
 }
 
 ///|
-// oracle: A
 test "each entry owns its own graph artifact" {
   let dataset = Dataset::build(gw_scan())
   let entries = dataset.entries().collect()
@@ -156,7 +155,6 @@ test "each entry owns its own graph artifact" {
 }
 
 ///|
-// oracle: A
 test "a graph artifact id is scoped by the exact entry" {
   let declaration = @inventory.DeclarationId::new(
     package_path="p",
@@ -179,7 +177,6 @@ test "a graph artifact id is scoped by the exact entry" {
 }
 
 ///|
-// oracle: A
 test "reading a graph excerpt does not rewrite the stored graph" {
   let dataset = Dataset::build(gw_scan())
   let before = gw_graph_files(dataset)
@@ -214,10 +211,12 @@ test "reading a graph excerpt does not rewrite the stored graph" {
 }
 
 ///|
-// oracle: A
 test "an entry without a graph has no artifact" {
   // A declaration that the resolver cannot draw still yields an entry, but no
-  // graph artifact and no reference to one.
+  // graph artifact and no reference to one. Roots are drawn by exact
+  // declaration identity, so two same-named functions in different files are
+  // both drawable; the same file listed twice gives two declarations with one
+  // exact identity, which the resolver refuses rather than picking one.
   let repository = @inventory.Repository::new(
     module_name="m",
     source_dir="src",
@@ -229,7 +228,7 @@ test "an entry without a graph has no artifact" {
         config_error=None,
         files=[
           gw_file("src/p/a.mbt", gw_body("f")),
-          gw_file("src/p/b.mbt", gw_body("f")),
+          gw_file("src/p/a.mbt", gw_body("f")),
         ],
         unknown_targets=[],
       ),
@@ -251,7 +250,9 @@ test "an entry without a graph has no artifact" {
   let dataset = Dataset::build(result)
   let graphs = gw_graph_files(dataset)
   assert_eq(graphs.length(), 0)
+  let mut seen = 0
   for entry in dataset.entries() {
+    seen += 1
     assert_true(entry.graph_ref() is None)
     match entry.status() {
       @inventory.CoverageStatus::Failed =>
@@ -259,6 +260,7 @@ test "an entry without a graph has no artifact" {
       _ => fail("an undrawable entry must not be complete")
     }
   }
+  assert_true(seen > 0)
 }
 
 ///|
@@ -288,7 +290,6 @@ fn gw_excerpt_root_file(excerpt : Json) -> String? {
 }
 
 ///|
-// oracle: A
 test "inspect resolves each occurrence's graph by exact entry identity" {
   let dataset = Dataset::build(gw_scan())
   let view = ds_view(dataset)

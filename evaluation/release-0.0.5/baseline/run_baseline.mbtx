@@ -1,0 +1,417 @@
+---
+// Freeze the v0.0.4 baseline: build the released analyzer in a worktree pinned
+// to the release commit, run every supported target's tests, then measure the
+// query surfaces v0.0.5 changes. Writes a machine-readable
+// measurement file and keeps the raw logs next to it.
+//
+//   mbtx evaluation/release-0.0.5/baseline/run_baseline.mbtx [WORKTREE] [LOGDIR]
+//
+// The worktree defaults to `scratch/baseline-worktree` (git-ignored) and must
+// be checked out at ec895ad6bb55c3d5c84123c029438fcb691907b6, the released
+// v0.0.4 commit. Raw logs default to `scratch/s0/logs`. The analyzer runs
+// through `moon run`, so the measurement cannot depend on a binary path.
+// `moon info` is not a command this harness may start; a successful
+// `moon check` refreshes every `pkg.generated.mbti`, and the worktree diff after
+// it is the captured interface.
+import {
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+}
+---
+
+struct Run {
+  exit : Int32
+  out : String
+  err : String
+}
+
+///|
+fn obj(pairs : Array[(String, Json)]) -> Json {
+  let map : Map[String, Json] = Map([])
+  for pair in pairs {
+    map[pair.0] = pair.1
+  }
+  Json::object(map)
+}
+
+///|
+fn num(value : Int32) -> Json {
+  Json::number(value.to_double())
+}
+
+async fn run(
+  program : String,
+  args : Array[String],
+  cwd : String,
+) -> Run {
+  let r = @process.run(
+    program, args, stdin=Empty, stdout=Collect, stderr=Collect, cwd~,
+  )
+  { exit: r.exit_code, out: r.stdout_text(), err: r.stderr_text() }
+}
+
+///|
+/// Runs one command, writes its full output to the log directory, and returns
+/// the record that goes into the committed measurement file.
+async fn measured(
+  logdir : String,
+  label : String,
+  program : String,
+  args : Array[String],
+  cwd : String,
+) -> (Json, Run) {
+  let r = run(program, args, cwd)
+  let log = "\{logdir}/\{label}.log"
+  let body =
+    $|$ \{program} \{args.join(" ")}
+    $|exit: \{r.exit}
+    $|--- stdout
+    $|\{r.out}
+    $|--- stderr
+    $|\{r.err}
+  @fs.write_text(log, body) catch { _ => println("cannot write \{log}") }
+  let rec = obj([
+    ("command", Json::string("\{program} \{args.join(" ")}")),
+    ("exit", num(r.exit)),
+    ("stdout_bytes", num(@utf8.encode(r.out).length())),
+    ("stderr_bytes", num(@utf8.encode(r.err).length())),
+    ("log", Json::string(log)),
+  ])
+  (rec, r)
+}
+
+///|
+/// Runs the analyzed rille with one command line. `moon run` is the only
+/// sanctioned way to start the working tree's executable here.
+async fn rille(
+  logdir : String,
+  label : String,
+  args : Array[String],
+  worktree : String,
+) -> (Json, Run) {
+  measured(logdir, label, "moon", ["run", "src/cmd/rille", "--", ..args], worktree)
+}
+
+fn field(json : Json, key : String) -> Json {
+  match json {
+    Json::Object(map) => map.get(key).unwrap_or(Json::null())
+    _ => Json::null()
+  }
+}
+
+fn as_string(json : Json) -> String {
+  match json {
+    Json::String(text) => text
+    _ => ""
+  }
+}
+
+fn as_array(json : Json) -> Array[Json] {
+  match json {
+    Json::Array(items) => items
+    _ => []
+  }
+}
+
+///|
+/// How many entries of a JSON array repeat an earlier value, and how many
+/// distinct values there are.
+fn duplicate_counts(values : Array[Json]) -> (Int32, Int32) {
+  let seen : Map[String, Unit] = Map([])
+  let mut duplicates = 0
+  for value in values {
+    let text = as_string(value)
+    if seen.contains(text) {
+      duplicates += 1
+    } else {
+      seen[text] = ()
+    }
+  }
+  (duplicates, seen.length())
+}
+
+async fn main {
+  let args = @env.args()[1:]
+  let worktree = match args {
+    [worktree, ..] => worktree
+    _ => "scratch/baseline-worktree"
+  }
+  let logdir = match args {
+    [_, logdir, ..] => logdir
+    _ => "scratch/s0/logs"
+  }
+  @fs.mkdir(logdir, recursive=true, allow_existing=true) catch {
+    _ => println("cannot create \{logdir}")
+  }
+  let records : Array[Json] = []
+  let metrics : Map[String, Json] = Map([])
+
+  // 1. The pinned worktree must be the released commit.
+  let head = run("git", ["rev-parse", "HEAD"], worktree)
+  let head_sha = head.out.trim().to_owned()
+  metrics["worktree"] = Json::string(worktree)
+  metrics["worktree_head"] = Json::string(head_sha)
+  metrics["released_commit"] = Json::string(
+    "ec895ad6bb55c3d5c84123c029438fcb691907b6",
+  )
+  metrics["head_matches_release"] = Json::boolean(
+    head_sha == "ec895ad6bb55c3d5c84123c029438fcb691907b6",
+  )
+
+  // 2. Toolchain and host identity.
+  let (version_rec, version) = measured(
+    logdir, "moon-version", "moon", ["version"], worktree,
+  )
+  records.push(version_rec)
+  let (version_all_rec, version_all) = measured(
+    logdir, "moon-version-all", "moon", ["version", "--all"], worktree,
+  )
+  records.push(version_all_rec)
+  metrics["moon_version"] = Json::string(version.out.trim().to_owned())
+  metrics["moon_version_all"] = Json::string(version_all.out.trim().to_owned())
+  let (_, uname) = measured(logdir, "uname", "uname", ["-m"], worktree)
+  metrics["host_machine"] = Json::string(uname.out.trim().to_owned())
+
+  // 3. Format, check and tests. A target that cannot run is reported with its
+  // exit code, and called PASS only when it actually passed.
+  let (fmt_rec, _) = measured(logdir, "fmt", "moon", ["fmt"], worktree)
+  records.push(fmt_rec)
+  let fmt_diff = run("git", ["diff", "--stat"], worktree)
+  metrics["fmt_changed_files"] = Json::string(fmt_diff.out.trim().to_owned())
+
+  let (check_rec, check) = measured(
+    logdir, "check-all", "moon", ["check", "--target", "all"], worktree,
+  )
+  records.push(check_rec)
+  metrics["check_all_exit"] = num(check.exit)
+
+  let targets : Array[String] = ["native", "wasm-gc", "js", "wasm"]
+  let test_results : Array[Json] = []
+  for target in targets {
+    let (rec, r) = measured(
+      logdir,
+      "test-\{target}",
+      "moon",
+      ["test", "--target", target],
+      worktree,
+    )
+    records.push(rec)
+    test_results.push(
+      obj([
+        ("target", Json::string(target)),
+        ("exit", num(r.exit)),
+        ("stdout_bytes", num(@utf8.encode(r.out).length())),
+        ("stderr_bytes", num(@utf8.encode(r.err).length())),
+      ]),
+    )
+  }
+  metrics["tests"] = Json::array(test_results)
+
+  // 4. Public interface baseline: a successful `moon check` refreshes every
+  // `pkg.generated.mbti`; the worktree diff after it is the captured interface,
+  // and the committed files at the release commit are the reference. `moon
+  // info` is not a command this harness may start.
+  let info_diff = run("git", ["diff", "--stat"], worktree)
+  metrics["mbti_diff"] = Json::string(info_diff.out.trim().to_owned())
+  metrics["mbti_source"] = Json::string(
+    "committed pkg.generated.mbti at ec895ad, refreshed by moon check",
+  )
+
+  // 5. A native release build of the released analyzer.
+  let (build_rec, build) = measured(
+    logdir,
+    "build-native",
+    "moon",
+    ["build", "--target", "native", "--release", "src/cmd/rille"],
+    worktree,
+  )
+  records.push(build_rec)
+  metrics["analyzer_build_exit"] = num(build.exit)
+
+  // 6. Fixture measurements: the checked-in acceptance repository. Every path
+  // handed to the analyzer is absolute, because the analyzer runs with the
+  // worktree as its working directory.
+  let root = @env.current_dir().unwrap_or(".")
+  let fixture = root + "/" + worktree + "/testdata/acceptance/repo"
+  let db = root + "/scratch/s0/fixture-semantics-db"
+  let (graph_rec, graph) = rille(
+    logdir,
+    "graph-json",
+    [
+      "graph", "--module", fixture, "--package", "alpha", "--entry",
+      "same_name", "--format", "json",
+    ],
+    worktree,
+  )
+  records.push(graph_rec)
+  metrics["fixture_graph_json_bytes"] = num(@utf8.encode(graph.out).length())
+
+  let (inventory_rec, inventory) = rille(
+    logdir,
+    "inventory",
+    ["inventory", "--module", fixture, "--target", "native"],
+    worktree,
+  )
+  records.push(inventory_rec)
+  metrics["fixture_inventory_bytes"] = num(
+    @utf8.encode(inventory.out).length(),
+  )
+
+  let (scan_s_rec, scan_structural) = rille(
+    logdir,
+    "scan-structural",
+    ["scan", "--module", fixture, "--package", "semantics"],
+    worktree,
+  )
+  records.push(scan_s_rec)
+  metrics["fixture_scan_structural_bytes"] = num(
+    @utf8.encode(scan_structural.out).length(),
+  )
+
+  let (scan_e_rec, scan_evidence) = rille(
+    logdir,
+    "scan-evidence",
+    [
+      "scan", "--module", fixture, "--package", "semantics", "--profile",
+      "evidence", "--out", db,
+    ],
+    worktree,
+  )
+  records.push(scan_e_rec)
+  metrics["fixture_scan_summary_bytes"] = num(
+    @utf8.encode(scan_evidence.out).length(),
+  )
+  let scan_json = @json.parse(scan_evidence.out) catch { _ => Json::null() }
+  metrics["fixture_scan_summary_schema"] = field(scan_json, "schema")
+  let manifest = field(scan_json, "manifest")
+  metrics["fixture_manifest_bytes"] = num(
+    @utf8.encode(manifest.stringify()).length(),
+  )
+
+  let (findings_rec, findings) = rille(
+    logdir,
+    "findings",
+    ["findings", "--db", db, "--limit", "20"],
+    worktree,
+  )
+  records.push(findings_rec)
+  metrics["fixture_findings_bytes"] = num(@utf8.encode(findings.out).length())
+  let findings_json = @json.parse(findings.out) catch { _ => Json::null() }
+  let candidates = as_array(field(findings_json, "candidates"))
+  metrics["fixture_candidates"] = num(candidates.length())
+  let mut package_duplicates = 0
+  let mut package_total = 0
+  let mut file_duplicates = 0
+  let mut file_total = 0
+  let mut without_location = 0
+  for candidate in candidates {
+    let (pd, pt) = duplicate_counts(as_array(field(candidate, "packages")))
+    package_duplicates += pd
+    package_total += pt
+    let (fd, ft) = duplicate_counts(as_array(field(candidate, "files")))
+    file_duplicates += fd
+    file_total += ft
+    if field(candidate, "first_site") is Json::Null {
+      without_location += 1
+    }
+  }
+  metrics["findings_repeated_package_entries"] = num(package_duplicates)
+  metrics["findings_distinct_packages"] = num(package_total)
+  metrics["findings_repeated_file_entries"] = num(file_duplicates)
+  metrics["findings_distinct_files"] = num(file_total)
+  metrics["findings_without_first_site"] = num(without_location)
+
+  // 7. One candidate in full: the response an investigator reads over and
+  // over in the observed workload.
+  let mut example_id = ""
+  let mut evidence_records = 0
+  let mut necessary_unknown = 0
+  let mut summary_bytes = 0
+  let mut evidence_bytes = 0
+  if candidates.length() > 0 {
+    example_id = as_string(field(candidates[0], "id"))
+    let (summary_rec, summary) = rille(
+      logdir,
+      "inspect-summary",
+      ["inspect", "--db", db, "--id", example_id, "--view", "summary"],
+      worktree,
+    )
+    records.push(summary_rec)
+    summary_bytes = @utf8.encode(summary.out).length()
+    let (evidence_rec, evidence) = rille(
+      logdir,
+      "inspect-evidence",
+      ["inspect", "--db", db, "--id", example_id, "--view", "evidence"],
+      worktree,
+    )
+    records.push(evidence_rec)
+    evidence_bytes = @utf8.encode(evidence.out).length()
+    let evidence_json = @json.parse(evidence.out) catch { _ => Json::null() }
+    let items = as_array(field(evidence_json, "evidence"))
+    evidence_records = items.length()
+    for item in items {
+      let judgment = as_string(field(field(item, "judgment"), "judgment"))
+      if judgment == "unknown" &&
+        field(item, "necessary").stringify() == "true" {
+        necessary_unknown += 1
+      }
+    }
+  }
+  metrics["fixture_example_candidate"] = Json::string(example_id)
+  metrics["fixture_inspect_summary_bytes"] = num(summary_bytes)
+  metrics["fixture_inspect_evidence_bytes"] = num(evidence_bytes)
+  metrics["fixture_evidence_records"] = num(evidence_records)
+  metrics["fixture_necessary_unknown"] = num(necessary_unknown)
+
+  let (validate_rec, validate) = rille(
+    logdir, "validate", ["validate", "--db", db], worktree,
+  )
+  records.push(validate_rec)
+  metrics["fixture_validate_exit"] = num(validate.exit)
+
+  // 8. The self repository: an evidence scan of one released package and a
+  // full inventory. A pinned `moonbitlang/core` checkout is not available
+  // offline, so the reference workload is NOT_RUN.
+  let (self_scan_rec, self_scan) = rille(
+    logdir,
+    "self-scan",
+    [
+      "scan", "--module", root + "/" + worktree, "--package", "dataset",
+      "--profile", "evidence", "--target", "native",
+    ],
+    worktree,
+  )
+  records.push(self_scan_rec)
+  metrics["self_scan_bytes"] = num(@utf8.encode(self_scan.out).length())
+  let self_json = @json.parse(self_scan.out) catch { _ => Json::null() }
+  metrics["self_scan_statistics"] = field(self_json, "statistics")
+  let (self_inv_rec, self_inventory) = rille(
+    logdir,
+    "self-inventory",
+    ["inventory", "--module", root + "/" + worktree, "--target", "native"],
+    worktree,
+  )
+  records.push(self_inv_rec)
+  metrics["self_inventory_bytes"] = num(
+    @utf8.encode(self_inventory.out).length(),
+  )
+
+  metrics["not_run"] = Json::array([
+    Json::string(
+      "moonbitlang/core 889712cf is not available offline: the builtin matched workload is NOT_RUN.",
+    ),
+    Json::string(
+      "External agent benchmark runs are not re-measured here.",
+    ),
+  ])
+  metrics["runs"] = Json::array(records)
+  let document = Json::object(metrics)
+  let path = "evaluation/release-0.0.5/baseline/measurements.json"
+  @fs.write_text(path, document.stringify(indent=2) + "\n") catch {
+    _ => fail("cannot write \{path}")
+  }
+  println(document.stringify(indent=2))
+}

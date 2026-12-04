@@ -1,0 +1,36 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Luna-Flow/rille/internal/frame"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn identity_atom(String) -> String
+
+pub fn identity_list(String, Array[String]) -> String
+
+pub fn json_array_field(@json.Json, String) -> Array[@json.Json]
+
+pub fn json_field(@json.Json, String) -> @json.Json?
+
+pub fn json_string_field(@json.Json, String) -> String?
+
+pub fn parse_cursor_offset(StringView) -> Int32?
+
+pub fn parse_frame_int(String) -> Int32?
+
+// Errors
+
+// Types and methods
+pub struct FrameReader {
+  // private fields
+}
+pub fn FrameReader::at_end(Self) -> Bool
+pub fn FrameReader::atom(Self) -> String?
+pub fn FrameReader::list(Self, String) -> Int32?
+pub fn FrameReader::new(String) -> Self
+
+// Type aliases
+
+// Traits

@@ -1,5 +1,5 @@
 ///|
-// oracle: A (hand-written expected commands)
+// (hand-written expected commands)
 test "validate requires a database and refuses unknown options" {
   assert_true(parse_args(["validate", "--db", "out"]) is Ok(Validate(db="out")))
   assert_true(parse_args(["validate"]) is Err("validate: --db is required"))
@@ -10,7 +10,7 @@ test "validate requires a database and refuses unknown options" {
 }
 
 ///|
-// oracle: A (hand-written expected commands)
+// (hand-written expected commands)
 test "graph arguments with defaults" {
   let command = parse_args(["graph", "--module", "lib", "--entry", "f"])
   assert_true(
@@ -31,7 +31,7 @@ test "graph arguments with defaults" {
 }
 
 ///|
-// oracle: A (hand-written expected commands)
+// (hand-written expected commands)
 test "graph arguments, every option" {
   let command = parse_args([
     "graph", "--module", "lib", "--package", "interval", "--entry", "Binary::pown_ctx",
@@ -54,7 +54,7 @@ test "graph arguments, every option" {
 }
 
 ///|
-// oracle: A (hand-written expected commands)
+// (hand-written expected commands)
 test "argument errors" {
   assert_true(parse_args(["graph", "--entry", "f"]) is Err(_))
   assert_true(parse_args(["graph", "--module", "m"]) is Err(_))
@@ -74,7 +74,7 @@ test "argument errors" {
 }
 
 ///|
-// oracle: A (hand-written expected commands)
+// (hand-written expected commands)
 test "fold and hide options" {
   assert_true(
     parse_args(["graph", "--module", "m", "--entry", "f", "--fold"])
@@ -93,7 +93,7 @@ test "fold and hide options" {
 }
 
 ///|
-// oracle: A (hand-written expected format)
+// (hand-written expected format)
 test "the tests format" {
   assert_true(
     parse_args(["graph", "--module", "m", "--entry", "f", "--format", "tests"])
@@ -102,7 +102,7 @@ test "the tests format" {
 }
 
 ///|
-// oracle: A (hand-written expected commands)
+// (hand-written expected commands)
 test "width options" {
   assert_true(
     parse_args([
@@ -125,7 +125,7 @@ test "width options" {
 }
 
 ///|
-// oracle: A (the format names are written by hand here, not taken from
+// (the format names are written by hand here, not taken from
 // `parse_format`)
 test "help describes every format" {
   for name in ["json", "tests", "text", "mermaid", "dot"] {

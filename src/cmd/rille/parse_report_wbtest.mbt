@@ -1,5 +1,5 @@
 ///|
-// oracle: A (hand-written reports and report text)
+// (hand-written reports and report text)
 test "report with a failure" {
   let span : @source.Span = {
     file: "b.mbt",
@@ -24,7 +24,6 @@ test "report with a failure" {
 }
 
 ///|
-// oracle: A
 test "report of nothing" {
   inspect(parse_report([]), content="files 0 parsed 0 failed 0 (rate n/a %)")
 }

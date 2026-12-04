@@ -1,0 +1,6 @@
+{"claim_id":"claim-mutable-merge","evidence_id":"ev-mutable-reaching-definition",
+ "method":"analyzer_fact","relation":"inconclusive",
+ "statement":"the analyzer refutes same_reaching_definition for the two tests: ready has another reaching definition at the second test",
+ "artifact_refs":[],"analyzer_evidence_ids":["ev-6c9e495e9bb455cd1ec16b7a97140fc1bb7a7786edd4afd0322a76e79f1a479b"],"source_refs":[],
+ "limitations":["a different reaching definition is not a different runtime value; it does not by itself refute the merge"],
+ "counterexample":null}

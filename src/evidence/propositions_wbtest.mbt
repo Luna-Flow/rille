@@ -37,7 +37,7 @@ fn prop_dataset(source : String) -> (@dataset.Dataset, @scan.ScanResult) raise {
     depth=0,
     producer={
       name: "rille",
-      version: "0.0.4-review",
+      version: "0.0.4",
       commit: @graph.Known("abc"),
       module_commit: @graph.Known("def"),
     },
@@ -102,7 +102,6 @@ fn prop_source(body : String) -> String {
 }
 
 ///|
-// oracle: A
 test "a stable pure Bool condition proves the predicate and nothing else" {
   let (dataset, _) = prop_dataset(
     prop_source(
@@ -125,7 +124,6 @@ test "a stable pure Bool condition proves the predicate and nothing else" {
 }
 
 ///|
-// oracle: A
 test "an assignment between occurrences leaves the runtime value unknown" {
   // The assignment could be the identity, so the definitions differ without a
   // concrete value difference.
@@ -153,7 +151,6 @@ test "an assignment between occurrences leaves the runtime value unknown" {
 }
 
 ///|
-// oracle: A
 test "an opaque call is never a pure predicate" {
   // `probe()` has no bindings at all: empty bindings are not evidence of
   // purity, so neither stability nor a runtime value may be claimed.
@@ -178,7 +175,6 @@ test "an opaque call is never a pure predicate" {
 }
 
 ///|
-// oracle: A
 test "shadowing is a different binding, not a different value claim" {
   let (dataset, _) = prop_dataset(
     "pub fn f(alpha_flag : Bool, beta_flag : Bool) -> Int {\n" +
@@ -197,7 +193,6 @@ test "shadowing is a different binding, not a different value claim" {
 }
 
 ///|
-// oracle: A
 test "predicate equivalence compares every condition site" {
   // Three occurrences of one condition: all three must be compared, not
   // just the first pair.
@@ -217,7 +212,6 @@ test "predicate equivalence compares every condition site" {
 }
 
 ///|
-// oracle: A
 test "equal region kinds prove only kind equality" {
   let (dataset, _) = prop_dataset(
     prop_source(
@@ -242,7 +236,6 @@ test "equal region kinds prove only kind equality" {
 }
 
 ///|
-// oracle: A
 test "equal effect kinds are not effect preservation" {
   // Both branches call an unknown function: the effect category sets match,
   // which is exactly what `same_effect_kinds` may report. It says nothing
@@ -262,7 +255,6 @@ test "equal effect kinds are not effect preservation" {
 }
 
 ///|
-// oracle: A
 test "an unsupported scrutinee is recorded, never proven" {
   // The HashMap grow-check shape: a match on an opaque value is outside the
   // supported subset, so no predicate or runtime claim may be made.
@@ -274,4 +266,62 @@ test "an unsupported scrutinee is recorded, never proven" {
   // repeated condition, and the scan must not invent one.
   assert_eq(dataset.candidates().collect().length(), 0)
   assert_eq(dataset.entries().collect().length(), 1)
+}
+
+///|
+// Regression: the universal claim must cover all sites, not just the subset
+// of sites the analyzer happened to understand. Use the real scan pipeline.
+test "global predicate with an opaque third alias is unknown" {
+  let source =
+    #|fn opaque_value(x : Bool) -> Bool { !x }
+    #|pub fn f(alpha_flag : Bool, branch_one : Bool, branch_two : Bool) -> Int {
+    #|  let mut total = 0
+    #|  if branch_one {
+    #|    let local_value = alpha_flag
+    #|    if local_value { total += 1 }
+    #|  }
+    #|  if branch_two {
+    #|    let local_value = alpha_flag
+    #|    if local_value { total += 2 }
+    #|  }
+    #|  let local_value = opaque_value(alpha_flag)
+    #|  if local_value { total += 4 }
+    #|  total
+    #|}
+  let (dataset, _) = prop_dataset(source)
+  let candidate = prop_by_rule(dataset, "structural/repeated_condition_text")
+  assert_eq(candidate.sites().collect().length(), 3)
+  assert_eq(prop_judgment(candidate, "predicate_equivalence").text(), "unknown")
+}
+
+///|
+test "a supported unequal pair refutes despite an unsupported third alias" {
+  let source =
+    #|fn opaque_value(x : Bool) -> Bool { !x }
+    #|pub fn f(alpha_flag : Bool, branch_one : Bool, branch_two : Bool) -> Int {
+    #|  let mut total = 0
+    #|  if branch_one {
+    #|    let local_value = alpha_flag
+    #|    if local_value { total += 1 }
+    #|  }
+    #|  if branch_two {
+    #|    let local_value = !alpha_flag
+    #|    if local_value { total += 2 }
+    #|  }
+    #|  let local_value = opaque_value(alpha_flag)
+    #|  if local_value { total += 4 }
+    #|  total
+    #|}
+  let (dataset, _) = prop_dataset(source)
+  let candidate = prop_by_rule(dataset, "structural/repeated_condition_text")
+  assert_eq(candidate.sites().collect().length(), 3)
+  let judgment = prop_judgment(candidate, "predicate_equivalence")
+  assert_eq(judgment.text(), "refuted")
+  match judgment {
+    Refuted(counterexample~, reason~) => {
+      assert_true(counterexample.length() > 0)
+      assert_true(reason.contains("site="))
+    }
+    _ => fail("expected an actual counterexample")
+  }
 }

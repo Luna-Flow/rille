@@ -1,0 +1,1 @@
+$ moonrun --policy <scratch>/sop/policy/query.json <repo>/_build/wasm/release/build/cmd/rille/rille.wasm findings --db <scratch>/sop/db --format compact --limit 10 --max-output-bytes 12000 --cursor v2:dataset-4eee8ea27099c05273a2de8380b223b652dda87bf03422430d5512a83271203f:43baae58ef33c6d835049039bcc2e7f1dc3b46e1c2b26a9e982fb3ceaab9233e:compact:0:10

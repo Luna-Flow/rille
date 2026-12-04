@@ -90,31 +90,6 @@ fn cfg_int(
 }
 
 ///|
-fn cfg_int32(
-  map : Map[String, Json],
-  key : String,
-  errors : Array[String],
-) -> Int32 {
-  match map.get(key) {
-    Some(Json::Number(value, ..)) =>
-      if value < 0.0 {
-        note(errors, "`" + key + "` is negative")
-        0
-      } else {
-        value.to_int()
-      }
-    Some(_) => {
-      note(errors, "`" + key + "` is not a number")
-      0
-    }
-    None => {
-      note(errors, "missing `" + key + "`")
-      0
-    }
-  }
-}
-
-///|
 fn cfg_array(
   map : Map[String, Json],
   key : String,
@@ -265,11 +240,11 @@ pub fn configuration_of_json(
     target=cfg_string(map, "target", errors),
     profile=cfg_string(map, "profile", errors),
     finding_scope=cfg_string(map, "finding_scope", errors),
-    depth=cfg_int32(map, "depth", errors),
+    depth=cfg_int(map, "depth", errors),
     rules~,
     semantic_model_version=cfg_string(semantic, "version", errors),
-    semantic_max_variables=cfg_int32(semantic, "max_variables", errors),
-    semantic_evaluation_budget=cfg_int32(semantic, "evaluation_budget", errors),
+    semantic_max_variables=cfg_int(semantic, "max_variables", errors),
+    semantic_evaluation_budget=cfg_int(semantic, "evaluation_budget", errors),
     scope_packages=string_array(
       cfg_array(scope, "packages", errors),
       "a package selector",
@@ -628,6 +603,66 @@ fn occurrence_full_site(module_name : String, site : Json) -> String? {
 }
 
 ///|
+/// The relation of a candidate's unresolved occurrences, shared by full
+/// validation and every reader of candidates: a present field is
+/// well-formed, only a site without a declaration carries one, and an
+/// occurrence's site names that occurrence itself. A site without the field,
+/// as every site before it existed, passes. Each message completes
+/// "candidate `id` ...".
+fn unresolved_relation_errors(candidate : Json) -> Array[String] {
+  let out : Array[String] = []
+  let push = (message : String) => {
+    if !out.contains(message) {
+      out.push(message)
+    }
+  }
+  let check_site = (site : Json) => {
+    match decode_unresolved(site) {
+      Err(_) => push("has a malformed unresolved occurrence")
+      Ok(Some(_)) if !(json_field(site, "declaration") is Some(Json::Null)) =>
+        push("has an owned site that names an unresolved occurrence")
+      _ => ()
+    }
+  }
+  match json_field(candidate, "sites") {
+    Some(Json::Array(items)) =>
+      for site in items {
+        check_site(site)
+      }
+    _ => ()
+  }
+  match json_field(candidate, "occurrences") {
+    Some(Json::Array(items)) =>
+      for o in items {
+        let site = json_field(o, "site").unwrap_or(Json::null())
+        check_site(site)
+        match decode_unresolved(site) {
+          Ok(Some((entry, node))) => {
+            let own_entry = match json_field(o, "entry") {
+              Some(e) =>
+                match json_field(e, "entry_id") {
+                  Some(Json::String(value)) => value
+                  _ => ""
+                }
+              None => ""
+            }
+            let own_node = match json_field(o, "node") {
+              Some(Json::String(value)) => value
+              _ => ""
+            }
+            if entry != own_entry || node != own_node {
+              push("has an unresolved site that names another occurrence")
+            }
+          }
+          _ => ()
+        }
+      }
+    _ => ()
+  }
+  out
+}
+
+///|
 /// Full validation: every listed artifact, every cross-reference and every
 /// statistic. `files` holds the text of every file the caller read; nothing is
 /// assumed about payloads that were not read.
@@ -719,6 +754,7 @@ pub fn validate_full(
       }
     }
   }
+  let entry_declarations : Array[@inventory.DeclarationId] = []
   for entry in view.entries() {
     let map = as_object(entry, "an entry record", errors)
     let entry_object = as_object(
@@ -740,7 +776,7 @@ pub fn validate_full(
       entry_object.get("declaration").unwrap_or(Json::null()),
       errors,
     )
-    let depth = cfg_int32(entry_object, "depth", errors)
+    let depth = cfg_int(entry_object, "depth", errors)
     // The serialized entry id is derived from the exact declaration and depth.
     let recomputed = EntryRef::new(
       entry=@scan.EntryId::new(declaration~, depth~),
@@ -774,9 +810,112 @@ pub fn validate_full(
       }
     }
     entry_records[id] = { declaration, depth, graph_path, }
+    entry_declarations.push(declaration)
+    // Per-stage coverage is optional (older datasets have none); when present
+    // it names each known stage once with a known status and string reasons.
+    match map.get("stages") {
+      None => ()
+      Some(Json::Object(stages)) =>
+        for name, stage in stages {
+          if !["structural", "resolution", "semantic"].contains(name) {
+            errors.push(
+              "entry `" + id + "` has an unknown stage `" + name + "`",
+            )
+          }
+          let fields = as_object(stage, "an entry stage", errors)
+          match fields.get("status") {
+            Some(Json::String(text)) =>
+              if !["complete", "partial", "failed", "not_run", "not_requested"].contains(
+                  text,
+                ) {
+                errors.push(
+                  "entry `" +
+                  id +
+                  "` stage `" +
+                  name +
+                  "` has an unknown status",
+                )
+              }
+            _ =>
+              errors.push(
+                "entry `" + id + "` stage `" + name + "` has no status",
+              )
+          }
+          match fields.get("reasons") {
+            Some(Json::Array(reasons)) =>
+              if !reasons.iter().all(r => r is Json::String(_)) {
+                errors.push(
+                  "entry `" +
+                  id +
+                  "` stage `" +
+                  name +
+                  "` has a non-string reason",
+                )
+              }
+            _ =>
+              errors.push(
+                "entry `" + id + "` stage `" + name + "` has no reasons",
+              )
+          }
+        }
+      Some(_) => errors.push("entry `" + id + "` has malformed stages")
+    }
+  }
+  // The selection is recorded independently of the entries: every selected
+  // declaration has exactly one entry record, and no record is unselected.
+  let selected_count : Map[@inventory.DeclarationId, Int32] = Map([])
+  for declaration in stored.configuration.scope_declarations() {
+    selected_count[declaration] = selected_count.get(declaration).unwrap_or(0) +
+      1
+  }
+  let record_count : Map[@inventory.DeclarationId, Int32] = Map([])
+  for declaration in entry_declarations {
+    record_count[declaration] = record_count.get(declaration).unwrap_or(0) + 1
+  }
+  for declaration, count in selected_count {
+    if count > 1 {
+      errors.push("the selection names `" + declaration.canonical() + "` twice")
+    }
+    match record_count.get(declaration) {
+      Some(1) => ()
+      Some(_) =>
+        errors.push(
+          "the selected declaration `" +
+          declaration.canonical() +
+          "` has more than one entry record",
+        )
+      None =>
+        errors.push(
+          "the selected declaration `" +
+          declaration.canonical() +
+          "` has no entry record",
+        )
+    }
+  }
+  for declaration, _ in record_count {
+    if !selected_count.contains(declaration) {
+      errors.push(
+        "the entry record for `" +
+        declaration.canonical() +
+        "` is not in the selection",
+      )
+    }
   }
   let evidence_counts : Map[String, Int32] = Map([])
   let graph_records : Map[String, ValidatedGraph] = Map([])
+  let candidate_json : Map[String, Json] = Map([])
+  for candidate in view.candidates() {
+    match json_field(candidate, "id") {
+      Some(Json::String(id)) => candidate_json[id] = candidate
+      _ => ()
+    }
+  }
+  let subject_snapshot = match
+    json_field(at(view.manifest(), "snapshot"), "id") {
+    Some(Json::String(text)) => text
+    _ => ""
+  }
+  let subject_target = manifest_target(view.manifest())
   for item in stored.refs {
     if item.kind == "evidence" {
       let text = files.get(item.path).unwrap_or("")
@@ -819,6 +958,38 @@ pub fn validate_full(
         }
         evidence_counts[judgment] = evidence_counts.get(judgment).unwrap_or(0) +
           1
+        // A typed subject, when present, must decode completely and name
+        // only this candidate's exact sites in this snapshot and target.
+        match candidate_json.get(candidate) {
+          Some(owner_json) =>
+            match
+              decode_evidence_subject(
+                record,
+                owner_json,
+                source_snapshot=subject_snapshot,
+                target=subject_target,
+                what=item.path,
+              ) {
+              Ok(_) => ()
+              Err(message) => errors.push(message)
+            }
+          None => ()
+        }
+      }
+      // The same exact reader every consumer uses must accept the artifact,
+      // so validation never passes a record set the ledger or the rewrite
+      // plan would refuse (a model bound to another snapshot or target, a
+      // malformed judgment, a missing or duplicate declared id).
+      if candidate_ids.contains(owner) {
+        let io = QueryIo::new(loader=path => {
+          match files.get(path) {
+            Some(text) => text
+            None => raise InvalidJson(message="\{path} was not loaded")
+          }
+        })
+        ignore(view.candidate_evidence(id=owner, io~)) catch {
+          e => errors.push(item.path + ": \{e}")
+        }
       }
     }
     if item.kind == "graph" {
@@ -837,7 +1008,7 @@ pub fn validate_full(
       let owner = item.owner.unwrap_or("")
       let package_path = cfg_string(map, "package", errors)
       let target = cfg_string(map, "target", errors)
-      let depth = cfg_int32(map, "depth", errors)
+      let depth = cfg_int(map, "depth", errors)
       let root = cfg_string(map, "root", errors)
       match entry_records.get(owner) {
         Some(entry) => {
@@ -932,6 +1103,37 @@ pub fn validate_full(
       Some(Json::String(value)) => value
       _ => ""
     }
+    // The sites and the occurrences describe each other exactly: every
+    // occurrence's site, with its owning declaration, is one of the sites, and
+    // every site is the site of at least one occurrence. The site objects are
+    // compared whole, so a site id shared by two declarations stays two.
+    let sites = match map.get("sites") {
+      Some(Json::Array(items)) => items
+      _ => []
+    }
+    let occurrence_sites = match map.get("occurrences") {
+      Some(Json::Array(items)) =>
+        items.filter_map(o => {
+          match o {
+            Json::Object(omap) => omap.get("site")
+            _ => None
+          }
+        })
+      _ => []
+    }
+    if occurrence_sites.iter().any(s => !sites.contains(s)) {
+      errors.push(
+        "candidate `" +
+        id +
+        "` has an occurrence whose site is not one of its sites",
+      )
+    }
+    if sites.iter().any(s => !occurrence_sites.contains(s)) {
+      errors.push("candidate `" + id + "` has a site with no occurrence")
+    }
+    for problem in unresolved_relation_errors(candidate) {
+      errors.push("candidate `" + id + "` " + problem)
+    }
     for occurrence in cfg_array(map, "occurrences", errors) {
       let omap = as_object(occurrence, "an occurrence", errors)
       let emap = as_object(
@@ -955,7 +1157,7 @@ pub fn validate_full(
               "` has an occurrence whose declaration does not match its entry",
             )
           }
-          let occ_depth = cfg_int32(emap, "depth", errors)
+          let occ_depth = cfg_int(emap, "depth", errors)
           if occ_depth != entry.depth {
             errors.push(
               "candidate `" +

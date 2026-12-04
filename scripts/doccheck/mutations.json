@@ -1,0 +1,508 @@
+[
+  {
+    "id": "unknown-flag",
+    "expect": "cli-commands-and-flags",
+    "fault": "a misspelled flag in a fenced command",
+    "file": "skill/references/commands.md",
+    "find": "--format compact --limit 10 --max-output-bytes 12000",
+    "replace": "--format compact --limits 10 --max-output-bytes 12000"
+  },
+  {
+    "id": "unknown-command",
+    "expect": "cli-commands-and-flags",
+    "fault": "a ledger subcommand that does not exist",
+    "file": "skill/examples/ledger-session.md",
+    "find": "rille_run ledger ledger init --db \"$DB\" --out \"$L\"",
+    "replace": "rille_run ledger ledger start --db \"$DB\" --out \"$L\""
+  },
+  {
+    "id": "flag-removed-from-cli",
+    "expect": "cli-commands-and-flags",
+    "fault": "the CLI drops a flag the documentation still uses",
+    "file": "<help>",
+    "find": "[--fold] [--hide NAMES]",
+    "replace": "[--hide NAMES]"
+  },
+  {
+    "id": "missing-argument",
+    "expect": "cli-flag-arguments",
+    "fault": "a value-taking flag without its value",
+    "file": "skill/references/commands.md",
+    "find": "rille_run artifact scan --module \"$ROOT\" --target \"$T\" --out \"$DB\" --format summary",
+    "replace": "rille_run artifact scan --module \"$ROOT\" --target \"$T\" --out --format summary"
+  },
+  {
+    "id": "wrong-class",
+    "expect": "runner-class-fits-command",
+    "fault": "a command run under a policy that denies it",
+    "file": "skill/references/commands.md",
+    "find": "rille_run readonly inventory --module \"$ROOT\"",
+    "replace": "rille_run query inventory --module \"$ROOT\""
+  },
+  {
+    "id": "unknown-class",
+    "expect": "runner-class-fits-command",
+    "fault": "a class the runner refuses",
+    "file": "skill/examples/ledger-session.md",
+    "find": "rille_run ledger ledger init --db \"$DB\" --out \"$L\"",
+    "replace": "rille_run ledgers ledger init --db \"$DB\" --out \"$L\""
+  },
+  {
+    "id": "bad-kind",
+    "expect": "obligation-kind-arguments",
+    "fault": "a kind name that does not exist",
+    "file": "skill/references/procedures/P60-loops.md",
+    "find": "--kind fuse_loops",
+    "replace": "--kind fuse_loop"
+  },
+  {
+    "id": "deprecated-kind",
+    "expect": "obligation-kind-arguments",
+    "fault": "a deprecated alias used as the kind",
+    "file": "skill/references/procedures/P60-loops.md",
+    "find": "--kind fuse_loops",
+    "replace": "--kind merge_similar_loops"
+  },
+  {
+    "id": "rule-without-prefix",
+    "expect": "rule-id-arguments",
+    "fault": "a rule id without its prefix",
+    "file": "doc/manual/tutorial/workflow.md",
+    "find": "--rule structural/repeated_condition_text",
+    "replace": "--rule repeated_condition_text"
+  },
+  {
+    "id": "help-kind-order",
+    "expect": "help-kind-order",
+    "fault": "the help reorders the kinds",
+    "file": "<help>",
+    "find": "extract_function, fuse_loops, cache_value and",
+    "replace": "extract_function, cache_value, fuse_loops and"
+  },
+  {
+    "id": "alias-removed-from-code",
+    "expect": "help-kind-aliases",
+    "fault": "the code drops an alias the help still names",
+    "file": "src/obligation/obligation.mbt",
+    "find": "    \"merge_similar_loops\" => Some(FuseLoops)\n",
+    "replace": ""
+  },
+  {
+    "id": "commands-kind-order",
+    "expect": "commands-kind-order",
+    "fault": "the reference reorders the kinds",
+    "file": "skill/references/commands.md",
+    "find": "`extract_function`, `fuse_loops`, `cache_value` and",
+    "replace": "`extract_function`, `cache_value`, `fuse_loops` and"
+  },
+  {
+    "id": "commands-alias-dropped",
+    "expect": "commands-kind-aliases",
+    "fault": "the reference omits an alias",
+    "file": "skill/references/commands.md",
+    "find": "`merge_repeated_condition`,\n`merge_similar_branches` and `merge_similar_loops` are deprecated",
+    "replace": "`merge_repeated_condition` and\n`merge_similar_branches` are deprecated"
+  },
+  {
+    "id": "kind-rule-pair-doc",
+    "expect": "kind-rule-plan-table",
+    "fault": "an invalid rule/kind pair in the kind table",
+    "file": "skill/references/transformations.md",
+    "find": "| `fuse_loops` | `similar_loop_shape` |",
+    "replace": "| `fuse_loops` | `similar_branch_shape` |"
+  },
+  {
+    "id": "kind-rule-pair-code",
+    "expect": "kind-rule-plan-table",
+    "fault": "the code admits a rule the table does not list",
+    "file": "src/obligation/obligation.mbt",
+    "find": "FuseLoops => [\"structural/similar_loop_shape\"]",
+    "replace": "FuseLoops => [\"structural/similar_loop_shape\", \"structural/deep_nesting\"]"
+  },
+  {
+    "id": "plan-row-order",
+    "expect": "kind-rule-plan-table",
+    "fault": "the table reorders a kind's plan rows",
+    "file": "skill/references/transformations.md",
+    "find": "`iteration_domain_equivalence`, `dependency_alias_freedom`",
+    "replace": "`dependency_alias_freedom`, `iteration_domain_equivalence`"
+  },
+  {
+    "id": "triage-rule-kind",
+    "expect": "rule-kind-triage-table",
+    "fault": "the triage table admits a kind the rule does not take",
+    "file": "skill/references/triage.md",
+    "find": "| `structural/deep_nesting` | P50 | `remove_unreachable_branch` |",
+    "replace": "| `structural/deep_nesting` | P50 | `remove_unreachable_branch`, `merge_branches` |"
+  },
+  {
+    "id": "broken-link",
+    "expect": "relative-links",
+    "fault": "a link to a file that does not exist",
+    "file": "skill/references/commands.md",
+    "find": "(../scripts/rille-run.sh)",
+    "replace": "(../scripts/rille-runner.sh)"
+  },
+  {
+    "id": "link-target-removed",
+    "expect": "relative-links",
+    "fault": "a linked file is deleted",
+    "remove": "skill/references/claims.md"
+  },
+  {
+    "id": "procedure-file-removed",
+    "expect": "procedure-files",
+    "fault": "a procedure SKILL.md names has no file",
+    "remove": "skill/references/procedures/P60-loops.md"
+  },
+  {
+    "id": "procedure-trace-missing",
+    "expect": "procedure-files",
+    "fault": "a procedure loses its worked trace",
+    "file": "skill/examples/traces.md",
+    "find": "\n## P60\n",
+    "replace": "\n## Loops\n"
+  },
+  {
+    "id": "published-version",
+    "expect": "version-labels",
+    "fault": "the documentation calls an unpublished version published",
+    "file": "README.md",
+    "find": "the published release is v0.0.4",
+    "replace": "the published release is v0.0.5"
+  },
+  {
+    "id": "unreleased-version",
+    "expect": "version-labels",
+    "fault": "the released version called unreleased",
+    "file": "doc/manual/index.md",
+    "find": "the unreleased v0.0.5",
+    "replace": "the unreleased v0.0.4"
+  },
+  {
+    "id": "module-bumped",
+    "expect": "version-labels",
+    "fault": "the module version moves and the labels do not",
+    "file": "moon.mod",
+    "find": "version = \"0.0.4\"",
+    "replace": "version = \"0.0.5\""
+  },
+  {
+    "id": "policy-name",
+    "expect": "policy-class-table",
+    "fault": "a class names another class's policy",
+    "file": "skill/references/commands.md",
+    "find": "| `ledger-module` | `policy.ledger-module.example.json` |",
+    "replace": "| `ledger-module` | `policy.ledger.example.json` |"
+  },
+  {
+    "id": "policy-file-removed",
+    "expect": "policy-class-table",
+    "fault": "a class's example policy is deleted",
+    "remove": "skill/policy.query.example.json"
+  },
+  {
+    "id": "runner-class-added",
+    "expect": "policy-class-table",
+    "fault": "the runner gains a class the table does not list",
+    "file": "skill/scripts/rille-run.sh",
+    "find": "readonly | query | artifact | ledger | ledger-module) ;;",
+    "replace": "readonly | query | artifact | ledger | ledger-module | admin) ;;"
+  },
+  {
+    "id": "trace-illegal-transition",
+    "expect": "trace-transitions",
+    "fault": "a trace skips G5",
+    "file": "skill/examples/traces.md",
+    "find": "| G4 | the correction `last_index` | one condition changed | pass | G5 |",
+    "replace": "| G4 | the correction `last_index` | one condition changed | pass | `accepted` |"
+  },
+  {
+    "id": "gate-transition-removed",
+    "expect": "trace-transitions",
+    "fault": "the gate table drops a transition a trace uses",
+    "file": "skill/references/gates.md",
+    "find": "| G3 | a counterexample to the claim as stated | G6 `rejected`, or G2 once with a narrowed claim (below) |",
+    "replace": "| G3 | a counterexample to the claim as stated | G2 once with a narrowed claim (below) |"
+  },
+  {
+    "id": "api-doc-stale",
+    "expect": "api-interfaces",
+    "fault": "an API page documents a parameter that does not exist",
+    "file": "doc/manual/api/walk.md",
+    "find": "pub fn draw(@resolve.Workspace, package_path~ : String, entry~ : String, depth~ : Int) -> @graph.Graph raise DrawError",
+    "replace": "pub fn draw(@resolve.Workspace, package_path~ : String, entry~ : String, depth~ : Int, width~ : Int) -> @graph.Graph raise DrawError"
+  },
+  {
+    "id": "api-code-renamed",
+    "expect": "api-interfaces",
+    "fault": "the code renames a documented function",
+    "file": "src/resolve/pkg.generated.mbti",
+    "find": "pub fn WrittenType::new(",
+    "replace": "pub fn WrittenType::make("
+  },
+  {
+    "id": "api-enum-member",
+    "expect": "api-interfaces",
+    "fault": "a one-line enum loses a variant",
+    "file": "doc/manual/api/audit.md",
+    "find": "pub(all) enum RuleStatus { Complete; Partial; Skipped }",
+    "replace": "pub(all) enum RuleStatus { Complete; Partial }"
+  },
+  {
+    "id": "synopsis-drift",
+    "expect": "cli-synopsis",
+    "fault": "the CLI page's usage block drifts from the help",
+    "file": "doc/manual/api/cmd/rille.md",
+    "find": "            [--fold] [--hide NAMES]",
+    "replace": "            [--hide NAMES]"
+  },
+  {
+    "id": "exit-status-doc",
+    "expect": "exit-status-table",
+    "fault": "the table names a status the CLI never returns",
+    "file": "skill/references/troubleshooting.md",
+    "find": "| 5 | an entry cannot be drawn",
+    "replace": "| 6 | an entry cannot be drawn"
+  },
+  {
+    "id": "exit-status-code",
+    "expect": "exit-status-table",
+    "fault": "the CLI changes a status the table documents",
+    "file": "src/cmd/rille/errors.mbt",
+    "find": "    Entry(_) => 5",
+    "replace": "    Entry(_) => 6"
+  },
+  {
+    "id": "exception-unused",
+    "expect": "obligation-kind-arguments",
+    "fault": "a registered exception that no longer excuses anything",
+    "file": "skill/references/procedures/P40-abstraction.md",
+    "find": "Do not invent a `rille obligations --kind abstraction_design` command.",
+    "replace": "Do not invent an abstraction-design rewrite kind."
+  },
+  {
+    "id": "bundle-file-unlisted",
+    "expect": "skill-bundle-catalog",
+    "fault": "the publish check stops listing a file the skill links",
+    "file": ".github/workflows/publish-skill.yml",
+    "find": "            references/gates.md \\\n",
+    "replace": ""
+  },
+  {
+    "id": "bundle-file-missing",
+    "expect": "skill-bundle-catalog",
+    "fault": "the publish check lists a file the bundle lacks",
+    "file": ".github/workflows/publish-skill.yml",
+    "find": "            references/workflow.md \\\n",
+    "replace": "            references/workflow.md \\\n            references/scope.md \\\n"
+  },
+  {
+    "id": "renamed-proposition",
+    "expect": "proposition-catalog",
+    "fault": "predicate_equivalence renamed in the proposition table",
+    "file": "skill/references/evidence.md",
+    "find": "| `predicate_equivalence` | the finite Boolean predicates agree",
+    "replace": "| `predicate_equivalent` | the finite Boolean predicates agree"
+  },
+  {
+    "id": "invented-proposition",
+    "expect": "proposition-catalog",
+    "fault": "a proposition no producer records",
+    "file": "skill/references/evidence.md",
+    "find": "| `unsupported_semantics` | always `unknown`: names what could not be modeled",
+    "replace": "| `same_heap_state` | the heap is unchanged between the sites |\n| `unsupported_semantics` | always `unknown`: names what could not be modeled"
+  },
+  {
+    "id": "current-model-is-3",
+    "expect": "current-semantic-model",
+    "fault": "the current semantic model given as /3",
+    "file": "skill/references/evidence.md",
+    "find": "a Boolean semantic record of model `semantic-local/4`",
+    "replace": "a Boolean semantic record of model `semantic-local/3`"
+  },
+  {
+    "id": "variable-limit-changed",
+    "expect": "semantic-model-limits",
+    "fault": "the variable domain limit changed in the limits table",
+    "file": "doc/manual/design/semantic.md",
+    "find": "| `model_max_variables` | 12 |",
+    "replace": "| `model_max_variables` | 16 |"
+  },
+  {
+    "id": "node-limit-changed",
+    "expect": "semantic-model-limits",
+    "fault": "the formula node limit changed in the limits table",
+    "file": "doc/manual/design/semantic.md",
+    "find": "| `formula_node_limit` | 256 |",
+    "replace": "| `formula_node_limit` | 512 |"
+  },
+  {
+    "id": "withdrawn-admissible",
+    "expect": "admission-effects",
+    "fault": "withdrawn semantic evidence given its raw judgment",
+    "file": "skill/references/evidence.md",
+    "find": "(`semantic-local/2`, `/3`) | `unknown` |",
+    "replace": "(`semantic-local/2`, `/3`) | the raw one |"
+  },
+  {
+    "id": "proof-scope-pair",
+    "expect": "admission-subjects",
+    "fault": "the equivalence proof admitted over a site pair",
+    "file": "skill/references/evidence.md",
+    "find": "| `predicate_equivalence` | `proven` | `all_sites` |",
+    "replace": "| `predicate_equivalence` | `proven` | `site_pair` |"
+  },
+  {
+    "id": "path-scope-all-sites",
+    "expect": "admission-subjects",
+    "fault": "a path fact admitted over all sites",
+    "file": "skill/references/evidence.md",
+    "find": "| `path_unsatisfiable` | `proven`, `refuted` | `exact_site` |",
+    "replace": "| `path_unsatisfiable` | `proven`, `refuted` | `all_sites` |"
+  },
+  {
+    "id": "runtime-value-proven",
+    "expect": "proposition-catalog",
+    "fault": "same_runtime_value described as provable",
+    "file": "skill/references/evidence.md",
+    "find": "| `same_runtime_value` | never proven in this release; a different reaching definition is not a concrete runtime-value difference |",
+    "replace": "| `same_runtime_value` | proven when the bindings and reaching definitions agree |"
+  },
+  {
+    "id": "behavior-certifies",
+    "expect": "transformation-certification-claims",
+    "fault": "behavior_equivalence described as certifying a rewrite",
+    "file": "skill/references/evidence.md",
+    "find": "| `behavior_equivalence` | always `unknown`: equal shapes and equal effect kinds do not imply equal behavior |",
+    "replace": "| `behavior_equivalence` | `proven` when shapes and effect kinds agree, which certifies the rewrite |"
+  },
+  {
+    "id": "extract-function-automatic",
+    "expect": "machine-dischargeable-rows",
+    "fault": "extract_function described as proving its obligations automatically",
+    "file": "skill/references/transformations.md",
+    "find": "Which procedure uses which kind:",
+    "replace": "`extract_function` automatically proves its obligations. Which procedure uses which kind:"
+  },
+  {
+    "id": "summary-scan-without-out",
+    "expect": "cli-required-arguments",
+    "fault": "--out removed from an executable summary scan",
+    "file": "skill/examples/ledger-session.md",
+    "find": "--findings selected --out \"$DB\" --format summary",
+    "replace": "--findings selected --format summary"
+  },
+  {
+    "id": "obligations-without-db",
+    "expect": "cli-required-arguments",
+    "fault": "--db removed from an executable obligations command",
+    "file": "skill/references/procedures/P60-loops.md",
+    "find": "`rille_run query obligations --db \"$DB\" --id \"$C\" --kind fuse_loops",
+    "replace": "`rille_run query obligations --id \"$C\" --kind fuse_loops"
+  },
+  {
+    "id": "ledger-validate-without-ledger",
+    "expect": "cli-required-arguments",
+    "fault": "--ledger removed from an executable ledger validate",
+    "file": "skill/examples/ledger-session.md",
+    "find": "rille_run ledger ledger validate --db \"$DB\" --ledger \"$L\"\n",
+    "replace": "rille_run ledger ledger validate --db \"$DB\"\n"
+  },
+  {
+    "id": "schema-id-changed",
+    "expect": "output-schema-names",
+    "fault": "an output schema identifier changed",
+    "file": "skill/references/commands.md",
+    "find": "- `rille.scan/1` — `scan`; `rille.scan-summary/1`",
+    "replace": "- `rille.scan/1` — `scan`; `rille.scan-summary/2`"
+  },
+  {
+    "id": "batch-limit-changed",
+    "expect": "command-limits",
+    "fault": "the batch inspect limit changed",
+    "file": "skill/references/procedures/P01-investigation.md",
+    "find": "repeat `--id` for each, at most 32",
+    "replace": "repeat `--id` for each, at most 64"
+  },
+  {
+    "id": "code-node-limit",
+    "expect": "semantic-model-limits",
+    "fault": "the formula node limit changed in the source",
+    "file": "src/semantic/version.mbt",
+    "find": "pub let formula_node_limit : Int32 = 256",
+    "replace": "pub let formula_node_limit : Int32 = 512"
+  },
+  {
+    "id": "code-batch-limit",
+    "expect": "command-limits",
+    "fault": "the tested batch inspect limit changed",
+    "file": "src/cmd/rille/contracts_wbtest.mbt",
+    "find": "(\"inspect\", \"--id\", \"max\", 32),",
+    "replace": "(\"inspect\", \"--id\", \"max\", 64),"
+  },
+  {
+    "id": "code-extract-function-row",
+    "expect": "machine-dischargeable-rows",
+    "fault": "an extract_function row given an analyzer proposition",
+    "file": "src/obligation/obligation.mbt",
+    "find": "\"free_captured_bindings_preserved\",\n          \"\",",
+    "replace": "\"free_captured_bindings_preserved\",\n          \"free_captured_bindings_preserved\","
+  },
+  {
+    "id": "code-necessary-flag",
+    "expect": "proposition-catalog",
+    "fault": "predicate_equivalence no longer necessary in the catalog",
+    "file": "src/evidence/catalog_wbtest.mbt",
+    "find": "(\"predicate_equivalence\", true, \"proven refuted unknown\"),",
+    "replace": "(\"predicate_equivalence\", false, \"proven refuted unknown\"),"
+  },
+  {
+    "id": "code-admission-contract",
+    "expect": "admission-subjects",
+    "fault": "the tested refutation scope widened",
+    "file": "src/dataset/admission_wbtest.mbt",
+    "find": "\"refuted\", \"site_pair\", \"exactly two\"",
+    "replace": "\"refuted\", \"site_pair\", \"at least two\""
+  },
+  {
+    "id": "code-new-contract",
+    "expect": "cli-required-arguments",
+    "fault": "a contract the examples do not meet",
+    "file": "src/cmd/rille/contracts_wbtest.mbt",
+    "find": "(\"obligations\", \"\", \"requires\", \"--kind\"),",
+    "replace": "(\"obligations\", \"\", \"requires\", \"--kind\"),\n  (\"obligations\", \"\", \"requires\", \"--max-output-bytes\"),"
+  },
+  {
+    "id": "code-withdrawn-model",
+    "expect": "withdrawn-semantic-models",
+    "fault": "a further withdrawn model no document names",
+    "file": "src/dataset/admission.mbt",
+    "find": "  } else if version == \"semantic-local/3\" {",
+    "replace": "  } else if version == \"semantic-local/1\" {\n    (\"withdrawn_semantic_model\", \"\")\n  } else if version == \"semantic-local/3\" {"
+  },
+  {
+    "id": "future-model-current",
+    "expect": "current-semantic-model",
+    "fault": "a future model described as current",
+    "file": "skill/SKILL.md",
+    "find": "The current corrected model is `semantic-local/4`.",
+    "replace": "The current corrected model is `semantic-local/5`."
+  },
+  {
+    "id": "uncertified-plan",
+    "expect": "transformation-certification-claims",
+    "fault": "a plan described as certifying its rewrite",
+    "file": "skill/references/transformations.md",
+    "find": "No command certifies a transformation, so",
+    "replace": "A complete plan certifies the transformation, so"
+  },
+  {
+    "id": "model-kind-changed",
+    "expect": "boolean-model-kind",
+    "fault": "another model kind in the limits table",
+    "file": "doc/manual/design/semantic.md",
+    "find": "| `boolean_program_model_kind` | `immutable_bool_parameters` |",
+    "replace": "| `boolean_program_model_kind` | `mutable_bool_parameters` |"
+  }
+]

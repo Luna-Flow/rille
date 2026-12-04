@@ -1,0 +1,5 @@
+{"claim_id":"claim-mutable-merge","evidence_id":"ev-mutable-predicate-upgrade",
+ "method":"analyzer_fact","relation":"supports",
+ "statement":"cites the mutable candidate's predicate_equivalence record as support",
+ "artifact_refs":[],"analyzer_evidence_ids":["ev-08c3fa6e64cd3a2095d3cc4880882a84cd39c22d2e7e2d226b0e9b59676cbfae"],"source_refs":[],
+ "limitations":[],"counterexample":null}

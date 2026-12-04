@@ -162,6 +162,33 @@ pub(all) enum Owner {
 }
 
 ///|
+/// The item-level target condition of a definition: its `#cfg(...)`
+/// attributes. A file-level condition (`moon.pkg` `targets`) is separate and
+/// chosen by the loader.
+#derive(Debug)
+pub(all) enum TargetGate {
+  /// No `#cfg` attribute: the definition exists for every target its file is
+  /// built for.
+  Always
+  /// The conjunction of the `#cfg` attributes, and their source text.
+  When(@config.TargetCondition, raw~ : String)
+  /// A `#cfg` attribute this reader does not understand, as written. Whether
+  /// the definition exists for a target is unknown.
+  Unreadable(String)
+}
+
+///|
+/// Whether the definition exists for `target`: `None` when the condition is
+/// not understood.
+pub fn TargetGate::holds(self : TargetGate, target : String) -> Bool? {
+  match self {
+    Always => Some(true)
+    When(condition, ..) => Some(condition.holds(target))
+    Unreadable(_) => None
+  }
+}
+
+///|
 /// A function or method definition.
 #derive(Debug)
 pub(all) struct FunctionDef {
@@ -170,6 +197,8 @@ pub(all) struct FunctionDef {
   params : Array[Binder]
   body : Body
   span : @source.Span
+  /// Its `#cfg` target condition.
+  target_gate : TargetGate
 }
 
 ///|
@@ -177,11 +206,27 @@ pub(all) struct FunctionDef {
 #derive(Debug)
 pub(all) enum Item {
   Function(FunctionDef)
-  /// A record type with the fields whose types are written as names.
-  Record(name~ : String, fields~ : Array[(String, TypeName)])
-  /// `using @alias { f, type T }`: local name and name in the package.
-  UsingValue(package_alias~ : String, local_name~ : String, name~ : String)
-  UsingType(package_alias~ : String, local_name~ : String, name~ : String)
+  /// A record type with the fields whose types are written as names, and
+  /// its `#cfg` target condition.
+  Record(
+    name~ : String,
+    fields~ : Array[(String, TypeName)],
+    target_gate~ : TargetGate,
+  )
+  /// `using @alias { f, type T }`: local name and name in the package, and
+  /// the `#cfg` target condition of the `using`.
+  UsingValue(
+    package_alias~ : String,
+    local_name~ : String,
+    name~ : String,
+    target_gate~ : TargetGate,
+  )
+  UsingType(
+    package_alias~ : String,
+    local_name~ : String,
+    name~ : String,
+    target_gate~ : TargetGate,
+  )
 }
 
 ///|

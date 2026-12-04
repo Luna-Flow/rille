@@ -51,17 +51,51 @@ fn read_file(path : String) -> FileRead {
 }
 
 ///|
-/// The `.mbt` files directly in `dir` (not below), sorted by name.
-fn mbt_files_in(dir : String) -> Array[String] {
+/// The file-system calls package discovery makes, injected so that a failure
+/// of each one can be tested. Every call returns its error instead of
+/// swallowing it; the production adapter is `disk_discovery_io`.
+priv struct DiscoveryIo {
+  /// The names in a directory.
+  list : (String) -> Result[Array[String], String]
+  /// Whether a path is a directory.
+  is_dir : (String) -> Result[Bool, String]
+  /// The text of a file and, when it cannot be read, the reason.
+  read : (String) -> (String?, String?)
+}
+
+///|
+fn disk_discovery_io() -> DiscoveryIo {
+  {
+    list: dir => {
+      Ok(@fs.read_dir(dir).to_owned()) catch {
+        IOError(message) => Err(message)
+      }
+    },
+    is_dir: path => {
+      Ok(@fs.is_dir(path)) catch {
+        IOError(message) => Err(message)
+      }
+    },
+    read: read_file_detail,
+  }
+}
+
+///|
+/// The `.mbt` files directly in `dir` (not below), sorted by name, or the
+/// reason the directory could not be listed. A caller decides what an
+/// unlisted package means; it is never an empty package.
+fn mbt_files_in(dir : String) -> Result[Array[String], String] {
+  let entries = @fs.read_dir(dir) catch {
+    IOError(message) => return Err(message)
+  }
   let out = []
-  let entries = @fs.read_dir(dir) catch { _ => return out }
   for name in entries {
     if name.has_suffix(".mbt") {
       out.push(name)
     }
   }
   out.sort()
-  out
+  Ok(out)
 }
 
 ///|
@@ -119,7 +153,10 @@ fn module_workspace(
     guard read_text(dir + "moon.pkg") is Some(moon_pkg) else { return None }
     let config = @config.package_config(moon_pkg) catch { _ => return None }
     let files = []
-    for file in mbt_files_in(dir) {
+    // A package directory that cannot be listed is not loaded: calls into it
+    // stay unresolved instead of resolving against an empty package.
+    guard mbt_files_in(dir) is Ok(names) else { return None }
+    for file in names {
       if @config.is_code_file(file) && config.includes(file, target) {
         match read_text(dir + file) {
           Some(text) =>
@@ -160,27 +197,84 @@ fn skipped_directory(name : String) -> Bool {
 }
 
 ///|
-/// Every directory below `dir` that has a `moon.pkg`, with its
-/// module-relative package identity (empty for the source root).
+/// One directory discovery listed: its module-relative package identity, its
+/// path on disk, and the plain files it holds (from the same listing).
+priv struct DiscoveredDir {
+  rel : String
+  dir : String
+  files : Array[String]
+}
+
+///|
+/// Every directory below `dir`, visited once in sorted name order, with the
+/// files of its one listing. Intended exclusions (`skipped_directory`) are
+/// not visited. A directory that cannot be listed, or an entry that cannot be
+/// classified, is recorded in `failures` with its module-relative path and
+/// is not visited: the directories found so far stay, and nothing below the
+/// failure is presented as known. Only the source root raises.
 fn discover_package_dirs(
+  io : DiscoveryIo,
   dir : String,
   rel : String,
-  out : Array[(String, String)],
+  shown_prefix : String,
+  out : Array[DiscoveredDir],
+  failures : Array[@inventory.DiscoveryFailure],
 ) -> Unit raise CliError {
-  let entries = @fs.read_dir(dir) catch {
-    _ => raise Unreadable("cannot read the directory \{dir}")
+  let shown = (name : String) => {
+    if rel == "" {
+      shown_prefix + name
+    } else {
+      shown_prefix + rel + "/" + name
+    }
   }
-  out.push((rel, dir))
+  let entries = match (io.list)(dir) {
+    Ok(entries) => entries.copy()
+    Err(message) => {
+      if rel == "" {
+        raise Unreadable("cannot read the directory \{dir}: \{message}")
+      }
+      let path = if shown_prefix == "" && rel == "" {
+        "."
+      } else {
+        shown_prefix + rel
+      }
+      failures.push(
+        @inventory.DiscoveryFailure::new(
+          path~,
+          code="list_directory_failed",
+          message~,
+        ),
+      )
+      return
+    }
+  }
+  entries.sort()
+  let files : Array[String] = []
+  let children : Array[(String, String)] = []
   for name in entries {
     if skipped_directory(name) {
       continue
     }
     let path = if dir.has_suffix("/") { dir + name } else { dir + "/" + name }
-    let is_dir = @fs.is_dir(path) catch { _ => false }
-    if is_dir {
-      let child = if rel == "" { name } else { rel + "/" + name }
-      discover_package_dirs(path, child, out)
+    match (io.is_dir)(path) {
+      Ok(true) => {
+        let child = if rel == "" { name } else { rel + "/" + name }
+        children.push((path, child))
+      }
+      Ok(false) => files.push(name)
+      Err(message) =>
+        failures.push(
+          @inventory.DiscoveryFailure::new(
+            path=shown(name),
+            code="classify_entry_failed",
+            message~,
+          ),
+        )
     }
+  }
+  out.push({ rel, dir, files, })
+  for child in children {
+    discover_package_dirs(io, child.0, child.1, shown_prefix, out, failures)
   }
 }
 
@@ -192,11 +286,12 @@ fn discover_package_dirs(
 fn repository_from_disk(
   root : String,
   target : String,
+  io~ : DiscoveryIo = disk_discovery_io(),
 ) -> @inventory.Repository raise CliError {
   let policy_note = "(under moonrun or moonx, the policy must allow reading the module)"
-  let moon_mod = match read_text(root + "/moon.mod") {
-    Some(text) => text
-    None => raise Unreadable("cannot read \{root}/moon.mod \{policy_note}")
+  let moon_mod = match (io.read)(root + "/moon.mod") {
+    (Some(text), _) => text
+    (None, _) => raise Unreadable("cannot read \{root}/moon.mod \{policy_note}")
   }
   let info = @config.module_info(moon_mod) catch {
     e => raise Invalid("\{root}/moon.mod: \{e}")
@@ -224,20 +319,27 @@ fn repository_from_disk(
   } else {
     root + "/" + info.source_dir
   }
-  let dirs : Array[(String, String)] = []
-  discover_package_dirs(source_root, "", dirs)
-  dirs.sort_by((a, b) => a.0.compare(b.0))
+  let dirs : Array[DiscoveredDir] = []
+  let failures : Array[@inventory.DiscoveryFailure] = []
+  discover_package_dirs(io, source_root, "", source_prefix, dirs, failures)
+  dirs.sort_by((a, b) => a.rel.compare(b.rel))
+  for failure in failures {
+    input_diagnostics.push(
+      "discovery: \{failure.code()} at \{failure.path()}: \{failure.message()}",
+    )
+  }
   let packages : Array[@inventory.RepositoryPackage] = []
-  for pair in dirs {
-    let (rel, dir) = pair
+  for discovered in dirs {
+    let rel = discovered.rel
+    let dir = discovered.dir
     let shown_dir = if rel == "" {
       source_prefix
     } else {
       source_prefix + rel + "/"
     }
     let moon_pkg_path = dir + "/moon.pkg"
-    let file_names = mbt_files_in(dir)
-    let has_package = @fs.path_exists(moon_pkg_path)
+    let file_names = discovered.files.filter(name => name.has_suffix(".mbt"))
+    let has_package = discovered.files.contains("moon.pkg")
     if !has_package && file_names.length() == 0 {
       continue
     }
@@ -254,7 +356,7 @@ fn repository_from_disk(
       input_diagnostics.push("no moon.pkg in " + dir)
       (Map([]), Map([]), [], Some("no moon.pkg in " + dir))
     } else {
-      match read_file_detail(moon_pkg_path) {
+      match (io.read)(moon_pkg_path) {
         (Some(text), _) => {
           let digest = @inventory.digest_text(text)
           let outcome = try @config.package_config(text) catch {
@@ -317,7 +419,7 @@ fn repository_from_disk(
     let files : Array[@inventory.RepositoryFile] = []
     for name in file_names {
       let path = shown_dir + name
-      let (text, read_error) = read_file_detail(dir + "/" + name)
+      let (text, read_error) = (io.read)(dir + "/" + name)
       match read_error {
         Some(message) => input_diagnostics.push(path + ": " + message)
         None => ()
@@ -361,9 +463,10 @@ fn repository_from_disk(
     module_name=info.name,
     source_dir=info.source_dir,
     target~,
-    discovery_complete=true,
+    discovery_complete=failures.length() == 0,
     inputs~,
     diagnostics=input_diagnostics,
+    discovery_failures=failures,
   ) catch {
     e => raise Invalid("\{e}")
   }

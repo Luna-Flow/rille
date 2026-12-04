@@ -57,7 +57,7 @@ fn sample() -> @graph.Graph raise @graph.GraphError {
 }
 
 ///|
-// oracle: A (hand-written tree of the sample)
+// (hand-written tree of the sample)
 test "text tree" {
   inspect(
     @render.text_tree(sample()),
@@ -80,7 +80,7 @@ test "text tree" {
 }
 
 ///|
-// oracle: A (hand-written list of the sample's tests)
+// (hand-written list of the sample's tests)
 test "test list" {
   inspect(
     @render.test_list(sample()),
@@ -95,7 +95,7 @@ test "test list" {
 }
 
 ///|
-// oracle: A (hand-written Mermaid of the sample)
+// (hand-written Mermaid of the sample)
 test "mermaid" {
   inspect(
     @render.mermaid(sample()),
@@ -130,7 +130,7 @@ test "mermaid" {
 }
 
 ///|
-// oracle: A (hand-written DOT of the sample)
+// (hand-written DOT of the sample)
 test "dot" {
   inspect(
     @render.dot(sample()),
@@ -180,7 +180,7 @@ test "dot" {
 }
 
 ///|
-// oracle: A (hand-written comment lines of each format)
+// (hand-written comment lines of each format)
 test "a producer is a comment on the first line" {
   let producer : @graph.Producer = {
     name: "rille",
@@ -221,7 +221,7 @@ fn long_condition_graph() -> (@graph.Graph, String) raise @graph.GraphError {
 }
 
 ///|
-// oracle: A (cuts counted by hand: 124 characters; 4 * 17 + 12 = 80)
+// (cuts counted by hand: 124 characters; 4 * 17 + 12 = 80)
 test "width: cut at 80 by default, at the given width, or not at all" {
   let (graph, cond) = long_condition_graph()
   assert_eq(cond.length(), 124)
@@ -285,7 +285,7 @@ fn fold_sample() -> @graph.Graph raise @graph.GraphError {
 }
 
 ///|
-// oracle: A (hand-written list of the fold sample: T1 in f, T2/T3 the two
+// (hand-written list of the fold sample: T1 in f, T2/T3 the two
 // copies of g's `if`)
 test "fold collapses a repeated expansion to a reference line" {
   let graph = fold_sample()
@@ -316,7 +316,7 @@ test "fold collapses a repeated expansion to a reference line" {
 }
 
 ///|
-// oracle: A (hand-written list with g hidden: numbering is the full
+// (hand-written list with g hidden: numbering is the full
 // graph's, and a summary line says what was hidden)
 test "hide drops the named function's tests and says what it hid" {
   let graph = fold_sample()
@@ -340,7 +340,7 @@ test "hide drops the named function's tests and says what it hid" {
 }
 
 ///|
-// oracle: A (folding never references hidden callee tests; the hidden count
+// (folding never references hidden callee tests; the hidden count
 // is independent of folding)
 test "fold and hide compose: hide the callee" {
   let graph = fold_sample()
@@ -355,7 +355,7 @@ test "fold and hide compose: hide the callee" {
 }
 
 ///|
-// oracle: A (the callee is visible, so the repeat folds; the hidden caller
+// (the callee is visible, so the repeat folds; the hidden caller
 // test is only counted)
 test "fold and hide compose: hide the caller" {
   let graph = fold_sample()
@@ -425,7 +425,7 @@ fn nested_fold() -> @graph.Graph raise @graph.GraphError {
 }
 
 ///|
-// oracle: A (the outer repeat folds; the inner repeat inside the folded
+// (the outer repeat folds; the inner repeat inside the folded
 // member is not emitted as a second reference)
 test "nested repeated expansions fold conservatively" {
   let graph = nested_fold()
@@ -514,7 +514,7 @@ fn nested_partial() -> @graph.Graph raise @graph.GraphError {
 }
 
 ///|
-// oracle: A (the inner h repeats fold; the outer g repeat is left expanded
+// (the inner h repeats fold; the outer g repeat is left expanded
 // because its representative's T2 was folded away)
 test "nested folds with a partially represented representative stay conservative" {
   let graph = nested_partial()

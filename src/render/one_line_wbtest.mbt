@@ -1,5 +1,5 @@
 ///|
-// oracle: A (hand-counted cuts)
+// (hand-counted cuts)
 test "one line" {
   inspect(one_line("  a\n   b\t c  ", Width(80)), content="a b c")
   inspect(one_line("abcdef", Width(3)), content="abc...")

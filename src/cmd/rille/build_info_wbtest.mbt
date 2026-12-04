@@ -1,5 +1,5 @@
 ///|
-// oracle: B (rille's own moon.mod, read from the module root, against the
+// (rille's own moon.mod, read from the module root, against the
 // constant in the source)
 test "the version is the one of moon.mod" {
   let text = @fs.read_file_to_string("moon.mod")
@@ -7,7 +7,7 @@ test "the version is the one of moon.mod" {
 }
 
 ///|
-// oracle: B (the checkout's HEAD, read from git's files)
+// (the checkout's HEAD, read from git's files)
 test "a stamped commit is the checkout's HEAD" {
   // In the repository nothing is stamped. A build stamped by
   // scripts/stamp-build-commit.sh is tested in the checkout it was stamped
@@ -20,7 +20,6 @@ test "a stamped commit is the checkout's HEAD" {
 }
 
 ///|
-// oracle: A
 test "version text" {
   let expected = match build_commit {
     Some(hash) => "rille \{rille_version} (commit \{hash})"

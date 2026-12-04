@@ -1,0 +1,1 @@
+{ "fs": { "read": [ "/absolute/path/to/module", "/absolute/path/to/analysis", "/absolute/path/to/ledger" ], "write": [ "/absolute/path/to/ledger" ] } }

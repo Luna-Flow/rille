@@ -15,12 +15,33 @@ import {
 // Types and methods
 pub struct Definition {
   key : @graph.FnKey
+  exact : ExactDefinitionKey
   home : String
   params : Array[@syntax.Binder]
   body : @syntax.Body
   span : @source.Span
   target : @graph.TargetChoice
 }
+pub fn Definition::exact(Self) -> ExactDefinitionKey
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) enum DefinitionKind {
+  Free
+  Inherent
+  TraitImpl
+}
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) struct ExactDefinitionKey {
+  package_path : String
+  file : String
+  kind : DefinitionKind
+  owner : String
+  name : String
+  start_line : Int32
+  start_col : Int32
+}
+pub fn ExactDefinitionKey::display_name(Self) -> String
 
 #derive(@debug.Debug)
 pub(all) struct PackageSource {
@@ -33,6 +54,8 @@ pub(all) struct PackageSource {
 pub struct Resolver {
   // private fields
 }
+pub fn Resolver::definition_target(Self, @source.Span) -> @graph.TargetChoice
+pub fn Resolver::exact(Self, ExactDefinitionKey) -> Result[Definition, @graph.Unresolved]
 pub fn Resolver::field_type(Self, WrittenType, field~ : String) -> WrittenType?
 pub fn Resolver::file_target(Self, file~ : String) -> @graph.TargetChoice
 pub fn Resolver::function(Self, home~ : String, name~ : String) -> Result[Definition, @graph.Unresolved]

@@ -1,8 +1,0 @@
-command: moon fmt
-exit: 0
-
-== stdout ==
-
-== stderr ==
-Finished. moon: ran 1 task, now up to date
-

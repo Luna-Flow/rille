@@ -1,0 +1,8 @@
+Warning: [0024]
+     ╭─[ <scratch>/final-mutant-compact-lenient-unresolved/src/dataset/compact.mbt:232:63 ]
+     │
+ 232 │ fn exact_site_key(site : Json, text : String) -> String raise DatasetError {
+     │                                                               ──────┬─────  
+     │                                                                     ╰─────── Warning (unused_error_type): The error type of this function is never used.
+─────╯
+opendir: No such file or directory

@@ -1,154 +1,74 @@
 ---
 name: rille
-description: Analyze MoonBit repositories with decision graphs, scoped static analysis, bounded candidate queries and local semantic evidence. Use for code review, repository audits, branch simplification, duplicate conditions, refactoring and regression investigation.
+description: Follow deterministic procedures for auditing, simplifying and refactoring MoonBit programs using Rille decision graphs, bounded evidence queries, exact source sites, independent probes and an investigation ledger. Use for ad hoc branches, redundant guards, invariants, function extraction, abstraction design, loop fusion and regression investigation.
 ---
 
-# rille
+# Rille operating handbook
 
-`rille` analyzes MoonBit modules. It answers three separate questions and never
-conflates them:
+**READ THIS FIRST.** This is an operating procedure, not a catalog of suggestions. Use the quick-reference table below, follow the selected procedure in order, and record the result of each gate. If a required result is unavailable, take its stated failure branch. Never silently skip a gate. Rille is an evidence-guided assistant to the investigator, not an automatic optimizer or a patch verifier.
 
-1. **What exists?** A target-aware inventory of packages, files, declarations,
-   exclusions and diagnostics.
-2. **What is structurally suspicious?** Five structural rules run over a chosen
-   scope (repository, package, file or function), producing *candidates*.
-3. **What can be established locally?** Parser-free semantic facts — bindings,
-   reaching definitions, regions, effects and finite Boolean judgments —
-   attached to a candidate as *atomic evidence*.
+## 0. Non-negotiable boundaries
 
-## Four things you must keep apart
+- Structural candidates are hypotheses, not bugs. A decision graph is a syntax-derived, ordered tree with bounded call expansion, not a general CFG, SSA, alias analysis, complete execution trace or proof of reachability.
+- Distinguish site from occurrence: a site may be reached through several expanded roots. Bind each investigation to the source snapshot, target, declaration and exact site. Never transfer IDs across snapshots.
+- `predicate_equivalence` is global over every exact site in one finite immutable-Boolean model. The current corrected model is `semantic-local/4`. Local path propositions are separate, site-scoped statements. Withdrawn models `/2` and `/3` cannot establish current predicate equivalence. Never turn an unreachable path into a positive implication.
+- `same_condition_text`, `same_lexical_bindings`, `same_reaching_definition`, `value_stability`, `same_region_kind`, `same_effect_kinds` are observations of their own named properties only. `same_runtime_value`, `region_compatibility`, `behavior_equivalence` are not established by this release. Equal shapes/effect kinds do not prove behavior or order. Unknown is unresolved, not false and not harmless.
+- `obligations` is a checklist. Only two row types can currently be discharged by the analyzer: global predicate equivalence for `remove_repeated_condition`, and exact-site `path_unsatisfiable` for `remove_unreachable_branch`. The investigator must independently resolve the other applicable obligations. A machine `incomplete` plan is not a prohibition on isolated experimental patches; it is a prohibition on claiming proof. A refuted required obligation blocks that specific proposal. No command certifies a transformation. Never change stored evidence to make a plan pass.
+- Audit-only means no production-source edit. Create probes in an authorized scratch/worktree location. Do not change public API, contract, target, dependencies or workload to make a probe pass. Never publish, merge, tag, or widen filesystem policy without authorization.
 
-| Term | Meaning | Can it prove a rewrite? |
+## 1. PRE-FLIGHT (P00) — always execute
+
+1. Record task, authorized scope, audit vs patch mode, target(s), time/output budget, repository revision and dirty state. Record tool version/build revision and installed MoonBit toolchain. If revision unknown, say so; do not invent it.
+2. Check `rille help` and `moon test --help`. Select the correct executable. At the reviewed pre-release state, published `@0.0.4` lacks compact/coverage/obligations/ledger features; use a pinned local v0.0.5 build for the procedures below. A local build of this branch still prints `rille 0.0.4` from `rille version`, because the module version is not bumped before release: identify it by its help (it lists `obligations`, `coverage` and `ledger`) and by the source revision you built, not by the version string. After publication, use the exact published version only after its actual help and smoke tests agree. Do not silently fall back to 0.0.4. Invocation under a policy: [commands](references/commands.md#running-the-pinned-build).
+3. Source [`scripts/rille-run.sh`](scripts/rille-run.sh) and choose the mode once: `RILLE_MODE=wasm` with absolute `RILLE_WASM` and `RILLE_POLICY_DIR` (policies enforced by `moonrun`), or `RILLE_MODE=native` with absolute `RILLE_EXE` (no policy enforced; only where authorized, and record it). Run every command as `rille_run <class> <arguments>`, where the class is the authority the command needs: `readonly`, `query`, `artifact`, `ledger` or `ledger-module`, one example policy each ([commands](references/commands.md#policies)). Never build a command string or use `eval`. Set `ROOT` to the module root, `T` to the exact target, `P` to module-relative package path, `DB` to a fresh absolute analysis directory and `L` to a different ledger directory, and create both empty before the first command. Never place ledger inside dataset or the inverse. Use one writer per ledger. Preserve baseline bytes.
+4. Decide whether a scan is necessary: for one obvious source question, read the function and contract first. For multiple sites/packages or missing scope information, execute P01. Do not use a scan as a substitute for the source.
+5. Capture baseline test command, exit status and actual failures before editing. A failing baseline does not establish a new regression. If tests cannot run, use a source proof only for claims it actually settles; mark execution NOT_RUN and do not claim verified behavior.
+
+## 2. QUICK REFERENCE — select by task, not by rule count
+
+| Symptom / assigned task | Required procedure | Structural lead (not proof) |
 | --- | --- | --- |
-| **structural candidate** | A rule matched: repeated condition text, deep nesting, decision density, similar branch/loop shape. | No. It is a hypothesis to read. |
-| **atomic evidence** | One proposition with a `proven` / `refuted` / `unknown` judgment, under a recorded model and assumptions. | No, by itself. |
-| `obligation_status` | The judgment over the full set of rewrite obligations. `unknown` unless every necessary obligation is `proven`. | No. It proves the obligations, not the transformation. |
-| `transformation_correctness` | The judgment of a *named* transformation. This release never attaches one, so it stays `unknown`. | Only for a named transformation that was independently verified. |
+| Ad hoc special case, duplicate condition, extra guard, repeated evaluation | [P10](references/procedures/P10-branch-elimination.md) | repeated_condition_text, deep_nesting, similar_branch_shape |
+| Extract invariant, prove redundant bound, hoist/cache expression | [P20](references/procedures/P20-invariants.md) | repeated_condition_text, similar_loop_shape, deep_nesting |
+| Extract helper, consolidate branch bodies | [P30](references/procedures/P30-function-extraction.md) | similar_branch_shape, similar_loop_shape |
+| Design a reusable abstraction, repeated protocols or dispatch | [P40](references/procedures/P40-abstraction.md) | similar_branch_shape, similar_loop_shape, decision_density |
+| Flatten nested if/match/guard or remove impossible branch | [P50](references/procedures/P50-nesting.md) | deep_nesting, repeated_condition_text, decision_density |
+| Fuse loops / remove a pass | [P60](references/procedures/P60-loops.md) | similar_loop_shape |
+| Wrong result, crash, regression, performance claim | [P70](references/procedures/P70-regression.md) | source-first; any rule may supply a lead |
+| Design the smallest distinguishing experiment | [P02](references/procedures/P02-probes.md) | mandatory for unresolved behavioral claims |
 
-Rules that always hold:
+If several symptoms apply, select the one whose proposed change is smallest. Do not mix unrelated rewrites in one patch. For example, prove a redundant bound before redesigning the whole dispatch. For abstraction design, perform P30 for the smallest viable private helper before proposing a public abstraction.
 
-- **No structural finding or proven atomic proposition alone establishes
-  rewrite correctness.**
-- **A proven obligation set does not establish transformation correctness.**
-  Correctness requires independently verifying a concrete, named
-  transformation.
-- **A changed reaching definition does not necessarily establish a changed
-  runtime value** — that observation is `unknown` for the value.
-- `unknown` is never promoted to `proven`. Do not treat missing evidence as
-  evidence.
+## 3. Common execution gates
 
-## Run
+Read [P01 investigation and recovery](references/procedures/P01-investigation.md) before running a scoped audit. Every procedure uses the same gates. They form a closed state machine: the allowed transitions, the terminal dispositions (`accepted`, `rejected`, `deferred`, `supported_not_applied`, `blocked`) and the record each gate writes are in [gates](references/gates.md); a transition not listed there is not allowed.
 
-The published executable runs through `moonx` with an absolute-path policy:
+- **G0 Identity:** pinned tool, source, target, scope and baseline recorded. Unavailable -> `blocked`.
+- **G1 Locate:** exact sites, source, complete relevant path/interval, contract and coverage limits recorded. No exact site after P01 §B -> `deferred`.
+- **G2 Hypothesis:** state ONE falsifiable claim and a concrete before/after rewrite; list obligations. Run `obligations` only for a supported kind and rule. Unsupported kind -> manual checklist, not invented CLI. No falsifiable claim -> `deferred`.
+- **G3 Distinguish:** design P02 probe or adequate source proof. Try the strongest counterexample first. Record expected/observed independently. Counterexample -> `rejected`, or back to G2 once with a narrowed domain that excludes the witness. Unknown required obligation -> `deferred`, not approval. Non-discriminating probe -> repair it and stay in G3. Resolved and patch authorized -> G4; resolved and no patch authorized -> `supported_not_applied`.
+- **G4 Experimental patch:** the rewrite itself, made only here: one minimal transformation, retaining the original behavior oracle and negative controls. Do not require the machine plan to become `obligations_met`; it describes the original dataset, not the patch. Needs an unauthorized change -> `supported_not_applied`.
+- **G5 Acceptance:** compare baseline and patch return, post-state, effects/order/count when observable, exits/errors and target behavior; run applicable regression suite. Benchmark only if claiming benefit. All equal and no required obligation unresolved -> `accepted`; a difference -> `rejected` (revert) or G2 once narrowed; an unresolved required obligation -> `deferred` (patch not kept). A passing probe is finite evidence, not a universal proof.
+- **G6 Record:** preserve evidence, claims and disposition; rescan with a fresh DB if source changes; compare by exact declaration/source mapping, not ID or candidate count alone. Report remaining queue and entry accounting separately from behavior coverage.
 
-```bash
-moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 \
-  <command> [args...]
-```
+## 4. Hard stops and recovery
 
-Three policies ship with this skill (replace the absolute paths):
+Each action ends in a transition of [gates](references/gates.md); the disposition it leads to is named.
 
-- `policy.readonly.example.json` — read the module only; no writes. For
-  `inventory`, stdout-only `scan`, `graph`, `audit`, `parse`.
-- `policy.query.example.json` — read one analysis directory only; no writes.
-  For `findings`, `inspect` and `validate`, which read the dataset directory,
-  not the module.
-- `policy.artifact.example.json` — read the module and write one analysis
-  directory. For `scan --out <dir>`.
+| Condition | Action |
+| --- | --- |
+| Stale cursor or selector | Re-read current inventory/metadata for the same snapshot/target. Never fabricate or edit a cursor. |
+| Ambiguous declaration | Select exact framed declaration selector; never pick the first display-name match. |
+| Budget too small | Reduce page limit or graph nodes, narrow scope; if one record still cannot fit, use direct source or raise budget only within authorization. Never silently truncate JSON. |
+| Discovery/entry incomplete | Page failures, recover exact declaration on same snapshot and target (P01 §B); if impossible record the gap: G1 -> `deferred`. A declaration whose `#cfg` excludes the target is not an entry; record it as such, not as a failure. |
+| Unknown call, alias, mutation, control transfer, unmodeled arithmetic | Read the contract/source and design a probe (stay in G3); if the obligation stays unknown, G3 -> `deferred`. Do not infer purity or equality. |
+| Refuted necessary obligation | G3 or G5 -> `rejected`, with the witness; a different rewrite is a separate proposal from G2. |
+| Probe does not distinguish old and faulty alternative | Repair the probe and stay in G3; do not accept its pass. |
+| Baseline/patch target mismatch | Invalid comparison: stay in G5 and rerun on the matched target; if it cannot run, record that target NOT_RUN and G5 -> `deferred` (the patch is not accepted). |
+| Unauthorized change required | Report the limitation and do not edit: G4 -> `supported_not_applied`, or G0 -> `blocked` when even the investigation is unauthorized. |
 
-A scan writes persistent artifacts only with an explicit `--out <dir>` and a
-policy that allows that write. Everything else is stdout-only.
+## 5. Output contract
 
-## Workflow
+Use the checklist and record forms in [P01](references/procedures/P01-investigation.md) and [P02](references/procedures/P02-probes.md). Report source snapshot, targets, exact sites, claim, proposal, obligations and their independent evidence, probe and baseline/patch outcomes, limitations, disposition, and verified vs unmeasured benefit. Keep `agent_submitted` decisions separate from analyzer judgments. Stop on an externally enforced budget or actual queue exhaustion; deferred work is not proven harmless.
 
-```text
-inventory -> scoped scan -> bounded findings -> inspect evidence
-          -> inspect graph and source -> independent validation -> edit
-          -> rescan affected scopes
-```
-
-1. **Inventory** the module once per target; read the accounting.
-2. **Scan a scope** (package/file/function), not the whole repository by
-   default.
-3. **Page candidates** with `--limit` and `--max-output-bytes`; follow
-   `next_cursor`, never raise the limit to "see everything".
-4. **Inspect evidence** for one candidate id; read each proposition, its
-   judgment, model, assumptions and method.
-5. **Inspect the local graph** (`--view graph --max-nodes N`), then the source
-   at the reported `file:line`.
-6. **Formulate atomic claims** yourself and validate each against the source or
-   a test. rille's evidence is local and finite.
-7. **Edit only after** every necessary obligation is `proven`, and **rescan**
-   the affected scope; compare candidate ids and evidence.
-
-Candidate ids are source-snapshot-bound. Do not assume an id from one snapshot
-identifies the same candidate after the source changes.
-
-## Commands
-
-```text
-rille inventory --module <root> [--target T]
-
-rille scan --module <root>
-            [--package <path>...] [--file <path>...] [--entry <name>...]
-            [--depth N] [--target T]
-            [--profile structural|evidence] [--findings selected|reachable]
-            [--out <dir>]
-
-rille findings --db <dir> [--rule R] [--package P] [--file F]
-               [--limit N] [--cursor C] [--max-output-bytes B]
-
-rille inspect --db <dir> --id <candidate> [--view summary|evidence|graph]
-              [--max-nodes N] [--max-output-bytes B]
-
-rille validate --db <dir>
-
-rille graph --module <root> --package <path> --entry <name>
-            [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
-
-rille audit --module <root> --package <path> --entry <name> [--entry <name>...]
-rille parse <dir>...
-rille version
-rille help
-```
-
-Full option semantics and examples: `references/commands.md`.
-
-## Exit status and recovery
-
-| Status | Meaning | Recovery |
-| --- | --- | --- |
-| 0 | success | — |
-| 1 | internal defect | report the command and output verbatim |
-| 2 | usage error, ambiguous/unknown selector, stale cursor | re-read the entry name or selector; use the returned cursor unchanged |
-| 3 | a required file/dir cannot be read (missing or policy-denied) | add the path to the policy's `fs.read`, or fix the path |
-| 4 | broken `moon.mod`/`moon.pkg`, parser reports, or invalid dataset | fix the source, or run `rille validate --db <dir>` for the first error |
-| 5 | entry cannot be drawn, or candidate id not found | add `--package`/`--file`, or re-read the candidate id from `findings` |
-
-**Byte-budget errors** (`budget too small`): reduce `--max-nodes` for a graph
-view, or raise `--max-output-bytes` within the task's own limits. rille never
-silently truncates a response.
-
-Common failure modes and recovery: `references/troubleshooting.md`.
-
-## Efficiency rules
-
-Do **not**:
-
-- dump all graphs into the context; inspect one candidate's local graph at a
-  time;
-- rebuild rille's inventory, deduplication or counting in helper scripts;
-- re-investigate the same occurrence repeatedly; cache by candidate id and
-  site;
-- consume unbounded query output; use `--limit`, `--cursor` and
-  `--max-output-bytes`;
-- treat `unknown` evidence as `proven`;
-- claim complete coverage when an entry was `partial`, `failed` or `not_run`.
-
-## Where to read more
-
-- Agent workflows (review / audit / file / repository / refactor):
-  `references/workflow.md`
-- Evidence propositions and interpretation: `references/evidence.md`
-- Every flag, selector and output field: `references/commands.md`
-- Recovery by exit status and failure mode: `references/troubleshooting.md`
+Reference documents, loaded when a procedure needs them: [commands](references/commands.md), [evidence](references/evidence.md), [transformations](references/transformations.md) (the seven rewrite kinds and their rows), [claims](references/claims.md), [coverage](references/coverage.md), [troubleshooting](references/troubleshooting.md), [triage](references/triage.md), [verification](references/verification.md), [workflow](references/workflow.md) (scope recipes routed to these procedures) and [negative examples](references/negative-examples.md). They state facts and schemas; the procedures above decide what to do, and where wording differs the procedure governs. Executed probe fixtures for P10–P70: [`examples/procedures`](examples/procedures/README.md); a worked gate trace per procedure, each with a reject or defer branch: [`examples/traces.md`](examples/traces.md); a ledger transcript: [`examples/ledger-session.md`](examples/ledger-session.md).

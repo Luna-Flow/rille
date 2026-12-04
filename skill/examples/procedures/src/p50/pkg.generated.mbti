@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "example/procedures/p50"
+
+// Values
+pub fn conjunction(Bool, Bool, Array[String]) -> Unit
+
+pub fn early_return(Bool, Bool, Array[String]) -> Unit
+
+pub fn flattened(Bool, Bool, Array[String]) -> Unit
+
+pub fn nested(Bool, Bool, Array[String]) -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,33 @@
+{
+  "counts": {
+    "structural/deep_nesting cache_value -> refused": 2,
+    "structural/deep_nesting extract_function -> refused": 2,
+    "structural/deep_nesting fuse_loops -> refused": 2,
+    "structural/deep_nesting hoist_condition -> refused": 2,
+    "structural/deep_nesting merge_branches -> refused": 2,
+    "structural/deep_nesting remove_repeated_condition -> refused": 2,
+    "structural/deep_nesting remove_unreachable_branch -> incomplete": 2,
+    "structural/repeated_condition_text cache_value -> incomplete": 4,
+    "structural/repeated_condition_text extract_function -> refused": 4,
+    "structural/repeated_condition_text fuse_loops -> refused": 4,
+    "structural/repeated_condition_text hoist_condition -> incomplete": 4,
+    "structural/repeated_condition_text merge_branches -> refused": 4,
+    "structural/repeated_condition_text remove_repeated_condition -> incomplete": 4,
+    "structural/repeated_condition_text remove_unreachable_branch -> incomplete": 4,
+    "structural/similar_branch_shape cache_value -> refused": 4,
+    "structural/similar_branch_shape extract_function -> incomplete": 4,
+    "structural/similar_branch_shape fuse_loops -> refused": 4,
+    "structural/similar_branch_shape hoist_condition -> refused": 4,
+    "structural/similar_branch_shape merge_branches -> incomplete": 4,
+    "structural/similar_branch_shape remove_repeated_condition -> refused": 4,
+    "structural/similar_branch_shape remove_unreachable_branch -> refused": 4,
+    "structural/similar_loop_shape cache_value -> refused": 1,
+    "structural/similar_loop_shape extract_function -> incomplete": 1,
+    "structural/similar_loop_shape fuse_loops -> incomplete": 1,
+    "structural/similar_loop_shape hoist_condition -> refused": 1,
+    "structural/similar_loop_shape merge_branches -> refused": 1,
+    "structural/similar_loop_shape remove_repeated_condition -> refused": 1,
+    "structural/similar_loop_shape remove_unreachable_branch -> refused": 1
+  },
+  "violations": []
+}

@@ -1,0 +1,13 @@
+diff --git a<scratch>/extra-src/src/dataset/validate.mbt b<scratch>/extra-mutant/src/dataset/validate.mbt
+index 38d0439..7fcf70b 100644
+--- a<scratch>/extra-src/src/dataset/validate.mbt
++++ b<scratch>/extra-mutant/src/dataset/validate.mbt
+@@ -618,7 +618,7 @@ fn unresolved_relation_errors(candidate : Json) -> Array[String] {
+   }
+   let check_site = (site : Json) => {
+     match decode_unresolved(site) {
+-      Err(_) => push("has a malformed unresolved occurrence")
++      Err(_) => ()
+       Ok(Some(_)) if !(json_field(site, "declaration") is Some(Json::Null)) =>
+         push("has an owned site that names an unresolved occurrence")
+       _ => ()

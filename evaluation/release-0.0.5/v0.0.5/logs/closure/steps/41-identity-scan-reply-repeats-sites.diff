@@ -1,0 +1,15 @@
+diff --git a<scratch>/final-src/src/scan/json.mbt b<scratch>/final-mutant-scan-reply-repeats-sites/src/scan/json.mbt
+index 2b4272a..1ebcd8e 100644
+--- a<scratch>/final-src/src/scan/json.mbt
++++ b<scratch>/final-mutant-scan-reply-repeats-sites/src/scan/json.mbt
+@@ -78,9 +78,7 @@ fn finding_json(finding : ScanFinding) -> Json {
+   let bare : Array[String] = []
+   for site in finding.sites {
+     let text = site.site.to_string()
+-    if !bare.contains(text) {
+-      bare.push(text)
+-    }
++    bare.push(text)
+   }
+   m["sites"] = Json::array(bare.map(Json::string))
+   m["occurrences"] = Json::array(finding.occurrences.map(occurrence_json))

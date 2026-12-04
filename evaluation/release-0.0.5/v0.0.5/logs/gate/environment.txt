@@ -1,0 +1,6 @@
+date: 2026-12-03T14:49:23Z
+base: 4dbe1ee30955135fffe7a554e17d3828789891c5 plus the uncommitted changes recorded with these logs
+host: Darwin arm64
+moon 0.1.20261126 (ccd306a 2026-11-26) ~/.moon/bin/moon
+moonc v1.0.0-rc1+3c0520448 (2026-11-26) ~/.moon/bin/moonc
+moonrun 0.1.20261126 (ccd306a 2026-11-26) ~/.moon/bin/moonrun

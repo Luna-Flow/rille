@@ -1,0 +1,13 @@
+diff --git a<scratch>/final-src/src/scan/scan.mbt b<scratch>/final-mutant-owner-is-root/src/scan/scan.mbt
+index faa4113..e974924 100644
+--- a<scratch>/final-src/src/scan/scan.mbt
++++ b<scratch>/final-mutant-owner-is-root/src/scan/scan.mbt
+@@ -597,7 +597,7 @@ fn enclosing_functions(graph : @graph.Graph) -> Map[@graph.NodeId, @graph.Node]
+   let root = graph.root()
+   let stack : Array[(@graph.Node, @graph.Node)] = [(root, root)]
+   while stack.pop() is Some((node, owner)) {
+-    let own = if node.is_function() { node } else { owner }
++    let own = owner
+     owners[node.id] = own
+     for child in graph.children(node) {
+       stack.push((child.1, own))

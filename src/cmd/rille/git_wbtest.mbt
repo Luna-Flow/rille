@@ -19,7 +19,6 @@ let hash_a : String = "0123456789abcdef0123456789abcdef01234567"
 let hash_b : String = "89abcdef0123456789abcdef0123456789abcdef"
 
 ///|
-// oracle: A
 test "HEAD, gitdir files and packed refs" {
   assert_true(
     parse_head("ref: refs/heads/main\n") is Some(Symbolic("refs/heads/main")),
@@ -41,7 +40,6 @@ test "HEAD, gitdir files and packed refs" {
 }
 
 ///|
-// oracle: A
 test "directories upward" {
   inspect(dirs_upward("/a/b/").join(" "), content="/a/b /a /")
   inspect(dirs_upward("a/b").join(" "), content="a/b a .")
@@ -50,7 +48,6 @@ test "directories upward" {
 }
 
 ///|
-// oracle: A
 test "the commit of a checkout" {
   // a plain checkout above the module root, ref loose
   assert_eq(

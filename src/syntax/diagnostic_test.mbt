@@ -1,5 +1,5 @@
 ///|
-// oracle: A (hand-written sources: one clean, one with a missing parenthesis)
+// (hand-written sources: one clean, one with a missing parenthesis)
 test "clean file, broken file" {
   let clean : @source.SourceFile = {
     path: "a.mbt",
@@ -18,7 +18,7 @@ test "clean file, broken file" {
 }
 
 ///|
-// oracle: A (positions counted by hand: `𝔸` is one code point, two UTF-16 units)
+// (positions counted by hand: `𝔸` is one code point, two UTF-16 units)
 test "columns count code points" {
   let file : @source.SourceFile = {
     path: "c.mbt",

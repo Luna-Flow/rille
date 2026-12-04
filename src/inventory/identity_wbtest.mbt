@@ -59,7 +59,6 @@ fn is_hex_digest(text : String) -> Bool {
 }
 
 ///|
-// oracle: A
 test "the source id is snapshot-<sha256 of the canonical encoding>" {
   let id = id_manifest(id_basic()).id()
   assert_true(id.has_prefix("snapshot-"))
@@ -72,7 +71,6 @@ test "the source id is snapshot-<sha256 of the canonical encoding>" {
 }
 
 ///|
-// oracle: A
 test "a module configuration change changes the source id" {
   let before = id_manifest(id_basic()).id()
   let inputs = id_basic()
@@ -81,7 +79,6 @@ test "a module configuration change changes the source id" {
 }
 
 ///|
-// oracle: A
 test "a package configuration change changes the source id" {
   let before = id_manifest(id_basic()).id()
   let inputs = id_basic()
@@ -90,7 +87,6 @@ test "a package configuration change changes the source id" {
 }
 
 ///|
-// oracle: A
 test "a source change changes the source id" {
   let before = id_manifest(id_basic()).id()
   let inputs = id_basic()
@@ -99,7 +95,6 @@ test "a source change changes the source id" {
 }
 
 ///|
-// oracle: A
 test "a missing input differs from an empty one and from unreadable" {
   let missing = id_manifest([
     id_input("moon.mod", ModuleConfig, Read("aaaa")),
@@ -119,7 +114,6 @@ test "a missing input differs from an empty one and from unreadable" {
 }
 
 ///|
-// oracle: A
 test "an invalid configuration keeps its content digest" {
   let first = id_manifest([
     id_input("src/p/moon.pkg", PackageConfig, Invalid(digest_text("broken a"))),
@@ -131,7 +125,6 @@ test "an invalid configuration keeps its content digest" {
 }
 
 ///|
-// oracle: A
 test "the same path as a different kind is a different identity" {
   let as_package = id_manifest([
     id_input("src/p/a.mbt", PackageConfig, Read("aaaa")),
@@ -141,7 +134,6 @@ test "the same path as a different kind is a different identity" {
 }
 
 ///|
-// oracle: A
 test "target selection is part of the identity" {
   let plain = id_manifest([id_input("src/p/a.mbt", Source, Read("aaaa"))])
   let conditioned = SourceInputManifest::new(
@@ -184,7 +176,6 @@ test "target selection is part of the identity" {
 }
 
 ///|
-// oracle: A
 test "the target of the analysis is part of the identity" {
   let native = id_manifest(id_basic(), target="native").id()
   let js = id_manifest(id_basic(), target="js").id()
@@ -192,7 +183,6 @@ test "the target of the analysis is part of the identity" {
 }
 
 ///|
-// oracle: A
 test "input order does not change the identity" {
   let forward = id_manifest(id_basic()).id()
   let reversed = id_manifest([
@@ -204,7 +194,6 @@ test "input order does not change the identity" {
 }
 
 ///|
-// oracle: A
 test "an incomplete manifest is not equivalent to a complete one" {
   let complete = id_manifest(id_basic()).id()
   let incomplete = id_manifest(id_basic(), complete=false).id()
@@ -212,7 +201,6 @@ test "an incomplete manifest is not equivalent to a complete one" {
 }
 
 ///|
-// oracle: A
 test "field boundaries cannot be confused" {
   // A naive concatenation of these two would collide: "ab" + "c" and "a" + "bc".
   let left = id_manifest(id_basic(), module_name="ab", source_dir="c").id()
@@ -232,7 +220,6 @@ test "field boundaries cannot be confused" {
 }
 
 ///|
-// oracle: A
 test "conflicting duplicate inputs are rejected, not overwritten" {
   let outcome = try
     id_manifest([
@@ -256,7 +243,6 @@ test "conflicting duplicate inputs are rejected, not overwritten" {
 }
 
 ///|
-// oracle: A
 test "a fixture repository records synthetic inputs explicitly" {
   let repository = Repository::new(
     module_name="m",
@@ -309,7 +295,6 @@ test "a fixture repository records synthetic inputs explicitly" {
 }
 
 ///|
-// oracle: A
 test "a repository rejects a manifest that describes something else" {
   let manifest = id_manifest(id_basic(), target="native")
   let outcome = try
@@ -336,7 +321,6 @@ test "a repository rejects a manifest that describes something else" {
 }
 
 ///|
-// oracle: A
 test "the fixture configuration and a read manifest agree for equal inputs" {
   // A synthetic repository and a hand-written manifest of the same effective
   // inputs are different objects but each is deterministic.

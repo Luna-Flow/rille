@@ -1,5 +1,5 @@
 ///|
-// oracle: A (hand-written argument lists)
+// (hand-written argument lists)
 test "the program name is dropped" {
   inspect(
     program_args(["rille", "graph", "--module", "m"]).join(" "),

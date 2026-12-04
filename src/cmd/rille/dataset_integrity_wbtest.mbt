@@ -14,32 +14,11 @@ fn integrity_status(args : Array[String]) -> (Int32, String) {
 }
 
 ///|
-fn integrity_remove_tree(path : String) -> Unit {
-  if !@fs.path_exists(path) {
-    return
-  }
-  let is_dir = @fs.is_dir(path) catch { _ => return }
-  if is_dir {
-    let entries = @fs.read_dir(path) catch { _ => return }
-    for name in entries {
-      integrity_remove_tree(path + "/" + name)
-    }
-    @fs.remove_dir(path) catch {
-      _ => ()
-    }
-  } else {
-    @fs.remove_file(path) catch {
-      _ => ()
-    }
-  }
-}
-
-///|
 /// Writes a fresh evidence dataset for the `semantics` package and returns its
 /// directory.
 fn integrity_dataset(name : String) -> String raise {
   let dir = "_build/metadata-integrity/" + name
-  integrity_remove_tree(dir)
+  test_remove_tree(dir)
   let scan_args : Array[String] = [
     "scan", "--module", "testdata/acceptance/repo", "--package", "semantics", "--profile",
     "evidence", "--out", dir,
@@ -100,7 +79,6 @@ fn integrity_assert_rejected(
 }
 
 ///|
-// oracle: T1
 test "a modified candidate judgment with unchanged record count is rejected" {
   let dir = integrity_dataset("judgment")
   integrity_mutate_first_jsonl(dir, "candidates.jsonl", map => {
@@ -123,7 +101,6 @@ test "a modified candidate judgment with unchanged record count is rejected" {
 }
 
 ///|
-// oracle: T1
 test "a modified candidate summary is rejected" {
   let dir = integrity_dataset("summary")
   integrity_mutate_first_jsonl(dir, "candidates.jsonl", map => {
@@ -133,7 +110,6 @@ test "a modified candidate summary is rejected" {
 }
 
 ///|
-// oracle: T1
 test "modified entry metadata is rejected" {
   let dir = integrity_dataset("entry")
   integrity_mutate_first_jsonl(dir, "entries.jsonl", map => {
@@ -145,7 +121,6 @@ test "modified entry metadata is rejected" {
 }
 
 ///|
-// oracle: T1
 test "modified statistics are rejected" {
   let dir = integrity_dataset("statistics")
   let path = dir + "/statistics.json"
@@ -168,7 +143,6 @@ test "modified statistics are rejected" {
 }
 
 ///|
-// oracle: T1
 test "a missing metadata artifact reference is rejected" {
   let dir = integrity_dataset("missing-ref")
   let path = dir + "/manifest.json"
@@ -201,10 +175,9 @@ test "a missing metadata artifact reference is rejected" {
 }
 
 ///|
-// oracle: T1
 test "valid metadata queries work when graph artifacts are unavailable" {
   let dir = integrity_dataset("valid-no-graphs")
-  integrity_remove_tree(dir + "/graphs")
+  test_remove_tree(dir + "/graphs")
   let (status, _) = integrity_status(["findings", "--db", dir, "--limit", "3"])
   assert_eq(status, 0)
 }

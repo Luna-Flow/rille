@@ -120,7 +120,7 @@ fn tests_rule(subject : @audit.Subject) -> @audit.RuleReport {
 }
 
 ///|
-// oracle: A (hand-written ids of a three-rule run)
+// (hand-written ids of a three-rule run)
 test "combine is associative and empty is the unit" {
   let s = subject(sample())
   let rule = (id : String) => {
@@ -141,7 +141,7 @@ test "combine is associative and empty is the unit" {
 }
 
 ///|
-// oracle: A (a duplicate rule runs once per occurrence, in order)
+// (a duplicate rule runs once per occurrence, in order)
 test "duplicate rules are preserved, not deduplicated" {
   let s = subject(sample())
   let r = @audit.Rule::new(id="dup", version="1", check=_ => {
@@ -152,7 +152,7 @@ test "duplicate rules are preserved, not deduplicated" {
 }
 
 ///|
-// oracle: A (hand-written statuses and diagnostics)
+// (hand-written statuses and diagnostics)
 test "report constructors cover complete, partial and skipped" {
   let s = subject(sample())
   let anchor = s.graph().root().id
@@ -195,7 +195,7 @@ fn finding_outcome(
 }
 
 ///|
-// oracle: A (hand-written anchors: empty, a foreign id, a valid id)
+// (hand-written anchors: empty, a foreign id, a valid id)
 test "Finding::new rejects empty and foreign anchors" {
   let graph = sample()
   let s = subject(graph)
@@ -217,7 +217,7 @@ test "Finding::new rejects empty and foreign anchors" {
 }
 
 ///|
-// oracle: A (hand-written finding of the if-nodes rule)
+// (hand-written finding of the if-nodes rule)
 test "a custom rule uses the checked factory" {
   let graph = sample()
   let s = subject(graph)
@@ -240,7 +240,7 @@ test "a custom rule uses the checked factory" {
 }
 
 ///|
-// oracle: A (hand-written sites of a finding with duplicate anchors)
+// (hand-written sites of a finding with duplicate anchors)
 test "a finding derives distinct sites, keeping given occurrences" {
   let graph = sample()
   let s = subject(graph)
@@ -258,7 +258,7 @@ test "a finding derives distinct sites, keeping given occurrences" {
 }
 
 ///|
-// oracle: A (hand-written ids and versions of two custom rules combined)
+// (hand-written ids and versions of two custom rules combined)
 test "two custom rules combine and keep their own ids and versions" {
   let s = subject(sample())
   let set = @audit.RuleSet::singleton(
@@ -283,7 +283,7 @@ test "two custom rules combine and keep their own ids and versions" {
 }
 
 ///|
-// oracle: A (the same root key and edge paths give the same NodeId, but
+// (the same root key and edge paths give the same NodeId, but
 // different conditions give different graphs)
 test "distinct graphs can share graph-local NodeIds" {
   let g1 = graph_with_cond("x > 0", 1)
@@ -295,7 +295,7 @@ test "distinct graphs can share graph-local NodeIds" {
 }
 
 ///|
-// oracle: A (a finding made for one subject is foreign to another, so the
+// (a finding made for one subject is foreign to another, so the
 // report becomes Partial with a diagnostic, never silently Complete)
 test "a foreign finding is diagnosed, not silently dropped" {
   let g1 = graph_with_cond("x > 0", 1)
@@ -326,7 +326,7 @@ test "a foreign finding is diagnosed, not silently dropped" {
 }
 
 ///|
-// oracle: A (pairing a RunReport with a different graph is rejected in the
+// (pairing a RunReport with a different graph is rejected in the
 // batch document)
 test "a RunReport paired with the wrong graph is rejected" {
   let g1 = graph_with_cond("x > 0", 1)
@@ -409,7 +409,7 @@ fn ambiguous_graph(key : @graph.FnKey) -> @graph.Graph raise @graph.GraphError {
 }
 
 ///|
-// oracle: A (FnKey textual encodings collide, so rille.graph/1 loses the
+// (FnKey textual encodings collide, so rille.graph/1 loses the
 // difference, but the typed snapshot identity keeps it)
 test "lossy documents are distinguished by snapshot identity" {
   let key1 = @graph.FnKey::new("a::b", "c")
@@ -443,7 +443,7 @@ test "lossy documents are distinguished by snapshot identity" {
 }
 
 ///|
-// oracle: A (a valid report attached to incompatible batch metadata is
+// (a valid report attached to incompatible batch metadata is
 // rejected with a named mismatch)
 test "incompatible batch metadata is rejected" {
   let graph = graph_with_cond("x > 0", 1)
@@ -494,7 +494,7 @@ test "incompatible batch metadata is rejected" {
 }
 
 ///|
-// oracle: A (GraphBuilder::finish owns the resolution arrays, so mutating
+// (GraphBuilder::finish owns the resolution arrays, so mutating
 // the caller's array does not change the graph)
 test "mutating the original resolution array does not change the graph" {
   let f = @graph.FnKey::new("m", "f")
@@ -529,7 +529,7 @@ test "mutating the original resolution array does not change the graph" {
 }
 
 ///|
-// oracle: A (the subject snapshot owns its resolution arrays, so mutating a
+// (the subject snapshot owns its resolution arrays, so mutating a
 // graph accessor payload does not change the snapshot)
 test "mutating a graph accessor payload does not change the snapshot" {
   let graph = ambiguous_graph(@graph.FnKey::new("a::b", "c"))
@@ -604,7 +604,7 @@ fn mutate_ambiguous(node : @graph.Node) -> Unit {
 }
 
 ///|
-// oracle: A (Node::kind returns a defensive copy, so mutating it never
+// (Node::kind returns a defensive copy, so mutating it never
 // changes the graph)
 test "graph accessor cannot mutate the graph" {
   let graph = ambiguous_graph(@graph.FnKey::new("a::b", "c"))
@@ -643,7 +643,7 @@ test "graph accessor cannot mutate the graph" {
 }
 
 ///|
-// oracle: A (the candidates array is also a defensive copy)
+// (the candidates array is also a defensive copy)
 test "untouched candidate arrays cannot mutate the graph" {
   let graph = untyped_graph([@graph.FnKey::new("m", "a")])
   let before = graph.document(producer()).stringify()
@@ -658,7 +658,7 @@ test "untouched candidate arrays cannot mutate the graph" {
 }
 
 ///|
-// oracle: A (every public accessor yields defensive copies, so the graph
+// (every public accessor yields defensive copies, so the graph
 // never changes through any of them)
 test "every public accessor returns a defensive copy" {
   let graph = ambiguous_graph(@graph.FnKey::new("a::b", "c"))

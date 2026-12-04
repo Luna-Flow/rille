@@ -1,0 +1,4 @@
+[example/procedures] test p20/p20_test.mbt:17 ("with the full-match search the bound is redundant") failed: src/p20/p20_test.mbt:20:5-20:71@example/procedures FAILED: `2 != 1`
+diff:
+-2 +1
+Total tests: 21, passed: 20, failed: 1.

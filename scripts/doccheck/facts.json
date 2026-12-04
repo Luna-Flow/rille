@@ -1,0 +1,547 @@
+[
+  {
+    "fact_id": "cli-commands-and-flags",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "<help>",
+      "src/cmd/rille/main.mbt"
+    ],
+    "expected_fact": "Every rille invocation the documentation shows, fenced or inline, names a command and flags that `rille help` lists for that command.",
+    "verification_method": "cli_commands"
+  },
+  {
+    "fact_id": "cli-flag-arguments",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "<help>"
+    ],
+    "expected_fact": "Every flag that takes a value in `rille help` is given one in a documented command line; an inline mention may end at the flag.",
+    "verification_method": "cli_arguments"
+  },
+  {
+    "fact_id": "runner-class-fits-command",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "skill/scripts/rille-run.sh"
+    ],
+    "expected_fact": "Every `rille_run <class>` names a class the runner accepts, and the class whose policy the command needs: inventory/graph/audit/parse and stdout scan readonly, scan --out artifact, queries query, ledger validate --module ledger-module, other ledger commands ledger.",
+    "verification_method": "cli_classes"
+  },
+  {
+    "fact_id": "obligation-kind-arguments",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "Every literal `obligations --kind` value is a canonical rewrite kind, not a deprecated alias or an unknown name.",
+    "verification_method": "cli_kinds",
+    "params": {
+      "exceptions": [
+        {
+          "file": "skill/references/procedures/P40-abstraction.md",
+          "contains": "`--kind abstraction_design` is not a kind",
+          "reason": "P40 names this command only to forbid inventing it: abstraction design has no rewrite kind."
+        }
+      ]
+    }
+  },
+  {
+    "fact_id": "rule-id-arguments",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/audit/structural/structural.mbt"
+    ],
+    "expected_fact": "Every literal `--rule` value is a structural rule id, with its `structural/` prefix.",
+    "verification_method": "cli_rules"
+  },
+  {
+    "fact_id": "help-kind-order",
+    "documentation_location": [
+      "<help>"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "`rille help` lists the rewrite kinds in the order of `rewrite_kinds()`.",
+    "verification_method": "ordered_list",
+    "params": {
+      "file": "<help>",
+      "after": "Kinds, in order:",
+      "before": ";",
+      "authority": "kinds"
+    }
+  },
+  {
+    "fact_id": "help-kind-aliases",
+    "documentation_location": [
+      "<help>"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "`rille help` names exactly the deprecated aliases of `RewriteKind::alias_of`.",
+    "verification_method": "ordered_list",
+    "params": {
+      "file": "<help>",
+      "after": "The earlier working-tree strings",
+      "before": "are accepted",
+      "authority": "aliases"
+    }
+  },
+  {
+    "fact_id": "commands-kind-order",
+    "documentation_location": [
+      "skill/references/commands.md"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "The command reference lists the seven kinds in code order.",
+    "verification_method": "ordered_list",
+    "params": {
+      "file": "skill/references/commands.md",
+      "after": "fixed names, in this order:",
+      "before": ";",
+      "authority": "kinds"
+    }
+  },
+  {
+    "fact_id": "commands-kind-aliases",
+    "documentation_location": [
+      "skill/references/commands.md"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "The command reference names exactly the deprecated aliases the code accepts.",
+    "verification_method": "ordered_list",
+    "params": {
+      "file": "skill/references/commands.md",
+      "after": "`remove_unreachable_branch`;",
+      "before": "are deprecated aliases",
+      "authority": "aliases"
+    }
+  },
+  {
+    "fact_id": "kind-rule-plan-table",
+    "documentation_location": [
+      "skill/references/transformations.md"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "The kind table has one row per kind in code order; each row's rules are `RewriteKind::rules` and its rows are `RewriteKind::obligations` in plan order.",
+    "verification_method": "kind_table",
+    "params": {
+      "file": "skill/references/transformations.md",
+      "header": "| Kind | Rule(s) |"
+    }
+  },
+  {
+    "fact_id": "rule-kind-triage-table",
+    "documentation_location": [
+      "skill/references/triage.md"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt",
+      "src/audit/structural/structural.mbt"
+    ],
+    "expected_fact": "The triage table lists every rule id, and each rule admits exactly the kinds `RewriteKind::for_rule` returns, in kind order.",
+    "verification_method": "rule_table",
+    "params": {
+      "file": "skill/references/triage.md",
+      "header": "| Rule | Procedures |"
+    }
+  },
+  {
+    "fact_id": "relative-links",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/",
+      "doc/release/v0.0.5/",
+      "scripts/doccheck/README.md"
+    ],
+    "code_authority": [
+      "<repository tree>"
+    ],
+    "expected_fact": "Every relative markdown link resolves to a file or directory of the repository.",
+    "verification_method": "links"
+  },
+  {
+    "fact_id": "procedure-files",
+    "documentation_location": [
+      "skill/SKILL.md",
+      "skill/references/procedures/",
+      "skill/examples/traces.md"
+    ],
+    "code_authority": [
+      "skill/references/procedures/"
+    ],
+    "expected_fact": "Every procedure SKILL.md names has a file (or, like P00, its section in SKILL.md); every procedure file is named in SKILL.md, links the gate table and has a worked trace.",
+    "verification_method": "procedures",
+    "params": {
+      "index": "skill/SKILL.md",
+      "dir": "skill/references/procedures/",
+      "traces": "skill/examples/traces.md",
+      "gates_link": "../gates.md"
+    }
+  },
+  {
+    "fact_id": "version-labels",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "moon.mod"
+    ],
+    "expected_fact": "A version called published or released, the version this manual documents, and the version in a printed producer line (`rille 0.0.N (commit …`) is the moon.mod version; a version called unreleased is not.",
+    "verification_method": "version_labels"
+  },
+  {
+    "fact_id": "policy-class-table",
+    "documentation_location": [
+      "skill/references/commands.md"
+    ],
+    "code_authority": [
+      "skill/scripts/rille-run.sh",
+      "skill/"
+    ],
+    "expected_fact": "The policy table has one row per runner class, each naming its existing example policy and only commands that class may run; no example policy exists for another class.",
+    "verification_method": "policy_table",
+    "params": {
+      "file": "skill/references/commands.md",
+      "header": "| Class | Policy |",
+      "policy_dir": "skill/"
+    }
+  },
+  {
+    "fact_id": "trace-transitions",
+    "documentation_location": [
+      "skill/examples/traces.md"
+    ],
+    "code_authority": [
+      "skill/references/gates.md"
+    ],
+    "expected_fact": "Every row of a worked trace moves from its gate to a state or disposition the transition table allows.",
+    "verification_method": "trace_transitions",
+    "params": {
+      "gates": "skill/references/gates.md",
+      "traces": "skill/examples/traces.md"
+    }
+  },
+  {
+    "fact_id": "api-interfaces",
+    "documentation_location": [
+      "doc/manual/api/"
+    ],
+    "code_authority": [
+      "src/"
+    ],
+    "expected_fact": "Every declaration in an `mbti` block of an API page is a declaration of that package (or a subpackage) in pkg.generated.mbti: a header, a line of a body, or a one-line body with the same members. `Int` and `Int32`, and a method's `Self` and its owner, compare equal.",
+    "verification_method": "api_interfaces",
+    "params": {
+      "dir": "doc/manual/api/"
+    }
+  },
+  {
+    "fact_id": "cli-synopsis",
+    "documentation_location": [
+      "doc/manual/api/cmd/rille.md"
+    ],
+    "code_authority": [
+      "<help>"
+    ],
+    "expected_fact": "The usage block of the CLI API page is the usage block of `rille help`, word for word.",
+    "verification_method": "cli_synopsis",
+    "params": {
+      "file": "doc/manual/api/cmd/rille.md"
+    }
+  },
+  {
+    "fact_id": "exit-status-table",
+    "documentation_location": [
+      "skill/references/troubleshooting.md"
+    ],
+    "code_authority": [
+      "src/cmd/rille/errors.mbt",
+      "skill/scripts/rille-run.sh"
+    ],
+    "expected_fact": "The exit-status table lists exactly 0, the statuses of `CliError::exit_status` and the runner's refusal status.",
+    "verification_method": "exit_table",
+    "params": {
+      "file": "skill/references/troubleshooting.md",
+      "header": "| Status | Meaning |"
+    }
+  },
+  {
+    "fact_id": "skill-bundle-catalog",
+    "documentation_location": [
+      ".github/workflows/publish-skill.yml"
+    ],
+    "code_authority": [
+      "skill/SKILL.md",
+      "skill/"
+    ],
+    "expected_fact": "The publish workflow's bundle check lists every file of the skill that SKILL.md links, the runner and every example policy, and lists no file that does not exist.",
+    "verification_method": "bundle_catalog",
+    "params": {
+      "workflow": ".github/workflows/publish-skill.yml",
+      "index": "skill/SKILL.md",
+      "bundle": "skill/"
+    }
+  },
+  {
+    "fact_id": "proposition-catalog",
+    "documentation_location": [
+      "skill/references/evidence.md",
+      "doc/manual/design/evidence.md"
+    ],
+    "code_authority": [
+      "src/evidence/catalog_wbtest.mbt",
+      "src/evidence/evidence.mbt"
+    ],
+    "expected_fact": "The proposition tables name only propositions the evidence producers record, with their necessary flags; the evidence reference lists every one; a proposition never established in this release is described as always unknown.",
+    "verification_method": "proposition_catalog",
+    "params": {
+      "tables": [
+        {
+          "file": "skill/references/evidence.md",
+          "header": "| Proposition | What it may establish |",
+          "complete": true,
+          "necessary_column": -1
+        },
+        {
+          "file": "doc/manual/design/evidence.md",
+          "header": "| Proposition | What the record establishes | Necessary |",
+          "complete": false,
+          "necessary_column": 2
+        }
+      ]
+    }
+  },
+  {
+    "fact_id": "current-semantic-model",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/semantic/version.mbt",
+      "src/dataset/admission.mbt"
+    ],
+    "expected_fact": "The current semantic model is model_version, which the admission's current list contains; the limits table states it and no sentence describes another version as current.",
+    "verification_method": "semantic_current",
+    "params": {
+      "limits_file": "doc/manual/design/semantic.md",
+      "limits_header": "| Constant | Value |"
+    }
+  },
+  {
+    "fact_id": "withdrawn-semantic-models",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/dataset/admission.mbt"
+    ],
+    "expected_fact": "Every withdrawn model the admission names is documented as withdrawn, and every sentence naming a non-current model says it is withdrawn, historical, legacy or unrecognized.",
+    "verification_method": "semantic_withdrawn"
+  },
+  {
+    "fact_id": "boolean-model-kind",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/dataset/admission.mbt"
+    ],
+    "expected_fact": "The Boolean program model kind in the limits table and in every document is boolean_program_model_kind.",
+    "verification_method": "model_kind",
+    "params": {
+      "limits_file": "doc/manual/design/semantic.md",
+      "limits_header": "| Constant | Value |"
+    }
+  },
+  {
+    "fact_id": "semantic-model-limits",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/semantic/version.mbt"
+    ],
+    "expected_fact": "The limits table states substitution_depth, formula_node_limit, model_max_variables and model_evaluation_budget as the source defines them, and no sentence naming one of them states another number.",
+    "verification_method": "model_limits",
+    "params": {
+      "limits_file": "doc/manual/design/semantic.md",
+      "limits_header": "| Constant | Value |"
+    }
+  },
+  {
+    "fact_id": "admission-subjects",
+    "documentation_location": [
+      "skill/references/evidence.md"
+    ],
+    "code_authority": [
+      "src/dataset/admission_wbtest.mbt",
+      "src/dataset/admission.mbt"
+    ],
+    "expected_fact": "The subject table lists exactly the proposition, judgment, subject scope, site count and path premise combinations interpret_evidence admits, as the admission contract test enumerates them.",
+    "verification_method": "admission_subjects",
+    "params": {
+      "file": "skill/references/evidence.md",
+      "header": "| Proposition | Judgment | Subject |"
+    }
+  },
+  {
+    "fact_id": "admission-effects",
+    "documentation_location": [
+      "skill/references/evidence.md"
+    ],
+    "code_authority": [
+      "src/dataset/admission_wbtest.mbt",
+      "src/dataset/admission.mbt"
+    ],
+    "expected_fact": "The admission table gives every admission the effective judgment the admission test checks: the raw one for current semantic evidence and structural observations, unknown otherwise.",
+    "verification_method": "admission_effects",
+    "params": {
+      "file": "skill/references/evidence.md",
+      "header": "| Admission | When | Effective judgment |"
+    }
+  },
+  {
+    "fact_id": "machine-dischargeable-rows",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "The documented analyzer-dischargeable plan rows are exactly the rows the code gives a proposition, with their subject; a stated count is their number, and no sentence says a kind without such a row is proven automatically.",
+    "verification_method": "dischargeable_rows",
+    "params": {
+      "file": "skill/references/transformations.md",
+      "after": "Only two rows can be discharged",
+      "before": "No other proposition discharges a row"
+    }
+  },
+  {
+    "fact_id": "transformation-certification-claims",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/obligation/obligation.mbt"
+    ],
+    "expected_fact": "No sentence says that a plan, a record or a command certifies a transformation.",
+    "verification_method": "certification_claims",
+    "params": {
+      "exceptions": [
+        {
+          "file": "skill/examples/ledger-session.md",
+          "contains": "as a transformation certificate",
+          "reason": "an item of the list of mistakes the session avoids"
+        }
+      ]
+    }
+  },
+  {
+    "fact_id": "cli-required-arguments",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/cmd/rille/contracts_wbtest.mbt",
+      "src/cmd/rille/args.mbt"
+    ],
+    "expected_fact": "Every whole command example meets the command contracts the parser is tested against: scan --format summary with --out, inventory --package with --format summary, findings --with-evidence with --format compact, findings --group-by without --limit, --cursor or --with-evidence, obligations with --db, --id and --kind, ledger validate with --db and --ledger.",
+    "verification_method": "cli_contracts",
+    "params": {
+      "exceptions": [
+        {
+          "file": "skill/references/procedures/P40-abstraction.md",
+          "contains": "`obligations` requires `--db`",
+          "reason": "a deliberately invalid command, named only to forbid inventing a kind; it is expected to fail without --db and --id"
+        },
+        {
+          "file": "skill/references/procedures/P40-abstraction.md",
+          "contains": "`obligations` requires `--id`",
+          "reason": "the same deliberately invalid command"
+        }
+      ]
+    }
+  },
+  {
+    "fact_id": "output-schema-names",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/"
+    ],
+    "code_authority": [
+      "src/"
+    ],
+    "expected_fact": "Every schema identifier a document names is one the source writes, and every output schema an encoder writes is documented.",
+    "verification_method": "schema_names",
+    "params": {
+      "exceptions": [
+        {
+          "file": "README.md",
+          "contains": "rille.graph/0",
+          "reason": "the release history names the first graph schema of 0.0.1"
+        }
+      ]
+    }
+  },
+  {
+    "fact_id": "command-limits",
+    "documentation_location": [
+      "README.md",
+      "skill/",
+      "doc/manual/",
+      "<help>"
+    ],
+    "code_authority": [
+      "src/cmd/rille/contracts_wbtest.mbt",
+      "src/cmd/rille/args.mbt"
+    ],
+    "expected_fact": "Every stated maximum or default of inspect --id, inspect --max-nodes, findings --limit, ledger query --limit and coverage --limit is the parser's.",
+    "verification_method": "command_limits"
+  }
+]

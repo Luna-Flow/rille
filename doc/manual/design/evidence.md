@@ -17,52 +17,66 @@ aggregated from its necessary obligations only:
 
 ## Repeated condition text
 
-For `structural/repeated_condition_text`, the evidence reports:
+For `structural/repeated_condition_text`, the evidence reports one record per
+proposition. Every record but the path facts is about all of the candidate's
+distinct exact sites:
 
-| Proposition | Meaning |
-| --- | --- |
-| `same_condition_text` | normalized condition text is equal |
-| `same_lexical_bindings` | the referenced `BindingId` sets are equal |
-| `same_reaching_definition` | the reaching-definition ids are equal |
-| `value_stability` | every referenced binding has one stable definition |
-| `region_compatibility` | the conditions are in the same region kind |
-| `same_runtime_value` | binding + reaching definition + stability |
-| `predicate_equivalence` | finite Boolean equivalence under one model |
-| `unsupported_semantics` | what could not be modeled, with its reason |
+| Proposition | What the record establishes | Necessary |
+| --- | --- | --- |
+| `same_condition_text` | the normalized condition texts are equal (structural) | no |
+| `same_lexical_bindings` | the referenced `BindingId` sets are equal, or refuted when they differ (shadowing, different locals) | no |
+| `same_reaching_definition` | the reaching-definition ids are equal, or refuted when a binding reaches a different definition | no |
+| `value_stability` | every referenced binding has one stable reaching definition; otherwise `unknown`, never `refuted` | no |
+| `same_region_kind` | the occurrences are in regions of the same kind | no |
+| `region_compatibility` | always `unknown`: kind equality does not establish execution frequency or control dependence | no |
+| `same_runtime_value` | always `unknown`: no runtime value is computed in this release, whatever the binding and reaching-definition comparison found | no |
+| `predicate_equivalence` | every exact site's condition is equivalent in one finite Boolean model, with no path assumed: a proof over all sites, or a refutation naming the differing site pair and a counterexample | yes |
+| `path_unsatisfiable`, `path_implies_condition`, `path_implies_negation` | a local fact about one exact site and its own path premise; an unreachable path makes both implications `unknown`, never vacuously proven | no |
+| `unsupported_semantics` | always `unknown`: what could not be modeled, with its reason (recorded only when something was unsupported) | no |
 
-`same_runtime_value` and `predicate_equivalence` are necessary obligations.
-Each proposition states exactly what it established:
+Only `predicate_equivalence` is marked necessary. The path facts are separate
+exact-site records; none of them is part of the global proof, and two
+conditions that agree on their paths are not thereby equivalent.
+
+The binding, reaching-definition and stability records are observations about
+references, not values:
 
 - `same_reaching_definition` may be **refuted** when a binding reaches a
-  different definition at the second occurrence;
-- `value_stability` and `same_runtime_value` are only ever **proven** or
-  **unknown**. A different reaching definition is not a concrete runtime value
-  difference, so an unstable value yields `unknown` with the reason
-  "no concrete runtime value difference was established". It still blocks the
-  rewrite, because a necessary obligation is not proven, but the record never
-  claims to have observed a difference.
+  different definition at another occurrence. That is not a concrete runtime
+  value difference.
+- `value_stability` is only ever **proven** or **unknown**: it is `unknown`
+  when a referenced value is assigned, loop-joined or invalidated by an unknown
+  call, when a condition has no supported Boolean binding, or when an
+  expression is outside the supported subset.
+- `same_runtime_value` is never proven or refuted; its reason says which
+  comparison it stopped at.
 
-This is the intended result for the RACB-002 "changed state" anti-rewrite
-example: the candidate is `unknown`, not `proven`, and no step claims a value
-it did not compute. `src/evidence/evidence_wbtest.mbt` and the negative fixture
-`testdata/acceptance/negative` pin the behavior: two sites with equal rule,
-summary and count but different sites are separate candidates; two identical
-condition texts on one line with an assignment between them are not equal
-values; a shadowed binding is not the same binding; and a candidate whose
-obligations all hold still has no transformation correctness until a
-transformation is attached.
+This is the intended result for the "changed state" anti-rewrite example: the
+reaching definition differs, the runtime value stays `unknown`, and no record
+claims a value it did not compute. `src/evidence/evidence_wbtest.mbt` and the
+negative fixture `testdata/acceptance/negative` pin the behavior: two sites
+with equal rule, summary and count but different sites are separate
+candidates; two identical condition texts on one line with an assignment
+between them are not equal values; a shadowed binding is not the same
+binding; and a candidate whose obligations all hold still has no
+transformation correctness until a transformation is attached.
 
 ## Similar branch and loop shape
 
 Shape findings get:
 
-- `region_compatibility` — the same execution-region kind;
-- `same_effect_categories` — equal possible-effect category sets;
+- `same_region_kind` — the regions are of the same kind;
+- `region_compatibility` — always `unknown`, as above;
+- `same_effect_kinds` — the actual then/else regions (branches) or loop bodies
+  (loops) have equal effect-kind sets; refuted when they differ, `unknown`
+  when the regions or their effects are unavailable;
 - `behavior_equivalence` — always `unknown`, because equal shapes and equal
-  effect categories do not imply equal behavior.
+  effect kinds do not imply equal behavior.
 
-These findings are metrics, not rewrite proposals; they carry no necessary
-correctness obligation.
+`behavior_equivalence` is marked necessary. Since it is never proven, a shape
+finding can never have its obligations met: it is a metric that locates code to
+read, not evidence that a rewrite is correct. `deep_nesting` and
+`decision_density` candidates carry no evidence records.
 
 ## Obligations and transformation correctness
 

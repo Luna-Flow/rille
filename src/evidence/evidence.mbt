@@ -38,9 +38,8 @@ fn condition_text(kind : @graph.NodeKind) -> String {
 }
 
 ///|
-
-///|
 priv struct Context {
+  anchor : @scan.SiteAnchor
   normalized : String
   span : @source.Span
   fact : @semantic.ConditionFact?
@@ -133,7 +132,15 @@ fn context_of(
       }
     }
   }
-  { normalized: normalize(text), span, fact, model, region_kind, error, }
+  {
+    anchor: occurrence.anchor(),
+    normalized: normalize(text),
+    span,
+    fact,
+    model,
+    region_kind,
+    error,
+  }
 }
 
 ///|
@@ -213,6 +220,409 @@ fn model_ref(model : @semantic.SemanticModel) -> @dataset.ModelRef? {
 }
 
 ///|
+/// One exact supported site. The structural anchor, not the span, is identity.
+priv struct PredicateSite {
+  anchor : @scan.SiteAnchor
+  span : @source.Span
+  formula : @reason.Formula
+  domain : @reason.Model
+}
+
+///|
+priv struct PredicateResult {
+  judgment : @dataset.Judgment
+  model : @dataset.ModelRef?
+  details : String
+  /// The exact witness pair of a refutation; `None` otherwise.
+  pair : (@scan.SiteAnchor, @scan.SiteAnchor)?
+}
+
+///|
+fn predicate_anchor_text(anchor : @scan.SiteAnchor) -> String {
+  let owner = match anchor.declaration() {
+    Some(declaration) => declaration.canonical()
+    None => "unresolved declaration"
+  }
+  owner + " site=" + anchor.site().to_string()
+}
+
+///|
+fn predicate_model_ref(domain : @reason.Model) -> @dataset.ModelRef {
+  @dataset.ModelRef::new(
+    id=domain.identity_text(),
+    kind=domain.kind(),
+    assumptions=domain.assumptions(),
+    domain=domain.domain().variables().map(v => v.name()),
+  )
+}
+
+///|
+fn predicate_compatible(a : @reason.Model, b : @reason.Model) -> Bool {
+  try a.compatible(b) catch {
+    _ => false
+  } noraise {
+    _ => true
+  }
+}
+
+///|
+fn predicate_site(context : Context) -> PredicateSite? {
+  if context.error is Some(_) || context.anchor.declaration() is None {
+    return None
+  }
+  match (context.fact, context.model) {
+    (Some(fact), Some(model)) =>
+      match (fact.formula(), model.domain_model()) {
+        (Some(formula), Some(domain)) =>
+          Some({ anchor: context.anchor, span: context.span, formula, domain, })
+        _ => None
+      }
+    _ => None
+  }
+}
+
+///|
+/// Complete universal over exact sites. Unsupported occurrences are blockers,
+/// not elements that can be deleted from the domain of quantification.
+fn global_predicate(contexts : Array[Context]) -> PredicateResult {
+  let by_anchor : Map[@scan.SiteAnchor, Array[Context]] = Map([])
+  let order : Array[@scan.SiteAnchor] = []
+  for context in contexts {
+    match by_anchor.get(context.anchor) {
+      Some(items) => items.push(context)
+      None => {
+        by_anchor[context.anchor] = [context]
+        order.push(context.anchor)
+      }
+    }
+  }
+  let groups : Array[Array[PredicateSite]] = []
+  let blockers : Array[String] = []
+  let mut covered = 0
+  for anchor in order {
+    let items = by_anchor[anchor]
+    let mut selected : PredicateSite? = None
+    let mut conflict = false
+    for context in items {
+      match predicate_site(context) {
+        None =>
+          blockers.push(
+            "at least one condition is outside the finitely supported Boolean subset or unresolved: " +
+            predicate_anchor_text(anchor),
+          )
+        Some(site) =>
+          match selected {
+            None => selected = Some(site)
+            Some(previous) =>
+              if previous.span != site.span ||
+                previous.formula != site.formula ||
+                !predicate_compatible(previous.domain, site.domain) {
+                conflict = true
+              }
+          }
+      }
+    }
+    if conflict {
+      blockers.push(
+        "conflicting observations of one exact site: " +
+        predicate_anchor_text(anchor),
+      )
+      continue
+    }
+    match selected {
+      None => ()
+      Some(site) => {
+        covered += 1
+        let mut group_index = -1
+        for i in 0..<groups.length() {
+          if predicate_compatible(groups[i][0].domain, site.domain) {
+            group_index = i
+            break
+          }
+        }
+        if group_index < 0 {
+          groups.push([site])
+        } else {
+          groups[group_index].push(site)
+        }
+      }
+    }
+  }
+  let mut proven = 0
+  // Refutation of a universal needs only one exact compatible pair. Compare
+  // each group's representative to its members, even after another group
+  // failed to project. The model admits at most 4096 valuations, with its
+  // configured 1M-assignment budget, so no known pair can exhaust that budget
+  // in the current producer. The defensive Unknown case remains explicit.
+  for group in groups {
+    let first = group[0]
+    for i in 1..<group.length() {
+      let other = group[i]
+      let pair = predicate_anchor_text(first.anchor) +
+        " and " +
+        predicate_anchor_text(other.anchor)
+      match @reason.equivalent(first.domain, first.formula, other.formula) {
+        Refuted(counterexample~) => {
+          let reason = pair +
+            " are not equivalent: a valuation in the finite model refutes equality"
+          return {
+            judgment: Refuted(counterexample~, reason~),
+            model: Some(predicate_model_ref(first.domain)),
+            details: reason,
+            pair: Some((first.anchor, other.anchor)),
+          }
+        }
+        Proven(..) => proven += 1
+        Unknown(reason~) => blockers.push(pair + ": " + reason)
+      }
+    }
+  }
+  let reason = if order.length() < 2 {
+    "fewer than two distinct condition sites project into the finite Boolean model"
+  } else if blockers.length() > 0 {
+    blockers[0]
+  } else if covered != order.length() {
+    "at least one exact site is outside the finitely supported Boolean subset"
+  } else if groups.length() != 1 {
+    "the condition models are incompatible"
+  } else if proven != order.length() - 1 {
+    "not every required condition comparison was proved"
+  } else {
+    ""
+  }
+  if reason != "" {
+    return {
+      judgment: Unknown(reason~),
+      model: None,
+      details: reason,
+      pair: None,
+    }
+  }
+  let verification = "all " +
+    order.length().to_string() +
+    " condition sites are equivalent in the finite Boolean model"
+  {
+    judgment: Proven(verification~),
+    model: Some(predicate_model_ref(groups[0][0].domain)),
+    details: verification +
+    "; exact sites: " +
+    order.map(predicate_anchor_text).join(" | "),
+    pair: None,
+  }
+}
+
+///|
+/// The global record with its exact subject. A proof's subject is exactly the
+/// candidate's distinct site set, so the occurrences must cover every one of
+/// those sites and nothing else; otherwise the universal was not checked over
+/// the candidate and the judgment is unknown. A refutation's subject is its
+/// witness pair, both members of the candidate, with the witness model.
+fn global_predicate_record(
+  candidate : @dataset.Candidate,
+  contexts : Array[Context],
+  info : SubjectInfo,
+) -> @dataset.EvidenceRecord {
+  let result = global_predicate(contexts)
+  let sites = distinct_candidate_sites(candidate)
+  let covered : Array[@dataset.SiteRef] = []
+  let mut unmapped = false
+  for context in contexts {
+    match candidate_site(candidate, context.anchor) {
+      Some(site) => if !covered.contains(site) { covered.push(site) }
+      None => unmapped = true
+    }
+  }
+  let exact_cover = !unmapped &&
+    covered.length() == sites.length() &&
+    sites.iter().all(site => covered.contains(site))
+  let all = all_sites_subject(candidate, info)
+  let (judgment, model, details, subject) = match
+    (result.judgment, result.pair) {
+    (Refuted(..), Some((a, b))) =>
+      match (candidate_site(candidate, a), candidate_site(candidate, b)) {
+        (Some(x), Some(y)) if x != y =>
+          (
+            result.judgment,
+            result.model,
+            result.details,
+            @dataset.EvidenceSubject::new(
+              scope=SitePair,
+              sites=[x, y],
+              source_snapshot=info.snapshot,
+              target=info.target,
+            ),
+          )
+        _ => {
+          let reason = "the refuting pair is not a pair of the candidate's exact sites"
+          (Unknown(reason~), None, reason, all)
+        }
+      }
+    (Proven(..), _) if !exact_cover => {
+      let reason = "the occurrences do not cover exactly the candidate's distinct sites"
+      (Unknown(reason~), None, reason, all)
+    }
+    _ => (result.judgment, result.model, result.details, all)
+  }
+  let assumptions = match model {
+    Some(model) => model.assumptions().collect()
+    None => []
+  }
+  record_with(
+    Some(subject),
+    candidate,
+    "predicate_equivalence",
+    judgment,
+    model,
+    assumptions,
+    "exhaustive_finite_boolean_enumeration",
+    true,
+    details,
+  )
+}
+
+///|
+fn decision_judgment(
+  decision : @reason.Decision,
+  claim : String,
+) -> @dataset.Judgment {
+  match decision {
+    Proven(proof~, ..) =>
+      Proven(
+        verification="\{claim}: \{proof.verification_method()} checked \{proof.assignments_checked()} of \{proof.domain_size()} assignment(s) in the finite model",
+      )
+    Refuted(counterexample~) =>
+      Refuted(
+        counterexample~,
+        reason="\{claim} does not hold: a valuation in the finite model is a witness",
+      )
+    Unknown(reason~) => Unknown(reason~)
+  }
+}
+
+///|
+/// The three local path propositions of each exact condition site. They are
+/// about one site and its own path premise in its own model; none of them is
+/// a candidate-wide proof, and none is needed by global predicate equivalence.
+/// An unreachable path makes both implications unknown (`unreachable_path`),
+/// never vacuously proven. A witness of satisfiability lives in the finite
+/// abstraction; it does not assert that the site executes on that valuation.
+fn path_records(
+  candidate : @dataset.Candidate,
+  contexts : Array[Context],
+  info : SubjectInfo,
+) -> Array[@dataset.EvidenceRecord] {
+  let out : Array[@dataset.EvidenceRecord] = []
+  let seen : Array[@dataset.SiteRef] = []
+  let names = [
+    "path_unsatisfiable", "path_implies_condition", "path_implies_negation",
+  ]
+  for context in contexts {
+    let site = match candidate_site(candidate, context.anchor) {
+      Some(site) => site
+      None => continue
+    }
+    if seen.contains(site) {
+      continue
+    }
+    seen.push(site)
+    // Every observation of this exact site must agree on its fact; a site
+    // reached through several roots has one semantic condition.
+    let same = contexts.filter(c => {
+      candidate_site(candidate, c.anchor) == Some(site)
+    })
+    let mut conflict = false
+    for other in same {
+      match (other.fact, context.fact) {
+        (Some(a), Some(b)) =>
+          if a.index() != b.index() || a.span() != b.span() {
+            conflict = true
+          }
+        (None, None) => ()
+        _ => conflict = true
+      }
+    }
+    let domain = match context.model {
+      Some(model) => model.domain_model()
+      None => None
+    }
+    let model = match context.model {
+      Some(model) => model_ref(model)
+      None => None
+    }
+    let assumptions = match model {
+      Some(model) => model.assumptions().collect()
+      None => []
+    }
+    let (decisions, path) : (Array[@dataset.Judgment], @dataset.PathSubject) = match
+      (context.fact, context.error) {
+      (Some(fact), None) if !conflict => {
+        let (unsat, positive, negative) = fact.local_path_decisions(domain)
+        (
+          [
+            decision_judgment(unsat, "the path premise is unsatisfiable"),
+            decision_judgment(
+              positive, "the path premise implies the condition",
+            ),
+            decision_judgment(
+              negative, "the path premise implies the negated condition",
+            ),
+          ],
+          @dataset.PathSubject::new(
+            formula=fact.path_formula_text(),
+            provenance=fact.path_provenance(),
+          ),
+        )
+      }
+      _ => {
+        let reason = if conflict {
+          "conflicting observations of one exact site"
+        } else {
+          match context.error {
+            Some(error) => error
+            None => "no semantic condition for this site"
+          }
+        }
+        (
+          [Unknown(reason~), Unknown(reason~), Unknown(reason~)],
+          @dataset.PathSubject::new(formula=None, provenance=[]),
+        )
+      }
+    }
+    let subject = @dataset.EvidenceSubject::new(
+      scope=ExactSite,
+      sites=[site],
+      source_snapshot=info.snapshot,
+      target=info.target,
+      path=Some(path),
+    )
+    for i in 0..<3 {
+      let judgment = decisions[i]
+      let details = match judgment {
+        Proven(verification~) => verification
+        _ => judgment.reason()
+      }
+      out.push(
+        record_with(
+          Some(subject),
+          candidate,
+          names[i],
+          judgment,
+          match judgment {
+            Unknown(_) if path.formula() is None => None
+            _ => model
+          },
+          assumptions,
+          "exhaustive_finite_boolean_enumeration",
+          false,
+          details,
+        ),
+      )
+    }
+  }
+  out
+}
+
+///|
 fn judgement_proven(details : String) -> @dataset.Judgment {
   Proven(verification=details)
 }
@@ -223,25 +633,83 @@ fn judgement_refuted(reason : String) -> @dataset.Judgment {
 }
 
 ///|
-
-///|
-fn from_reason(decision : @reason.Decision) -> @dataset.Judgment {
-  match decision {
-    @reason.Decision::Proven(proof~, ..) =>
-      Proven(
-        verification="\{proof.verification_method()} over \{proof.assignments_checked()} assignments of domain \{proof.domain_size()}",
-      )
-    @reason.Decision::Refuted(counterexample~) =>
-      Refuted(
-        counterexample~,
-        reason="a satisfying assignment refutes the implication",
-      )
-    @reason.Decision::Unknown(reason~) => Unknown(reason~)
-  }
+/// Where the subjects of one candidate's records live: the analysis snapshot
+/// and target every subject is bound to.
+priv struct SubjectInfo {
+  snapshot : String
+  target : String
 }
 
 ///|
-fn record(
+fn frame(text : String) -> String {
+  @utf8.encode(text).length().to_string() + ":" + text
+}
+
+///|
+/// The canonical framed encoding of a record's identity. Every field is a
+/// length-prefixed atom, so no delimiter inside a site path, declaration or
+/// message can make two different records encode the same. The subject (its
+/// scope, exact sites and path) is part of the identity, so two records with
+/// the same verdict and message about different sites never collide.
+fn evidence_identity(
+  candidate : @dataset.Candidate,
+  proposition : String,
+  judgment : @dataset.Judgment,
+  model : @dataset.ModelRef?,
+  details : String,
+  subject : @dataset.EvidenceSubject?,
+) -> String {
+  let out = StringBuilder()
+  out.write_string(frame("rille.evidence_id/2"))
+  out.write_string(frame(candidate.id().text()))
+  out.write_string(frame(proposition))
+  out.write_string(frame(judgment.text()))
+  out.write_string(
+    frame(
+      match model {
+        Some(model) => model.id()
+        None => ""
+      },
+    ),
+  )
+  match subject {
+    None => out.write_string(frame("no_subject"))
+    Some(subject) => {
+      out.write_string(frame(subject.scope().text()))
+      out.write_string(frame(subject.source_snapshot()))
+      out.write_string(frame(subject.target()))
+      let sites = subject.sites()
+      out.write_string(frame(sites.length().to_string()))
+      for site in sites {
+        out.write_string(frame(@dataset.subject_site_key(site)))
+      }
+      match subject.path() {
+        None => out.write_string(frame("no_path"))
+        Some(path) => {
+          out.write_string(
+            frame(
+              match path.formula() {
+                Some(formula) => "formula=" + formula
+                None => "unavailable"
+              },
+            ),
+          )
+          let provenance = path.provenance()
+          out.write_string(frame(provenance.length().to_string()))
+          for step in provenance {
+            out.write_string(frame(step))
+          }
+        }
+      }
+    }
+  }
+  out.write_string(frame(details))
+  out.to_string()
+}
+
+///|
+fn record_with(
+  subject : @dataset.EvidenceSubject?,
   candidate : @dataset.Candidate,
   proposition : String,
   judgment : @dataset.Judgment,
@@ -252,13 +720,7 @@ fn record(
   details : String,
 ) -> @dataset.EvidenceRecord {
   let digest = @inventory.digest_text(
-    candidate.id().text() +
-    "|" +
-    proposition +
-    "|" +
-    judgment.text() +
-    "|" +
-    details,
+    evidence_identity(candidate, proposition, judgment, model, details, subject),
   )
   @dataset.EvidenceRecord::new(
     id=@dataset.EvidenceId::new(candidate=candidate.id().text(), digest~),
@@ -270,6 +732,63 @@ fn record(
     verification_method~,
     necessary~,
     details~,
+    subject~,
+  )
+}
+
+///|
+/// The candidate's own exact site that an occurrence anchor names: same
+/// declaration, same function, same edge path and, for a site of unknown
+/// owner, the same observed occurrence. `None` when the candidate does not
+/// list it, which is never resolved by name.
+fn candidate_site(
+  candidate : @dataset.Candidate,
+  anchor : @scan.SiteAnchor,
+) -> @dataset.SiteRef? {
+  let unresolved = anchor
+    .unresolved()
+    .map(o => {
+      (@dataset.EntryRef::new(entry=o.entry()).serialized_id(), o.node())
+    })
+  let found = candidate
+    .sites()
+    .filter(site => {
+      site.declaration() == anchor.declaration() &&
+      site.unresolved() == unresolved &&
+      site.function_name == anchor.site().function.name &&
+      site.path == anchor.site().path
+    })
+    .collect()
+  match found {
+    [site] => Some(site)
+    _ => None
+  }
+}
+
+///|
+/// Every distinct exact site of the candidate, in the candidate's order.
+fn distinct_candidate_sites(
+  candidate : @dataset.Candidate,
+) -> Array[@dataset.SiteRef] {
+  let out : Array[@dataset.SiteRef] = []
+  for site in candidate.sites() {
+    if !out.contains(site) {
+      out.push(site)
+    }
+  }
+  out
+}
+
+///|
+fn all_sites_subject(
+  candidate : @dataset.Candidate,
+  info : SubjectInfo,
+) -> @dataset.EvidenceSubject {
+  @dataset.EvidenceSubject::new(
+    scope=AllSites,
+    sites=distinct_candidate_sites(candidate),
+    source_snapshot=info.snapshot,
+    target=info.target,
   )
 }
 
@@ -308,7 +827,26 @@ fn average_presence(contexts : Array[Context]) -> Bool {
 fn repeated_condition_evidence(
   candidate : @dataset.Candidate,
   contexts : Array[Context],
+  info : SubjectInfo,
 ) -> Array[@dataset.EvidenceRecord] {
+  // Every candidate-wide observation below is about all of the candidate's
+  // distinct exact sites.
+  let all = Some(all_sites_subject(candidate, info))
+  fn record(
+    candidate,
+    proposition,
+    judgment,
+    model,
+    assumptions,
+    verification_method,
+    necessary,
+    details,
+  ) {
+    record_with(
+      all, candidate, proposition, judgment, model, assumptions, verification_method,
+      necessary, details,
+    )
+  }
   let records : Array[@dataset.EvidenceRecord] = []
   let model = if contexts.length() > 0 {
     match contexts[0].model {
@@ -352,7 +890,7 @@ fn repeated_condition_evidence(
     for
       proposition in [
         "same_lexical_bindings", "same_reaching_definition", "value_stability", "same_region_kind",
-        "region_compatibility", "same_runtime_value", "predicate_equivalence",
+        "region_compatibility", "same_runtime_value",
       ] {
       records.push(
         record(
@@ -369,6 +907,8 @@ fn repeated_condition_evidence(
         ),
       )
     }
+    records.push(global_predicate_record(candidate, contexts, info))
+    records.append(path_records(candidate, contexts, info))
     return records
   }
   let facts = contexts.map(c => c.fact.unwrap())
@@ -515,80 +1055,8 @@ fn repeated_condition_evidence(
       false, "binding and reaching-definition comparison only",
     ),
   )
-  // Predicate equivalence only when both formulas are in the same finite
-  // Boolean model. Opaque atoms are never treated as Boolean variables.
-  let mut predicate : @dataset.Judgment = Proven(
-    verification="all condition pairs are equivalent in the finite Boolean model",
-  )
-  let mut predicate_checked = 0
-  for i in 1..<facts.length() {
-    match (facts[0].formula(), facts[i].formula()) {
-      (Some(left), Some(right)) => {
-        let first_model = contexts[0].model.unwrap().domain_model()
-        let other_model = contexts[i].model.unwrap().domain_model()
-        match (first_model, other_model) {
-          (Some(first), Some(second)) => {
-            let compatible = try first.compatible(second) catch {
-              _ => false
-            } noraise {
-              _ => true
-            }
-            if !compatible {
-              predicate = Unknown(
-                reason="the condition models are incompatible",
-              )
-              break
-            }
-            match from_reason(@reason.equivalent(first, left, right)) {
-              Proven(_) => predicate_checked += 1
-              Refuted(counterexample~, reason~) => {
-                predicate = Refuted(
-                  counterexample~,
-                  reason="condition site " +
-                    (i + 1).to_string() +
-                    " is not equivalent: " +
-                    reason,
-                )
-                break
-              }
-              Unknown(reason~) => {
-                predicate = Unknown(reason~)
-                break
-              }
-            }
-          }
-          _ => {
-            predicate = Unknown(reason="no finite Boolean model")
-            break
-          }
-        }
-      }
-      _ => {
-        predicate = Unknown(
-          reason="at least one condition is outside the finitely supported Boolean subset",
-        )
-        break
-      }
-    }
-  }
-  if predicate is Proven(_) {
-    predicate = Proven(
-      verification="all " +
-        (predicate_checked + 1).to_string() +
-        " condition sites are equivalent in the finite Boolean model",
-    )
-  }
-  let predicate_details = match predicate {
-    Proven(verification~) => verification
-    Refuted(reason~, ..) => reason
-    Unknown(reason~) => reason
-  }
-  records.push(
-    record(
-      candidate, "predicate_equivalence", predicate, model, assumptions, "exhaustive_finite_boolean_enumeration",
-      true, predicate_details,
-    ),
-  )
+  records.push(global_predicate_record(candidate, contexts, info))
+  records.append(path_records(candidate, contexts, info))
   // Unsupported reasons are recorded explicitly, not folded into a proof.
   let unsupported = contexts
     .filter_map(c => {
@@ -652,7 +1120,24 @@ fn region_effects_at(
 fn shape_evidence(
   candidate : @dataset.Candidate,
   contexts : Array[Context],
+  info : SubjectInfo,
 ) -> Array[@dataset.EvidenceRecord] {
+  let all = Some(all_sites_subject(candidate, info))
+  fn record(
+    candidate,
+    proposition,
+    judgment,
+    model,
+    assumptions,
+    verification_method,
+    necessary,
+    details,
+  ) {
+    record_with(
+      all, candidate, proposition, judgment, model, assumptions, verification_method,
+      necessary, details,
+    )
+  }
   let records : Array[@dataset.EvidenceRecord] = []
   let model = if contexts.length() > 0 {
     match contexts[0].model {
@@ -870,6 +1355,10 @@ pub fn enrich(
   for entry in scan.entries() {
     entry_by_id[entry.id()] = entry
   }
+  let info : SubjectInfo = {
+    snapshot: dataset.snapshot().id(),
+    target: dataset.snapshot().target(),
+  }
   let findings : Map[@scan.FindingKey, @scan.ScanFinding] = Map([])
   for finding in scan.findings() {
     findings[finding.key()] = finding
@@ -889,9 +1378,9 @@ pub fn enrich(
       .collect()
     let records = match candidate.rule().id() {
       "structural/repeated_condition_text" =>
-        repeated_condition_evidence(candidate, contexts)
+        repeated_condition_evidence(candidate, contexts, info)
       "structural/similar_branch_shape" | "structural/similar_loop_shape" =>
-        shape_evidence(candidate, contexts)
+        shape_evidence(candidate, contexts, info)
       _ => []
     }
     if records.length() > 0 {
@@ -921,6 +1410,7 @@ fn context_error(
   message : String,
 ) -> Context {
   {
+    anchor: occurrence.anchor(),
     normalized: "",
     span: occurrence.span(),
     fact: None,

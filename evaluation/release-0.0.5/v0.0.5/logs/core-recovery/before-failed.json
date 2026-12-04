@@ -1,0 +1,3095 @@
+[
+ {
+  "entry_id": "entry-0f4a27b0c42da4f93f16027eb53dc6547071b49482b183adf2b1095e403ed56a",
+  "declaration": "builtin:builtin/show.mbt:145:1 StringView::escape_to kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt6:method10:StringView9:escape_to3:1451:1",
+  "package": "builtin",
+  "start": [
+   145,
+   1
+  ],
+  "file": "builtin/show.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `StringView::escape_to`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `StringView::escape_to`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-ceee532f8070b3b766b52a45743d571968a9d354ef8f703b45279505a9ecf6e3",
+  "declaration": "builtin:builtin/show.mbt:218:1 StringView::escape_to kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt6:method10:StringView9:escape_to3:2181:1",
+  "package": "builtin",
+  "start": [
+   218,
+   1
+  ],
+  "file": "builtin/show.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `StringView::escape_to`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `StringView::escape_to`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-9f330c470800c98f02d1afa8f18648ff7fde6e17519b3da9d932ae4eabfef3ce",
+  "declaration": "builtin:builtin/show.mbt:55:1 Byte::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt4:impl4:Byte9:to_string2:551:1",
+  "package": "builtin",
+  "start": [
+   55,
+   1
+  ],
+  "file": "builtin/show.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "the drawn graph does not belong to the requested declaration builtin:builtin/show.mbt:55:1 Byte::to_string"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "the drawn graph does not belong to the requested declaration builtin:builtin/show.mbt:55:1 Byte::to_string"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the drawn graph does not belong to the requested declaration"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the drawn graph does not belong to the requested declaration"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-4bd6bbdf5527f3814791d794cb6c5f3f0b3fb6e4a2e004d4b54111bddf999cf5",
+  "declaration": "builtin:builtin/show.mbt:35:1 Int32::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt4:impl5:Int329:to_string2:351:1",
+  "package": "builtin",
+  "start": [
+   35,
+   1
+  ],
+  "file": "builtin/show.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Int32::to_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Int32::to_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-fc14ff022d57ff9c41fa35cc3f20129e25d2584db7ff2778b82ccfeb838ffb17",
+  "declaration": "builtin:builtin/show.mbt:40:1 Int64::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt4:impl5:Int649:to_string2:401:1",
+  "package": "builtin",
+  "start": [
+   40,
+   1
+  ],
+  "file": "builtin/show.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Int64::to_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Int64::to_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-6543dd85db611d7736441e5826518398a3eee3b0d73bf1a63148297eb2bd5647",
+  "declaration": "builtin:builtin/show.mbt:60:1 UInt16::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt4:impl6:UInt169:to_string2:601:1",
+  "package": "builtin",
+  "start": [
+   60,
+   1
+  ],
+  "file": "builtin/show.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "the drawn graph does not belong to the requested declaration builtin:builtin/show.mbt:60:1 UInt16::to_string"
+  ],
+  "stages": {
+   "structural": {
+    "status": "complete",
+    "reasons": []
+   },
+   "resolution": {
+    "status": "partial",
+    "reasons": [
+     "unresolved call self.to_int: moonbitlang/core/builtin::UInt16::to_int is an extern stub",
+     "unresolved call self.to_int().to_string: method `to_string` on a value whose type is not written"
+    ]
+   },
+   "semantic": {
+    "status": "complete",
+    "reasons": []
+   }
+  }
+ },
+ {
+  "entry_id": "entry-5ec33af8b8b5d4117999f4d76f679aade02d8ada1deb6a72a7bafec58ec35331",
+  "declaration": "builtin:builtin/show.mbt:45:1 UInt32::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt4:impl6:UInt329:to_string2:451:1",
+  "package": "builtin",
+  "start": [
+   45,
+   1
+  ],
+  "file": "builtin/show.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `UInt32::to_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `UInt32::to_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-a3261cc47bdcd8d272aa4860565675220c07f544646e0282c7ad8caccabb491a",
+  "declaration": "builtin:builtin/show.mbt:50:1 UInt64::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin16:builtin/show.mbt4:impl6:UInt649:to_string2:501:1",
+  "package": "builtin",
+  "start": [
+   50,
+   1
+  ],
+  "file": "builtin/show.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `UInt64::to_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `UInt64::to_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-ecfd349ccf72e0c5580937b15a30d5fdb6ce2e3120b0374d413ef3e4bdb2b22c",
+  "declaration": "builtin:builtin/array.mbt:874:1 Array::from_fixed_array kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/array.mbt6:method5:Array16:from_fixed_array3:8741:1",
+  "package": "builtin",
+  "start": [
+   874,
+   1
+  ],
+  "file": "builtin/array.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Array::from_fixed_array`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Array::from_fixed_array`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-24f7f6ac4af7c62a455329676553357bc66fdd348064c8df5d6568b1d4f9a795",
+  "declaration": "builtin:builtin/array.mbt:906:1 Array::from_fixed_array kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/array.mbt6:method5:Array16:from_fixed_array3:9061:1",
+  "package": "builtin",
+  "start": [
+   906,
+   1
+  ],
+  "file": "builtin/array.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Array::from_fixed_array`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Array::from_fixed_array`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-e6944e3d4b13b439df80a45edbd20226b8952aebc55827fae8a9d96f3227326f",
+  "declaration": "builtin:builtin/bytes.mbt:493:1 Bytes::from_array kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/bytes.mbt6:method5:Bytes10:from_array3:4931:1",
+  "package": "builtin",
+  "start": [
+   493,
+   1
+  ],
+  "file": "builtin/bytes.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Bytes::from_array`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Bytes::from_array`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-6ad21fbf6631876222498c91c397e4a45df51adf44c047e787d6f3930b41d94b",
+  "declaration": "builtin:builtin/bytes.mbt:550:1 Bytes::from_array kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/bytes.mbt6:method5:Bytes10:from_array3:5501:1",
+  "package": "builtin",
+  "start": [
+   550,
+   1
+  ],
+  "file": "builtin/bytes.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Bytes::from_array`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Bytes::from_array`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-b8f6c83e10a3aa1d7dc21ddf6ad5532916aa40dc8ffed08d4d538edf3e716b59",
+  "declaration": "builtin:builtin/bytes.mbt:924:1 Bytes::bytes_add_impl kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/bytes.mbt6:method5:Bytes14:bytes_add_impl3:9241:1",
+  "package": "builtin",
+  "start": [
+   924,
+   1
+  ],
+  "file": "builtin/bytes.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Bytes::bytes_add_impl`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Bytes::bytes_add_impl`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-fc98175e2779cb22d08368dc53a73a45bf9f42c6303832d202be58b1ec890b63",
+  "declaration": "builtin:builtin/bytes.mbt:946:1 Bytes::bytes_add_impl kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/bytes.mbt6:method5:Bytes14:bytes_add_impl3:9461:1",
+  "package": "builtin",
+  "start": [
+   946,
+   1
+  ],
+  "file": "builtin/bytes.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Bytes::bytes_add_impl`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Bytes::bytes_add_impl`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-dd5227cde80cd2448844ceeed4d3a77e8de18970667ef3e954182e6b23531f98",
+  "declaration": "builtin:builtin/error.mbt:20:1 Error::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin17:builtin/error.mbt4:impl5:Error9:to_string2:201:1",
+  "package": "builtin",
+  "start": [
+   20,
+   1
+  ],
+  "file": "builtin/error.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "moonbitlang/core/builtin::Error::to_string is an extern stub"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "moonbitlang/core/builtin::Error::to_string is an extern stub"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-8b8ad068c4aa4f0bc670700137eb00dc2dd8e03f00b04fb2c7ef8e60cd26c760",
+  "declaration": "builtin:builtin/double.mbt:306:1 Double::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/double.mbt4:impl6:Double9:to_string3:3061:1",
+  "package": "builtin",
+  "start": [
+   306,
+   1
+  ],
+  "file": "builtin/double.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "the drawn graph does not belong to the requested declaration builtin:builtin/double.mbt:306:1 Double::to_string"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "the drawn graph does not belong to the requested declaration builtin:builtin/double.mbt:306:1 Double::to_string"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the drawn graph does not belong to the requested declaration"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the drawn graph does not belong to the requested declaration"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-24871e2a258a63603e57b8c165d6556a610f841b498ad136b1b89fa21b093ae7",
+  "declaration": "builtin:builtin/string.mbt:64:1 String::char_length kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String11:char_length2:641:1",
+  "package": "builtin",
+  "start": [
+   64,
+   1
+  ],
+  "file": "builtin/string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `String::char_length`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `String::char_length`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-d91b3c6c1d426cc521ae1dae2e6e9191cc019e3f78ddac9c3ba01b811c7deb2c",
+  "declaration": "builtin:builtin/string.mbt:114:1 String::char_length kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String11:char_length3:1141:1",
+  "package": "builtin",
+  "start": [
+   114,
+   1
+  ],
+  "file": "builtin/string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `String::char_length`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `String::char_length`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-67069f87f642313a7ae9141fb96a8134359be47cd7c75443c2092c86af96bd75",
+  "declaration": "builtin:builtin/string.mbt:691:1 String::char_length_eq kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String14:char_length_eq3:6911:1",
+  "package": "builtin",
+  "start": [
+   691,
+   1
+  ],
+  "file": "builtin/string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `String::char_length_eq`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `String::char_length_eq`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-7ced8327158c2fa955c953253f84617416947ed2caadec85b0ad5c41bbede05a",
+  "declaration": "builtin:builtin/string.mbt:725:1 String::char_length_eq kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String14:char_length_eq3:7251:1",
+  "package": "builtin",
+  "start": [
+   725,
+   1
+  ],
+  "file": "builtin/string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `String::char_length_eq`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `String::char_length_eq`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-edd379a6198e6c0941b771f9b21eebc60b61c38ef39a92c05029ce70d1041d82",
+  "declaration": "builtin:builtin/string.mbt:768:1 String::char_length_ge kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String14:char_length_ge3:7681:1",
+  "package": "builtin",
+  "start": [
+   768,
+   1
+  ],
+  "file": "builtin/string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `String::char_length_ge`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `String::char_length_ge`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-be353bacb8956b2591db7f9b182a44094b8e844ea45afb0ed01e0b2994c3104e",
+  "declaration": "builtin:builtin/string.mbt:802:1 String::char_length_ge kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String14:char_length_ge3:8021:1",
+  "package": "builtin",
+  "start": [
+   802,
+   1
+  ],
+  "file": "builtin/string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `String::char_length_ge`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `String::char_length_ge`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-0ae40b2ab029714279f3b666d66cce4b716f557aa7c6e55630571d4b1ab138ba",
+  "declaration": "builtin:builtin/string.mbt:253:1 String::unsafe_range_equal kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String18:unsafe_range_equal3:2531:1",
+  "package": "builtin",
+  "start": [
+   253,
+   1
+  ],
+  "file": "builtin/string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `String::unsafe_range_equal`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `String::unsafe_range_equal`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-fe7fae42f9c97914a7d068d2a15c9e59c4cfae6cc78f6d316a1db4a58b66134e",
+  "declaration": "builtin:builtin/string.mbt:287:1 String::unsafe_range_equal kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin18:builtin/string.mbt6:method6:String18:unsafe_range_equal3:2871:1",
+  "package": "builtin",
+  "start": [
+   287,
+   1
+  ],
+  "file": "builtin/string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `String::unsafe_range_equal`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `String::unsafe_range_equal`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-112eeda3c66e61f11943b457057c17cb88fbcfa4dcd7462f6542520b428c6b66",
+  "declaration": "builtin:builtin/iterator.mbt:465:1 Iter::join kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin20:builtin/iterator.mbt6:method4:Iter4:join3:4651:1",
+  "package": "builtin",
+  "start": [
+   465,
+   1
+  ],
+  "file": "builtin/iterator.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Iter::join`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Iter::join`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-638ee56109a1d3e270619e6fd17e66fc249e0bde97ecfbda465602de0697cbcb",
+  "declaration": "builtin:builtin/iterator.mbt:475:1 Iter::join kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin20:builtin/iterator.mbt6:method4:Iter4:join3:4751:1",
+  "package": "builtin",
+  "start": [
+   475,
+   1
+  ],
+  "file": "builtin/iterator.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Iter::join`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Iter::join`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-bbfa5818681478eccfd9245275cc56c8064fbd378d8bc4a30a4fae6d909ee95b",
+  "declaration": "builtin:builtin/arrayview.mbt:1696:1 ArrayView::to_owned kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/arrayview.mbt6:method9:ArrayView8:to_owned4:16961:1",
+  "package": "builtin",
+  "start": [
+   1696,
+   1
+  ],
+  "file": "builtin/arrayview.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `ArrayView::to_owned`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `ArrayView::to_owned`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-1621f3c6b143fa3edaaaa4c29f014dff953dcb660f6b7f8a6855b0a06d084f9e",
+  "declaration": "builtin:builtin/arrayview.mbt:1722:1 ArrayView::to_owned kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/arrayview.mbt6:method9:ArrayView8:to_owned4:17221:1",
+  "package": "builtin",
+  "start": [
+   1722,
+   1
+  ],
+  "file": "builtin/arrayview.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `ArrayView::to_owned`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `ArrayView::to_owned`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-33d625edda0707ce8bbc83509c390428f9164e741848193c9a4b0db6a1010850",
+  "declaration": "builtin:builtin/bytesview.mbt:571:1 BytesView::bytesview_lexical_compare_impl kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/bytesview.mbt6:method9:BytesView30:bytesview_lexical_compare_impl3:5711:1",
+  "package": "builtin",
+  "start": [
+   571,
+   1
+  ],
+  "file": "builtin/bytesview.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `BytesView::bytesview_lexical_compare_impl`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `BytesView::bytesview_lexical_compare_impl`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-a700cb297309aee7a0c04285c10309930f65e2946483be43d37c8c3e88059602",
+  "declaration": "builtin:builtin/bytesview.mbt:622:1 BytesView::bytesview_lexical_compare_impl kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/bytesview.mbt6:method9:BytesView30:bytesview_lexical_compare_impl3:6221:1",
+  "package": "builtin",
+  "start": [
+   622,
+   1
+  ],
+  "file": "builtin/bytesview.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `BytesView::bytesview_lexical_compare_impl`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `BytesView::bytesview_lexical_compare_impl`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-ac4473d56c2d2369f5f4bc8595063b8b0e829cc3e7f6462f17414617c5347c0f",
+  "declaration": "builtin:builtin/to_string.mbt:209:1 Int32::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method5:Int329:to_string3:2091:1",
+  "package": "builtin",
+  "start": [
+   209,
+   1
+  ],
+  "file": "builtin/to_string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Int32::to_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Int32::to_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-b1f6cb6ee50a5bda3e9febcabf0bca352b5afc8f258e9bcad8907e07adc14426",
+  "declaration": "builtin:builtin/to_string.mbt:309:1 Int32::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method5:Int329:to_string3:3091:1",
+  "package": "builtin",
+  "start": [
+   309,
+   1
+  ],
+  "file": "builtin/to_string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Int32::to_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Int32::to_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-bd6472a3b72ce07bf7c8daae510a938f01019abf1de28d650533ebc453012a6b",
+  "declaration": "builtin:builtin/to_string.mbt:546:1 Int64::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method5:Int649:to_string3:5461:1",
+  "package": "builtin",
+  "start": [
+   546,
+   1
+  ],
+  "file": "builtin/to_string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Int64::to_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Int64::to_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-a9badb06ac319fb3b09100920369de9136edde324c8acf01cd33e77cb2cca3cd",
+  "declaration": "builtin:builtin/to_string.mbt:641:1 Int64::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method5:Int649:to_string3:6411:1",
+  "package": "builtin",
+  "start": [
+   641,
+   1
+  ],
+  "file": "builtin/to_string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Int64::to_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Int64::to_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-2cfc3710e41a9546f714af10df75cb4ca7bc1cec6e521ab3a26a1fb5249d66f7",
+  "declaration": "builtin:builtin/to_string.mbt:267:1 UInt32::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method6:UInt329:to_string3:2671:1",
+  "package": "builtin",
+  "start": [
+   267,
+   1
+  ],
+  "file": "builtin/to_string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `UInt32::to_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `UInt32::to_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-4e1e393ea915f326529054e43e51a0e04007a53b0c9f9d1d44bb691ec685182d",
+  "declaration": "builtin:builtin/to_string.mbt:323:1 UInt32::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method6:UInt329:to_string3:3231:1",
+  "package": "builtin",
+  "start": [
+   323,
+   1
+  ],
+  "file": "builtin/to_string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `UInt32::to_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `UInt32::to_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-974c25deb42d41cd775064efbb60e007e9d970d1f4d22ad320d91a81a3cc985c",
+  "declaration": "builtin:builtin/to_string.mbt:603:1 UInt64::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method6:UInt649:to_string3:6031:1",
+  "package": "builtin",
+  "start": [
+   603,
+   1
+  ],
+  "file": "builtin/to_string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `UInt64::to_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `UInt64::to_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-4aa2e3a7552b3a582a84edd93ff0f34e7a194f10d39d8ec3d89aace716ddb0a3",
+  "declaration": "builtin:builtin/to_string.mbt:653:1 UInt64::to_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin21:builtin/to_string.mbt6:method6:UInt649:to_string3:6531:1",
+  "package": "builtin",
+  "start": [
+   653,
+   1
+  ],
+  "file": "builtin/to_string.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `UInt64::to_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `UInt64::to_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-b8e3e530fd0ba0951e69896cd59780ec99756f4428a0083340ed6ae005d5d302",
+  "declaration": "builtin:builtin/bytes_find.mbt:342:1 find_short kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:10:find_short3:3421:1",
+  "package": "builtin",
+  "start": [
+   342,
+   1
+  ],
+  "file": "builtin/bytes_find.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "3 definitions of `find_short`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "3 definitions of `find_short`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-6d3e2942cd39e915cab65536ab9c73a81706896bbcd861b5357c95e322bd81be",
+  "declaration": "builtin:builtin/bytes_find.mbt:376:1 find_short kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:10:find_short3:3761:1",
+  "package": "builtin",
+  "start": [
+   376,
+   1
+  ],
+  "file": "builtin/bytes_find.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "3 definitions of `find_short`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "3 definitions of `find_short`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-463215da10ea1f617218ec6beb51f296aa814bff7d14ab8798ddaf5c971a8d2e",
+  "declaration": "builtin:builtin/bytes_find.mbt:108:1 find_byte_from_view kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:19:find_byte_from_view3:1081:1",
+  "package": "builtin",
+  "start": [
+   108,
+   1
+  ],
+  "file": "builtin/bytes_find.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "3 definitions of `find_byte_from_view`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "3 definitions of `find_byte_from_view`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-46521323e96f9a47e1551ed9515eea949abf2be3b43068868cefe44a7d68d768",
+  "declaration": "builtin:builtin/bytes_find.mbt:126:1 find_byte_from_view kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:19:find_byte_from_view3:1261:1",
+  "package": "builtin",
+  "start": [
+   126,
+   1
+  ],
+  "file": "builtin/bytes_find.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "3 definitions of `find_byte_from_view`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "3 definitions of `find_byte_from_view`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-288c4544af810ef1cd5e6294593d6ae4f47f1139946afa4be576426ac77f6b13",
+  "declaration": "builtin:builtin/bytes_find.mbt:171:1 rev_find_byte_from_view kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:23:rev_find_byte_from_view3:1711:1",
+  "package": "builtin",
+  "start": [
+   171,
+   1
+  ],
+  "file": "builtin/bytes_find.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "3 definitions of `rev_find_byte_from_view`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "3 definitions of `rev_find_byte_from_view`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-ef48e3f0d37a6a0c335046b82c1516412cb2ebf32cb38df1d3951076e47f6a84",
+  "declaration": "builtin:builtin/bytes_find.mbt:190:1 rev_find_byte_from_view kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:23:rev_find_byte_from_view3:1901:1",
+  "package": "builtin",
+  "start": [
+   190,
+   1
+  ],
+  "file": "builtin/bytes_find.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "3 definitions of `rev_find_byte_from_view`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "3 definitions of `rev_find_byte_from_view`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-c4c1dd6fa434e6d7db7a8dd84501ac3c9f3f348ddb97b506d369d542914774c1",
+  "declaration": "builtin:builtin/bytes_find.mbt:587:1 rev_find_by_byte_scanner kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:24:rev_find_by_byte_scanner3:5871:1",
+  "package": "builtin",
+  "start": [
+   587,
+   1
+  ],
+  "file": "builtin/bytes_find.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "3 definitions of `rev_find_by_byte_scanner`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "3 definitions of `rev_find_by_byte_scanner`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-b4f21ba1bcd9fd3d58d7c066ae0b78cc89d23abcb6d7961d7102d476d119b7b9",
+  "declaration": "builtin:builtin/bytes_find.mbt:627:1 rev_find_by_byte_scanner kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/bytes_find.mbt2:fn0:24:rev_find_by_byte_scanner3:6271:1",
+  "package": "builtin",
+  "start": [
+   627,
+   1
+  ],
+  "file": "builtin/bytes_find.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "3 definitions of `rev_find_by_byte_scanner`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "3 definitions of `rev_find_by_byte_scanner`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-511760d4e8ddd04b08119270ff1ad63c21cf85acd9ec9c9d2ea6403974e1a0eb",
+  "declaration": "builtin:builtin/fixedarray.mbt:646:1 FixedArray::from_array kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/fixedarray.mbt6:method10:FixedArray10:from_array3:6461:1",
+  "package": "builtin",
+  "start": [
+   646,
+   1
+  ],
+  "file": "builtin/fixedarray.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `FixedArray::from_array`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `FixedArray::from_array`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-80b1385d53f5498cc0f588c337b51de0e993ff5ae628ded22bbf1aa660591724",
+  "declaration": "builtin:builtin/fixedarray.mbt:679:1 FixedArray::from_array kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin22:builtin/fixedarray.mbt6:method10:FixedArray10:from_array3:6791:1",
+  "package": "builtin",
+  "start": [
+   679,
+   1
+  ],
+  "file": "builtin/fixedarray.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `FixedArray::from_array`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `FixedArray::from_array`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-df14f0f53f444d6ec75bfd9e5940c2270ffa7b99d743209ae3bb0d523cf2d665",
+  "declaration": "builtin:builtin/string_join.mbt:25:1 join_string_views kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin23:builtin/string_join.mbt2:fn0:17:join_string_views2:251:1",
+  "package": "builtin",
+  "start": [
+   25,
+   1
+  ],
+  "file": "builtin/string_join.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `join_string_views`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `join_string_views`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-0be269c80cca31dec6a6bf5b6598fa4a18c06cca92b39aca3a48ee0a1da4bd08",
+  "declaration": "builtin:builtin/string_join.mbt:82:1 join_string_views kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin23:builtin/string_join.mbt2:fn0:17:join_string_views2:821:1",
+  "package": "builtin",
+  "start": [
+   82,
+   1
+  ],
+  "file": "builtin/string_join.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `join_string_views`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `join_string_views`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-6407adf8106aa44029c2766cdf788d46c624fdb37769f975dd1f549dddc79804",
+  "declaration": "builtin:builtin/bytes_unsafe.mbt:595:1 Bytes::unsafe_range_equal kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin24:builtin/bytes_unsafe.mbt6:method5:Bytes18:unsafe_range_equal3:5951:1",
+  "package": "builtin",
+  "start": [
+   595,
+   1
+  ],
+  "file": "builtin/bytes_unsafe.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Bytes::unsafe_range_equal`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Bytes::unsafe_range_equal`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-fbb5bdcccc3694484830c4ddf2e207d01c5c1f8e24582b5493910d94fe6022f7",
+  "declaration": "builtin:builtin/bytes_unsafe.mbt:626:1 Bytes::unsafe_range_equal kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin24:builtin/bytes_unsafe.mbt6:method5:Bytes18:unsafe_range_equal3:6261:1",
+  "package": "builtin",
+  "start": [
+   626,
+   1
+  ],
+  "file": "builtin/bytes_unsafe.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `Bytes::unsafe_range_equal`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `Bytes::unsafe_range_equal`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-b692335064b6ddc57d2717eeddcd24775fc53f513cd3e9891df10ee1eb6e1acc",
+  "declaration": "builtin:builtin/string_methods.mbt:2601:1 ascii_case_copy kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:15:ascii_case_copy4:26011:1",
+  "package": "builtin",
+  "start": [
+   2601,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `ascii_case_copy`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `ascii_case_copy`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-80fe5190c90872df2469bebc81188a719ecb4449bc944b1dc624475d31118283",
+  "declaration": "builtin:builtin/string_methods.mbt:2642:1 ascii_case_copy kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:15:ascii_case_copy4:26421:1",
+  "package": "builtin",
+  "start": [
+   2642,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `ascii_case_copy`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `ascii_case_copy`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-56529a3168f4cecc71aea3634426e0d8814e3fb4747287973599823bc5e97169",
+  "declaration": "builtin:builtin/string_methods.mbt:978:1 string_trim_end_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:21:string_trim_end_ascii3:9781:1",
+  "package": "builtin",
+  "start": [
+   978,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `string_trim_end_ascii`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `string_trim_end_ascii`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-e1b49364c2f16eda649988f6fb71bfd0e0ce981f339f9dadef4a1fb1ec4cc596",
+  "declaration": "builtin:builtin/string_methods.mbt:994:1 string_trim_end_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:21:string_trim_end_ascii3:9941:1",
+  "package": "builtin",
+  "start": [
+   994,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `string_trim_end_ascii`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `string_trim_end_ascii`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-c7973a92107356f52eb3d9da3df50e624a328b06bde6e8505fc6c420b51a8278",
+  "declaration": "builtin:builtin/string_methods.mbt:921:1 string_trim_start_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:23:string_trim_start_ascii3:9211:1",
+  "package": "builtin",
+  "start": [
+   921,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `string_trim_start_ascii`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `string_trim_start_ascii`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-2574384abaa42620fc91efbc5bcee8b944070ffe583cbf66ae4843b43248a0f9",
+  "declaration": "builtin:builtin/string_methods.mbt:939:1 string_trim_start_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:23:string_trim_start_ascii3:9391:1",
+  "package": "builtin",
+  "start": [
+   939,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `string_trim_start_ascii`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `string_trim_start_ascii`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-c33d62e9c2881c266f2e627dcda6e47d62e2d69b9c82b6d99de7c48dcd9085bf",
+  "declaration": "builtin:builtin/string_methods.mbt:827:1 string_contains_any_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:25:string_contains_any_ascii3:8271:1",
+  "package": "builtin",
+  "start": [
+   827,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "3 definitions of `string_contains_any_ascii`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "3 definitions of `string_contains_any_ascii`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-1929b1d282e1893b8f49355f980be48a97977d63381b0434979e3bca2e068c9d",
+  "declaration": "builtin:builtin/string_methods.mbt:861:1 string_contains_any_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:25:string_contains_any_ascii3:8611:1",
+  "package": "builtin",
+  "start": [
+   861,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "3 definitions of `string_contains_any_ascii`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "3 definitions of `string_contains_any_ascii`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-56895ea35b3f65a1b44935f1686136d3eadaad9356c86cadcc74d0262dc41d05",
+  "declaration": "builtin:builtin/string_methods.mbt:879:1 string_contains_any_ascii kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:25:string_contains_any_ascii3:8791:1",
+  "package": "builtin",
+  "start": [
+   879,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "3 definitions of `string_contains_any_ascii`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "3 definitions of `string_contains_any_ascii`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-cee5d6a76398bb440020e750f4a3483ea55b1c47e0c38893c0ddd6ffca44f109",
+  "declaration": "builtin:builtin/string_methods.mbt:562:1 string_contains_code_unit kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:25:string_contains_code_unit3:5621:1",
+  "package": "builtin",
+  "start": [
+   562,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `string_contains_code_unit`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `string_contains_code_unit`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-7c9bd93323d8f6bee4b2b2b909ca825db9cd5be2c7f34b659b30d548f3a0b5e9",
+  "declaration": "builtin:builtin/string_methods.mbt:576:1 string_contains_code_unit kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:25:string_contains_code_unit3:5761:1",
+  "package": "builtin",
+  "start": [
+   576,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `string_contains_code_unit`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `string_contains_code_unit`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-bc681ee47f76d0da643d2038f815dc7c07b95e375f3da394d96b3fefa0e4e915",
+  "declaration": "builtin:builtin/string_methods.mbt:2454:1 find_ascii_lowercase_code_unit kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:30:find_ascii_lowercase_code_unit4:24541:1",
+  "package": "builtin",
+  "start": [
+   2454,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `find_ascii_lowercase_code_unit`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `find_ascii_lowercase_code_unit`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-79b23eae1ca0424be4d3b3ad4cc9735c81b69f94c0682b699d0759c54b35d819",
+  "declaration": "builtin:builtin/string_methods.mbt:2571:1 find_ascii_lowercase_code_unit kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:30:find_ascii_lowercase_code_unit4:25711:1",
+  "package": "builtin",
+  "start": [
+   2571,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `find_ascii_lowercase_code_unit`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `find_ascii_lowercase_code_unit`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-60bf6337bdff76480a7e0eceeb5192626f2c7c323dfd748c3c6eca9f8a8cae10",
+  "declaration": "builtin:builtin/string_methods.mbt:2436:1 find_ascii_uppercase_code_unit kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:30:find_ascii_uppercase_code_unit4:24361:1",
+  "package": "builtin",
+  "start": [
+   2436,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `find_ascii_uppercase_code_unit`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `find_ascii_uppercase_code_unit`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-a7c8262fac0a4b558da867cedcab1f82858dd7fc17b14bfb9689d5f5256636c6",
+  "declaration": "builtin:builtin/string_methods.mbt:2547:1 find_ascii_uppercase_code_unit kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt2:fn0:30:find_ascii_uppercase_code_unit4:25471:1",
+  "package": "builtin",
+  "start": [
+   2547,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `find_ascii_uppercase_code_unit`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `find_ascii_uppercase_code_unit`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-dde4c5d95eb1bd5568d77a58c8501d4be90ec5707f97e50bf01133ac9f18d91d",
+  "declaration": "builtin:builtin/string_methods.mbt:2684:1 String::to_lower kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method6:String8:to_lower4:26841:1",
+  "package": "builtin",
+  "start": [
+   2684,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `String::to_lower`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `String::to_lower`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-a6c2d741ca0f4a9a72dcde47037d514f45567f67272381269bb7acd4d98af3ce",
+  "declaration": "builtin:builtin/string_methods.mbt:2720:1 String::to_lower kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method6:String8:to_lower4:27201:1",
+  "package": "builtin",
+  "start": [
+   2720,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `String::to_lower`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `String::to_lower`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-bee40cef631d227c80fda32640e367ae1e4944a2e1ae8663cebb72fd1e24f3f5",
+  "declaration": "builtin:builtin/string_methods.mbt:2802:1 String::to_upper kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method6:String8:to_upper4:28021:1",
+  "package": "builtin",
+  "start": [
+   2802,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `String::to_upper`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `String::to_upper`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-4206192accd82477c70a3be34ac4857064d6d837f0b45092385e82a427072549",
+  "declaration": "builtin:builtin/string_methods.mbt:2838:1 String::to_upper kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method6:String8:to_upper4:28381:1",
+  "package": "builtin",
+  "start": [
+   2838,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `String::to_upper`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `String::to_upper`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-128375fae18e901aeec2bb805b8229a141125d88182fc49148e9e6c093de336f",
+  "declaration": "builtin:builtin/string_methods.mbt:2668:1 StringView::to_lower kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method10:StringView8:to_lower4:26681:1",
+  "package": "builtin",
+  "start": [
+   2668,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `StringView::to_lower`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `StringView::to_lower`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-badf117977d6817d94c2c0a09ecdf2f134ee910a2f5a5e5d43f6874d928066e8",
+  "declaration": "builtin:builtin/string_methods.mbt:2697:1 StringView::to_lower kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method10:StringView8:to_lower4:26971:1",
+  "package": "builtin",
+  "start": [
+   2697,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `StringView::to_lower`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `StringView::to_lower`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-9faa1a8f85a89f22d400040e38c749b54ca2d6f7bf6e9703d8afc436352d56c4",
+  "declaration": "builtin:builtin/string_methods.mbt:2786:1 StringView::to_upper kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method10:StringView8:to_upper4:27861:1",
+  "package": "builtin",
+  "start": [
+   2786,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `StringView::to_upper`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `StringView::to_upper`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-301ad21c643062662a7fa00f1fcf8ed2dccc217d74f51823f7200ccd0008baeb",
+  "declaration": "builtin:builtin/string_methods.mbt:2815:1 StringView::to_upper kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin26:builtin/string_methods.mbt6:method10:StringView8:to_upper4:28151:1",
+  "package": "builtin",
+  "start": [
+   2815,
+   1
+  ],
+  "file": "builtin/string_methods.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `StringView::to_upper`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `StringView::to_upper`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-2d117028071a8b43e74a86c3268aee660be7116fb028b3164726d24a9f4824e3",
+  "declaration": "builtin:builtin/stringbuilder_buffer.mbt:109:1 FixedArray::unsafe_blit_from_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin32:builtin/stringbuilder_buffer.mbt6:method10:FixedArray23:unsafe_blit_from_string3:1091:1",
+  "package": "builtin",
+  "start": [
+   109,
+   1
+  ],
+  "file": "builtin/stringbuilder_buffer.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `FixedArray::unsafe_blit_from_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `FixedArray::unsafe_blit_from_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-92bfd3a5b5e1df3a62bbc5e9cd0419fe2a29e7c0460376344dacae86d0618599",
+  "declaration": "builtin:builtin/stringbuilder_buffer.mbt:124:1 FixedArray::unsafe_blit_from_string kind=method",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin32:builtin/stringbuilder_buffer.mbt6:method10:FixedArray23:unsafe_blit_from_string3:1241:1",
+  "package": "builtin",
+  "start": [
+   124,
+   1
+  ],
+  "file": "builtin/stringbuilder_buffer.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `FixedArray::unsafe_blit_from_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `FixedArray::unsafe_blit_from_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-f88980e0228007ff7a6fe6b0f83c2b5fe36ddd3de3f0992fdb38f37853aa2c34",
+  "declaration": "builtin:builtin/stringbuilder_buffer.mbt:266:1 StringBuilder::to_string kind=impl",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin32:builtin/stringbuilder_buffer.mbt4:impl13:StringBuilder9:to_string3:2661:1",
+  "package": "builtin",
+  "start": [
+   266,
+   1
+  ],
+  "file": "builtin/stringbuilder_buffer.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "the drawn graph does not belong to the requested declaration builtin:builtin/stringbuilder_buffer.mbt:266:1 StringBuilder::to_string"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "the drawn graph does not belong to the requested declaration builtin:builtin/stringbuilder_buffer.mbt:266:1 StringBuilder::to_string"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the drawn graph does not belong to the requested declaration"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the drawn graph does not belong to the requested declaration"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-33ff35d511526a2d0e6383467c56d792cce5f1cf9393fc7da4d9cf0b203d5824",
+  "declaration": "builtin:builtin/string_find_code_unit.mbt:97:1 find_code_unit_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:26:find_code_unit_from_string2:971:1",
+  "package": "builtin",
+  "start": [
+   97,
+   1
+  ],
+  "file": "builtin/string_find_code_unit.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `find_code_unit_from_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `find_code_unit_from_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-ba169781863372de437dab2eee8d939f8e92b7846a94c8241427aeb3de5fcc85",
+  "declaration": "builtin:builtin/string_find_code_unit.mbt:126:1 find_code_unit_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:26:find_code_unit_from_string3:1261:1",
+  "package": "builtin",
+  "start": [
+   126,
+   1
+  ],
+  "file": "builtin/string_find_code_unit.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `find_code_unit_from_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `find_code_unit_from_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-61b8026e5ae9eb663a3915e7f707aba67bc6e4289ea40cd0da1bc024c81e81f1",
+  "declaration": "builtin:builtin/string_find_code_unit.mbt:108:1 rev_find_code_unit_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:30:rev_find_code_unit_from_string3:1081:1",
+  "package": "builtin",
+  "start": [
+   108,
+   1
+  ],
+  "file": "builtin/string_find_code_unit.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `rev_find_code_unit_from_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `rev_find_code_unit_from_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-acfed7235de254e8a04a13ef326deb69f4af781852d782f4f7a2b47e01eb4696",
+  "declaration": "builtin:builtin/string_find_code_unit.mbt:185:1 rev_find_code_unit_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:30:rev_find_code_unit_from_string3:1851:1",
+  "package": "builtin",
+  "start": [
+   185,
+   1
+  ],
+  "file": "builtin/string_find_code_unit.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `rev_find_code_unit_from_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `rev_find_code_unit_from_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-c18f22322b28a73f4bfd182c3cf8c537ada0b3991fb839f63a12ea7f59b8e956",
+  "declaration": "builtin:builtin/string_find_code_unit.mbt:528:1 find_two_anchor_candidate_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:37:find_two_anchor_candidate_from_string3:5281:1",
+  "package": "builtin",
+  "start": [
+   528,
+   1
+  ],
+  "file": "builtin/string_find_code_unit.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `find_two_anchor_candidate_from_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `find_two_anchor_candidate_from_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-a6ffeea7dc9e25bfdd81c4575371bf0f98f88f1c61f9826e534084f99b4154a5",
+  "declaration": "builtin:builtin/string_find_code_unit.mbt:561:1 find_two_anchor_candidate_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:37:find_two_anchor_candidate_from_string3:5611:1",
+  "package": "builtin",
+  "start": [
+   561,
+   1
+  ],
+  "file": "builtin/string_find_code_unit.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `find_two_anchor_candidate_from_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `find_two_anchor_candidate_from_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-929668ead0f0751bf4a3bdb2216609d194bfe150ecf48bc2822c03d8dd53698b",
+  "declaration": "builtin:builtin/string_find_code_unit.mbt:543:1 rev_find_two_anchor_candidate_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:41:rev_find_two_anchor_candidate_from_string3:5431:1",
+  "package": "builtin",
+  "start": [
+   543,
+   1
+  ],
+  "file": "builtin/string_find_code_unit.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `rev_find_two_anchor_candidate_from_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `rev_find_two_anchor_candidate_from_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ },
+ {
+  "entry_id": "entry-844b0929d46c977394b11886d2f5f1d8de374b90a2a4c8586726369ca26b5ee1",
+  "declaration": "builtin:builtin/string_find_code_unit.mbt:623:1 rev_find_two_anchor_candidate_from_string kind=fn",
+  "selector": "rille.declaration/1:73:snapshot-1bb3701cfcd37761d179cbdc38f281b27b79fc591d4613695a3f19884593688a6:native7:builtin33:builtin/string_find_code_unit.mbt2:fn0:41:rev_find_two_anchor_candidate_from_string3:6231:1",
+  "package": "builtin",
+  "start": [
+   623,
+   1
+  ],
+  "file": "builtin/string_find_code_unit.mbt",
+  "target": "native",
+  "status": "failed",
+  "reasons": [
+   "2 definitions of `rev_find_two_anchor_candidate_from_string`"
+  ],
+  "stages": {
+   "structural": {
+    "status": "failed",
+    "reasons": [
+     "2 definitions of `rev_find_two_anchor_candidate_from_string`"
+    ]
+   },
+   "resolution": {
+    "status": "not_run",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   },
+   "semantic": {
+    "status": "partial",
+    "reasons": [
+     "the graph could not be drawn"
+    ]
+   }
+  }
+ }
+]

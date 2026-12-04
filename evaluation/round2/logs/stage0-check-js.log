@@ -1,8 +1,0 @@
-command: moon check --target js --deny-warn
-exit: 0
-
-== stdout ==
-
-== stderr ==
-Finished. moon: no work to do
-
