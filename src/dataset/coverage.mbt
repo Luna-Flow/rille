@@ -509,18 +509,13 @@ fn bounded_coverage_summary(summary : Json) -> Json {
       "unselected_records", "discovery_complete", "complete_claim", "claim_reason",
       "target", "incomplete_files",
     ] {
-    match json_field(summary, key) {
-      Some(value) => m[key] = value
-      None => ()
+    if json_field(summary, key) is Some(value) {
+      m[key] = value
     }
   }
   for key in ["discovery_failures", "declaration_gaps"] {
-    match json_field(summary, key) {
-      Some(list) =>
-        m[key + "_count"] = json_field(list, "count").unwrap_or(
-          Json::number(0.0),
-        )
-      None => ()
+    if json_field(summary, key) is Some(list) {
+      m[key + "_count"] = json_field(list, "count").unwrap_or(Json::number(0.0))
     }
   }
   Json::object(m)

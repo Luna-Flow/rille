@@ -45,12 +45,10 @@ fn declaration_json(
   m["canonical"] = Json::string(declaration.id.canonical())
   // The exact, copyable token for `--declaration-id`, bound to the snapshot
   // and target this inventory was read for.
-  match source_snapshot {
-    Some(snapshot) =>
-      m["selector"] = Json::string(
-        declaration.id.selector(source_snapshot=snapshot, target~),
-      )
-    None => ()
+  if source_snapshot is Some(snapshot) {
+    m["selector"] = Json::string(
+      declaration.id.selector(source_snapshot=snapshot, target~),
+    )
   }
   m["span"] = span_json(declaration.span)
   m["has_body"] = Json::boolean(declaration.has_body)
@@ -83,9 +81,8 @@ fn file_json(file : InventoryFile) -> Json {
       )
   }
   m["selected"] = Json::boolean(file.selected)
-  match file.exclusion {
-    Some(reason) => m["excluded"] = Json::string(reason.text())
-    None => ()
+  if file.exclusion is Some(reason) {
+    m["excluded"] = Json::string(reason.text())
   }
   m["readable"] = Json::boolean(file.readable)
   m["digest"] = Json::string(file.digest)
@@ -110,13 +107,11 @@ fn diagnostic_json(diagnostic : InventoryDiagnostic) -> Json {
   let m : Map[String, Json] = Map([])
   m["kind"] = Json::string(diagnostic.kind.text())
   m["package"] = Json::string(diagnostic.package_path)
-  match diagnostic.file {
-    Some(file) => m["file"] = Json::string(file)
-    None => ()
+  if diagnostic.file is Some(file) {
+    m["file"] = Json::string(file)
   }
-  match diagnostic.span {
-    Some(span) => m["span"] = span_json(span)
-    None => ()
+  if diagnostic.span is Some(span) {
+    m["span"] = span_json(span)
   }
   m["message"] = Json::string(diagnostic.message)
   Json::object(m)
@@ -146,9 +141,8 @@ pub fn Inventory::to_json(
   let m : Map[String, Json] = Map([])
   let accounting = self.accounting()
   m["schema"] = Json::string("rille.inventory/1")
-  match source_snapshot {
-    Some(snapshot) => m["source_snapshot"] = Json::string(snapshot)
-    None => ()
+  if source_snapshot is Some(snapshot) {
+    m["source_snapshot"] = Json::string(snapshot)
   }
   m["module"] = Json::string(self.module_name)
   m["source"] = Json::string(self.source_dir)
