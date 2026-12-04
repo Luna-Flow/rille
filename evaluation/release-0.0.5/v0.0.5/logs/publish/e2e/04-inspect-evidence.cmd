@@ -1,0 +1,1 @@
+$ moonx --experimental-policy <query> Luna-Flow/rille/cmd/rille@0.0.5 inspect --db <scratch>/e2e/db --id cand-723d2a699a1ff23b41815511b590124a1ea281f5b667f65f86529d1aec8266d8 --view evidence --max-output-bytes 64000

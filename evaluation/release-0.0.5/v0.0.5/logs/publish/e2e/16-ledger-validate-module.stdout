@@ -1,0 +1,1 @@
+{"schema":"rille.ledger-validate/1","ledger":"<scratch>/e2e/ledger","dataset":"dataset-59c37ebfce8c1aa378bc5da9278b69f2ecc32f78604b1a9e44976dfb2155fecb","events":4,"source_bounds_verified":true,"source_reference_validation":"source_text_bounds_against_stored_digests","ok":true,"errors":[]}

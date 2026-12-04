@@ -1,0 +1,12 @@
+$ git clone --depth 1 --branch v0.0.5 https://github.com/Luna-Flow/rille <scratch>/pinned/rille-0.0.5
+HEAD: 31c6a9ef5134f97c483dbbc9a434fc3d1f7c3270
+$ sh scripts/stamp-build-commit.sh
+stamp-build-commit: 31c6a9ef5134f97c483dbbc9a434fc3d1f7c3270
+$ moon build --target wasm --release   # exit 0
+$ moon build --target native --release # exit 0
+$ _build/native/release/build/cmd/rille/rille.exe version
+rille 0.0.5 (commit 31c6a9ef5134f97c483dbbc9a434fc3d1f7c3270)
+$ moonrun _build/wasm/release/build/cmd/rille/rille.wasm version
+rille 0.0.5 (commit 31c6a9ef5134f97c483dbbc9a434fc3d1f7c3270)
+$ moonx Luna-Flow/rille/cmd/rille@0.0.5 version
+rille 0.0.5 (commit 31c6a9ef5134f97c483dbbc9a434fc3d1f7c3270)
