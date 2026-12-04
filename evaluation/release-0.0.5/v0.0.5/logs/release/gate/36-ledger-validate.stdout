@@ -1,0 +1,1 @@
+{"schema":"rille.ledger-validate/1","ledger":"<repo>/evaluation/release-0.0.5/v0.0.5/logs/release/gate/work/ledger","dataset":"dataset-33d3f04d851936396b9d6bb85718d9005b5350cb3f975d065780f40f3a6604d8","events":0,"source_bounds_verified":false,"source_reference_validation":"manifest_paths_and_coordinate_shape_only","ok":true,"errors":[]}

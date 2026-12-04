@@ -6,6 +6,127 @@ All notable changes to this repository are recorded here. The format follows
 
 ## Unreleased
 
+## 0.0.5 - 2026-12-04
+
+No command certifies that a transformation is correct. A structural candidate
+is a hypothesis; `obligations` lists what a rewrite would have to prove, and
+the investigator decides.
+
+### Added
+
+- Bounded summaries: `inventory --format summary [--package P]` prints
+  `rille.inventory-summary/1`, and `scan --out <dir> --format summary` prints
+  `rille.scan-summary/1` with coverage accounting instead of the manifest.
+- Compact candidate queries: `findings --format compact` (`rille.findings/2`)
+  pages candidates with their first exact sites, and `--with-evidence` adds
+  bounded evidence summaries that separate raw from effective judgments and
+  state each excerpt's admission.
+- Grouped findings: `findings --group-by rule` (`rille.finding-groups/1`).
+- Batch inspection: a repeated `inspect --id` prints one
+  `rille.inspect-batch/1` envelope and reads each planned artifact once.
+- Exact output byte budgets: compact pages, groups, batches, coverage pages and
+  obligation plans fit `--max-output-bytes` exactly, all or nothing.
+- Explicit coverage accounting: discovery failures are recorded and bound into
+  the snapshot identity, every entry stores its stage statuses, the summary
+  states a `complete_claim`, and `rille coverage` pages entry traces
+  (`rille.coverage/1`) or per-group counts (`rille.coverage-groups/1`).
+- Exact declaration selectors: `inventory` and `coverage` print a framed
+  `rille.declaration/1:` selector, bound to its snapshot and target, that
+  `scan --declaration-id` accepts exactly.
+- Separate site-scoped path evidence: `path_unsatisfiable`,
+  `path_implies_condition` and `path_implies_negation` are local records per
+  exact site, apart from the global `predicate_equivalence`. An unreachable
+  path makes an implication `unknown`, never vacuously `proven`.
+- Seven rewrite obligation kinds: `rille obligations --kind <kind>` lists the
+  fixed obligation table of `remove_repeated_condition`, `hoist_condition`,
+  `merge_branches`, `extract_function`, `fuse_loops`, `cache_value` and
+  `remove_unreachable_branch` for one candidate (`rille.obligations/1`). Only
+  two rows can be discharged by the analyzer.
+- Append-only investigation ledger: `rille ledger
+  init|annotate|claim|record|decide|query|validate`, a hash-chained event log
+  next to a dataset that never writes the dataset. `ledger validate --module`
+  checks cited source locations against the module read-only.
+- Operational Skill procedures P00–P70: a pre-flight, gates G0–G6 as a closed
+  state machine, one procedure per task (P10 branch elimination to P70
+  regression), the `rille_run` wrapper with one policy per authority class,
+  runnable probe fixtures and worked traces.
+- Minimal distinguishing probes: P02 designs the smallest experiment that
+  separates the behaviors a claim distinguishes, strongest counterexample
+  first.
+- Documentation fact checks: `scripts/doccheck` checks 32 documentation facts
+  against code, help output and workflow files, and a mutation set of 64
+  faults shows each check fails when its fact is broken.
+
+### Changed
+
+- `rille version` and every producer now report `0.0.5`.
+- Exact declaration root resolution: `scan --entry` and the roots of a scan
+  resolve to exact declarations; a duplicated identity is ambiguous, never its
+  first definition.
+- Target-aware resolver indexes: a function, record or `using` excluded by an
+  item-level `#cfg` for the workspace target is not indexed; an unknown
+  condition keeps the definition and marks it unknown.
+- Exact recursion identities: back edges compare exact definition keys, not
+  display names.
+- Exact site and occurrence identities: a finding's sites are built from its
+  resolved occurrences, one per site and owning declaration; an owner is never
+  guessed.
+- Occurrence-scoped unknown ownership: a site whose owner is unknown also names
+  the occurrence it was observed at (`unresolved_occurrence`, only on such
+  sites), so two such observations are never merged by site id. Owned
+  candidate ids are unchanged.
+- Corrected `semantic-local/4` Boolean evidence: `predicate_equivalence` is a
+  universal statement over the exact finite model and exactly the candidate's
+  sites, never qualified by a path; an immutable Bool alias is substituted per
+  scope. Records of `semantic-local/2` and `semantic-local/3` datasets stay
+  readable as historical observations and establish nothing current.
+- Canonical model identity decoding: a `model-identity/v1` is decoded
+  completely and must re-encode to exactly the stored text.
+- Centralized evidence admission: one function, `interpret_evidence`, decides
+  what a validated record may be taken to say, for the obligation planner, the
+  ledger and the compact summary alike.
+- `validate` runs the validated evidence reader on every evidence artifact.
+
+### Fixed
+
+- Item-level `#cfg` was ignored by the resolver indexes, including for records
+  and `using` items.
+- Recursion was detected by display name.
+- Finding sites were projected from bare site ids, with the first owner
+  winning; unknown-owner sites of one site id were merged.
+- Evidence matched unknown-owner sites loosely, and the `rille.scan/1` reply
+  could repeat a bare site id.
+- A malformed `unresolved_occurrence` was read as absent, and the
+  site/occurrence relation was checked only by full validation; compact
+  findings, grouped findings, evidence subjects and the obligation planner now
+  refuse a candidate that breaks it.
+- A findings cursor no longer wraps an oversized offset to a valid position.
+
+### Deprecated
+
+- The rewrite kinds `merge_repeated_condition`, `merge_similar_branches` and
+  `merge_similar_loops` are deprecated aliases; a plan reports the canonical
+  kind.
+- Reading the 0.0.4 data format: 0.0.5 still reads datasets written by 0.0.4,
+  and 0.0.6 will drop that compatibility (see the
+  [release lifecycle](doc/manual/release-lifecycle.md)).
+
+### Compatibility
+
+- `rille.analysis/2` datasets written by 0.0.4 validate and query.
+  `rille.findings/1`, the graph and audit documents and the `rille.scan/1`
+  reply keep their shape; apart from the producer version, the graph and
+  audit output of the 0.0.4 binary and of this release are byte-identical.
+- A legacy `v1` findings cursor keeps working; a compact `v2` cursor is never
+  read as `v1`.
+
+### Validation
+
+- `moon test`: 511/511 on native, wasm-gc, js and wasm.
+- Skill procedure fixtures 21/21 and the verification module 2/2 on each
+  target; 32/32 documentation facts.
+- Details and logs: [`doc/release/v0.0.5/`](doc/release/v0.0.5/correctness-closure-report.md).
+
 ## 0.0.4 - 2026-12-03
 
 ### Added

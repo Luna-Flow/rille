@@ -4,8 +4,8 @@ These are the command sequences for the usual scopes. They locate sites and
 fill the queue; what to do with a candidate is decided by the procedure the
 handbook routes it to (`SKILL.md` §2), and every claim passes gates G0–G6.
 Commands go through `rille_run <class>` from P00 (`commands.md`, "Running
-the pinned build"), which runs the pinned v0.0.5 build; the published `@0.0.4`
-has no `--format summary`, `coverage`, `obligations` or `ledger`.
+the pinned build"), which runs the pinned 0.0.5 executable; `@0.0.4` has no
+`--format summary`, `coverage`, `obligations` or `ledger`.
 
 ## Terms to keep apart
 

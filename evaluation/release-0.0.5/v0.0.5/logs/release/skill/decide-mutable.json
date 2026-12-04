@@ -1,0 +1,4 @@
+{"claim_id":"claim-mutable-merge","judgment":"refuted","disposition":"no_change",
+ "evidence_ids":["ev-mutable-witness","ev-mutable-reaching-definition"],
+ "reason":"the first branch assigns ready = false, so on (true, true) the merge runs the second body and the original does not",
+ "reviewer":"maintainer"}

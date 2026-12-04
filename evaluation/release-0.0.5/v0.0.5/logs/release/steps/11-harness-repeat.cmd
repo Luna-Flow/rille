@@ -1,0 +1,1 @@
+$ for i in 1 2 3; do python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print({k:v['bytes'] for k,v in d['surfaces'].items() if k in ('scan-summary','motivating-scan-summary','models-scan-summary','validate')})" <scratch>/m$i.json; done; diff <scratch>/m1.json <scratch>/m2.json && diff <scratch>/m2.json <scratch>/m3.json && echo repeat-identical

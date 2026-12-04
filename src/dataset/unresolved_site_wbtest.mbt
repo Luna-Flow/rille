@@ -405,3 +405,44 @@ test "well-formed but contradicted unresolved occurrences are refused by every r
     assert_true(evidence.contains(message), msg="\{name}: \{evidence}")
   }
 }
+
+///|
+test "the obligation planner's evidence set checks site relations without typed evidence" {
+  // The fixture's candidates carry no typed evidence subject, so evidence
+  // reading alone never looks at the candidate's sites; the set the
+  // obligation planner reads must check them itself.
+  let dataset = mv_dataset()
+  let files = mv_files(dataset)
+  let id = dataset.candidates().collect()[0].id().text()
+  let records = mv_view(files).candidate_evidence(id~, io=us_io(files))
+  assert_true(records.iter().all(r => r.subject() is None))
+  // A historical site without the field is read.
+  let view = mv_view(files)
+  assert_eq(
+    us_refusal(() => ignore(view.evidence_set(id~, io=us_io(files)))),
+    "accepted",
+  )
+  let cases : Array[(String, (Map[String, String]) -> Unit raise, String)] = [
+    ("malformed", us_malformed, "has a malformed unresolved occurrence"),
+    (
+      "owned site", us_owned_with_unresolved, "has an owned site that names an unresolved occurrence",
+    ),
+    (
+      "another occurrence",
+      files => {
+        us_unresolve(files, (entry, node) => (entry, node + "-elsewhere"))
+      },
+      "has an unresolved site that names another occurrence",
+    ),
+  ]
+  for case in cases {
+    let (name, corrupt, message) = case
+    let files = mv_files(mv_dataset())
+    corrupt(files)
+    let view = mv_view(files)
+    let refused = us_refusal(() => {
+      ignore(view.evidence_set(id~, io=us_io(files)))
+    })
+    assert_true(refused.contains(message), msg="\{name}: \{refused}")
+  }
+}

@@ -1,0 +1,1 @@
+$ (cd <repo>) python3 -I <repo>/evaluation/release-0.0.5/v0.0.5/logs/closure/scripts/dropped_check.py <repo>/evaluation/release-0.0.5/v0.0.5/logs/core-recovery/dropped-entries.json <scratch>/core-after

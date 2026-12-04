@@ -93,91 +93,93 @@ msgid "`cmd/rille` is the executable: it reads arguments and files, calls the la
 msgstr "`cmd/rille` は実行ファイルである。引数とファイルを読み、下位の層を呼び出して結果を出力する。IO を行う唯一のパッケージである。何もエクスポートしないため、このページではコマンドラインを説明する。"
 
 #: manual/api/cmd/rille.md:11
-msgid "The package is an executable and is not imported. It builds for every target; on wasm it runs under `moonrun --policy` with read access to the module (see the [tutorial](../../tutorial/cmd/rille.md)). Run it from a checkout:"
+#, fuzzy
+#| msgid "The package is an executable and is not imported. It builds for every target; on wasm it runs under `moonrun --policy` with read access to the module (see the [tutorial](../../tutorial/cmd/rille.md)). Run it from a checkout:"
+msgid "The package is an executable and is not imported. It builds for every target; on wasm it runs under `moonrun --policy` with read access to the module (see the [tutorial](../../tutorial/cmd/rille.md)). Run the published package with `moonx`, or run it from a checkout:"
 msgstr "このパッケージは実行ファイルであり、インポートはされない。すべてのターゲットでビルドでき、wasm ではモジュールの読み取り権限を与えた `moonrun --policy` の下で動作する（[チュートリアル](../../tutorial/cmd/rille.md)を参照）。チェックアウトから実行する："
 
-#: manual/api/cmd/rille.md:20
+#: manual/api/cmd/rille.md:21
 msgid "Command line"
 msgstr "コマンドライン"
 
-#: manual/api/cmd/rille.md:22
-msgid "The released `0.0.4` and the unreleased v0.0.5 working tree differ. This is the working tree's `rille help`; the commands and options marked below are not in the published `0.0.4`:"
+#: manual/api/cmd/rille.md:23
+msgid "This is the usage block of `rille help` in the published `0.0.5`:"
 msgstr ""
 
-#: manual/api/cmd/rille.md:70
-msgid "Not in `0.0.4`: `inventory --format`/`--package`, `scan --declaration-id` and `--format`, `findings --format`/`--with-evidence`/`--group-by`, repeated `inspect --id`, and the `obligations`, `coverage` and `ledger` commands. Run them from a checkout (`moon run src/cmd/rille -- <command>`) or a pinned local build until v0.0.5 is published."
+#: manual/api/cmd/rille.md:69
+msgid "New in 0.0.5, and refused by `@0.0.4`: `inventory --format`/`--package`, `scan --declaration-id` and `--format`, `findings --format`/`--with-evidence`/`--group-by`, repeated `inspect --id`, and the `obligations`, `coverage` and `ledger` commands."
 msgstr ""
 
-#: manual/api/cmd/rille.md:76
+#: manual/api/cmd/rille.md:74
 msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. The human formats cut texts at 80 characters; `--width N` (N > 0) cuts at N and `--no-truncate` keeps them whole; JSON is never cut. `help` describes each format. An entry given as a bare `name` that no function has, while methods `T::name` exist, fails with status 5 and names them: `no definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
 msgstr "`graph` には `--module` と `--entry` が必要である。`--package` の既定値はルートパッケージ、`--depth` は 1、`--format` は `json`、`--target` は `native` である。人間向けの形式はテキストを 80 文字で切り詰める。`--width N`（N > 0）は N 文字で切り詰め、`--no-truncate` はテキストを切り詰めない。JSON は決して切り詰めない。`help` は各形式を説明する。裸の `name` として与えたエントリをどの関数も持たず、メソッド `T::name` が存在する場合は、ステータス 5 で失敗し、それらのメソッドを挙げる：`no definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`。未知のコマンドやオプション、値の欠落、自然数でない深さは、メッセージと使い方を出力する。"
 
-#: manual/api/cmd/rille.md:86
+#: manual/api/cmd/rille.md:84
 msgid "`inventory` prints one `rille.inventory/1` document; `scan` prints one `rille.scan/1` document, or writes a `rille.analysis/2` dataset when `--out` is given. `findings` and `inspect` are bounded read-only queries over that dataset; a cursor is valid only for the snapshot and filters that produced it. See the [workflow tutorial](../../tutorial/workflow.md)."
 msgstr ""
 
-#: manual/api/cmd/rille.md:92
-msgid "In the v0.0.5 working tree, `inventory --package` needs `--format summary`, `scan --format summary` needs `--out`, and `findings --with-evidence` needs `--format compact` (it then reads the listed candidates' evidence files; compact and plain pages without evidence read metadata only). `obligations` prints a `rille.obligations/1` checklist for one candidate and one rewrite kind and never certifies a transformation; `coverage` pages entry traces (`rille.coverage/1`) or per-group counts (`rille.coverage-groups/1`); `ledger` keeps an investigation ledger next to a dataset and never writes the dataset."
+#: manual/api/cmd/rille.md:90
+msgid "`inventory --package` needs `--format summary`, `scan --format summary` needs `--out`, and `findings --with-evidence` needs `--format compact` (it then reads the listed candidates' evidence files; compact and plain pages without evidence read metadata only). `obligations` prints a `rille.obligations/1` checklist for one candidate and one rewrite kind and never certifies a transformation; `coverage` pages entry traces (`rille.coverage/1`) or per-group counts (`rille.coverage-groups/1`); `ledger` keeps an investigation ledger next to a dataset and never writes the dataset."
 msgstr ""
 
-#: manual/api/cmd/rille.md:101
+#: manual/api/cmd/rille.md:99
 msgid "The exit status says which kind of failure stopped a run; a failure prints `rille: <message>` first:"
 msgstr "終了ステータスは、実行がどの種類の失敗で止まったかを示す。失敗時はまず `rille: <message>` を出力する："
 
-#: manual/api/cmd/rille.md:104
+#: manual/api/cmd/rille.md:102
 msgid "Status"
 msgstr "ステータス"
 
-#: manual/api/cmd/rille.md:104
+#: manual/api/cmd/rille.md:102
 #: manual/verification.md:29
 msgid "Meaning"
 msgstr "意味"
 
-#: manual/api/cmd/rille.md:106
+#: manual/api/cmd/rille.md:104
 msgid "success (also `help` and `version`)"
 msgstr "成功（`help` と `version` も含む）"
 
-#: manual/api/cmd/rille.md:107
+#: manual/api/cmd/rille.md:105
 msgid "a defect of rille itself"
 msgstr "rille 自身の欠陥"
 
-#: manual/api/cmd/rille.md:108
+#: manual/api/cmd/rille.md:106
 msgid "usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width`, ambiguous/unknown selector, stale cursor"
 msgstr "使い方の誤り：未知のコマンドやオプション、値の欠落、不正な `--depth`、`--format` または `--width`、曖昧または未知のセレクタ、古くなったカーソル"
 
-#: manual/api/cmd/rille.md:109
+#: manual/api/cmd/rille.md:107
 msgid "a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`)"
 msgstr "コマンドに必要なファイルやディレクトリを読めない：存在しないか、サンドボックスのポリシーで拒否された（`moon.mod`、エントリのパッケージの `moon.pkg`、`rille parse` のディレクトリやファイル）"
 
-#: manual/api/cmd/rille.md:110
+#: manual/api/cmd/rille.md:108
 msgid "a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status)"
 msgstr "`moon.mod` または `moon.pkg` を構文解析できないか `name` がない、あるいは `rille parse` が構文解析器の報告を持つファイルを見つけた（報告を出力してからこのステータスで終わる）"
 
-#: manual/api/cmd/rille.md:111
+#: manual/api/cmd/rille.md:109
 msgid "the entry cannot be drawn: no definition, two or more, an `extern` stub"
 msgstr "エントリを描けない：定義がない、定義が 2 つ以上ある、`extern` スタブである"
 
-#: manual/api/cmd/rille.md:113
+#: manual/api/cmd/rille.md:111
 msgid "A package other than the entry's that cannot be read does not fail the run: calls into it stay unresolved (`outside_module`)."
 msgstr "エントリ以外のパッケージを読めなくても実行は失敗しない：そのパッケージへの呼び出しは未解決（`outside_module`）のまま残る。"
 
-#: manual/api/cmd/rille.md:116
+#: manual/api/cmd/rille.md:114
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
 msgstr "`parse` はディレクトリ以下のすべての `.mbt` ファイルを読み、それぞれを [`syntax`](../syntax.md) で構文解析し、報告のあるファイルごとに 1 行（報告の数と最初の報告）を出力し、最後に合計を出力する。"
 
-#: manual/api/cmd/rille.md:125
+#: manual/api/cmd/rille.md:123
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr "`graph` は `--module` のモジュール（その `moon.mod` と、リゾルバが求める各パッケージの `moon.pkg` およびターゲットがコンパイルするコードファイル）を読み、エントリを [`walk`](../walk.md) で描画し、[`graph`](../graph.md) の JSON 文書を出力する。`--format` を指定すると、[`render`](../render.md) の表現のいずれか、すなわち `text`（`text_tree`）、`tests`（`test_list`）、`mermaid`、`dot` を出力する。スパンはモジュールルートからの相対パスでファイルを示す（`src/interval/interval.mbt`）。"
 
-#: manual/api/cmd/rille.md:133
+#: manual/api/cmd/rille.md:131
 msgid "Every output of `graph` names what produced it: the JSON document has a `producer` object (see [`Producer`](../graph.md#producer)), and the other formats start with one comment line (`#` in `text` and `tests`, `%%` in `mermaid`, `//` in `dot`):"
 msgstr "`graph` のすべての出力は、それを生成したものを示す：JSON 文書は `producer` オブジェクトを持ち（[`Producer`](../graph.md#producer) を参照）、その他の形式は 1 行のコメント行で始まる（`text` と `tests` では `#`、`mermaid` では `%%`、`dot` では `//`）："
 
-#: manual/api/cmd/rille.md:142
+#: manual/api/cmd/rille.md:140
 msgid "`version` (also `--version`) prints `rille <version> (commit <hash>)`; a build from a source checkout has no commit embedded and says `commit unknown: not embedded: built from a source checkout`. The module's commit is the `HEAD` of the git checkout at the module root or above it, read from git's files; when no `.git` can be read (none, or a sandbox policy that does not allow it) the output says so instead."
 msgstr "`version`（`--version` も同じ）は `rille <version> (commit <hash>)` を出力する。ソースのチェックアウトからのビルドにはコミットが埋め込まれておらず、`commit unknown: not embedded: built from a source checkout` と出力する。モジュールのコミットは、モジュールルートまたはその上にある git チェックアウトの `HEAD` であり、git のファイルから読み取る。`.git` を読めない場合（存在しない、またはサンドボックスのポリシーが許可しない場合）は、出力が代わりにその旨を示す。"
 
-#: manual/api/cmd/rille.md:149
+#: manual/api/cmd/rille.md:147
 #: manual/api/config.md:101
 #: manual/api/graph.md:393
 #: manual/api/render.md:133
@@ -205,8 +207,8 @@ msgid "The `name`, `version` and `source` of a `moon.mod` text; `version` is `No
 msgstr "`moon.mod` テキストの `name`、`version`、`source`。記述がなければ `version` は `None`、`source_dir` は `\"\"` である。テキストが構文解析できなければ `Syntax` を、`name` がなければ `NoModuleName` を送出する。"
 
 #: manual/api/config.md:35
-#: manual/index.md:51
-#: manual/index.md:78
+#: manual/index.md:63
+#: manual/index.md:90
 msgid "Package"
 msgstr "パッケージ"
 
@@ -243,15 +245,15 @@ msgid "`Dataset::attach_evidence`, `set_correctness`, `set_benefit`, `set_transf
 msgstr ""
 
 #: manual/api/dataset.md:11
-msgid "`DatasetView::new` and the bounded, deterministic queries over parsed artifacts: `findings`, `inspect`, and in the unreleased v0.0.5 working tree `findings_compact`, `finding_groups`, `inspect_batch`, `coverage_page` and `coverage_groups`. `QueryIo` counts the artifact reads a query makes."
+msgid "`DatasetView::new` and the bounded, deterministic queries over parsed artifacts: `findings`, `inspect`, and since v0.0.5 `findings_compact`, `finding_groups`, `inspect_batch`, `coverage_page` and `coverage_groups`. `QueryIo` counts the artifact reads a query makes."
 msgstr ""
 
 #: manual/api/dataset.md:15
-msgid "`DatasetView::evidence_set` (v0.0.5 working tree) — the one validated reader of a candidate's evidence: an `EvidenceSet` of `CandidateEvidence` records bound to the dataset, snapshot, target and semantic model version."
+msgid "`DatasetView::evidence_set` (v0.0.5) — the one validated reader of a candidate's evidence: an `EvidenceSet` of `CandidateEvidence` records bound to the dataset, snapshot, target and semantic model version."
 msgstr ""
 
 #: manual/api/dataset.md:18
-msgid "`interpret_evidence`, `EvidenceSet::interpret` (v0.0.5 working tree) — the shared semantic admission every consumer asks: an `EvidenceInterpretation` with the raw and the effective judgment, an `EvidenceAdmission` (`CurrentSemantic`, `Historical`, `Structural`, `Undecided`, `Rejected`) and a stable reason code. `valid_witness` checks that a refutation's witness is a complete valuation of its model's domain."
+msgid "`interpret_evidence`, `EvidenceSet::interpret` (v0.0.5) — the shared semantic admission every consumer asks: an `EvidenceInterpretation` with the raw and the effective judgment, an `EvidenceAdmission` (`CurrentSemantic`, `Historical`, `Structural`, `Undecided`, `Rejected`) and a stable reason code. `valid_witness` checks that a refutation's witness is a complete valuation of its model's domain."
 msgstr ""
 
 #: manual/api/dataset.md:30
@@ -1682,7 +1684,7 @@ msgid "selected (code file, target condition holds or is unknown);"
 msgstr ""
 
 #: manual/design/inventory.md:30
-msgid "excluded as `test_file` (test files are not enumerated in v0.0.4);"
+msgid "excluded as `test_file` (test files are not enumerated);"
 msgstr ""
 
 #: manual/design/inventory.md:31
@@ -2355,7 +2357,7 @@ msgid "rille"
 msgstr "rille"
 
 #: manual/index.md:3
-msgid "This manual documents the `0.0.4` release of `Luna-Flow/rille`. Pages that describe the unreleased v0.0.5 working tree (compact findings, `obligations`, `coverage`, the investigation ledger) say so; those commands are not in the published package."
+msgid "This manual documents the `0.0.5` release of `Luna-Flow/rille`. Compact findings, `obligations`, `coverage` and the investigation ledger are new in 0.0.5; the `0.0.4` package does not have them. Before 0.1, releases may break compatibility: see the [release lifecycle](release-lifecycle.md)."
 msgstr ""
 
 #: manual/index.md:8
@@ -2371,450 +2373,502 @@ msgid "The tool reads syntax only. It never guesses: a call it cannot resolve fr
 msgstr "このツールは構文だけを読む。推測は決してしない：書かれたものから解決できない呼び出しは、未解決の印と理由を付けてグラフに残る。"
 
 #: manual/index.md:22
-msgid "v0.0.4 adds a target-aware repository inventory, scoped scans, a persistent `rille.analysis/2` dataset with bounded queries, a parser-free semantic projection, conservative reaching definitions and effects, finite Boolean decisions, and evidence attached to the existing five structural rules. A structural candidate is still a hypothesis; semantic claims are separate and carry their model, assumptions and verification method."
+msgid "v0.0.4 added a target-aware repository inventory, scoped scans, a persistent `rille.analysis/2` dataset with bounded queries, a parser-free semantic projection, conservative reaching definitions and effects, finite Boolean decisions, and evidence attached to the existing five structural rules. A structural candidate is still a hypothesis; semantic claims are separate and carry their model, assumptions and verification method."
 msgstr ""
 
 #: manual/index.md:29
+msgid "v0.0.5 adds bounded summaries, compact and grouped candidate queries, exact output byte budgets, coverage accounting, exact declaration and site identities, per-candidate rewrite obligations and an append-only investigation ledger. No command certifies that a transformation is correct."
+msgstr ""
+
+#: manual/index.md:34
 msgid "Install"
 msgstr "インストール"
 
-#: manual/index.md:31
-msgid "`rille` runs from the Mooncakes registry under `moonx`, sandboxed by a policy that allows reading the module (see the [command line tutorial](tutorial/cmd/rille.md)):"
+#: manual/index.md:36
+msgid "`rille` runs from the Mooncakes registry under `moonx`:"
+msgstr ""
+
+#: manual/index.md:42
+#, fuzzy
+#| msgid "`rille` runs from the Mooncakes registry under `moonx`, sandboxed by a policy that allows reading the module (see the [command line tutorial](tutorial/cmd/rille.md)):"
+msgid "Under a policy that allows reading the module (see the [command line tutorial](tutorial/cmd/rille.md)), the wasm build runs sandboxed:"
 msgstr "`rille` は Mooncakes レジストリから `moonx` の下で実行し、モジュールの読み取りを許可するポリシーでサンドボックス化する（[コマンドラインのチュートリアル](tutorial/cmd/rille.md)を参照）："
 
-#: manual/index.md:39
+#: manual/index.md:51
 msgid "or from a checkout:"
 msgstr "またはチェックアウトから実行する："
 
-#: manual/index.md:47
+#: manual/index.md:59
 msgid "The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later."
 msgstr "このモジュールには、`moonc` 1.0.0-rc1 以降を含む MoonBit ツールチェーンが必要である。"
 
-#: manual/index.md:49
+#: manual/index.md:61
 msgid "Layers"
 msgstr "層"
 
-#: manual/index.md:51
+#: manual/index.md:63
 msgid "Layer"
 msgstr "層"
 
-#: manual/index.md:51
+#: manual/index.md:63
 msgid "Responsibility"
 msgstr "責務"
 
-#: manual/index.md:53
+#: manual/index.md:65
 msgid "Vocabulary"
 msgstr "語彙"
 
-#: manual/index.md:54
+#: manual/index.md:66
 msgid "Syntax"
 msgstr "構文"
 
-#: manual/index.md:54
+#: manual/index.md:66
 msgid "the only importer of `moonbitlang/parser`: diagnostics and rille's view of a file"
 msgstr "`moonbitlang/parser` の唯一のインポート元：診断とファイルの rille 側のビュー"
 
-#: manual/index.md:55
+#: manual/index.md:67
 msgid "Configuration"
 msgstr "設定"
 
-#: manual/index.md:55
+#: manual/index.md:67
 msgid "`moon.mod` and `moon.pkg`: module name and version, imports, target files"
 msgstr "`moon.mod` と `moon.pkg`：モジュール名とバージョン、インポート、ターゲットのファイル"
 
-#: manual/index.md:56
+#: manual/index.md:68
 msgid "Model"
 msgstr "モデル"
 
-#: manual/index.md:56
+#: manual/index.md:68
 msgid "node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, `Producer`, JSON form"
 msgstr "ノードとエッジの種類、`FnKey`、`SiteId`、`NodeId`、`Graph`、`GraphBuilder`、`Producer`、JSON 形式"
 
-#: manual/index.md:57
+#: manual/index.md:69
 msgid "Resolution"
 msgstr "解決"
 
-#: manual/index.md:57
+#: manual/index.md:69
 msgid "names to definitions; unresolved as a value with its reason"
 msgstr "名前から定義へ。未解決は理由を伴う値"
 
-#: manual/index.md:58
+#: manual/index.md:70
 msgid "Walk"
 msgstr "走査"
 
-#: manual/index.md:58
+#: manual/index.md:70
 msgid "the view of a body to a graph, through `GraphBuilder`"
 msgstr "本体のビューから `GraphBuilder` を通してグラフへ"
 
-#: manual/index.md:59
+#: manual/index.md:71
 msgid "Rendering"
 msgstr "レンダリング"
 
-#: manual/index.md:59
+#: manual/index.md:71
 msgid "text tree, test list, Mermaid and DOT, from the graph alone"
 msgstr "テキストツリー、判定一覧、Mermaid、DOT。グラフだけから作る"
 
-#: manual/index.md:60
+#: manual/index.md:72
 msgid "Inventory"
 msgstr ""
 
-#: manual/index.md:60
+#: manual/index.md:72
 msgid "target-aware repository, files, declarations, selection, accounting"
 msgstr ""
 
-#: manual/index.md:61
+#: manual/index.md:73
 msgid "Scan"
 msgstr ""
 
-#: manual/index.md:61
+#: manual/index.md:73
 msgid "repository/package/file/function scans, coverage, deduplicated findings"
 msgstr ""
 
-#: manual/index.md:62
+#: manual/index.md:74
 msgid "Dataset"
 msgstr ""
 
-#: manual/index.md:62
+#: manual/index.md:74
 msgid "`rille.analysis/2`, candidate identity, bounded queries"
 msgstr ""
 
-#: manual/index.md:63
+#: manual/index.md:75
 msgid "Semantic"
 msgstr ""
 
-#: manual/index.md:63
+#: manual/index.md:75
 msgid "bindings, reaching definitions, regions, effects"
 msgstr ""
 
-#: manual/index.md:64
+#: manual/index.md:76
 msgid "Reasoning"
 msgstr ""
 
-#: manual/index.md:64
+#: manual/index.md:76
 msgid "finite Boolean decisions by exhaustive enumeration"
 msgstr ""
 
-#: manual/index.md:65
+#: manual/index.md:77
 msgid "Evidence"
 msgstr ""
 
-#: manual/index.md:65
+#: manual/index.md:77
 msgid "propositions and rewrite obligations for structural findings"
 msgstr ""
 
-#: manual/index.md:66
+#: manual/index.md:78
 msgid "Edge"
 msgstr "端"
 
-#: manual/index.md:66
+#: manual/index.md:78
 msgid "arguments, files (the module, its git commit), printing"
 msgstr "引数、ファイル（モジュールとその git コミット）、出力"
 
-#: manual/index.md:68
+#: manual/index.md:80
 msgid "Dependencies point downward: `source` depends on nothing; `syntax`, `config` and `graph` on `source` at most; `resolve` on `syntax` and `graph`; `walk` on `resolve`; `render` on `graph`; `inventory` on `source`, `syntax` and `config`; `scan` on `inventory`, `resolve` and `walk`; `semantic` on `syntax`, `flow` and `reason`; `dataset` on `inventory` and `scan`; `evidence` on `dataset`, `semantic` and `reason`; only `cmd/rille` reads files or prints."
 msgstr "依存関係は下向きである：`source` は何にも依存しない。`syntax`、`config`、`graph` は高々 `source` に、`resolve` は `syntax` と `graph` に、`walk` は `resolve` に、`render` は `graph` に、`inventory` は `source`、`syntax`、`config` に、`scan` は `inventory`、`resolve`、`walk` に、`semantic` は `syntax`、`flow`、`reason` に、`dataset` は `inventory` と `scan` に、`evidence` は `dataset`、`semantic`、`reason` に依存する。ファイルを読んだり出力したりするのは `cmd/rille` だけである。"
 
-#: manual/index.md:76
+#: manual/index.md:88
 msgid "Pages"
 msgstr "ページ"
 
-#: manual/index.md:78
+#: manual/index.md:90
 msgid "Tutorial"
 msgstr "チュートリアル"
 
-#: manual/index.md:78
+#: manual/index.md:90
 msgid "API"
 msgstr "API"
 
-#: manual/index.md:78
+#: manual/index.md:90
 msgid "Design"
 msgstr "設計"
 
-#: manual/index.md:80
+#: manual/index.md:92
 msgid "`source`: files and spans"
 msgstr "`source`：ファイルとスパン"
 
-#: manual/index.md:80
+#: manual/index.md:92
 msgid "[tutorial](tutorial/source.md)"
 msgstr "[チュートリアル](tutorial/source.md)"
 
-#: manual/index.md:80
+#: manual/index.md:92
 msgid "[API](api/source.md)"
 msgstr "[API](api/source.md)"
 
-#: manual/index.md:80
+#: manual/index.md:92
 msgid "[design](design/source.md)"
 msgstr "[設計](design/source.md)"
 
-#: manual/index.md:81
+#: manual/index.md:93
 msgid "`syntax`: the parser, behind rille's own values"
 msgstr "`syntax`：rille 独自の値の背後にある構文解析器"
 
-#: manual/index.md:81
+#: manual/index.md:93
 msgid "[tutorial](tutorial/syntax.md)"
 msgstr "[チュートリアル](tutorial/syntax.md)"
 
-#: manual/index.md:81
+#: manual/index.md:93
 msgid "[API](api/syntax.md)"
 msgstr "[API](api/syntax.md)"
 
-#: manual/index.md:81
+#: manual/index.md:93
 msgid "[design](design/syntax.md)"
 msgstr "[設計](design/syntax.md)"
 
-#: manual/index.md:82
+#: manual/index.md:94
 msgid "`config`: `moon.mod` and `moon.pkg`"
 msgstr "`config`：`moon.mod` と `moon.pkg`"
 
-#: manual/index.md:82
+#: manual/index.md:94
 msgid "[tutorial](tutorial/config.md)"
 msgstr "[チュートリアル](tutorial/config.md)"
 
-#: manual/index.md:82
+#: manual/index.md:94
 msgid "[API](api/config.md)"
 msgstr "[API](api/config.md)"
 
-#: manual/index.md:82
+#: manual/index.md:94
 msgid "[design](design/config.md)"
 msgstr "[設計](design/config.md)"
 
-#: manual/index.md:83
+#: manual/index.md:95
 msgid "`graph`: the decision graph and its JSON form"
 msgstr "`graph`：決定グラフとその JSON 形式"
 
-#: manual/index.md:83
+#: manual/index.md:95
 msgid "[tutorial](tutorial/graph.md)"
 msgstr "[チュートリアル](tutorial/graph.md)"
 
-#: manual/index.md:83
+#: manual/index.md:95
 msgid "[API](api/graph.md)"
 msgstr "[API](api/graph.md)"
 
-#: manual/index.md:83
+#: manual/index.md:95
 msgid "[design](design/graph.md)"
 msgstr "[設計](design/graph.md)"
 
-#: manual/index.md:84
+#: manual/index.md:96
 msgid "`resolve`: names to definitions"
 msgstr "`resolve`：名前から定義へ"
 
-#: manual/index.md:84
+#: manual/index.md:96
 msgid "[tutorial](tutorial/resolve.md)"
 msgstr "[チュートリアル](tutorial/resolve.md)"
 
-#: manual/index.md:84
+#: manual/index.md:96
 msgid "[API](api/resolve.md)"
 msgstr "[API](api/resolve.md)"
 
-#: manual/index.md:84
+#: manual/index.md:96
 msgid "[design](design/resolve.md)"
 msgstr "[設計](design/resolve.md)"
 
-#: manual/index.md:85
+#: manual/index.md:97
 msgid "`walk`: a function's decision graph"
 msgstr "`walk`：関数の決定グラフ"
 
-#: manual/index.md:85
+#: manual/index.md:97
 msgid "[tutorial](tutorial/walk.md)"
 msgstr "[チュートリアル](tutorial/walk.md)"
 
-#: manual/index.md:85
+#: manual/index.md:97
 msgid "[API](api/walk.md)"
 msgstr "[API](api/walk.md)"
 
-#: manual/index.md:85
+#: manual/index.md:97
 msgid "[design](design/walk.md)"
 msgstr "[設計](design/walk.md)"
 
-#: manual/index.md:86
+#: manual/index.md:98
 msgid "`render`: text, Mermaid and DOT"
 msgstr "`render`：テキスト、Mermaid、DOT"
 
-#: manual/index.md:86
+#: manual/index.md:98
 msgid "[tutorial](tutorial/render.md)"
 msgstr "[チュートリアル](tutorial/render.md)"
 
-#: manual/index.md:86
+#: manual/index.md:98
 msgid "[API](api/render.md)"
 msgstr "[API](api/render.md)"
 
-#: manual/index.md:86
+#: manual/index.md:98
 msgid "[design](design/render.md)"
 msgstr "[設計](design/render.md)"
 
-#: manual/index.md:87
+#: manual/index.md:99
 msgid "`query`: derived views of a graph"
 msgstr ""
 
-#: manual/index.md:87
+#: manual/index.md:99
 msgid "[API](api/query.md)"
 msgstr ""
 
-#: manual/index.md:87
+#: manual/index.md:99
 msgid "[design](design/query.md)"
 msgstr ""
 
-#: manual/index.md:88
+#: manual/index.md:100
 msgid "`audit`: rules, findings and the `rille.audit/1` document"
 msgstr ""
 
-#: manual/index.md:88
+#: manual/index.md:100
 msgid "[API](api/audit.md)"
 msgstr ""
 
-#: manual/index.md:88
+#: manual/index.md:100
 msgid "[design](design/audit.md)"
 msgstr ""
 
-#: manual/index.md:89
+#: manual/index.md:101
 msgid "`flow`: effect summaries (provisional)"
 msgstr ""
 
-#: manual/index.md:89
+#: manual/index.md:101
 msgid "[API](api/flow.md)"
 msgstr ""
 
-#: manual/index.md:89
+#: manual/index.md:101
 msgid "[design](design/flow.md)"
 msgstr ""
 
-#: manual/index.md:90
+#: manual/index.md:102
 msgid "`inventory`: the repository for one target"
 msgstr ""
 
-#: manual/index.md:90
+#: manual/index.md:102
 msgid "[API](api/inventory.md)"
 msgstr ""
 
-#: manual/index.md:90
+#: manual/index.md:102
 msgid "[design](design/inventory.md)"
 msgstr ""
 
-#: manual/index.md:91
+#: manual/index.md:103
 msgid "`scan`: scoped scans and coverage"
 msgstr ""
 
-#: manual/index.md:91
-#: manual/index.md:92
-#: manual/index.md:95
+#: manual/index.md:103
+#: manual/index.md:104
+#: manual/index.md:107
 msgid "[workflow](tutorial/workflow.md)"
 msgstr ""
 
-#: manual/index.md:91
+#: manual/index.md:103
 msgid "[API](api/scan.md)"
 msgstr ""
 
-#: manual/index.md:92
+#: manual/index.md:104
 msgid "`dataset`: the persistent analysis"
 msgstr ""
 
-#: manual/index.md:92
+#: manual/index.md:104
 msgid "[API](api/dataset.md)"
 msgstr ""
 
-#: manual/index.md:92
+#: manual/index.md:104
 msgid "[design](design/dataset.md)"
 msgstr ""
 
-#: manual/index.md:93
+#: manual/index.md:105
 msgid "`semantic`: local facts"
 msgstr ""
 
-#: manual/index.md:93
+#: manual/index.md:105
 msgid "[API](api/semantic.md)"
 msgstr ""
 
-#: manual/index.md:93
+#: manual/index.md:105
 msgid "[design](design/semantic.md)"
 msgstr ""
 
-#: manual/index.md:94
+#: manual/index.md:106
 msgid "`reason`: finite Boolean decisions"
 msgstr ""
 
-#: manual/index.md:94
+#: manual/index.md:106
 msgid "[API](api/reason.md)"
 msgstr ""
 
-#: manual/index.md:94
+#: manual/index.md:106
 msgid "[design](design/reason.md)"
 msgstr ""
 
-#: manual/index.md:95
+#: manual/index.md:107
 msgid "`evidence`: claims and obligations"
 msgstr ""
 
-#: manual/index.md:95
+#: manual/index.md:107
 msgid "[API](api/evidence.md)"
 msgstr ""
 
-#: manual/index.md:95
+#: manual/index.md:107
 msgid "[design](design/evidence.md)"
 msgstr ""
 
-#: manual/index.md:96
+#: manual/index.md:108
 msgid "`cmd/rille`: the command line"
 msgstr "`cmd/rille`：コマンドライン"
 
-#: manual/index.md:96
+#: manual/index.md:108
 msgid "[tutorial](tutorial/cmd/rille.md)"
 msgstr "[チュートリアル](tutorial/cmd/rille.md)"
 
-#: manual/index.md:96
+#: manual/index.md:108
 msgid "[API](api/cmd/rille.md)"
 msgstr "[API](api/cmd/rille.md)"
 
-#: manual/index.md:96
+#: manual/index.md:108
 msgid "[design](design/cmd/rille.md)"
 msgstr "[設計](design/cmd/rille.md)"
 
-#: manual/index.md:98
-msgid "Design note under review: [structural identity and invocation context](design/identity.md) (sites and ids, filtering in presentation). Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
+#: manual/index.md:110
+#, fuzzy
+#| msgid "Design note under review: [structural identity and invocation context](design/identity.md) (sites and ids, filtering in presentation). Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
+msgid "Design note under review: [structural identity and invocation context](design/identity.md) (sites and ids, filtering in presentation). Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests. Policy: the [release lifecycle](release-lifecycle.md), what each stage of the version history promises about compatibility."
 msgstr "レビュー中の設計ノート：[構造上の同一性と呼び出し文脈](design/identity.md)（サイトと ID、表示でのフィルタリング）。ガイド：[手描きのグラフとの照合による検証](verification.md)。floating の 2 つの決定グラフによる v0 の受け入れ。アームガードが判定になった際に再実行した。"
 
-#: manual/index.md:104
+#: manual/index.md:117
 msgid "Exported items"
 msgstr "エクスポートされる項目"
 
-#: manual/index.md:127
+#: manual/index.md:140
 msgid "`flow`: `EffectKind`, `Effect` (provisional)"
 msgstr ""
 
-#: manual/index.md:129
+#: manual/index.md:142
 msgid "Where to read next"
 msgstr "次に読むもの"
 
-#: manual/index.md:131
+#: manual/index.md:144
 msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr "プログラムでグラフを読むには：[graph チュートリアル](tutorial/graph.md)。"
 
-#: manual/index.md:132
+#: manual/index.md:145
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md); for the proposed use of sites and ids across call sites (under review): the [identity note](design/identity.md)."
 msgstr "ID の作り方と成り立つ不変条件を知るには：[graph の設計](design/graph.md)。呼び出し箇所をまたぐサイトと ID の使い方の提案（レビュー中）については：[同一性のノート](design/identity.md)。"
 
-#: manual/index.md:136
+#: manual/index.md:149
 msgid "To draw a function in a program: the [walk tutorial](tutorial/walk.md)."
 msgstr "プログラムで関数を描画するには：[walk チュートリアル](tutorial/walk.md)。"
 
-#: manual/index.md:137
+#: manual/index.md:150
 msgid "To see which calls rille follows: the [resolve design](design/resolve.md)."
 msgstr "rille がどの呼び出しを辿るかを知るには：[resolve の設計](design/resolve.md)。"
 
-#: manual/index.md:138
+#: manual/index.md:151
 msgid "To see how rille was checked against hand-drawn graphs: the [verification](verification.md)."
 msgstr "rille を手描きのグラフとどう照合したかを知るには：[検証](verification.md)。"
 
-#: manual/index.md:140
+#: manual/index.md:153
 msgid "To run the tool and cite what produced a graph: the [command line](tutorial/cmd/rille.md)."
 msgstr "ツールを実行し、グラフの生成元を引用するには：[コマンドライン](tutorial/cmd/rille.md)。"
 
-#: manual/index.md:143
+#: manual/index.md:156
 msgid "Validation"
 msgstr "検証"
 
-#: manual/index.md:150
+#: manual/index.md:163
 msgid "`just ready` runs these together with formatting, `moon info` and coverage."
 msgstr "`just ready` は、フォーマット、`moon info`、カバレッジと合わせてこれらを実行する。"
+
+#: manual/release-lifecycle.md:1
+msgid "Release lifecycle"
+msgstr ""
+
+#: manual/release-lifecycle.md:3
+msgid "This page says what each stage of rille's version history promises about compatibility. It covers the published module `Luna-Flow/rille`, its command line, the `rille.analysis/2` dataset and the agent skill."
+msgstr ""
+
+#: manual/release-lifecycle.md:7
+msgid "Before 0.1: fast iteration"
+msgstr ""
+
+#: manual/release-lifecycle.md:9
+msgid "Rille puts architectural correctness, precise semantics and fast engineering iteration first. A release before 0.1 may break compatibility, and long-term backward compatibility is not a design constraint."
+msgstr ""
+
+#: manual/release-lifecycle.md:13
+msgid "**0.0.5** reads datasets written by 0.0.4. The layers that decode and adapt 0.0.4 records stay in this release."
+msgstr ""
+
+#: manual/release-lifecycle.md:15
+msgid "**0.0.6** will drop compatibility with the 0.0.4 data format. It may remove the decoding and adaptation layers that exist only for it. Historical datasets, publications and experiment results stay in the repository as historical records; they are not regenerated or rewritten."
+msgstr ""
+
+#: manual/release-lifecycle.md:20
+msgid "From 0.1"
+msgstr ""
+
+#: manual/release-lifecycle.md:22
+msgid "Starting with 0.1, a change that removes or alters a documented behavior comes with an explicit deprecation diagnostic, migration guidance that says what to do instead, and a reasonable transition period before the removal."
+msgstr ""
+
+#: manual/release-lifecycle.md:26
+msgid "Stable releases"
+msgstr ""
+
+#: manual/release-lifecycle.md:28
+msgid "Stable releases will have a formal stability policy and long-term support (LTS) maintenance. The support duration, the maintenance branches and the security backport policy will be defined when rille reaches a stable release. No support duration is promised before then."
+msgstr ""
 
 #: manual/tutorial/cmd/rille.md:1
 msgid "cmd/rille tutorial"
@@ -2832,7 +2886,7 @@ msgid "I want to"
 msgstr "やりたいこと"
 
 #: manual/tutorial/cmd/rille.md:3
-#: manual/tutorial/cmd/rille.md:17
+#: manual/tutorial/cmd/rille.md:16
 msgid "Run"
 msgstr "実行"
 
@@ -2865,46 +2919,46 @@ msgid "check that a source tree parses"
 msgstr "ソースツリーが構文解析できるか確認する"
 
 #: manual/tutorial/cmd/rille.md:13
-msgid "The rows above work with the published `0.0.4`. The unreleased v0.0.5 working tree adds the following; run them from a checkout or a pinned local build, not from the registry:"
+msgid "The rows above also work with `0.0.4`. Version 0.0.5 adds the following; `@0.0.4` refuses them:"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:17
-msgid "I want to (v0.0.5 working tree)"
+#: manual/tutorial/cmd/rille.md:16
+msgid "I want to (new in 0.0.5)"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:19
+#: manual/tutorial/cmd/rille.md:18
 msgid "count a package before scanning it"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:20
+#: manual/tutorial/cmd/rille.md:19
 msgid "write a dataset and print a bounded summary"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:21
+#: manual/tutorial/cmd/rille.md:20
 msgid "size the candidate families"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:22
+#: manual/tutorial/cmd/rille.md:21
 msgid "page candidates with their first exact site"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:23
+#: manual/tutorial/cmd/rille.md:22
 msgid "add bounded evidence summaries to that page"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:24
+#: manual/tutorial/cmd/rille.md:23
 msgid "list what one rewrite would have to prove"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:25
+#: manual/tutorial/cmd/rille.md:24
 msgid "page what the scan did not complete"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:26
+#: manual/tutorial/cmd/rille.md:25
 msgid "keep an investigation ledger"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:28
+#: manual/tutorial/cmd/rille.md:27
 #: manual/tutorial/config.md:9
 #: manual/tutorial/graph.md:15
 #: manual/tutorial/render.md:10
@@ -2915,7 +2969,11 @@ msgstr ""
 msgid "Quick start"
 msgstr "クイックスタート"
 
-#: manual/tutorial/cmd/rille.md:34
+#: manual/tutorial/cmd/rille.md:33
+msgid "or, from a checkout:"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:39
 #: manual/tutorial/graph.md:31
 #: manual/tutorial/render.md:28
 #: manual/tutorial/syntax.md:20
@@ -2923,35 +2981,35 @@ msgstr "クイックスタート"
 msgid "Everyday tasks"
 msgstr "日常的なタスク"
 
-#: manual/tutorial/cmd/rille.md:36
+#: manual/tutorial/cmd/rille.md:41
 msgid "Draw a decision graph"
 msgstr "決定グラフを描画する"
 
-#: manual/tutorial/cmd/rille.md:44
+#: manual/tutorial/cmd/rille.md:49
 msgid "Inventory, scan and inspect"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:54
+#: manual/tutorial/cmd/rille.md:59
 msgid "A scan writes only with an explicit `--out`; a WASM policy must allow writing that directory. Without `--out`, the scan is stdout-only."
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:57
+#: manual/tutorial/cmd/rille.md:62
 msgid "Run sandboxed on wasm"
 msgstr "wasm でサンドボックス実行する"
 
-#: manual/tutorial/cmd/rille.md:66
+#: manual/tutorial/cmd/rille.md:71
 msgid "Relative paths in the policy are resolved against the policy file. Without read access to the module, rille prints `cannot read <root>/moon.mod` and names the policy as the cause."
 msgstr "ポリシー中の相対パスはポリシーファイルを基準に解決される。モジュールの読み取り権限がない場合、rille は `cannot read <root>/moon.mod` を出力し、原因がポリシーであることを示す。"
 
-#: manual/tutorial/cmd/rille.md:70
+#: manual/tutorial/cmd/rille.md:75
 msgid "Cite what produced a graph"
 msgstr "グラフの生成元を引用する"
 
-#: manual/tutorial/cmd/rille.md:76
+#: manual/tutorial/cmd/rille.md:81
 msgid "prints `rille <version> (commit ...)`. Every graph starts with the same information and the commit of the module it read: the `producer` object in JSON, the first comment line in the other formats. To let a sandboxed run read the module's commit, the policy must also allow reading the checkout's `.git` (for a worktree, its `.git` file and the main repository's `.git`)."
 msgstr "は `rille <version> (commit ...)` を出力する。すべてのグラフは同じ情報と、読み取ったモジュールのコミットで始まる：JSON では `producer` オブジェクト、その他の形式では最初のコメント行である。サンドボックス化した実行でモジュールのコミットを読めるようにするには、ポリシーがチェックアウトの `.git`（ワークツリーの場合は、その `.git` ファイルとメインリポジトリの `.git`）の読み取りも許可しなければならない。"
 
-#: manual/tutorial/cmd/rille.md:83
+#: manual/tutorial/cmd/rille.md:88
 #: manual/tutorial/config.md:24
 #: manual/tutorial/graph.md:58
 #: manual/tutorial/render.md:51
@@ -2962,11 +3020,11 @@ msgstr "は `rille <version> (commit ...)` を出力する。すべてのグラ�
 msgid "Common pitfalls"
 msgstr "よくある落とし穴"
 
-#: manual/tutorial/cmd/rille.md:85
+#: manual/tutorial/cmd/rille.md:90
 msgid "`--package` is the path below the module's source directory (`interval` for `library/src/interval` of a module whose `moon.mod` says `source = \"src\"`), not a full package name."
 msgstr "`--package` はモジュールのソースディレクトリ以下のパスであり（`moon.mod` が `source = \"src\"` と書くモジュールの `library/src/interval` なら `interval`）、完全なパッケージ名ではない。"
 
-#: manual/tutorial/cmd/rille.md:89
+#: manual/tutorial/cmd/rille.md:94
 #: manual/tutorial/config.md:30
 #: manual/tutorial/graph.md:68
 #: manual/tutorial/render.md:59
@@ -2977,7 +3035,7 @@ msgstr "`--package` はモジュールのソースディレクトリ以下のパ
 msgid "Next steps"
 msgstr "次のステップ"
 
-#: manual/tutorial/cmd/rille.md:91
+#: manual/tutorial/cmd/rille.md:96
 msgid "The [graph API](../../api/graph.md) describes what `rille graph` prints."
 msgstr "`rille graph` が出力するものは [graph API](../../api/graph.md) に記述している。"
 

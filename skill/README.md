@@ -28,19 +28,23 @@ analysis directory, never to the module.
 
 ## Invocation
 
-The published `@0.0.4` runs through `moonx` and has only the 0.0.4 commands:
+The skill operates `rille` 0.0.5. The published package runs through
+`moonx`:
 
 ```bash
-moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 \
-  <command> [args...]
+moonx Luna-Flow/rille/cmd/rille@0.0.5 help
+moonx --experimental-policy "$POLICY" \
+  Luna-Flow/rille/cmd/rille@0.0.5 <command> [args...]
 ```
 
-The procedures need the unreleased v0.0.5 commands (`coverage`,
-`obligations`, `ledger`, compact findings): run a pinned local build of this
-branch through `rille_run` ([`scripts/rille-run.sh`](scripts/rille-run.sh)),
-as `references/commands.md` ("Running the pinned build") describes. A local
-build still prints `rille 0.0.4` from `rille version`; record the source
-revision.
+The procedures run every command through `rille_run`
+([`scripts/rille-run.sh`](scripts/rille-run.sh)) with an executable built
+from the release tag `v0.0.5`, as `references/commands.md` ("Running the
+pinned build") describes: the wasm build under one policy per class, or the
+native build, which enforces no policy and runs with the invoking user's
+permissions. `rille version` prints `rille 0.0.5 (commit <hash>)`; P00
+records it. Do not fall back to `@0.0.4`: it lacks `coverage`,
+`obligations`, `ledger` and compact findings.
 
 ## Layout
 

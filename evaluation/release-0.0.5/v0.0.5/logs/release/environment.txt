@@ -1,0 +1,9 @@
+date: 2026-12-04T00:57:34Z
+commit: 412486b72357c109d155b18864263937ef13dd7b
+dirty: 1 path(s)
+host: Darwin arm64
+moon 0.1.20261126 (ccd306a 2026-11-26) ~/.moon/bin/moon
+moonc v1.0.0-rc1+3c0520448 (2026-11-26) ~/.moon/bin/moonc
+moonrun 0.1.20261126 (ccd306a 2026-11-26) ~/.moon/bin/moonrun
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)
+zsh 5.9 (arm64-apple-darwin26.0)

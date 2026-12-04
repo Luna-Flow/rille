@@ -35,7 +35,7 @@ until the investigator resolves it independently. An `incomplete` plan is not a
 prohibition on an isolated experimental patch (gate G4); it is a prohibition
 on claiming proof.
 
-## The plan command (v0.0.5 working tree)
+## The plan command
 
 `rille obligations --db <dir> --id <candidate> --kind <kind> [--site <site>]`
 turns the table above into a typed checklist for one candidate of an evidence

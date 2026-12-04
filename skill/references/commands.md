@@ -1,31 +1,36 @@
 # Command reference
 
-Two executables exist, and they are not interchangeable:
+The operating version is exactly `0.0.5`. It runs two ways, with the same
+commands:
 
-| Executable | How to run it | What it has |
+| Executable | How to run it | Used by |
 | --- | --- | --- |
-| published `Luna-Flow/rille/cmd/rille@0.0.4` | `moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 <command>` | the commands under "Commands (published 0.0.4)" only |
-| pinned local v0.0.5 build of this branch (unreleased) | see "Running the pinned build" | every command below, including `coverage`, `obligations` and `ledger` |
+| published `Luna-Flow/rille/cmd/rille@0.0.5` | `moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.5 <command>` | one-off commands and the version check of P00 |
+| pinned executable built from the release tag `v0.0.5` | `rille_run <class> <command>`; see "Running the pinned build" | the procedures (P01–P70) |
 
-The procedures (P01–P70) need the local v0.0.5 build. Do not run them with
-`@0.0.4` and do not fall back to it silently: its help lists no `obligations`,
+Do not fall back to `@0.0.4`, silently or otherwise: it has no `obligations`,
 `coverage` or `ledger`, and it refuses `inventory --format`, `scan --format`,
 `scan --declaration-id`, `findings --format`, `--with-evidence`, `--group-by`
-and a repeated `inspect --id`.
+and a repeated `inspect --id`. If 0.0.5 cannot be run, G0 is `blocked`.
 
 ## Running the pinned build
 
-Build from a recorded revision of this repository:
+Build the pinned executable from the release tag, and stamp the commit
+into it the way the publish workflow does:
 
 ```bash
-moon build --target native --release   # _build/native/release/build/cmd/rille/rille.exe
+git clone --depth 1 --branch v0.0.5 https://github.com/Luna-Flow/rille /abs/rille-0.0.5
+cd /abs/rille-0.0.5
+sh scripts/stamp-build-commit.sh       # writes the checkout's commit into the build
 moon build --target wasm --release     # _build/wasm/release/build/cmd/rille/rille.wasm
+moon build --target native --release   # _build/native/release/build/cmd/rille/rille.exe
 ```
 
-`rille version` on this build prints `rille 0.0.4 (commit unknown: ...)`: the
-module version is not bumped before release, and a build from a checkout
-embeds no commit. Record the repository revision yourself, and identify the
-build by its `rille help`, which lists `obligations`, `coverage` and `ledger`.
+`rille version` on this build prints `rille 0.0.5 (commit <hash>)`, the
+commit of the tag; `moonx Luna-Flow/rille/cmd/rille@0.0.5 version` prints the
+same line. Record that line. A build without the stamp says `commit unknown:
+not embedded`; then record the tag's commit yourself
+(`git rev-parse HEAD` in the clone).
 
 Every procedure command goes through one shell function, `rille_run`,
 defined in [`scripts/rille-run.sh`](../scripts/rille-run.sh). P00 chooses the
@@ -74,10 +79,10 @@ module, which the wasm build under a policy does not (the v0.0.5 gate logs,
 steps 74): containment is the policy's, not rille's. `$POLICY` and every path
 inside a policy are absolute.
 
-What has been run with these policies: the pinned wasm build under `moonrun
---policy` (the gate and `evaluation/release-0.0.5/v0.0.5/logs/skill/`).
-What has not: `moonx --experimental-policy` with the v0.0.5 commands, because
-v0.0.5 is not published. `moonrun` resolves every path a policy names when it
+These policies have been run with the wasm build under `moonrun --policy`
+(the gate and `evaluation/release-0.0.5/v0.0.5/logs/skill/`). `moonx
+--experimental-policy` runs the published package on the same runtime with
+the same policy files. `moonrun` resolves every path a policy names when it
 starts, so create the analysis and ledger directories (empty) before the first
 command; `scan --out` and `ledger init` accept an empty directory.
 
@@ -112,40 +117,7 @@ Each of these is a usage error (exit 2) with the message shown:
 | `findings --group-by rule --limit N` (also `--cursor`, `--with-evidence`) | `findings: --group-by takes no --limit` |
 | a page that cannot fit `--max-output-bytes` | e.g. `no compact findings page fits max_output_bytes=300` |
 
-## Commands (published 0.0.4)
-
-```text
-rille inventory --module <root> [--target T]
-
-rille scan --module <root>
-            [--package <path>...] [--file <path>...] [--entry <name>...]
-            [--depth N] [--target T]
-            [--profile structural|evidence] [--findings selected|reachable]
-            [--out <dir>]
-
-rille findings --db <dir> [--rule R] [--package P] [--file F]
-               [--limit N] [--cursor C] [--max-output-bytes B]
-
-rille inspect --db <dir> --id <candidate> [--view summary|evidence|graph]
-              [--max-nodes N] [--max-output-bytes B]
-
-rille validate --db <dir>
-
-rille graph --module <root> --package <path> --entry <name>
-            [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
-            [--width N | --no-truncate] [--fold] [--hide NAMES]
-
-rille audit --module <root> --package <path> --entry <name> [--entry <name>...]
-rille parse <dir>...
-rille version
-rille help
-```
-
-## v0.0.5 working-tree commands
-
-These exist in the v0.0.5 working tree and are not in the published `@0.0.4`.
-Until v0.0.5 is released, run them with the pinned build above and record the
-source revision in any report.
+## Commands
 
 ```text
 rille inventory --module <root> [--target T]
@@ -183,7 +155,7 @@ rille ledger query --db <dir> --ledger <dir>
 rille ledger validate --db <dir> --ledger <dir> [--module <root>]
 ```
 
-What they add, in one line each:
+What 0.0.5 adds to the 0.0.4 commands, in one line each:
 
 | Command | Prints | Reads |
 | --- | --- | --- |
@@ -272,10 +244,10 @@ can discharge today.
   enforce them.
 
 
-## moonx examples (published 0.0.4)
+## moonx examples
 
-These use only the 0.0.4 commands and run against the published package.
-For the v0.0.5 commands, substitute the pinned build for the `moonx` prefix.
+These run the published package directly under a policy. The procedures
+run the same commands through `rille_run` instead.
 
 ```bash
 POLICY=/absolute/path/policy.readonly.example.json
@@ -283,45 +255,45 @@ QUERY=/absolute/path/policy.query.example.json
 ARTIFACT=/absolute/path/policy.artifact.example.json
 
 # version
-moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 version
+moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.5 version
 
 # inventory
-moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 inventory --module /abs/module
+moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.5 inventory --module /abs/module
 
 # package scan (evidence profile, stdout only)
-moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 scan \
+moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.5 scan \
   --module /abs/module --package interval --profile evidence
 
 # file scan, still resolving the rest of the package
-moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.4 scan \
+moonx --experimental-policy "$POLICY" Luna-Flow/rille/cmd/rille@0.0.5 scan \
   --module /abs/module --file src/interval/mul.mbt --entry mul_interval_impl
 
 # persistent evidence dataset (writes under the artifact policy)
-moonx --experimental-policy "$ARTIFACT" Luna-Flow/rille/cmd/rille@0.0.4 scan \
+moonx --experimental-policy "$ARTIFACT" Luna-Flow/rille/cmd/rille@0.0.5 scan \
   --module /abs/module --package interval --profile evidence \
   --out /abs/analysis/interval
 
 # validate a stored dataset (read-only over the dataset)
-moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 validate --db /abs/analysis/interval
+moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.5 validate --db /abs/analysis/interval
 
 # findings (bounded)
-moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 findings \
+moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.5 findings \
   --db /abs/analysis/interval --limit 20
 
 # cursor pagination: pass next_cursor back unchanged
-moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 findings \
+moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.5 findings \
   --db /abs/analysis/interval --limit 20 --cursor '<next_cursor>'
 
 # inspect summary (reads no payload artifacts)
-moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 inspect \
+moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.5 inspect \
   --db /abs/analysis/interval --id <candidate> --view summary
 
 # inspect evidence (reads only that candidate's evidence file)
-moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 inspect \
+moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.5 inspect \
   --db /abs/analysis/interval --id <candidate> --view evidence
 
 # inspect graph (reads only the occurrence entries' graphs)
-moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.4 inspect \
+moonx --experimental-policy "$QUERY" Luna-Flow/rille/cmd/rille@0.0.5 inspect \
   --db /abs/analysis/interval --id <candidate> --view graph --max-nodes 80
 ```
 

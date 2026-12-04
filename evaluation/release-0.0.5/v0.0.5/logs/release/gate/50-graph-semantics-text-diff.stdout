@@ -1,0 +1,4 @@
+1c1
+< # rille 0.0.4 (commit unknown: not embedded: built from a source checkout); module Test/acceptance (commit 412486b72357c109d155b18864263937ef13dd7b); package Test/acceptance/semantics; entry changed_state; depth 1; target native
+---
+> # rille 0.0.5 (commit unknown: not embedded: built from a source checkout); module Test/acceptance (commit 412486b72357c109d155b18864263937ef13dd7b); package Test/acceptance/semantics; entry changed_state; depth 1; target native

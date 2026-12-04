@@ -273,8 +273,8 @@ pub fn Declaration::has_body(self : Declaration) -> Bool {
 /// record, so `discovered = selected + excluded` is checkable.
 #derive(Eq, Debug)
 pub(all) enum ExclusionReason {
-  /// A `_test.mbt` or `_wbtest.mbt` file. Test files are not enumerated in
-  /// v0.0.4; they are recorded as explicitly excluded.
+  /// A `_test.mbt` or `_wbtest.mbt` file. Test files are not enumerated;
+  /// they are recorded as explicitly excluded.
   TestFile
   /// The file's target condition does not hold for the requested target.
   Target(String)

@@ -27,6 +27,22 @@ The response cannot fit `--max-output-bytes` (`findings`, `inspect`,
 - rille never silently truncates; a smaller successful response is not returned
   when the full response does not fit `inspect`.
 
+### Unknown command or option on a documented invocation (exit 2)
+
+`obligations`, `coverage` or `ledger` is an unknown command, or
+`--format summary`, `--format compact`, `--with-evidence`, `--group-by`,
+`--declaration-id` or a second `--id` is refused: the executable is older than
+0.0.5. Run `rille_run readonly version`. Anything but `rille 0.0.5 (commit …)`
+is G0 `blocked` until the pinned 0.0.5 executable is in place (`commands.md`,
+"Running the pinned build"); do not continue with `@0.0.4`.
+
+### Version line says `commit unknown`
+
+The executable was built from a checkout without
+`scripts/stamp-build-commit.sh`. Record the commit of the checkout it was
+built from (`git rev-parse HEAD` there) next to the version line, or rebuild
+after stamping. The published package names its commit.
+
 ### Stale cursor (exit 2)
 
 The `next_cursor` was produced against a different dataset snapshot or a

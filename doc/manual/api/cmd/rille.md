@@ -10,18 +10,17 @@ nothing; this page documents its command line.
 
 The package is an executable and is not imported. It builds for every
 target; on wasm it runs under `moonrun --policy` with read access to the
-module (see the [tutorial](../../tutorial/cmd/rille.md)). Run it from a
-checkout:
+module (see the [tutorial](../../tutorial/cmd/rille.md)). Run the
+published package with `moonx`, or run it from a checkout:
 
 ```bash
+moonx Luna-Flow/rille/cmd/rille@0.0.5 help
 moon run src/cmd/rille -- help
 ```
 
 ## Command line
 
-The released `0.0.4` and the unreleased v0.0.5 working tree differ. This is
-the working tree's `rille help`; the commands and options marked below are
-not in the published `0.0.4`:
+This is the usage block of `rille help` in the published `0.0.5`:
 
 ```text
 rille graph --module <root> --package <path> --entry <name>
@@ -67,11 +66,10 @@ rille version
 rille help
 ```
 
-Not in `0.0.4`: `inventory --format`/`--package`, `scan --declaration-id` and
-`--format`, `findings --format`/`--with-evidence`/`--group-by`, repeated
-`inspect --id`, and the `obligations`, `coverage` and `ledger` commands. Run
-them from a checkout (`moon run src/cmd/rille -- <command>`) or a pinned local
-build until v0.0.5 is published.
+New in 0.0.5, and refused by `@0.0.4`: `inventory --format`/`--package`,
+`scan --declaration-id` and `--format`, `findings
+--format`/`--with-evidence`/`--group-by`, repeated `inspect --id`, and the
+`obligations`, `coverage` and `ledger` commands.
 
 `graph` needs `--module` and `--entry`; `--package` defaults to the root
 package, `--depth` to 1, `--format` to `json` and `--target` to `native`.
@@ -89,7 +87,7 @@ is given. `findings` and `inspect` are bounded read-only queries over that
 dataset; a cursor is valid only for the snapshot and filters that produced
 it. See the [workflow tutorial](../../tutorial/workflow.md).
 
-In the v0.0.5 working tree, `inventory --package` needs `--format summary`,
+`inventory --package` needs `--format summary`,
 `scan --format summary` needs `--out`, and `findings --with-evidence` needs
 `--format compact` (it then reads the listed candidates' evidence files;
 compact and plain pages without evidence read metadata only). `obligations`
@@ -136,7 +134,7 @@ formats start with one comment line (`#` in `text` and `tests`, `%%` in
 `mermaid`, `//` in `dot`):
 
 ```text
-# rille 0.0.4 (commit unknown: not embedded: built from a source checkout); module Luna-Flow/floating (commit a3e2f0b2...); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
+# rille 0.0.5 (commit unknown: not embedded: built from a source checkout); module Luna-Flow/floating (commit a3e2f0b2...); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
 ```
 
 `version` (also `--version`) prints `rille <version> (commit <hash>)`; a

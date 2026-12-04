@@ -166,26 +166,26 @@
   {
     "id": "published-version",
     "expect": "version-labels",
-    "fault": "the documentation calls an unpublished version published",
+    "fault": "the documentation calls another version the published one",
     "file": "README.md",
-    "find": "the published release is v0.0.4",
-    "replace": "the published release is v0.0.5"
+    "find": "the published release is v0.0.5",
+    "replace": "the published release is v0.0.4"
   },
   {
     "id": "unreleased-version",
     "expect": "version-labels",
     "fault": "the released version called unreleased",
     "file": "doc/manual/index.md",
-    "find": "the unreleased v0.0.5",
-    "replace": "the unreleased v0.0.4"
+    "find": "This manual documents the `0.0.5` release",
+    "replace": "This manual documents the unreleased v0.0.5 release"
   },
   {
     "id": "module-bumped",
     "expect": "version-labels",
     "fault": "the module version moves and the labels do not",
     "file": "moon.mod",
-    "find": "version = \"0.0.4\"",
-    "replace": "version = \"0.0.5\""
+    "find": "version = \"0.0.5\"",
+    "replace": "version = \"0.0.6\""
   },
   {
     "id": "policy-name",
