@@ -603,6 +603,66 @@ fn occurrence_full_site(module_name : String, site : Json) -> String? {
 }
 
 ///|
+/// The relation of a candidate's unresolved occurrences, shared by full
+/// validation and every reader of candidates: a present field is
+/// well-formed, only a site without a declaration carries one, and an
+/// occurrence's site names that occurrence itself. A site without the field,
+/// as every site before it existed, passes. Each message completes
+/// "candidate `id` ...".
+fn unresolved_relation_errors(candidate : Json) -> Array[String] {
+  let out : Array[String] = []
+  let push = (message : String) => {
+    if !out.contains(message) {
+      out.push(message)
+    }
+  }
+  let check_site = (site : Json) => {
+    match decode_unresolved(site) {
+      Err(_) => push("has a malformed unresolved occurrence")
+      Ok(Some(_)) if !(json_field(site, "declaration") is Some(Json::Null)) =>
+        push("has an owned site that names an unresolved occurrence")
+      _ => ()
+    }
+  }
+  match json_field(candidate, "sites") {
+    Some(Json::Array(items)) =>
+      for site in items {
+        check_site(site)
+      }
+    _ => ()
+  }
+  match json_field(candidate, "occurrences") {
+    Some(Json::Array(items)) =>
+      for o in items {
+        let site = json_field(o, "site").unwrap_or(Json::null())
+        check_site(site)
+        match decode_unresolved(site) {
+          Ok(Some((entry, node))) => {
+            let own_entry = match json_field(o, "entry") {
+              Some(e) =>
+                match json_field(e, "entry_id") {
+                  Some(Json::String(value)) => value
+                  _ => ""
+                }
+              None => ""
+            }
+            let own_node = match json_field(o, "node") {
+              Some(Json::String(value)) => value
+              _ => ""
+            }
+            if entry != own_entry || node != own_node {
+              push("has an unresolved site that names another occurrence")
+            }
+          }
+          _ => ()
+        }
+      }
+    _ => ()
+  }
+  out
+}
+
+///|
 /// Full validation: every listed artifact, every cross-reference and every
 /// statistic. `files` holds the text of every file the caller read; nothing is
 /// assumed about payloads that were not read.
@@ -1071,53 +1131,8 @@ pub fn validate_full(
     if sites.iter().any(s => !occurrence_sites.contains(s)) {
       errors.push("candidate `" + id + "` has a site with no occurrence")
     }
-    // A site of unknown owner names the one occurrence it was observed at,
-    // and that occurrence carries it; an owned site names none.
-    for site in sites {
-      match decode_unresolved(site) {
-        Err(_) =>
-          errors.push(
-            "candidate `" + id + "` has a malformed unresolved occurrence",
-          )
-        Ok(Some(_)) if !(json_field(site, "declaration") is Some(Json::Null)) =>
-          errors.push(
-            "candidate `" +
-            id +
-            "` has an owned site that names an unresolved occurrence",
-          )
-        _ => ()
-      }
-    }
-    match map.get("occurrences") {
-      Some(Json::Array(items)) =>
-        for o in items {
-          let site = json_field(o, "site").unwrap_or(Json::null())
-          match decode_unresolved(site) {
-            Ok(Some((entry, node))) => {
-              let own_entry = match json_field(o, "entry") {
-                Some(e) =>
-                  match json_field(e, "entry_id") {
-                    Some(Json::String(value)) => value
-                    _ => ""
-                  }
-                None => ""
-              }
-              let own_node = match json_field(o, "node") {
-                Some(Json::String(value)) => value
-                _ => ""
-              }
-              if entry != own_entry || node != own_node {
-                errors.push(
-                  "candidate `" +
-                  id +
-                  "` has an unresolved site that names another occurrence",
-                )
-              }
-            }
-            _ => ()
-          }
-        }
-      _ => ()
+    for problem in unresolved_relation_errors(candidate) {
+      errors.push("candidate `" + id + "` " + problem)
     }
     for occurrence in cfg_array(map, "occurrences", errors) {
       let omap = as_object(occurrence, "an occurrence", errors)

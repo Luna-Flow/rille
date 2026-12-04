@@ -256,6 +256,12 @@ fn compact_of(
 ) -> Compact raise DatasetError {
   let id = require_string(candidate, "id", "a candidate")
   let what = "candidate \{id}"
+  // The relation full validation checks, checked here too, so a listing
+  // never reads an owner or an occurrence that the dataset contradicts.
+  match unresolved_relation_errors(candidate) {
+    [problem, ..] => raise InvalidJson(message="\{what}: \{problem}")
+    [] => ()
+  }
   let rule = require_string(candidate, "rule", what)
   let summary = require_string(candidate, "summary", what)
   let module_name = view.module_name()

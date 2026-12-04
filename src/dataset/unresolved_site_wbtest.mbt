@@ -338,3 +338,70 @@ test "a historical site without the field stays readable everywhere" {
   })
   assert_eq(read, "accepted")
 }
+
+///|
+/// Gives every site of the first candidate a well-formed unresolved
+/// occurrence while it keeps its owner, then re-seals the manifest.
+fn us_owned_with_unresolved(files : Map[String, String]) -> Unit raise {
+  mv_change_sites(files, sites => {
+    sites.map(site => {
+      let m : Map[String, Json] = Map([])
+      for key, value in mv_object(site) {
+        m[key] = value
+      }
+      m["unresolved_occurrence"] = unresolved_json(("entry-a", "n0"))
+      Json::object(m)
+    })
+  })
+}
+
+///|
+test "well-formed but contradicted unresolved occurrences are refused by every reader" {
+  let cases : Array[(String, (Map[String, String]) -> Unit raise, String)] = [
+    (
+      "owned site", us_owned_with_unresolved, "has an owned site that names an unresolved occurrence",
+    ),
+    (
+      "another occurrence",
+      files => {
+        us_unresolve(files, (entry, node) => (entry, node + "-elsewhere"))
+      },
+      "has an unresolved site that names another occurrence",
+    ),
+  ]
+  for case in cases {
+    let (name, corrupt, message) = case
+    let (dataset, id) = us_dataset_with_subject()
+    let files = mv_files(dataset)
+    corrupt(files)
+    let view = mv_view(files)
+    // Full validation.
+    assert_true(mv_contains(mv_errors(files), message), msg=name)
+    // Compact findings.
+    let compact = us_refusal(() => {
+      ignore(
+        view.findings_compact(
+          filter=FindingFilter::none(),
+          limit=10,
+          cursor=None,
+          max_output_bytes=None,
+          with_evidence=false,
+          io=us_io(files),
+        ),
+      )
+    })
+    assert_true(compact.contains(message), msg="\{name}: \{compact}")
+    // Grouped findings.
+    let groups = us_refusal(() => {
+      ignore(
+        view.finding_groups(filter=FindingFilter::none(), max_output_bytes=None),
+      )
+    })
+    assert_true(groups.contains(message), msg="\{name}: \{groups}")
+    // Evidence reading.
+    let evidence = us_refusal(() => {
+      ignore(view.candidate_evidence(id~, io=us_io(files)))
+    })
+    assert_true(evidence.contains(message), msg="\{name}: \{evidence}")
+  }
+}

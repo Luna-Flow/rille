@@ -17,8 +17,12 @@ fn stored_candidate_sites(
   candidate : Json,
 ) -> Result[
   Array[(String, String, String, String, String, (String, String)?)],
-  Unit,
+  String,
 ] {
+  match unresolved_relation_errors(candidate) {
+    [problem, ..] => return Err(problem)
+    [] => ()
+  }
   let out : Array[(String, String, String, String, String, (String, String)?)] = []
   match json_field(candidate, "sites") {
     Some(Json::Array(items)) =>
@@ -37,7 +41,7 @@ fn stored_candidate_sites(
           text("declaration"),
           match decode_unresolved(item) {
             Ok(value) => value
-            Err(_) => return Err(())
+            Err(_) => return Err("has a malformed unresolved occurrence")
           },
         )
         if !out.contains(entry) {
@@ -151,12 +155,8 @@ pub fn decode_evidence_subject(
   }
   let owned = match stored_candidate_sites(candidate) {
     Ok(sites) => sites
-    Err(_) =>
-      return Err(
-        subject_error(
-          what, "belongs to a candidate with a malformed unresolved occurrence",
-        ),
-      )
+    Err(problem) =>
+      return Err(subject_error(what, "belongs to a candidate that \{problem}"))
   }
   let sites : Array[SiteRef] = []
   let items = match json_field(subject, "sites") {
