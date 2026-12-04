@@ -451,6 +451,12 @@ pub fn DatasetView::evidence_set(
   io~ : QueryIo,
 ) -> EvidenceSet raise DatasetError {
   let candidate = self.candidate(id~)
+  // The planner reads the sites by text; the relation check is what keeps
+  // that reading from accepting a site no other reader would.
+  match unresolved_relation_errors(candidate) {
+    [problem, ..] => raise InvalidJson(message="candidate \{id}: \{problem}")
+    [] => ()
+  }
   let records = self.candidate_evidence(id~, io~)
   let sites : Array[String] = []
   match json_field(candidate, "sites") {
