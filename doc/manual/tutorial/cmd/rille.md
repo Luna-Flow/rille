@@ -10,11 +10,10 @@
 | draw a decision graph | `rille graph --module <root> --package <path> --entry <name>` |
 | check that a source tree parses | `rille parse <dir>...` |
 
-The rows above work with the published `0.0.4`. The unreleased v0.0.5 working
-tree adds the following; run them from a checkout or a pinned local build, not
-from the registry:
+The rows above also work with `0.0.4`. Version 0.0.5 adds the following;
+`@0.0.4` refuses them:
 
-| I want to (v0.0.5 working tree) | Run |
+| I want to (new in 0.0.5) | Run |
 | --- | --- |
 | count a package before scanning it | `rille inventory --module <root> --package P --format summary` |
 | write a dataset and print a bounded summary | `rille scan --module <root> --package P --profile evidence --out <dir> --format summary` |
@@ -26,6 +25,12 @@ from the registry:
 | keep an investigation ledger | `rille ledger init --db <dir> --out <ledger>` |
 
 ## Quick start
+
+```bash
+moonx Luna-Flow/rille/cmd/rille@0.0.5 help
+```
+
+or, from a checkout:
 
 ```bash
 moon run src/cmd/rille -- help

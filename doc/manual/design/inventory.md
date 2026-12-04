@@ -27,7 +27,7 @@ value without touching the file system.
 Every discovered `.mbt` file has exactly one disposition:
 
 - selected (code file, target condition holds or is unknown);
-- excluded as `test_file` (test files are not enumerated in v0.0.4);
+- excluded as `test_file` (test files are not enumerated);
 - excluded as `target:<target>` (the file's target condition does not hold);
 - excluded as `package_config_missing` (the package has no readable
   `moon.pkg`).

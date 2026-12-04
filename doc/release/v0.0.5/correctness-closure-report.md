@@ -1,5 +1,9 @@
 # Rille v0.0.5 (unreleased): correctness closure
 
+> Historical record, written before the release of 0.0.5 on 2026-12-04;
+> its "unreleased" wording describes the tree at that time. What was released
+> is in the [changelog](../../../CHANGELOG.md).
+
 These are the correctness defects found in review after the
 [final engineering closure](final-closure-report.md). Each one was
 reproduced before it was fixed, and one validation gate was run on the
@@ -137,9 +141,11 @@ whole suite on all four targets.
     mutant changes no behavior; the
     [closure log](../../../evaluation/release-0.0.5/v0.0.5/logs/closure/README.md)
     explains it.
-- **Remaining limitation.** `rille obligations` reads candidate sites only
-  by their text. It does not itself check the relation. A dataset that
-  breaks the relation fails `validate`.
+- **Remaining limitation.** `rille obligations` read candidate sites only
+  by their text and did not itself check the relation; a dataset that broke
+  the relation failed `validate`. Fixed after this report, before the
+  release, in `4c7dc28`: the planner's evidence set runs the same check, and
+  a regression over a candidate without typed evidence covers it.
 
 ## Executable documentation facts (`ed371a1`)
 

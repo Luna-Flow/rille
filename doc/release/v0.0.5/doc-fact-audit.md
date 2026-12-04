@@ -1,5 +1,9 @@
 # Documentation fact audit (v0.0.5 working tree)
 
+> Historical record, written before the release of 0.0.5 on 2026-12-04;
+> its "unreleased" wording describes the tree at that time. What was released
+> is in the [changelog](../../../CHANGELOG.md).
+
 Each row below is a statement in the documentation that disagreed with the
 code, the generated interfaces or the actual CLI help at revision `4dbe1ee`.
 Every row was checked again at the latest HEAD, then corrected. "Before"

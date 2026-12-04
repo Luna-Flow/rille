@@ -1,8 +1,8 @@
 # A ledger session, command by command
 
 Every command below was run on the procedure fixtures
-(`skill/examples/procedures`, package `p10`) with the pinned v0.0.5 build of
-this branch: the wasm build under `moonrun --policy`, one policy per
+(`skill/examples/procedures`, package `p10`) with a v0.0.5 build of this
+repository made before its release: the wasm build under `moonrun --policy`, one policy per
 operation (`references/commands.md`). The full commands, outputs and exit
 statuses are kept in
 `evaluation/release-0.0.5/v0.0.5/logs/skill/` (steps 30–99); the outputs

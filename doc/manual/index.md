@@ -1,9 +1,9 @@
 # rille
 
-This manual documents the `0.0.4` release of `Luna-Flow/rille`. Pages that
-describe the unreleased v0.0.5 working tree (compact findings, `obligations`,
-`coverage`, the investigation ledger) say so; those commands are not in the
-published package.
+This manual documents the `0.0.5` release of `Luna-Flow/rille`. Compact
+findings, `obligations`, `coverage` and the investigation ledger are new in
+0.0.5; the `0.0.4` package does not have them. Before 0.1, releases may break
+compatibility: see the [release lifecycle](release-lifecycle.md).
 
 ## Overview
 
@@ -19,21 +19,33 @@ read.
 The tool reads syntax only. It never guesses: a call it cannot resolve from
 what is written stays in the graph, marked unresolved, with the reason.
 
-v0.0.4 adds a target-aware repository inventory, scoped scans, a persistent
+v0.0.4 added a target-aware repository inventory, scoped scans, a persistent
 `rille.analysis/2` dataset with bounded queries, a parser-free semantic
 projection, conservative reaching definitions and effects, finite Boolean
 decisions, and evidence attached to the existing five structural rules. A
 structural candidate is still a hypothesis; semantic claims are separate and
 carry their model, assumptions and verification method.
 
+v0.0.5 adds bounded summaries, compact and grouped candidate queries, exact
+output byte budgets, coverage accounting, exact declaration and site
+identities, per-candidate rewrite obligations and an append-only
+investigation ledger. No command certifies that a transformation is correct.
+
 ## Install
 
-`rille` runs from the Mooncakes registry under `moonx`, sandboxed by a
-policy that allows reading the module (see the
-[command line tutorial](tutorial/cmd/rille.md)):
+`rille` runs from the Mooncakes registry under `moonx`:
 
 ```bash
-moonx --experimental-policy policy.json Luna-Flow/rille/cmd/rille@<version> help
+moonx Luna-Flow/rille/cmd/rille@0.0.5 help
+```
+
+Under a policy that allows reading the module (see the
+[command line tutorial](tutorial/cmd/rille.md)), the wasm build runs
+sandboxed:
+
+```bash
+moonx --experimental-policy "$POLICY" \
+  Luna-Flow/rille/cmd/rille@0.0.5 <command>
 ```
 
 or from a checkout:
@@ -99,7 +111,8 @@ Design note under review: [structural identity and invocation
 context](design/identity.md) (sites and ids, filtering in presentation).
 Guide: [verification against hand-drawn graphs](verification.md), the
 acceptance of v0 on two decision graphs of floating, re-run when arm guards
-became tests.
+became tests. Policy: the [release lifecycle](release-lifecycle.md), what
+each stage of the version history promises about compatibility.
 
 ## Exported items
 

@@ -1,5 +1,9 @@
 # Rille v0.0.5 (unreleased) — final engineering closure
 
+> Historical record, written before the release of 0.0.5 on 2026-12-04;
+> its "unreleased" wording describes the tree at that time. What was released
+> is in the [changelog](../../../CHANGELOG.md).
+
 > Superseded for the current state by the
 > [correctness closure](correctness-closure-report.md), which fixes the
 > defects found in review after this report and reruns the gate. This

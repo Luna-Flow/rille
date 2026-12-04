@@ -93,91 +93,93 @@ msgid "`cmd/rille` is the executable: it reads arguments and files, calls the la
 msgstr "`cmd/rille` 是可执行程序：它读取参数和文件，调用下面各层并打印结果。它是唯一做 IO 的包。它不导出任何内容；本页记录它的命令行。"
 
 #: manual/api/cmd/rille.md:11
-msgid "The package is an executable and is not imported. It builds for every target; on wasm it runs under `moonrun --policy` with read access to the module (see the [tutorial](../../tutorial/cmd/rille.md)). Run it from a checkout:"
+#, fuzzy
+#| msgid "The package is an executable and is not imported. It builds for every target; on wasm it runs under `moonrun --policy` with read access to the module (see the [tutorial](../../tutorial/cmd/rille.md)). Run it from a checkout:"
+msgid "The package is an executable and is not imported. It builds for every target; on wasm it runs under `moonrun --policy` with read access to the module (see the [tutorial](../../tutorial/cmd/rille.md)). Run the published package with `moonx`, or run it from a checkout:"
 msgstr "本包是可执行程序，不被导入。它可在所有目标上构建；在 wasm 上，它在 `moonrun --policy` 下运行，需要对模块的读权限（见[教程](../../tutorial/cmd/rille.md)）。在检出的仓库中运行："
 
-#: manual/api/cmd/rille.md:20
+#: manual/api/cmd/rille.md:21
 msgid "Command line"
 msgstr "命令行"
 
-#: manual/api/cmd/rille.md:22
-msgid "The released `0.0.4` and the unreleased v0.0.5 working tree differ. This is the working tree's `rille help`; the commands and options marked below are not in the published `0.0.4`:"
+#: manual/api/cmd/rille.md:23
+msgid "This is the usage block of `rille help` in the published `0.0.5`:"
 msgstr ""
 
-#: manual/api/cmd/rille.md:70
-msgid "Not in `0.0.4`: `inventory --format`/`--package`, `scan --declaration-id` and `--format`, `findings --format`/`--with-evidence`/`--group-by`, repeated `inspect --id`, and the `obligations`, `coverage` and `ledger` commands. Run them from a checkout (`moon run src/cmd/rille -- <command>`) or a pinned local build until v0.0.5 is published."
+#: manual/api/cmd/rille.md:69
+msgid "New in 0.0.5, and refused by `@0.0.4`: `inventory --format`/`--package`, `scan --declaration-id` and `--format`, `findings --format`/`--with-evidence`/`--group-by`, repeated `inspect --id`, and the `obligations`, `coverage` and `ledger` commands."
 msgstr ""
 
-#: manual/api/cmd/rille.md:76
+#: manual/api/cmd/rille.md:74
 msgid "`graph` needs `--module` and `--entry`; `--package` defaults to the root package, `--depth` to 1, `--format` to `json` and `--target` to `native`. The human formats cut texts at 80 characters; `--width N` (N > 0) cuts at N and `--no-truncate` keeps them whole; JSON is never cut. `help` describes each format. An entry given as a bare `name` that no function has, while methods `T::name` exist, fails with status 5 and names them: `no definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`. An unknown command or option, a missing value or a depth that is not a natural number prints a message and the usage."
 msgstr "`graph` 需要 `--module` 和 `--entry`；`--package` 默认为根包，`--depth` 默认为 1，`--format` 默认为 `json`，`--target` 默认为 `native`。人类可读的格式把文本截在 80 个字符处；`--width N`（N > 0）截在 N 处，`--no-truncate` 保留完整文本；JSON 从不截断。`help` 描述每种格式。以裸 `name` 给出的入口，若没有函数具有该名称而存在方法 `T::name`，则以状态 5 失败并列出这些方法：`no definition of `add_ctx` in .../binary; did you mean `Binary::add_ctx`?`。未知的命令或选项、缺少值，或者深度不是自然数时，会打印一条消息和用法。"
 
-#: manual/api/cmd/rille.md:86
+#: manual/api/cmd/rille.md:84
 msgid "`inventory` prints one `rille.inventory/1` document; `scan` prints one `rille.scan/1` document, or writes a `rille.analysis/2` dataset when `--out` is given. `findings` and `inspect` are bounded read-only queries over that dataset; a cursor is valid only for the snapshot and filters that produced it. See the [workflow tutorial](../../tutorial/workflow.md)."
 msgstr ""
 
-#: manual/api/cmd/rille.md:92
-msgid "In the v0.0.5 working tree, `inventory --package` needs `--format summary`, `scan --format summary` needs `--out`, and `findings --with-evidence` needs `--format compact` (it then reads the listed candidates' evidence files; compact and plain pages without evidence read metadata only). `obligations` prints a `rille.obligations/1` checklist for one candidate and one rewrite kind and never certifies a transformation; `coverage` pages entry traces (`rille.coverage/1`) or per-group counts (`rille.coverage-groups/1`); `ledger` keeps an investigation ledger next to a dataset and never writes the dataset."
+#: manual/api/cmd/rille.md:90
+msgid "`inventory --package` needs `--format summary`, `scan --format summary` needs `--out`, and `findings --with-evidence` needs `--format compact` (it then reads the listed candidates' evidence files; compact and plain pages without evidence read metadata only). `obligations` prints a `rille.obligations/1` checklist for one candidate and one rewrite kind and never certifies a transformation; `coverage` pages entry traces (`rille.coverage/1`) or per-group counts (`rille.coverage-groups/1`); `ledger` keeps an investigation ledger next to a dataset and never writes the dataset."
 msgstr ""
 
-#: manual/api/cmd/rille.md:101
+#: manual/api/cmd/rille.md:99
 msgid "The exit status says which kind of failure stopped a run; a failure prints `rille: <message>` first:"
 msgstr "退出状态说明运行因哪一类失败而停止；失败时会先输出 `rille: <message>`："
 
-#: manual/api/cmd/rille.md:104
+#: manual/api/cmd/rille.md:102
 msgid "Status"
 msgstr "状态"
 
-#: manual/api/cmd/rille.md:104
+#: manual/api/cmd/rille.md:102
 #: manual/verification.md:29
 msgid "Meaning"
 msgstr "含义"
 
-#: manual/api/cmd/rille.md:106
+#: manual/api/cmd/rille.md:104
 msgid "success (also `help` and `version`)"
 msgstr "成功（`help` 和 `version` 也是）"
 
-#: manual/api/cmd/rille.md:107
+#: manual/api/cmd/rille.md:105
 msgid "a defect of rille itself"
 msgstr "rille 自身的缺陷"
 
-#: manual/api/cmd/rille.md:108
+#: manual/api/cmd/rille.md:106
 msgid "usage error: unknown command or option, missing value, bad `--depth`, `--format` or `--width`, ambiguous/unknown selector, stale cursor"
 msgstr "用法错误：未知的命令或选项、缺少值、`--depth`、`--format` 或 `--width` 不正确、选择器歧义或未知、游标过期"
 
-#: manual/api/cmd/rille.md:109
+#: manual/api/cmd/rille.md:107
 msgid "a file or directory the command needs cannot be read: missing, or denied by a sandbox policy (`moon.mod`, the entry package's `moon.pkg`, a directory or file of `rille parse`)"
 msgstr "命令需要的文件或目录无法读取：不存在，或被沙箱策略拒绝（`moon.mod`、入口包的 `moon.pkg`、`rille parse` 的目录或文件）"
 
-#: manual/api/cmd/rille.md:110
+#: manual/api/cmd/rille.md:108
 msgid "a `moon.mod` or `moon.pkg` does not parse or lacks its `name`, or `rille parse` found files with parser reports (the report is printed, then the status)"
 msgstr "`moon.mod` 或 `moon.pkg` 无法解析或缺少 `name`，或者 `rille parse` 发现了带有语法分析器报告的文件（先输出报告，再返回该状态）"
 
-#: manual/api/cmd/rille.md:111
+#: manual/api/cmd/rille.md:109
 msgid "the entry cannot be drawn: no definition, two or more, an `extern` stub"
 msgstr "入口无法绘制：没有定义、有两个或更多定义、是 `extern` 桩"
 
-#: manual/api/cmd/rille.md:113
+#: manual/api/cmd/rille.md:111
 msgid "A package other than the entry's that cannot be read does not fail the run: calls into it stay unresolved (`outside_module`)."
 msgstr "入口包以外的包无法读取时，运行不会失败：对它的调用保持未解析（`outside_module`）。"
 
-#: manual/api/cmd/rille.md:116
+#: manual/api/cmd/rille.md:114
 msgid "`parse` reads every `.mbt` file below the directories, parses each with [`syntax`](../syntax.md), and prints one line per file with reports (the number of reports and the first one) and then the totals:"
 msgstr "`parse` 读取这些目录下的每个 `.mbt` 文件，用 [`syntax`](../syntax.md) 对每个文件做语法分析，对有报告的文件每个打印一行（报告的数目和第一条报告），最后打印总计："
 
-#: manual/api/cmd/rille.md:125
+#: manual/api/cmd/rille.md:123
 msgid "`graph` reads the module at `--module` (its `moon.mod`, and for each package the resolver asks for, its `moon.pkg` and the code files the target compiles), draws the entry with [`walk`](../walk.md) and prints the JSON document of [`graph`](../graph.md), or with `--format` one of the renderings of [`render`](../render.md): `text` (`text_tree`), `tests` (`test_list`), `mermaid` or `dot`. Spans name files relative to the module root (`src/interval/interval.mbt`)."
 msgstr "`graph` 读取 `--module` 处的模块（它的 `moon.mod`，以及解析器所请求的每个包的 `moon.pkg` 和该目标编译的代码文件），用 [`walk`](../walk.md) 绘制入口函数，并打印 [`graph`](../graph.md) 的 JSON 文档，或者在指定 `--format` 时打印 [`render`](../render.md) 的一种渲染形式：`text`（`text_tree`）、`tests`（`test_list`）、`mermaid` 或 `dot`。跨度中的文件名相对于模块根目录（`src/interval/interval.mbt`）。"
 
-#: manual/api/cmd/rille.md:133
+#: manual/api/cmd/rille.md:131
 msgid "Every output of `graph` names what produced it: the JSON document has a `producer` object (see [`Producer`](../graph.md#producer)), and the other formats start with one comment line (`#` in `text` and `tests`, `%%` in `mermaid`, `//` in `dot`):"
 msgstr "`graph` 的每种输出都写明其生成者：JSON 文档有一个 `producer` 对象（见 [`Producer`](../graph.md#producer)），其他格式以一行注释开头（`text` 和 `tests` 中为 `#`，`mermaid` 中为 `%%`，`dot` 中为 `//`）："
 
-#: manual/api/cmd/rille.md:142
+#: manual/api/cmd/rille.md:140
 msgid "`version` (also `--version`) prints `rille <version> (commit <hash>)`; a build from a source checkout has no commit embedded and says `commit unknown: not embedded: built from a source checkout`. The module's commit is the `HEAD` of the git checkout at the module root or above it, read from git's files; when no `.git` can be read (none, or a sandbox policy that does not allow it) the output says so instead."
 msgstr "`version`（也可用 `--version`）打印 `rille <version> (commit <hash>)`；从源码检出的仓库构建的版本没有嵌入提交，会显示 `commit unknown: not embedded: built from a source checkout`。模块的提交是位于模块根目录或其上层目录的 git 检出的仓库的 `HEAD`，从 git 的文件中读取；当无法读取任何 `.git` 时（不存在，或沙箱策略不允许读取），输出会说明这一点。"
 
-#: manual/api/cmd/rille.md:149
+#: manual/api/cmd/rille.md:147
 #: manual/api/config.md:101
 #: manual/api/graph.md:393
 #: manual/api/render.md:133
@@ -205,8 +207,8 @@ msgid "The `name`, `version` and `source` of a `moon.mod` text; `version` is `No
 msgstr "一段 `moon.mod` 文本中的 `name`、`version` 和 `source`；未写出时 `version` 为 `None`，`source_dir` 为 `\"\"`。文本无法语法分析时抛出 `Syntax`，没有 `name` 时抛出 `NoModuleName`。"
 
 #: manual/api/config.md:35
-#: manual/index.md:51
-#: manual/index.md:78
+#: manual/index.md:63
+#: manual/index.md:90
 msgid "Package"
 msgstr "包"
 
@@ -243,15 +245,15 @@ msgid "`Dataset::attach_evidence`, `set_correctness`, `set_benefit`, `set_transf
 msgstr ""
 
 #: manual/api/dataset.md:11
-msgid "`DatasetView::new` and the bounded, deterministic queries over parsed artifacts: `findings`, `inspect`, and in the unreleased v0.0.5 working tree `findings_compact`, `finding_groups`, `inspect_batch`, `coverage_page` and `coverage_groups`. `QueryIo` counts the artifact reads a query makes."
+msgid "`DatasetView::new` and the bounded, deterministic queries over parsed artifacts: `findings`, `inspect`, and since v0.0.5 `findings_compact`, `finding_groups`, `inspect_batch`, `coverage_page` and `coverage_groups`. `QueryIo` counts the artifact reads a query makes."
 msgstr ""
 
 #: manual/api/dataset.md:15
-msgid "`DatasetView::evidence_set` (v0.0.5 working tree) — the one validated reader of a candidate's evidence: an `EvidenceSet` of `CandidateEvidence` records bound to the dataset, snapshot, target and semantic model version."
+msgid "`DatasetView::evidence_set` (v0.0.5) — the one validated reader of a candidate's evidence: an `EvidenceSet` of `CandidateEvidence` records bound to the dataset, snapshot, target and semantic model version."
 msgstr ""
 
 #: manual/api/dataset.md:18
-msgid "`interpret_evidence`, `EvidenceSet::interpret` (v0.0.5 working tree) — the shared semantic admission every consumer asks: an `EvidenceInterpretation` with the raw and the effective judgment, an `EvidenceAdmission` (`CurrentSemantic`, `Historical`, `Structural`, `Undecided`, `Rejected`) and a stable reason code. `valid_witness` checks that a refutation's witness is a complete valuation of its model's domain."
+msgid "`interpret_evidence`, `EvidenceSet::interpret` (v0.0.5) — the shared semantic admission every consumer asks: an `EvidenceInterpretation` with the raw and the effective judgment, an `EvidenceAdmission` (`CurrentSemantic`, `Historical`, `Structural`, `Undecided`, `Rejected`) and a stable reason code. `valid_witness` checks that a refutation's witness is a complete valuation of its model's domain."
 msgstr ""
 
 #: manual/api/dataset.md:30
@@ -1684,7 +1686,7 @@ msgid "selected (code file, target condition holds or is unknown);"
 msgstr ""
 
 #: manual/design/inventory.md:30
-msgid "excluded as `test_file` (test files are not enumerated in v0.0.4);"
+msgid "excluded as `test_file` (test files are not enumerated);"
 msgstr ""
 
 #: manual/design/inventory.md:31
@@ -2357,7 +2359,7 @@ msgid "rille"
 msgstr "rille"
 
 #: manual/index.md:3
-msgid "This manual documents the `0.0.4` release of `Luna-Flow/rille`. Pages that describe the unreleased v0.0.5 working tree (compact findings, `obligations`, `coverage`, the investigation ledger) say so; those commands are not in the published package."
+msgid "This manual documents the `0.0.5` release of `Luna-Flow/rille`. Compact findings, `obligations`, `coverage` and the investigation ledger are new in 0.0.5; the `0.0.4` package does not have them. Before 0.1, releases may break compatibility: see the [release lifecycle](release-lifecycle.md)."
 msgstr ""
 
 #: manual/index.md:8
@@ -2373,450 +2375,504 @@ msgid "The tool reads syntax only. It never guesses: a call it cannot resolve fr
 msgstr "本工具只读取语法。它从不猜测：无法根据所写内容解析的调用会留在图中，标记为未解析，并附带原因。"
 
 #: manual/index.md:22
-msgid "v0.0.4 adds a target-aware repository inventory, scoped scans, a persistent `rille.analysis/2` dataset with bounded queries, a parser-free semantic projection, conservative reaching definitions and effects, finite Boolean decisions, and evidence attached to the existing five structural rules. A structural candidate is still a hypothesis; semantic claims are separate and carry their model, assumptions and verification method."
+#, fuzzy
+#| msgid "v0.0.4 adds a target-aware repository inventory, scoped scans, a persistent `rille.analysis/2` dataset with bounded queries, a parser-free semantic projection, conservative reaching definitions and effects, finite Boolean decisions, and evidence attached to the existing five structural rules. A structural candidate is still a hypothesis; semantic claims are separate and carry their model, assumptions and verification method."
+msgid "v0.0.4 added a target-aware repository inventory, scoped scans, a persistent `rille.analysis/2` dataset with bounded queries, a parser-free semantic projection, conservative reaching definitions and effects, finite Boolean decisions, and evidence attached to the existing five structural rules. A structural candidate is still a hypothesis; semantic claims are separate and carry their model, assumptions and verification method."
 msgstr "v0.0.4 加入了按目标构建的仓库清单、限定范围的扫描、可用有界查询访问的持久化 `rille.analysis/2` 数据集、无需语法树的语义投影、保守的到达定义与效应、有限的布尔判定，以及附加在原有五条结构规则上的证据。结构候选仍然只是一个假设；语义结论是独立的记录，各自携带其模型、假设和验证方法。"
 
 #: manual/index.md:29
+msgid "v0.0.5 adds bounded summaries, compact and grouped candidate queries, exact output byte budgets, coverage accounting, exact declaration and site identities, per-candidate rewrite obligations and an append-only investigation ledger. No command certifies that a transformation is correct."
+msgstr ""
+
+#: manual/index.md:34
 msgid "Install"
 msgstr "安装"
 
-#: manual/index.md:31
-msgid "`rille` runs from the Mooncakes registry under `moonx`, sandboxed by a policy that allows reading the module (see the [command line tutorial](tutorial/cmd/rille.md)):"
+#: manual/index.md:36
+msgid "`rille` runs from the Mooncakes registry under `moonx`:"
+msgstr ""
+
+#: manual/index.md:42
+#, fuzzy
+#| msgid "`rille` runs from the Mooncakes registry under `moonx`, sandboxed by a policy that allows reading the module (see the [command line tutorial](tutorial/cmd/rille.md)):"
+msgid "Under a policy that allows reading the module (see the [command line tutorial](tutorial/cmd/rille.md)), the wasm build runs sandboxed:"
 msgstr "`rille` 可在 `moonx` 下从 Mooncakes 注册表运行，由允许读取该模块的策略置于沙箱中（见[命令行教程](tutorial/cmd/rille.md)）："
 
-#: manual/index.md:39
+#: manual/index.md:51
 msgid "or from a checkout:"
 msgstr "或者从检出的仓库运行："
 
-#: manual/index.md:47
+#: manual/index.md:59
 msgid "The module needs the MoonBit toolchain with `moonc` 1.0.0-rc1 or later."
 msgstr "本模块需要 `moonc` 1.0.0-rc1 或更高版本的 MoonBit 工具链。"
 
-#: manual/index.md:49
+#: manual/index.md:61
 msgid "Layers"
 msgstr "层"
 
-#: manual/index.md:51
+#: manual/index.md:63
 msgid "Layer"
 msgstr "层"
 
-#: manual/index.md:51
+#: manual/index.md:63
 msgid "Responsibility"
 msgstr "职责"
 
-#: manual/index.md:53
+#: manual/index.md:65
 msgid "Vocabulary"
 msgstr "词汇"
 
-#: manual/index.md:54
+#: manual/index.md:66
 msgid "Syntax"
 msgstr "语法"
 
-#: manual/index.md:54
+#: manual/index.md:66
 msgid "the only importer of `moonbitlang/parser`: diagnostics and rille's view of a file"
 msgstr "`moonbitlang/parser` 的唯一导入者：诊断和 rille 对文件的视图"
 
-#: manual/index.md:55
+#: manual/index.md:67
 msgid "Configuration"
 msgstr "配置"
 
-#: manual/index.md:55
+#: manual/index.md:67
 msgid "`moon.mod` and `moon.pkg`: module name and version, imports, target files"
 msgstr "`moon.mod` 和 `moon.pkg`：模块名和版本、导入、目标文件"
 
-#: manual/index.md:56
+#: manual/index.md:68
 msgid "Model"
 msgstr "模型"
 
-#: manual/index.md:56
+#: manual/index.md:68
 msgid "node and edge kinds, `FnKey`, `SiteId`, `NodeId`, `Graph`, `GraphBuilder`, `Producer`, JSON form"
 msgstr "节点和边的种类、`FnKey`、`SiteId`、`NodeId`、`Graph`、`GraphBuilder`、`Producer`、JSON 形式"
 
-#: manual/index.md:57
+#: manual/index.md:69
 msgid "Resolution"
 msgstr "解析"
 
-#: manual/index.md:57
+#: manual/index.md:69
 msgid "names to definitions; unresolved as a value with its reason"
 msgstr "名称到定义；未解析作为带原因的值"
 
-#: manual/index.md:58
+#: manual/index.md:70
 msgid "Walk"
 msgstr "遍历"
 
-#: manual/index.md:58
+#: manual/index.md:70
 msgid "the view of a body to a graph, through `GraphBuilder`"
 msgstr "把函数体的视图通过 `GraphBuilder` 转为图"
 
-#: manual/index.md:59
+#: manual/index.md:71
 msgid "Rendering"
 msgstr "渲染"
 
-#: manual/index.md:59
+#: manual/index.md:71
 msgid "text tree, test list, Mermaid and DOT, from the graph alone"
 msgstr "文本树、判定列表、Mermaid 和 DOT，只由图生成"
 
-#: manual/index.md:60
+#: manual/index.md:72
 msgid "Inventory"
 msgstr "清单"
 
-#: manual/index.md:60
+#: manual/index.md:72
 msgid "target-aware repository, files, declarations, selection, accounting"
 msgstr "按目标构建的仓库、文件、声明、选择与计数"
 
-#: manual/index.md:61
+#: manual/index.md:73
 msgid "Scan"
 msgstr "扫描"
 
-#: manual/index.md:61
+#: manual/index.md:73
 msgid "repository/package/file/function scans, coverage, deduplicated findings"
 msgstr "仓库/包/文件/函数级扫描、覆盖率、去重后的候选"
 
-#: manual/index.md:62
+#: manual/index.md:74
 msgid "Dataset"
 msgstr "数据集"
 
-#: manual/index.md:62
+#: manual/index.md:74
 msgid "`rille.analysis/2`, candidate identity, bounded queries"
 msgstr "`rille.analysis/2`、候选标识、有界查询"
 
-#: manual/index.md:63
+#: manual/index.md:75
 msgid "Semantic"
 msgstr "语义"
 
-#: manual/index.md:63
+#: manual/index.md:75
 msgid "bindings, reaching definitions, regions, effects"
 msgstr "绑定、到达定义、区域、效应"
 
-#: manual/index.md:64
+#: manual/index.md:76
 msgid "Reasoning"
 msgstr "推理"
 
-#: manual/index.md:64
+#: manual/index.md:76
 msgid "finite Boolean decisions by exhaustive enumeration"
 msgstr "通过穷举枚举得到的有限布尔判定"
 
-#: manual/index.md:65
+#: manual/index.md:77
 msgid "Evidence"
 msgstr "证据"
 
-#: manual/index.md:65
+#: manual/index.md:77
 msgid "propositions and rewrite obligations for structural findings"
 msgstr "结构候选的原子命题与重写义务"
 
-#: manual/index.md:66
+#: manual/index.md:78
 msgid "Edge"
 msgstr "边缘"
 
-#: manual/index.md:66
+#: manual/index.md:78
 msgid "arguments, files (the module, its git commit), printing"
 msgstr "参数、文件（模块及其 git 提交）、打印"
 
-#: manual/index.md:68
+#: manual/index.md:80
 msgid "Dependencies point downward: `source` depends on nothing; `syntax`, `config` and `graph` on `source` at most; `resolve` on `syntax` and `graph`; `walk` on `resolve`; `render` on `graph`; `inventory` on `source`, `syntax` and `config`; `scan` on `inventory`, `resolve` and `walk`; `semantic` on `syntax`, `flow` and `reason`; `dataset` on `inventory` and `scan`; `evidence` on `dataset`, `semantic` and `reason`; only `cmd/rille` reads files or prints."
 msgstr "依赖指向下层：`source` 不依赖任何包；`syntax`、`config` 和 `graph` 至多依赖 `source`；`resolve` 依赖 `syntax` 和 `graph`；`walk` 依赖 `resolve`；`render` 依赖 `graph`；`inventory` 依赖 `source`、`syntax` 和 `config`；`scan` 依赖 `inventory`、`resolve` 和 `walk`；`semantic` 依赖 `syntax`、`flow` 和 `reason`；`dataset` 依赖 `inventory` 和 `scan`；`evidence` 依赖 `dataset`、`semantic` 和 `reason`；只有 `cmd/rille` 读取文件或打印。"
 
-#: manual/index.md:76
+#: manual/index.md:88
 msgid "Pages"
 msgstr "页面"
 
-#: manual/index.md:78
+#: manual/index.md:90
 msgid "Tutorial"
 msgstr "教程"
 
-#: manual/index.md:78
+#: manual/index.md:90
 msgid "API"
 msgstr "API"
 
-#: manual/index.md:78
+#: manual/index.md:90
 msgid "Design"
 msgstr "设计"
 
-#: manual/index.md:80
+#: manual/index.md:92
 msgid "`source`: files and spans"
 msgstr "`source`：文件与跨度"
 
-#: manual/index.md:80
+#: manual/index.md:92
 msgid "[tutorial](tutorial/source.md)"
 msgstr "[教程](tutorial/source.md)"
 
-#: manual/index.md:80
+#: manual/index.md:92
 msgid "[API](api/source.md)"
 msgstr "[API](api/source.md)"
 
-#: manual/index.md:80
+#: manual/index.md:92
 msgid "[design](design/source.md)"
 msgstr "[设计](design/source.md)"
 
-#: manual/index.md:81
+#: manual/index.md:93
 msgid "`syntax`: the parser, behind rille's own values"
 msgstr "`syntax`：语法分析器，隐藏在 rille 自有的值之后"
 
-#: manual/index.md:81
+#: manual/index.md:93
 msgid "[tutorial](tutorial/syntax.md)"
 msgstr "[教程](tutorial/syntax.md)"
 
-#: manual/index.md:81
+#: manual/index.md:93
 msgid "[API](api/syntax.md)"
 msgstr "[API](api/syntax.md)"
 
-#: manual/index.md:81
+#: manual/index.md:93
 msgid "[design](design/syntax.md)"
 msgstr "[设计](design/syntax.md)"
 
-#: manual/index.md:82
+#: manual/index.md:94
 msgid "`config`: `moon.mod` and `moon.pkg`"
 msgstr "`config`：`moon.mod` 和 `moon.pkg`"
 
-#: manual/index.md:82
+#: manual/index.md:94
 msgid "[tutorial](tutorial/config.md)"
 msgstr "[教程](tutorial/config.md)"
 
-#: manual/index.md:82
+#: manual/index.md:94
 msgid "[API](api/config.md)"
 msgstr "[API](api/config.md)"
 
-#: manual/index.md:82
+#: manual/index.md:94
 msgid "[design](design/config.md)"
 msgstr "[设计](design/config.md)"
 
-#: manual/index.md:83
+#: manual/index.md:95
 msgid "`graph`: the decision graph and its JSON form"
 msgstr "`graph`：决策图及其 JSON 形式"
 
-#: manual/index.md:83
+#: manual/index.md:95
 msgid "[tutorial](tutorial/graph.md)"
 msgstr "[教程](tutorial/graph.md)"
 
-#: manual/index.md:83
+#: manual/index.md:95
 msgid "[API](api/graph.md)"
 msgstr "[API](api/graph.md)"
 
-#: manual/index.md:83
+#: manual/index.md:95
 msgid "[design](design/graph.md)"
 msgstr "[设计](design/graph.md)"
 
-#: manual/index.md:84
+#: manual/index.md:96
 msgid "`resolve`: names to definitions"
 msgstr "`resolve`：名称到定义"
 
-#: manual/index.md:84
+#: manual/index.md:96
 msgid "[tutorial](tutorial/resolve.md)"
 msgstr "[教程](tutorial/resolve.md)"
 
-#: manual/index.md:84
+#: manual/index.md:96
 msgid "[API](api/resolve.md)"
 msgstr "[API](api/resolve.md)"
 
-#: manual/index.md:84
+#: manual/index.md:96
 msgid "[design](design/resolve.md)"
 msgstr "[设计](design/resolve.md)"
 
-#: manual/index.md:85
+#: manual/index.md:97
 msgid "`walk`: a function's decision graph"
 msgstr "`walk`：函数的决策图"
 
-#: manual/index.md:85
+#: manual/index.md:97
 msgid "[tutorial](tutorial/walk.md)"
 msgstr "[教程](tutorial/walk.md)"
 
-#: manual/index.md:85
+#: manual/index.md:97
 msgid "[API](api/walk.md)"
 msgstr "[API](api/walk.md)"
 
-#: manual/index.md:85
+#: manual/index.md:97
 msgid "[design](design/walk.md)"
 msgstr "[设计](design/walk.md)"
 
-#: manual/index.md:86
+#: manual/index.md:98
 msgid "`render`: text, Mermaid and DOT"
 msgstr "`render`：文本、Mermaid 和 DOT"
 
-#: manual/index.md:86
+#: manual/index.md:98
 msgid "[tutorial](tutorial/render.md)"
 msgstr "[教程](tutorial/render.md)"
 
-#: manual/index.md:86
+#: manual/index.md:98
 msgid "[API](api/render.md)"
 msgstr "[API](api/render.md)"
 
-#: manual/index.md:86
+#: manual/index.md:98
 msgid "[design](design/render.md)"
 msgstr "[设计](design/render.md)"
 
-#: manual/index.md:87
+#: manual/index.md:99
 msgid "`query`: derived views of a graph"
 msgstr "`query`：图的派生视图"
 
-#: manual/index.md:87
+#: manual/index.md:99
 msgid "[API](api/query.md)"
 msgstr "[API](api/query.md)"
 
-#: manual/index.md:87
+#: manual/index.md:99
 msgid "[design](design/query.md)"
 msgstr "[设计](design/query.md)"
 
-#: manual/index.md:88
+#: manual/index.md:100
 msgid "`audit`: rules, findings and the `rille.audit/1` document"
 msgstr "`audit`：规则、候选与 `rille.audit/1` 文档"
 
-#: manual/index.md:88
+#: manual/index.md:100
 msgid "[API](api/audit.md)"
 msgstr "[API](api/audit.md)"
 
-#: manual/index.md:88
+#: manual/index.md:100
 msgid "[design](design/audit.md)"
 msgstr "[设计](design/audit.md)"
 
-#: manual/index.md:89
+#: manual/index.md:101
 msgid "`flow`: effect summaries (provisional)"
 msgstr "`flow`：效应摘要（暂定）"
 
-#: manual/index.md:89
+#: manual/index.md:101
 msgid "[API](api/flow.md)"
 msgstr "[API](api/flow.md)"
 
-#: manual/index.md:89
+#: manual/index.md:101
 msgid "[design](design/flow.md)"
 msgstr "[设计](design/flow.md)"
 
-#: manual/index.md:90
+#: manual/index.md:102
 msgid "`inventory`: the repository for one target"
 msgstr "`inventory`：单个目标下的仓库"
 
-#: manual/index.md:90
+#: manual/index.md:102
 msgid "[API](api/inventory.md)"
 msgstr "[API](api/inventory.md)"
 
-#: manual/index.md:90
+#: manual/index.md:102
 msgid "[design](design/inventory.md)"
 msgstr "[设计](design/inventory.md)"
 
-#: manual/index.md:91
+#: manual/index.md:103
 msgid "`scan`: scoped scans and coverage"
 msgstr "`scan`：限定范围的扫描与覆盖率"
 
-#: manual/index.md:91
-#: manual/index.md:92
-#: manual/index.md:95
+#: manual/index.md:103
+#: manual/index.md:104
+#: manual/index.md:107
 msgid "[workflow](tutorial/workflow.md)"
 msgstr "[工作流](tutorial/workflow.md)"
 
-#: manual/index.md:91
+#: manual/index.md:103
 msgid "[API](api/scan.md)"
 msgstr "[API](api/scan.md)"
 
-#: manual/index.md:92
+#: manual/index.md:104
 msgid "`dataset`: the persistent analysis"
 msgstr "`dataset`：持久化的分析结果"
 
-#: manual/index.md:92
+#: manual/index.md:104
 msgid "[API](api/dataset.md)"
 msgstr "[API](api/dataset.md)"
 
-#: manual/index.md:92
+#: manual/index.md:104
 msgid "[design](design/dataset.md)"
 msgstr "[设计](design/dataset.md)"
 
-#: manual/index.md:93
+#: manual/index.md:105
 msgid "`semantic`: local facts"
 msgstr "`semantic`：局部事实"
 
-#: manual/index.md:93
+#: manual/index.md:105
 msgid "[API](api/semantic.md)"
 msgstr "[API](api/semantic.md)"
 
-#: manual/index.md:93
+#: manual/index.md:105
 msgid "[design](design/semantic.md)"
 msgstr "[设计](design/semantic.md)"
 
-#: manual/index.md:94
+#: manual/index.md:106
 msgid "`reason`: finite Boolean decisions"
 msgstr "`reason`：有限的布尔判定"
 
-#: manual/index.md:94
+#: manual/index.md:106
 msgid "[API](api/reason.md)"
 msgstr "[API](api/reason.md)"
 
-#: manual/index.md:94
+#: manual/index.md:106
 msgid "[design](design/reason.md)"
 msgstr "[设计](design/reason.md)"
 
-#: manual/index.md:95
+#: manual/index.md:107
 msgid "`evidence`: claims and obligations"
 msgstr "`evidence`：结论与义务"
 
-#: manual/index.md:95
+#: manual/index.md:107
 msgid "[API](api/evidence.md)"
 msgstr "[API](api/evidence.md)"
 
-#: manual/index.md:95
+#: manual/index.md:107
 msgid "[design](design/evidence.md)"
 msgstr "[设计](design/evidence.md)"
 
-#: manual/index.md:96
+#: manual/index.md:108
 msgid "`cmd/rille`: the command line"
 msgstr "`cmd/rille`：命令行"
 
-#: manual/index.md:96
+#: manual/index.md:108
 msgid "[tutorial](tutorial/cmd/rille.md)"
 msgstr "[教程](tutorial/cmd/rille.md)"
 
-#: manual/index.md:96
+#: manual/index.md:108
 msgid "[API](api/cmd/rille.md)"
 msgstr "[API](api/cmd/rille.md)"
 
-#: manual/index.md:96
+#: manual/index.md:108
 msgid "[design](design/cmd/rille.md)"
 msgstr "[设计](design/cmd/rille.md)"
 
-#: manual/index.md:98
-msgid "Design note under review: [structural identity and invocation context](design/identity.md) (sites and ids, filtering in presentation). Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
+#: manual/index.md:110
+#, fuzzy
+#| msgid "Design note under review: [structural identity and invocation context](design/identity.md) (sites and ids, filtering in presentation). Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests."
+msgid "Design note under review: [structural identity and invocation context](design/identity.md) (sites and ids, filtering in presentation). Guide: [verification against hand-drawn graphs](verification.md), the acceptance of v0 on two decision graphs of floating, re-run when arm guards became tests. Policy: the [release lifecycle](release-lifecycle.md), what each stage of the version history promises about compatibility."
 msgstr "评审中的设计说明：[结构标识与调用上下文](design/identity.md)（位点与 id、在呈现中过滤）。指南：[与手绘图的对照验证](verification.md)，即 v0 在 floating 的两个决策图上的验收，在分支守卫成为判定时重新运行。"
 
-#: manual/index.md:104
+#: manual/index.md:117
 msgid "Exported items"
 msgstr "导出的条目"
 
-#: manual/index.md:127
+#: manual/index.md:140
 msgid "`flow`: `EffectKind`, `Effect` (provisional)"
 msgstr "`flow`：`EffectKind`、`Effect`（暂定）"
 
-#: manual/index.md:129
+#: manual/index.md:142
 msgid "Where to read next"
 msgstr "接下来读什么"
 
-#: manual/index.md:131
+#: manual/index.md:144
 msgid "To read a graph in a program: the [graph tutorial](tutorial/graph.md)."
 msgstr "在程序中读取图：阅读 [graph 教程](tutorial/graph.md)。"
 
-#: manual/index.md:132
+#: manual/index.md:145
 msgid "To see how ids are made and which invariants hold: the [graph design](design/graph.md); for the proposed use of sites and ids across call sites (under review): the [identity note](design/identity.md)."
 msgstr "了解 id 如何生成以及哪些不变量成立：阅读 [graph 设计](design/graph.md)；关于在各调用处之间使用位点和 id 的提议（评审中）：阅读[标识说明](design/identity.md)。"
 
-#: manual/index.md:136
+#: manual/index.md:149
 msgid "To draw a function in a program: the [walk tutorial](tutorial/walk.md)."
 msgstr "在程序中绘制函数：阅读 [walk 教程](tutorial/walk.md)。"
 
-#: manual/index.md:137
+#: manual/index.md:150
 msgid "To see which calls rille follows: the [resolve design](design/resolve.md)."
 msgstr "了解 rille 跟进哪些调用：阅读 [resolve 设计](design/resolve.md)。"
 
-#: manual/index.md:138
+#: manual/index.md:151
 msgid "To see how rille was checked against hand-drawn graphs: the [verification](verification.md)."
 msgstr "了解 rille 如何与手绘图对照检查：阅读[验证](verification.md)。"
 
-#: manual/index.md:140
+#: manual/index.md:153
 msgid "To run the tool and cite what produced a graph: the [command line](tutorial/cmd/rille.md)."
 msgstr "运行本工具并引用图的生成者：阅读[命令行](tutorial/cmd/rille.md)。"
 
-#: manual/index.md:143
+#: manual/index.md:156
 msgid "Validation"
 msgstr "验证"
 
-#: manual/index.md:150
+#: manual/index.md:163
 msgid "`just ready` runs these together with formatting, `moon info` and coverage."
 msgstr "`just ready` 会连同格式化、`moon info` 和覆盖率一起运行这些检查。"
+
+#: manual/release-lifecycle.md:1
+msgid "Release lifecycle"
+msgstr ""
+
+#: manual/release-lifecycle.md:3
+msgid "This page says what each stage of rille's version history promises about compatibility. It covers the published module `Luna-Flow/rille`, its command line, the `rille.analysis/2` dataset and the agent skill."
+msgstr ""
+
+#: manual/release-lifecycle.md:7
+msgid "Before 0.1: fast iteration"
+msgstr ""
+
+#: manual/release-lifecycle.md:9
+msgid "Rille puts architectural correctness, precise semantics and fast engineering iteration first. A release before 0.1 may break compatibility, and long-term backward compatibility is not a design constraint."
+msgstr ""
+
+#: manual/release-lifecycle.md:13
+msgid "**0.0.5** reads datasets written by 0.0.4. The layers that decode and adapt 0.0.4 records stay in this release."
+msgstr ""
+
+#: manual/release-lifecycle.md:15
+msgid "**0.0.6** will drop compatibility with the 0.0.4 data format. It may remove the decoding and adaptation layers that exist only for it. Historical datasets, publications and experiment results stay in the repository as historical records; they are not regenerated or rewritten."
+msgstr ""
+
+#: manual/release-lifecycle.md:20
+msgid "From 0.1"
+msgstr ""
+
+#: manual/release-lifecycle.md:22
+msgid "Starting with 0.1, a change that removes or alters a documented behavior comes with an explicit deprecation diagnostic, migration guidance that says what to do instead, and a reasonable transition period before the removal."
+msgstr ""
+
+#: manual/release-lifecycle.md:26
+msgid "Stable releases"
+msgstr ""
+
+#: manual/release-lifecycle.md:28
+msgid "Stable releases will have a formal stability policy and long-term support (LTS) maintenance. The support duration, the maintenance branches and the security backport policy will be defined when rille reaches a stable release. No support duration is promised before then."
+msgstr ""
 
 #: manual/tutorial/cmd/rille.md:1
 msgid "cmd/rille tutorial"
@@ -2834,7 +2890,7 @@ msgid "I want to"
 msgstr "我想要"
 
 #: manual/tutorial/cmd/rille.md:3
-#: manual/tutorial/cmd/rille.md:17
+#: manual/tutorial/cmd/rille.md:16
 msgid "Run"
 msgstr "运行"
 
@@ -2867,46 +2923,46 @@ msgid "check that a source tree parses"
 msgstr "检查源码树能否通过语法分析"
 
 #: manual/tutorial/cmd/rille.md:13
-msgid "The rows above work with the published `0.0.4`. The unreleased v0.0.5 working tree adds the following; run them from a checkout or a pinned local build, not from the registry:"
+msgid "The rows above also work with `0.0.4`. Version 0.0.5 adds the following; `@0.0.4` refuses them:"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:17
-msgid "I want to (v0.0.5 working tree)"
+#: manual/tutorial/cmd/rille.md:16
+msgid "I want to (new in 0.0.5)"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:19
+#: manual/tutorial/cmd/rille.md:18
 msgid "count a package before scanning it"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:20
+#: manual/tutorial/cmd/rille.md:19
 msgid "write a dataset and print a bounded summary"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:21
+#: manual/tutorial/cmd/rille.md:20
 msgid "size the candidate families"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:22
+#: manual/tutorial/cmd/rille.md:21
 msgid "page candidates with their first exact site"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:23
+#: manual/tutorial/cmd/rille.md:22
 msgid "add bounded evidence summaries to that page"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:24
+#: manual/tutorial/cmd/rille.md:23
 msgid "list what one rewrite would have to prove"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:25
+#: manual/tutorial/cmd/rille.md:24
 msgid "page what the scan did not complete"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:26
+#: manual/tutorial/cmd/rille.md:25
 msgid "keep an investigation ledger"
 msgstr ""
 
-#: manual/tutorial/cmd/rille.md:28
+#: manual/tutorial/cmd/rille.md:27
 #: manual/tutorial/config.md:9
 #: manual/tutorial/graph.md:15
 #: manual/tutorial/render.md:10
@@ -2917,7 +2973,11 @@ msgstr ""
 msgid "Quick start"
 msgstr "快速开始"
 
-#: manual/tutorial/cmd/rille.md:34
+#: manual/tutorial/cmd/rille.md:33
+msgid "or, from a checkout:"
+msgstr ""
+
+#: manual/tutorial/cmd/rille.md:39
 #: manual/tutorial/graph.md:31
 #: manual/tutorial/render.md:28
 #: manual/tutorial/syntax.md:20
@@ -2925,35 +2985,35 @@ msgstr "快速开始"
 msgid "Everyday tasks"
 msgstr "日常任务"
 
-#: manual/tutorial/cmd/rille.md:36
+#: manual/tutorial/cmd/rille.md:41
 msgid "Draw a decision graph"
 msgstr "绘制决策图"
 
-#: manual/tutorial/cmd/rille.md:44
+#: manual/tutorial/cmd/rille.md:49
 msgid "Inventory, scan and inspect"
 msgstr "清单、扫描与查看"
 
-#: manual/tutorial/cmd/rille.md:54
+#: manual/tutorial/cmd/rille.md:59
 msgid "A scan writes only with an explicit `--out`; a WASM policy must allow writing that directory. Without `--out`, the scan is stdout-only."
 msgstr "扫描只在显式给出 `--out` 时写文件；WASM 策略必须允许写该目录。没有 `--out` 时，扫描只输出到 stdout。"
 
-#: manual/tutorial/cmd/rille.md:57
+#: manual/tutorial/cmd/rille.md:62
 msgid "Run sandboxed on wasm"
 msgstr "在 wasm 上沙箱运行"
 
-#: manual/tutorial/cmd/rille.md:66
+#: manual/tutorial/cmd/rille.md:71
 msgid "Relative paths in the policy are resolved against the policy file. Without read access to the module, rille prints `cannot read <root>/moon.mod` and names the policy as the cause."
 msgstr "策略中的相对路径相对于策略文件解析。没有对模块的读权限时，rille 会输出 `cannot read <root>/moon.mod`，并指出原因在于策略。"
 
-#: manual/tutorial/cmd/rille.md:70
+#: manual/tutorial/cmd/rille.md:75
 msgid "Cite what produced a graph"
 msgstr "引用图的生成者"
 
-#: manual/tutorial/cmd/rille.md:76
+#: manual/tutorial/cmd/rille.md:81
 msgid "prints `rille <version> (commit ...)`. Every graph starts with the same information and the commit of the module it read: the `producer` object in JSON, the first comment line in the other formats. To let a sandboxed run read the module's commit, the policy must also allow reading the checkout's `.git` (for a worktree, its `.git` file and the main repository's `.git`)."
 msgstr "打印 `rille <version> (commit ...)`。每个图都以相同的信息以及它所读取的模块的提交开头：JSON 中是 `producer` 对象，其他格式中是第一行注释。要让沙箱中的运行读取模块的提交，策略还必须允许读取检出的仓库的 `.git`（对于工作树，是其 `.git` 文件和主仓库的 `.git`）。"
 
-#: manual/tutorial/cmd/rille.md:83
+#: manual/tutorial/cmd/rille.md:88
 #: manual/tutorial/config.md:24
 #: manual/tutorial/graph.md:58
 #: manual/tutorial/render.md:51
@@ -2964,11 +3024,11 @@ msgstr "打印 `rille <version> (commit ...)`。每个图都以相同的信息�
 msgid "Common pitfalls"
 msgstr "常见陷阱"
 
-#: manual/tutorial/cmd/rille.md:85
+#: manual/tutorial/cmd/rille.md:90
 msgid "`--package` is the path below the module's source directory (`interval` for `library/src/interval` of a module whose `moon.mod` says `source = \"src\"`), not a full package name."
 msgstr "`--package` 是模块源码目录之下的路径（对于 `moon.mod` 写有 `source = \"src\"` 的模块，`library/src/interval` 对应 `interval`），而不是完整的包名。"
 
-#: manual/tutorial/cmd/rille.md:89
+#: manual/tutorial/cmd/rille.md:94
 #: manual/tutorial/config.md:30
 #: manual/tutorial/graph.md:68
 #: manual/tutorial/render.md:59
@@ -2979,7 +3039,7 @@ msgstr "`--package` 是模块源码目录之下的路径（对于 `moon.mod` 写
 msgid "Next steps"
 msgstr "下一步"
 
-#: manual/tutorial/cmd/rille.md:91
+#: manual/tutorial/cmd/rille.md:96
 msgid "The [graph API](../../api/graph.md) describes what `rille graph` prints."
 msgstr "[graph API](../../api/graph.md) 描述了 `rille graph` 打印的内容。"
 

@@ -9,13 +9,13 @@
   `set_transformation`, `refresh_statistics` — evidence attachment without
   rewriting structural findings.
 - `DatasetView::new` and the bounded, deterministic queries over parsed
-  artifacts: `findings`, `inspect`, and in the unreleased v0.0.5 working tree
+  artifacts: `findings`, `inspect`, and since v0.0.5
   `findings_compact`, `finding_groups`, `inspect_batch`, `coverage_page` and
   `coverage_groups`. `QueryIo` counts the artifact reads a query makes.
-- `DatasetView::evidence_set` (v0.0.5 working tree) — the one validated reader
+- `DatasetView::evidence_set` (v0.0.5) — the one validated reader
   of a candidate's evidence: an `EvidenceSet` of `CandidateEvidence` records
   bound to the dataset, snapshot, target and semantic model version.
-- `interpret_evidence`, `EvidenceSet::interpret` (v0.0.5 working tree) — the
+- `interpret_evidence`, `EvidenceSet::interpret` (v0.0.5) — the
   shared semantic admission every consumer asks: an `EvidenceInterpretation`
   with the raw and the effective judgment, an `EvidenceAdmission`
   (`CurrentSemantic`, `Historical`, `Structural`, `Undecided`, `Rejected`) and

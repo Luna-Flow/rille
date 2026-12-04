@@ -1,6 +1,6 @@
 # P01 — Scope, queue, evidence and recovery
 
-**Entry:** P00 complete; more than one site or exact scope not already established. **Exit:** a bounded queue, exact locations, known coverage limitations and one atomic claim per investigated proposal. Commands below require the pinned v0.0.5 implementation, not published v0.0.4. Every command goes through `rille_run <class>` set up in P00 ([`scripts/rille-run.sh`](../../scripts/rille-run.sh)); the class names the policy it runs under (`commands.md`, "Running the pinned build"). Variables denote real values, never literal placeholders.
+**Entry:** P00 complete; more than one site or exact scope not already established. **Exit:** a bounded queue, exact locations, known coverage limitations and one atomic claim per investigated proposal. Commands below require rille 0.0.5 (P00 step 2), never `@0.0.4`. Every command goes through `rille_run <class>` set up in P00 ([`scripts/rille-run.sh`](../../scripts/rille-run.sh)); the class names the policy it runs under (`commands.md`, "Running the pinned build"). Variables denote real values, never literal placeholders.
 
 ## A. Normal checklist
 

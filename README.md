@@ -14,14 +14,18 @@ It is written in MoonBit and serves the feedback loop of
 [floating](https://github.com/Luna-Flow/floating), where route reviews start
 from decision graphs that are drawn by hand today.
 
-Status: the published release is v0.0.4. This branch carries the unreleased
-v0.0.5 working tree (`moon.mod` still says `0.0.4`); its additional commands —
-compact and grouped `findings`, `obligations`, `coverage` and the investigation
-`ledger` — are not in the published package. They are described in the
-[agent skill](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md) and
-the [v0.0.5 implementation report](doc/release/v0.0.5/implementation-report.md).
+Status: the published release is v0.0.5:
 
-In v0.0.4, `rille` is a composable repository and evidence analyzer:
+```bash
+moonx Luna-Flow/rille/cmd/rille@0.0.5 help
+```
+
+Before 0.1, a release may break compatibility; 0.0.5 still reads datasets
+written by 0.0.4, and 0.0.6 will not. The [release
+lifecycle](doc/manual/release-lifecycle.md) says what each stage promises.
+The changes are in the [changelog](CHANGELOG.md).
+
+Since v0.0.4, `rille` is a composable repository and evidence analyzer:
 `rille inventory` lists the module for a target, `rille scan` runs the
 structural rules over a repository, package, file or function scope, and
 `rille findings` / `rille inspect` query a bounded evidence dataset.
@@ -32,6 +36,15 @@ runs five structural rules over a batch of entries and prints one
 Against two graphs of floating drawn by hand, rille lists every test in the
 same order at the same line, up to differences of granularity
 ([verification](doc/manual/verification.md)).
+
+v0.0.5 adds the investigation side: bounded summaries, compact and grouped
+candidate pages with exact sites and evidence summaries, batch inspection,
+exact output byte budgets, `coverage` for what a scan did not complete,
+`obligations` (the checklist one rewrite of one candidate would have to
+discharge) and an append-only investigation `ledger`, with the [agent
+skill](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md)'s
+procedures around them. No command certifies that a transformation is
+correct: a candidate is a hypothesis, and the investigator decides.
 
 ## What rille does and does not do
 
@@ -71,7 +84,7 @@ read for every target, and calls into it are marked `target_unknown`.
 
 ## Layers
 
-v0.0.4 adds `inventory` (target-aware repository model), `scan` (scoped
+v0.0.4 added `inventory` (target-aware repository model), `scan` (scoped
 scans), `semantic` (bindings, reaching definitions, regions and effects),
 `reason` (finite Boolean decisions), `dataset` (the `rille.analysis/2`
 artifact and bounded queries) and `evidence` (claims attached to structural
@@ -198,20 +211,54 @@ Changes of the schema:
 
 ## Command line
 
+Run the published package with `moonx`:
+
+```bash
+moonx Luna-Flow/rille/cmd/rille@0.0.5 help
+```
+
+The usage, as `rille help` prints it:
+
 ```text
-rille inventory --module <root> [--target T]
-rille scan --module <root> [--package P...] [--file F...] [--entry E...]
-           [--profile structural|evidence] [--findings selected|reachable]
-           [--depth N] [--target T] [--out DIR]
-rille findings --db DIR [--rule R] [--package P] [--file F]
-                [--limit N] [--cursor C] [--max-output-bytes B]
-rille inspect --db DIR --id ID [--view summary|evidence|graph]
-              [--max-nodes N] [--max-output-bytes B]
-rille validate --db DIR
 rille graph --module <root> --package <path> --entry <name>
-            [--depth N] [--format json|mermaid|dot|text|tests] [--target T]
-            [--width N | --no-truncate]
+            [--depth N] [--format json|mermaid|dot|text|tests]
+            [--target T] [--width N | --no-truncate]
+            [--fold] [--hide NAMES]
+rille inventory --module <root> [--target T]
+                [--format full|summary] [--package <path>...]
+rille scan --module <root> [--package <path>...] [--file <path>...]
+           [--entry <name>...] [--declaration-id ID...]
+           [--depth N] [--target T]
+           [--profile structural|evidence]
+           [--findings selected|reachable] [--out <dir>]
+           [--format full|summary]
+rille findings --db <dir> [--rule R] [--package P] [--file F]
+                [--limit N] [--cursor C] [--max-output-bytes B]
+                [--format full|compact] [--with-evidence]
+                [--group-by rule]
+rille validate --db <dir>
+rille inspect --db <dir> --id <id> [--id <id>...]
+              [--view summary|evidence|graph]
+              [--max-nodes N] [--max-output-bytes B]
+rille obligations --db <dir> --id <id> --kind <kind> [--site S]
+                  [--max-output-bytes B]
+rille coverage --db <dir> [--status complete|partial|failed|not_run]
+               [--group-by package|reason|declaration-kind|status]
+               [--limit N] [--cursor C] [--max-output-bytes B]
+rille ledger init --db <dir> --out <ledger>
+rille ledger annotate --db <dir> --ledger <dir> --id <id>
+                      --state unexamined|investigating|deferred|examined
+                      [--note <text>]
+rille ledger claim --db <dir> --ledger <dir> --input <file>
+rille ledger record --db <dir> --ledger <dir> --input <file>
+rille ledger decide --db <dir> --ledger <dir> --input <file>
+rille ledger query --db <dir> --ledger <dir> [--state S] [--kind K]
+                   [--id I] [--limit N] [--cursor C]
+                   [--max-output-bytes B]
+rille ledger validate --db <dir> --ledger <dir> [--module <root>]
 rille parse <dir>...
+rille audit --module <root> --package <path> --entry <name>
+            [--entry <name>...] [--depth N] [--target T]
 rille version
 rille help
 ```
@@ -238,11 +285,16 @@ target: wasm-gc by default, also `--target native`, `wasm` or `js`).
 
 [`skill/SKILL.md`](https://github.com/Luna-Flow/rille/blob/main/skill/SKILL.md)
 tells an agent when to call rille, how to run it sandboxed, and how to read its
-output, unresolved calls and exit statuses. It runs under one of the three
-policies shipped with the skill:
+output, unresolved calls and exit statuses. Each command runs under the
+policy of its class, one of the five shipped with the skill
+([skill README](https://github.com/Luna-Flow/rille/blob/main/skill/README.md)):
 [readonly](https://github.com/Luna-Flow/rille/blob/main/skill/policy.readonly.example.json),
-[query](https://github.com/Luna-Flow/rille/blob/main/skill/policy.query.example.json) and
-[artifact](https://github.com/Luna-Flow/rille/blob/main/skill/policy.artifact.example.json).
+[query](https://github.com/Luna-Flow/rille/blob/main/skill/policy.query.example.json),
+[artifact](https://github.com/Luna-Flow/rille/blob/main/skill/policy.artifact.example.json),
+[ledger](https://github.com/Luna-Flow/rille/blob/main/skill/policy.ledger.example.json) and
+[ledger-module](https://github.com/Luna-Flow/rille/blob/main/skill/policy.ledger-module.example.json).
+The native executable enforces no policy: it reads and writes with the
+permissions of the user who runs it.
 
 ### Exit status
 
@@ -278,12 +330,12 @@ moonrun --policy policy.json _build/wasm/release/build/cmd/rille/rille.wasm \
 A policy turns every other access off (writing, network, environment,
 processes). When it does not allow reading the module, rille says so:
 `rille: cannot read <root>/moon.mod (under moonrun or moonx, the policy must
-allow reading the module)`. `moonx` runs a package of the Mooncakes registry
-on the same runtime, with the same policy file, once rille is published
-(publishing is the maintainer's):
+allow reading the module)`. `moonx` runs the published package on the same
+runtime, with the same policy file:
 
 ```bash
-moonx --experimental-policy policy.json Luna-Flow/rille/cmd/rille@<version> graph ...
+moonx --experimental-policy "$POLICY" \
+  Luna-Flow/rille/cmd/rille@0.0.5 <command>
 ```
 
 ## Reading and citing a graph
@@ -294,7 +346,7 @@ produced it. Copy the producer line of the output as it is, or, from JSON,
 document's `package`, `entry`, `depth` and `target`:
 
 ```text
-# rille 0.0.4 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
+# rille 0.0.5 (commit <hash>); module Luna-Flow/floating (commit <hash>); package Luna-Flow/floating/binary; entry Binary::div_ctx; depth 1; target native
 ```
 
 The same rille version on the same module commit with the same package,
@@ -436,8 +488,8 @@ and commit conventions.
 
 [Why a repeated condition is not a rewrite](doc/examples/motivating-example.md)
 ([中文](doc/examples/motivating-example.zh-CN.md)) walks through three small
-MoonBit functions, the candidates and atomic evidence that released rille
-0.0.4 reports for them, and the exhaustive test that decides the rewrite. The
+MoonBit functions, the candidates and atomic evidence that rille
+0.0.4 reported for them, and the exhaustive test that decides the rewrite. The
 runnable module, its policies and the raw analyzer output are under
 [`doc/examples/motivating/`](doc/examples/motivating/README.md).
 

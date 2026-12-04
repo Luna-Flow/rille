@@ -1,5 +1,9 @@
 # Rille v0.0.5 (unreleased) — changes and validation
 
+> Historical record, written before the release of 0.0.5 on 2026-12-04;
+> its "unreleased" wording describes the tree at that time. What was released
+> is in the [changelog](../../../CHANGELOG.md).
+
 This branch carries the unreleased v0.0.5 work on top of the published 0.0.4.
 `moon.mod` still says `0.0.4`; nothing here is published, tagged or merged.
 Every statement below is checked on the checked-in fixtures; the raw logs of
