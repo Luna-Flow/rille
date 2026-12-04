@@ -240,12 +240,11 @@ fn entry_json(entry : EntryAudit, batch : AuditBatch) -> Json {
   m["package"] = Json::string(entry.entry.package_path)
   m["entry"] = Json::string(entry.entry.entry)
   m["depth"] = Json::number(entry.entry.depth.to_double())
-  match entry.outcome {
+  let failure = match entry.outcome {
     Run(subject, report) => {
       let mismatch = batch_mismatch(entry.entry, subject, batch)
       if mismatch is Some(message) {
-        m["result"] = Json::string("error")
-        m["error"] = Json::string(message)
+        Some(message)
       } else if report.snapshot == subject.snapshot {
         m["result"] = Json::string("ok")
         m["rules"] = Json::array(
@@ -254,17 +253,16 @@ fn entry_json(entry : EntryAudit, batch : AuditBatch) -> Json {
           .map(execution => execution_json(subject.graph(), execution))
           .collect(),
         )
+        None
       } else {
-        m["result"] = Json::string("error")
-        m["error"] = Json::string(
-          "report does not belong to this graph snapshot",
-        )
+        Some("report does not belong to this graph snapshot")
       }
     }
-    Failed(reason~) => {
-      m["result"] = Json::string("error")
-      m["error"] = Json::string(reason)
-    }
+    Failed(reason~) => Some(reason)
+  }
+  if failure is Some(message) {
+    m["result"] = Json::string("error")
+    m["error"] = Json::string(message)
   }
   Json::object(m)
 }

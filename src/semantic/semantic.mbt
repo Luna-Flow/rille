@@ -606,19 +606,17 @@ pub fn SemanticIndex::build(
     let path = id.file()
     let parsed = match parsed_files.get(path) {
       Some(parsed) => parsed
-      None =>
-        match repository.find_package(id.package_path()) {
-          Some(pkg) =>
-            match find_source_file(pkg, repository.target, path) {
-              Some(file) => {
-                let parsed = @syntax.parse_semantic(file)
-                parsed_files[path] = parsed
-                parsed
-              }
-              None => continue
-            }
-          None => continue
+      None => {
+        guard repository.find_package(id.package_path()) is Some(pkg) else {
+          continue
         }
+        guard find_source_file(pkg, repository.target, path) is Some(file) else {
+          continue
+        }
+        let parsed = @syntax.parse_semantic(file)
+        parsed_files[path] = parsed
+        parsed
+      }
     }
     // The declaration's own function: same kind, owner and name, starting
     // where the declaration starts. A file may hold several functions with
@@ -628,8 +626,8 @@ pub fn SemanticIndex::build(
     for function in parsed.functions {
       let owner_matches = match (id.kind(), function.owner) {
         (Free, Free) => true
-        (Inherent, Inherent(t)) => id.owner() == t.name
-        (TraitImpl, TraitImpl(t)) => id.owner() == t.name
+        (Inherent, Inherent(t)) | (TraitImpl, TraitImpl(t)) =>
+          id.owner() == t.name
         _ => false
       }
       if owner_matches &&
@@ -639,12 +637,9 @@ pub fn SemanticIndex::build(
         matched.push(function)
       }
     }
-    match matched {
-      [function] => {
-        let key = FunctionKey::from_declaration(id)
-        raw[key] = { key, file: path, function, }
-      }
-      _ => ()
+    if matched is [function] {
+      let key = FunctionKey::from_declaration(id)
+      raw[key] = { key, file: path, function, }
     }
   }
   { raw, models: Map([]), snapshot_id, target: repository.target, }
@@ -669,10 +664,9 @@ pub fn SemanticIndex::model(
   match self.models.get(key) {
     Some(cached) => cached
     None => {
-      let model = match self.raw.get(key) {
-        Some(raw) => Some(analyze(raw, self.snapshot_id, self.target))
-        None => None
-      }
+      let model = self.raw
+        .get(key)
+        .map(raw => analyze(raw, self.snapshot_id, self.target))
       self.models[key] = model
       model
     }
@@ -1311,18 +1305,16 @@ fn collect_bindings(analyzer : Analyzer, expr : @syntax.SemExpr) -> Unit {
       for binder in binders {
         collect_binding(analyzer, binder, PatternBinder)
       }
-      match otherwise {
-        Some(x) => collect_bindings(analyzer, x)
-        None => ()
+      if otherwise is Some(x) {
+        collect_bindings(analyzer, x)
       }
       collect_bindings(analyzer, rest)
     }
     While(cond~, body~, else_~, ..) => {
       collect_bindings(analyzer, cond)
       collect_bindings(analyzer, body)
-      match else_ {
-        Some(x) => collect_bindings(analyzer, x)
-        None => ()
+      if else_ is Some(x) {
+        collect_bindings(analyzer, x)
       }
     }
     For(init~, cond~, update~, body~, else_~, ..) => {
@@ -1330,17 +1322,15 @@ fn collect_bindings(analyzer : Analyzer, expr : @syntax.SemExpr) -> Unit {
         collect_bindings(analyzer, pair.1)
         collect_binding(analyzer, pair.0, LoopBinder)
       }
-      match cond {
-        Some(x) => collect_bindings(analyzer, x)
-        None => ()
+      if cond is Some(x) {
+        collect_bindings(analyzer, x)
       }
       for x in update {
         collect_bindings(analyzer, x)
       }
       collect_bindings(analyzer, body)
-      match else_ {
-        Some(x) => collect_bindings(analyzer, x)
-        None => ()
+      if else_ is Some(x) {
+        collect_bindings(analyzer, x)
       }
     }
     ForIn(binders~, iterable~, body~, else_~, ..) => {
@@ -1349,17 +1339,15 @@ fn collect_bindings(analyzer : Analyzer, expr : @syntax.SemExpr) -> Unit {
         collect_binding(analyzer, binder, LoopBinder)
       }
       collect_bindings(analyzer, body)
-      match else_ {
-        Some(x) => collect_bindings(analyzer, x)
-        None => ()
+      if else_ is Some(x) {
+        collect_bindings(analyzer, x)
       }
     }
     If(cond~, then_~, else_~, ..) => {
       collect_bindings(analyzer, cond)
       collect_bindings(analyzer, then_)
-      match else_ {
-        Some(x) => collect_bindings(analyzer, x)
-        None => ()
+      if else_ is Some(x) {
+        collect_bindings(analyzer, x)
       }
     }
     Seq(items~, ..) =>
@@ -1372,9 +1360,8 @@ fn collect_bindings(analyzer : Analyzer, expr : @syntax.SemExpr) -> Unit {
     }
     Not(value~, ..) => collect_bindings(analyzer, value)
     Call(receiver~, args~, ..) => {
-      match receiver {
-        Some(x) => collect_bindings(analyzer, x)
-        None => ()
+      if receiver is Some(x) {
+        collect_bindings(analyzer, x)
       }
       for arg in args {
         collect_bindings(analyzer, arg)
@@ -1384,11 +1371,7 @@ fn collect_bindings(analyzer : Analyzer, expr : @syntax.SemExpr) -> Unit {
       for part in parts {
         collect_bindings(analyzer, part)
       }
-    Return(value~, ..) =>
-      match value {
-        Some(x) => collect_bindings(analyzer, x)
-        None => ()
-      }
+    Return(value~, ..) => if value is Some(x) { collect_bindings(analyzer, x) }
     Raise(value~, ..) => collect_bindings(analyzer, value)
     _ => ()
   }
@@ -1415,58 +1398,47 @@ fn used_bindings(expr : @syntax.SemExpr) -> Array[@syntax.BindingId] {
       If(cond~, then_~, else_~, ..) => {
         visit(cond)
         visit(then_)
-        match else_ {
-          Some(x) => visit(x)
-          None => ()
+        if else_ is Some(x) {
+          visit(x)
         }
       }
       Guard(cond~, otherwise~, rest~, ..) => {
         visit(cond)
-        match otherwise {
-          Some(x) => visit(x)
-          None => ()
+        if otherwise is Some(x) {
+          visit(x)
         }
         visit(rest)
       }
       While(cond~, body~, else_~, ..) => {
         visit(cond)
         visit(body)
-        match else_ {
-          Some(x) => visit(x)
-          None => ()
+        if else_ is Some(x) {
+          visit(x)
         }
       }
       For(init~, cond~, update~, body~, else_~, ..) => {
         for pair in init {
           visit(pair.1)
         }
-        match cond {
-          Some(x) => visit(x)
-          None => ()
+        if cond is Some(x) {
+          visit(x)
         }
         for x in update {
           visit(x)
         }
         visit(body)
-        match else_ {
-          Some(x) => visit(x)
-          None => ()
+        if else_ is Some(x) {
+          visit(x)
         }
       }
-      ForIn(binders~, iterable~, body~, else_~, ..) => {
-        ignore(binders)
+      ForIn(iterable~, body~, else_~, ..) => {
         visit(iterable)
         visit(body)
-        match else_ {
-          Some(x) => visit(x)
-          None => ()
+        if else_ is Some(x) {
+          visit(x)
         }
       }
-      Return(value~, ..) =>
-        match value {
-          Some(x) => visit(x)
-          None => ()
-        }
+      Return(value~, ..) => if value is Some(x) { visit(x) }
       Raise(value~, ..) => visit(value)
       And(lhs~, rhs~, ..) | Or(lhs~, rhs~, ..) => {
         visit(lhs)
@@ -1474,9 +1446,8 @@ fn used_bindings(expr : @syntax.SemExpr) -> Array[@syntax.BindingId] {
       }
       Not(value~, ..) => visit(value)
       Call(receiver~, args~, ..) => {
-        match receiver {
-          Some(x) => visit(x)
-          None => ()
+        if receiver is Some(x) {
+          visit(x)
         }
         for arg in args {
           visit(arg)
@@ -1497,14 +1468,11 @@ fn value_fact(
 ) -> ValueFact {
   let defs = state.values.get(id).unwrap_or([]).copy()
   let invalid = state.invalidated.get(id)
-  let stable = match invalid {
-    Some(_) => false
-    None =>
-      defs.length() == 1 &&
-      analyzer.definitions
-      .iter()
-      .any(d => d.id == defs[0] && (d.kind is Initial || d.kind is Parameter))
-  }
+  let stable = invalid is None &&
+    defs.length() == 1 &&
+    analyzer.definitions
+    .iter()
+    .any(d => d.id == defs[0] && (d.kind is Initial || d.kind is Parameter))
   let reason = match invalid {
     Some(reason) => reason
     None =>
@@ -1538,17 +1506,14 @@ fn analyze_condition(
     analyzer, before, model, binding_vars, expr,
   )
   let used = used_bindings(expr)
-  let formula = match projected {
-    Some(value) => {
-      for dep in value.dependencies {
-        if !used.contains(dep.0) {
-          used.push(dep.0)
-        }
+  let formula = projected.map(value => {
+    for dep in value.dependencies {
+      if !used.contains(dep.0) {
+        used.push(dep.0)
       }
-      Some(value.formula)
     }
-    None => None
-  }
+    value.formula
+  })
   let facts = used.map(id => value_fact(analyzer, before, id))
   let atoms = match formula {
     Some(f) => f.atoms().map(v => v.name)

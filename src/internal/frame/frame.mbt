@@ -131,10 +131,7 @@ pub fn FrameReader::list(self : FrameReader, tag : String) -> Int32? {
     Some(text) if text == tag => ()
     _ => return None
   }
-  match self.atom() {
-    Some(count) => parse_frame_int(count).filter(n => n >= 0)
-    None => None
-  }
+  self.atom().bind(parse_frame_int).filter(n => n >= 0)
 }
 
 ///|

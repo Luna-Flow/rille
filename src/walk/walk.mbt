@@ -423,16 +423,19 @@ fn Walker::call(
   }
   match def.body {
     Extern => ignore(call(Unresolved(ExternStub(def.key))))
-    Code(body) =>
+    Code(body) => {
       if frame.stack.iter().any(k => k == def.exact()) {
         ignore(call(BackEdge(def.key)))
-      } else if frame.depth >= self.max_depth {
-        ignore(call(DepthLimit(def.key)))
-      } else {
-        let node = call(Expanded(def.key))
-        let function = self.add(node, Call, Function(def.key), def.span)
-        self.walk_body(def, body, function, frame.stack, frame.depth + 1)
+        return
       }
+      if frame.depth >= self.max_depth {
+        ignore(call(DepthLimit(def.key)))
+        return
+      }
+      let node = call(Expanded(def.key))
+      let function = self.add(node, Call, Function(def.key), def.span)
+      self.walk_body(def, body, function, frame.stack, frame.depth + 1)
+    }
   }
 }
 

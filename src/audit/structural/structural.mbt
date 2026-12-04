@@ -201,24 +201,20 @@ fn repeated_condition_check(
     for node in own_tests(subject.index(), function) {
       let text = normalize(condition_text(node.kind()))
       if text.length() >= min_length {
-        match by_text.get(text) {
-          Some(arr) => arr.push(node.id)
-          None => by_text[text] = [node.id]
-        }
+        by_text.get_or_init(text, fn() { [] }).push(node.id)
       }
     }
     let name = key.name
     for text, anchors in by_text {
       if anchors.length() >= 2 {
-        match
-          try_finding(
+        if try_finding(
             subject,
             anchors,
             "condition `\{text}` repeats in \{name}",
             "identical normalized condition text, not binding equality",
-          ) {
-          Some(finding) => findings.push(finding)
-          None => ()
+          )
+          is Some(finding) {
+          findings.push(finding)
         }
       }
     }
@@ -252,18 +248,15 @@ fn deep_nesting_check(
     let deep = own_test_depths(graph, function)
       .filter(p => p.1 >= min_depth)
       .map(p => p.0)
-    if deep.length() > 0 {
-      let name = key.name
-      match
-        try_finding(
-          subject,
-          deep.map(n => n.id),
-          "\{deep.length()} tests nested >= \{min_depth} deep in \{name}",
-          "nesting depth counts the test nodes between the body and the test",
-        ) {
-        Some(finding) => findings.push(finding)
-        None => ()
-      }
+    let name = key.name
+    if try_finding(
+        subject,
+        deep.map(n => n.id),
+        "\{deep.length()} tests nested >= \{min_depth} deep in \{name}",
+        "nesting depth counts the test nodes between the body and the test",
+      )
+      is Some(finding) {
+      findings.push(finding)
     }
   }
   @audit.RuleReport::complete(findings)
@@ -296,15 +289,14 @@ fn decision_density_check(
     let tests = own_tests(subject.index(), function)
     if tests.length() >= min_decisions {
       let name = key.name
-      match
-        try_finding(
+      if try_finding(
           subject,
           tests.map(n => n.id),
           "\{name} makes \{tests.length()} decisions",
           "counts the function's own tests, not expanded callees",
-        ) {
-        Some(finding) => findings.push(finding)
-        None => ()
+        )
+        is Some(finding) {
+        findings.push(finding)
       }
     }
   }
@@ -332,15 +324,14 @@ fn similar_branch_check(subject : @audit.Subject) -> @audit.RuleReport {
         let then_shape = forest_shape(graph, node, Then)
         let else_shape = forest_shape(graph, node, Else)
         if then_shape.length() > 0 && then_shape == else_shape {
-          match
-            try_finding(
+          if try_finding(
               subject,
               [node.id],
               "the branches of an if have the same shape",
               "then and else project to the same ordered forest; shape is not semantic equivalence",
-            ) {
-            Some(finding) => findings.push(finding)
-            None => ()
+            )
+            is Some(finding) {
+            findings.push(finding)
           }
         }
       }
@@ -375,23 +366,19 @@ fn similar_loop_check(subject : @audit.Subject) -> @audit.RuleReport {
         if shape.length() == 0 {
           continue
         }
-        match by_shape.get(shape) {
-          Some(arr) => arr.push(node.id)
-          None => by_shape[shape] = [node.id]
-        }
+        by_shape.get_or_init(shape, fn() { [] }).push(node.id)
       }
     }
     for _, anchors in by_shape {
       if anchors.length() >= 2 {
-        match
-          try_finding(
+        if try_finding(
             subject,
             anchors,
             "\{anchors.length()} loops share a body shape",
             "the loop bodies project to the same ordered forest; shape is not semantic equivalence",
-          ) {
-          Some(finding) => findings.push(finding)
-          None => ()
+          )
+          is Some(finding) {
+          findings.push(finding)
         }
       }
     }

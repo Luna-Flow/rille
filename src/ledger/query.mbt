@@ -353,20 +353,16 @@ pub fn query_ledger(
   if query.limit <= 0 {
     raise InvalidLedger(message="--limit must be at least 1")
   }
-  match query.max_output_bytes {
-    Some(budget) if budget <= 0 =>
-      raise BudgetTooSmall(message="--max-output-bytes must be positive")
-    _ => ()
+  if query.max_output_bytes is Some(budget) && budget <= 0 {
+    raise BudgetTooSmall(message="--max-output-bytes must be positive")
   }
   let index = build_index(state)
-  match query.id {
-    Some(wanted) =>
-      if candidates.contains(wanted) && state.claims.contains(wanted) {
-        raise InvalidLedger(
-          message="the id \{wanted} names both a candidate and a claim",
-        )
-      }
-    None => ()
+  if query.id is Some(wanted) &&
+    candidates.contains(wanted) &&
+    state.claims.contains(wanted) {
+    raise InvalidLedger(
+      message="the id \{wanted} names both a candidate and a claim",
+    )
   }
   let head = cursor_head(state)
   let offset = match query.cursor {
@@ -377,9 +373,8 @@ pub fn query_ledger(
   let sorted = candidates.copy()
   sorted.sort()
   for candidate in sorted {
-    match query.state {
-      Some(wanted) => if state.state_of(candidate) != wanted { continue }
-      None => ()
+    if query.state is Some(wanted) && state.state_of(candidate) != wanted {
+      continue
     }
     let linked = linked_claims(index, state, candidate, query)
     let projection : Array[String]? = match query.id {

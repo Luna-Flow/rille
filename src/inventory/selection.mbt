@@ -234,18 +234,14 @@ pub fn Inventory::select(
       Ok(path) => path
       Err(reason) => raise InvalidPath(path=raw, reason~)
     }
-    let found = self.files.filter(f => f.path == path)
-    match found {
+    match self.files.filter(f => f.path == path) {
       [] =>
         raise UnknownFile(path~, candidates=near_paths(path, all_file_paths))
       [file, ..] =>
         if !file.selected {
           raise ExcludedFile(
             path~,
-            reason=match file.exclusion {
-              Some(reason) => reason.text()
-              None => "not selected"
-            },
+            reason=file.exclusion.map(r => r.text()).unwrap_or("not selected"),
           )
         }
     }
@@ -256,11 +252,7 @@ pub fn Inventory::select(
   // every selected file.
   let scope_files : Array[String] = []
   if selected_packages.length() == 0 && selected_file_names.length() == 0 {
-    for file in self.files {
-      if file.selected {
-        scope_files.push(file.path)
-      }
-    }
+    scope_files.append(self.files.filter(f => f.selected).map(f => f.path))
   } else {
     for package_path in selected_packages {
       for path in package_files(self, package_path) {

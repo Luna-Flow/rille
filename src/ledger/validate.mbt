@@ -235,12 +235,14 @@ pub fn validate_ledger(
             )
           } else {
             match inputs.source_text.get(reference.file) {
-              Some(text) =>
-                if reference.line > line_count(text) {
+              Some(text) => {
+                let lines = line_count(text)
+                if reference.line > lines {
                   problems.push(
-                    "the claim \{claim_id} cites line \{reference.line} of \{reference.file}, which has \{line_count(text)}",
+                    "the claim \{claim_id} cites line \{reference.line} of \{reference.file}, which has \{lines}",
                   )
                 }
+              }
               None => ()
             }
           }
@@ -345,58 +347,41 @@ pub fn validate_ledger(
     match state.decisions.get(claim_id) {
       Some(list) =>
         for decision in list {
+          let mut concrete = 0
+          let mut supports = 0
           for evidence_id in decision.evidence_ids {
             match state.evidence.get(evidence_id) {
-              Some(record) =>
+              Some(record) => {
                 if record.claim_id != claim_id {
                   problems.push(
                     "a decision of \{claim_id} cites evidence \{evidence_id} of \{record.claim_id}",
                   )
                 }
+                match record.relation {
+                  Contradicts =>
+                    if record.counterexample is Some(_) ||
+                      record.source_refs.length() > 0 {
+                      concrete += 1
+                    }
+                  Supports => supports += 1
+                  _ => ()
+                }
+              }
               None =>
                 problems.push(
                   "a decision of \{claim_id} cites unknown evidence \{evidence_id}",
                 )
             }
           }
-          if decision.judgment is Refuted {
-            let mut concrete = 0
-            for evidence_id in decision.evidence_ids {
-              match state.evidence.get(evidence_id) {
-                Some(evidence) =>
-                  match evidence.relation {
-                    Contradicts =>
-                      if evidence.counterexample is Some(_) ||
-                        evidence.source_refs.length() > 0 {
-                        concrete += 1
-                      }
-                    _ => ()
-                  }
-                None => ()
-              }
-            }
-            if concrete == 0 {
-              problems.push(
-                "the refuted claim \{claim_id} has no concrete contradicting record",
-              )
-            }
+          if decision.judgment is Refuted && concrete == 0 {
+            problems.push(
+              "the refuted claim \{claim_id} has no concrete contradicting record",
+            )
           }
-          if decision.judgment is Proven {
-            let mut supports = 0
-            for evidence_id in decision.evidence_ids {
-              match state.evidence.get(evidence_id) {
-                Some(evidence) =>
-                  if evidence.relation is Supports {
-                    supports += 1
-                  }
-                None => ()
-              }
-            }
-            if supports == 0 {
-              problems.push(
-                "the proven claim \{claim_id} has no supporting record",
-              )
-            }
+          if decision.judgment is Proven && supports == 0 {
+            problems.push(
+              "the proven claim \{claim_id} has no supporting record",
+            )
           }
         }
       None => ()

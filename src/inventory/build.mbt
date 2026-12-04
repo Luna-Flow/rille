@@ -96,9 +96,7 @@ fn package_status(
       parser = true
     }
   }
-  if unreadable && parser {
-    (Partial, reasons)
-  } else if unreadable {
+  if unreadable {
     (Partial, reasons)
   } else if parser {
     reasons.push("parser diagnostics")
@@ -146,10 +144,7 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
             selected: false,
             exclusion: Some(PackageConfigMissing),
             readable: file.text is Some(_),
-            digest: match file.text {
-              Some(text) => digest_text(text)
-              None => "unreadable"
-            },
+            digest: digest_of(file.text),
             declarations: [],
           })
         }
@@ -203,53 +198,48 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
                   )
                 }
                 for item in parsed.items {
-                  match item {
-                    Function(def) =>
-                      if !file_is_test(file.path) {
-                        let declaration = declaration_of_function(
-                          pkg.path,
-                          file.path,
-                          def,
-                          repository.target,
-                        )
-                        let key : ResolutionKey = {
-                          package_path: declaration.id.package_path(),
-                          display_name: declaration.id.display_name(),
-                          kind: declaration.id.kind(),
-                        }
-                        if seen_declarations.contains(key) {
-                          package_diagnostics.push(
-                            diagnostic(
-                              DuplicateDeclaration,
-                              pkg.path,
-                              Some(declaration.id.file),
-                              Some(declaration.span),
-                              "declaration " +
-                              declaration.id.reference() +
-                              " has the same resolution name as another declaration",
-                            ),
-                          )
-                        } else {
-                          seen_declarations[key] = ()
-                        }
-                        if declaration.target is Excluded(raw) {
-                          package_diagnostics.push(
-                            diagnostic(
-                              TargetExcludedDeclaration,
-                              pkg.path,
-                              Some(declaration.id.file),
-                              Some(declaration.span),
-                              "declaration " +
-                              declaration.id.reference() +
-                              " is not built for target \{repository.target}: its \{raw} does not hold",
-                            ),
-                          )
-                        }
-                        file_declarations.push(declaration.id)
-                        declarations.push(declaration)
-                      }
-                    _ => ()
+                  guard item is Function(def) else { continue }
+                  let declaration = declaration_of_function(
+                    pkg.path,
+                    file.path,
+                    def,
+                    repository.target,
+                  )
+                  let key : ResolutionKey = {
+                    package_path: declaration.id.package_path(),
+                    display_name: declaration.id.display_name(),
+                    kind: declaration.id.kind(),
                   }
+                  if seen_declarations.contains(key) {
+                    package_diagnostics.push(
+                      diagnostic(
+                        DuplicateDeclaration,
+                        pkg.path,
+                        Some(declaration.id.file),
+                        Some(declaration.span),
+                        "declaration " +
+                        declaration.id.reference() +
+                        " has the same resolution name as another declaration",
+                      ),
+                    )
+                  } else {
+                    seen_declarations[key] = ()
+                  }
+                  if declaration.target is Excluded(raw) {
+                    package_diagnostics.push(
+                      diagnostic(
+                        TargetExcludedDeclaration,
+                        pkg.path,
+                        Some(declaration.id.file),
+                        Some(declaration.span),
+                        "declaration " +
+                        declaration.id.reference() +
+                        " is not built for target \{repository.target}: its \{raw} does not hold",
+                      ),
+                    )
+                  }
+                  file_declarations.push(declaration.id)
+                  declarations.push(declaration)
                 }
               }
             }
@@ -261,10 +251,7 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
             selected,
             exclusion: excluded,
             readable,
-            digest: match file.text {
-              Some(text) => digest_text(text)
-              None => "unreadable"
-            },
+            digest: digest_of(file.text),
             declarations: file_declarations,
           })
         }
@@ -280,12 +267,8 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
       status,
       reasons,
     })
-    for file in package_files {
-      all_files.push(file)
-    }
-    for d in package_diagnostics {
-      diagnostics.push(d)
-    }
+    all_files.append(package_files)
+    diagnostics.append(package_diagnostics)
     coverage.push(
       CoverageRecord::new(
         scope_kind="package",
@@ -338,5 +321,15 @@ pub fn Inventory::build(repository : Repository) -> Inventory {
     declarations,
     diagnostics,
     coverage,
+  }
+}
+
+///|
+/// The digest recorded for a file: its text's, or the marker an unreadable
+/// file carries.
+fn digest_of(text : String?) -> String {
+  match text {
+    Some(text) => digest_text(text)
+    None => "unreadable"
   }
 }

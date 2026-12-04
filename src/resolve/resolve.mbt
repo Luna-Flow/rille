@@ -168,17 +168,13 @@ fn reverse_method_index(
     }
   }
   for key, defs in inherent {
-    match method_suffix(key) {
-      Some(name) => push(name, defs)
-      None => ()
+    if method_suffix(key) is Some(name) {
+      push(name, defs)
     }
   }
   for key, defs in impls {
-    if !inherent.contains(key) {
-      match method_suffix(key) {
-        Some(name) => push(name, defs)
-        None => ()
-      }
+    if !inherent.contains(key) && method_suffix(key) is Some(name) {
+      push(name, defs)
     }
   }
   for _, keys in out {

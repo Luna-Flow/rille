@@ -246,25 +246,17 @@ fn expansion_test_range(
 ) -> (Int32, Int32)? {
   match call_body_id(call) {
     Some(body) => {
-      let mut first : Int32? = None
+      let mut first = 0
       let mut last : Int32? = None
       for node in index.subtree(body) {
-        if node.is_test() {
-          match numbers.get(node.id) {
-            Some(n) => {
-              if first is None {
-                first = Some(n)
-              }
-              last = Some(n)
-            }
-            None => ()
+        if node.is_test() && numbers.get(node.id) is Some(n) {
+          if last is None {
+            first = n
           }
+          last = Some(n)
         }
       }
-      match (first, last) {
-        (Some(f), Some(l)) => Some((f, l))
-        _ => None
-      }
+      last.map(l => (first, l))
     }
     None => None
   }
@@ -277,14 +269,12 @@ fn range_all_rendered(
   last : Int32,
   rendered : Map[Int32, Unit],
 ) -> Bool {
-  let mut ok = true
   for n = first; n <= last; n = n + 1 {
     if !rendered.contains(n) {
-      ok = false
-      break
+      return false
     }
   }
-  ok
+  true
 }
 
 ///|
@@ -354,40 +344,31 @@ pub fn test_list_view(
     }
     let rendered : Map[Int32, Unit] = Map([])
     fn visit(node : @graph.Node) -> Unit {
-      match fold_rep.get(node.id) {
-        Some(representative) => {
-          let callee = match node.kind() {
-            Call(resolution=Expanded(key), ..) => key.name
-            _ => ""
-          }
-          let rep_node = graph.node(representative).unwrap()
-          match
-            (
-              expansion_test_range(index, numbers, node),
-              expansion_test_range(index, numbers, rep_node),
-            ) {
-            (Some((member_first, member_last)), Some((rep_first, rep_last))) =>
-              if !hidden.contains(callee) &&
-                range_all_rendered(rep_first, rep_last, rendered) {
-                buf.write_string(
-                  "\{test_range_text(member_first, member_last)}\tsame as \{test_range_text(rep_first, rep_last)}\t\{callee}\tcall at \{node.span.file}:\{node.span.start_line}\n",
-                )
-                return
-              }
-            _ => ()
-          }
+      if fold_rep.get(node.id) is Some(representative) {
+        let callee = match node.kind() {
+          Call(resolution=Expanded(key), ..) => key.name
+          _ => ""
         }
-        None => ()
+        let rep_node = graph.node(representative).unwrap()
+        if (
+            expansion_test_range(index, numbers, node),
+            expansion_test_range(index, numbers, rep_node),
+          )
+          is (Some((member_first, member_last)), Some((rep_first, rep_last))) &&
+          !hidden.contains(callee) &&
+          range_all_rendered(rep_first, rep_last, rendered) {
+          buf.write_string(
+            "\{test_range_text(member_first, member_last)}\tsame as \{test_range_text(rep_first, rep_last)}\t\{callee}\tcall at \{node.span.file}:\{node.span.start_line}\n",
+          )
+          return
+        }
       }
-      match numbers.get(node.id) {
-        Some(n) => {
-          let owner = node.site.function.name
-          if !hidden.contains(owner) {
-            buf.write_string(test_row_text(n, node, owner, cut))
-            rendered[n] = ()
-          }
+      if numbers.get(node.id) is Some(n) {
+        let owner = node.site.function.name
+        if !hidden.contains(owner) {
+          buf.write_string(test_row_text(n, node, owner, cut))
+          rendered[n] = ()
         }
-        None => ()
       }
       for child in graph.children(node) {
         visit(child.1)

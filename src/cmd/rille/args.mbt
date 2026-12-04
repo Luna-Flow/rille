@@ -330,14 +330,24 @@ fn split_names(text : String) -> Array[String] {
 ///|
 /// Parses the arguments after the program name.
 fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
+  try parse_args_raise(args) catch {
+    e => Err(e.message())
+  } noraise {
+    command => Ok(command)
+  }
+}
+
+///|
+/// `parse_args`, raising the usage error it reports instead of returning it.
+fn parse_args_raise(args : ArrayView[String]) -> Command raise CliError {
   match args {
-    [] | ["help", ..] | ["--help", ..] | ["-h", ..] => Ok(Help)
-    ["version", ..] | ["--version", ..] => Ok(Version)
+    [] | ["help", ..] | ["--help", ..] | ["-h", ..] => Help
+    ["version", ..] | ["--version", ..] => Version
     ["parse", .. dirs] =>
       if dirs.length() == 0 {
-        Err("parse: give at least one directory")
+        raise Usage("parse: give at least one directory")
       } else {
-        Ok(Parse(dirs=dirs.to_owned()))
+        Parse(dirs=dirs.to_owned())
       }
     ["graph", .. rest] => {
       let mut module_root : String? = None
@@ -349,102 +359,76 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let mut cut : @render.Cut = Width(@render.default_width)
       let mut fold = false
       let mut hide : Array[String] = []
-      let mut i = 0
-      while i < rest.length() {
-        let flag = rest[i]
-        if flag == "--no-truncate" {
-          cut = Full
-          i += 1
-          continue
-        }
-        if flag == "--fold" {
-          fold = true
-          i += 1
-          continue
-        }
-        if i + 1 >= rest.length() {
-          return Err("graph: \{flag} needs a value")
-        }
-        let value = rest[i + 1]
+      let reader = FlagReader::new("graph", rest[:], bare=[
+        "--no-truncate", "--fold",
+      ])
+      while reader.next() is Some((flag, value)) {
         match flag {
-          "--module" => module_root = Some(value)
-          "--package" => package_path = Some(value)
-          "--entry" => entry = Some(value)
-          "--depth" =>
-            depth = match parse_natural(value) {
-              Some(n) => n
-              None => return Err("graph: --depth needs a number >= 0")
-            }
-          "--format" =>
-            format = match parse_format(value) {
+          "--no-truncate" => cut = Full
+          "--fold" => fold = true
+          "--module" => module_root = value
+          "--package" => package_path = value
+          "--entry" => entry = value
+          "--depth" => depth = natural_arg("graph", flag, value.unwrap())
+          "--format" => {
+            let text = value.unwrap()
+            format = match parse_format(text) {
               Some(f) => f
-              None => return Err("graph: unknown format \{value}")
+              None => raise Usage("graph: unknown format \{text}")
             }
-          "--target" => target = value
-          "--width" =>
-            cut = match parse_natural(value) {
-              Some(n) if n > 0 => Width(n)
-              _ => return Err("graph: --width needs a number > 0")
-            }
-          "--hide" => hide = split_names(value)
-          _ => return Err("graph: unknown option \{flag}")
+          }
+          "--target" => target = value.unwrap()
+          "--width" => cut = Width(positive_arg("graph", flag, value.unwrap()))
+          "--hide" => hide = split_names(value.unwrap())
+          _ => raise Usage("graph: unknown option \{flag}")
         }
-        i += 2
       }
-      match (module_root, entry) {
-        (Some(module_root), Some(entry)) =>
-          Ok(
-            Graph(
-              module_root~,
-              package_path=package_path.unwrap_or(""),
-              entry~,
-              depth~,
-              format~,
-              target~,
-              cut~,
-              fold~,
-              hide~,
-            ),
-          )
-        (None, _) => Err("graph: --module is required")
-        (_, None) => Err("graph: --entry is required")
-      }
+      let root = required_arg(module_root, "graph", "--module")
+      let entry_name = required_arg(entry, "graph", "--entry")
+      Graph(
+        module_root=root,
+        package_path=package_path.unwrap_or(""),
+        entry=entry_name,
+        depth~,
+        format~,
+        target~,
+        cut~,
+        fold~,
+        hide~,
+      )
     }
     ["inventory", .. rest] => {
       let mut module_root : String? = None
       let mut target = "native"
       let packages : Array[String] = []
       let mut format = "full"
-      let mut i = 0
-      while i < rest.length() {
-        let flag = rest[i]
-        if i + 1 >= rest.length() {
-          return Err("inventory: \{flag} needs a value")
-        }
-        let value = rest[i + 1]
+      let reader = FlagReader::new("inventory", rest[:])
+      while reader.next() is Some((flag, value)) {
         match flag {
-          "--module" => module_root = Some(value)
-          "--target" => target = value
-          "--package" => packages.push(value)
-          "--format" =>
-            match value {
-              "full" | "summary" => format = value
-              _ => return Err("inventory: unknown format \{value}")
+          "--module" => module_root = value
+          "--target" => target = value.unwrap()
+          "--package" => packages.push(value.unwrap())
+          "--format" => {
+            let text = value.unwrap()
+            match text {
+              "full" | "summary" => format = text
+              _ => raise Usage("inventory: unknown format \{text}")
             }
-          _ => return Err("inventory: unknown option \{flag}")
+          }
+          _ => raise Usage("inventory: unknown option \{flag}")
         }
-        i += 2
       }
       if format == "full" && packages.length() > 0 {
-        return Err(
+        raise Usage(
           "inventory: --package needs --format summary; the full inventory has no scoped schema",
         )
       }
-      match module_root {
-        Some(module_root) =>
-          Ok(Inventory(module_root~, target~, packages~, format~))
-        None => Err("inventory: --module is required")
-      }
+      Inventory(
+        module_root=required_arg(module_root, "inventory", "--module"),
+        target~,
+        packages~,
+        format~,
+      )
     }
     ["scan", .. rest] => {
       let mut module_root : String? = None
@@ -458,69 +442,59 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let mut findings = @scan.FindingScope::Selected
       let mut out : String? = None
       let mut format = "full"
-      let mut i = 0
-      while i < rest.length() {
-        let flag = rest[i]
-        if i + 1 >= rest.length() {
-          return Err("scan: \{flag} needs a value")
-        }
-        let value = rest[i + 1]
+      let reader = FlagReader::new("scan", rest[:])
+      while reader.next() is Some((flag, value)) {
         match flag {
-          "--module" => module_root = Some(value)
-          "--package" => packages.push(value)
-          "--file" => files.push(value)
-          "--entry" => entries.push(value)
-          "--declaration-id" => declaration_ids.push(value)
-          "--depth" =>
-            depth = match parse_natural(value) {
-              Some(n) => n
-              None => return Err("scan: --depth needs a number >= 0")
-            }
-          "--target" => target = value
-          "--profile" =>
-            profile = match value {
+          "--module" => module_root = value
+          "--package" => packages.push(value.unwrap())
+          "--file" => files.push(value.unwrap())
+          "--entry" => entries.push(value.unwrap())
+          "--declaration-id" => declaration_ids.push(value.unwrap())
+          "--depth" => depth = natural_arg("scan", flag, value.unwrap())
+          "--target" => target = value.unwrap()
+          "--profile" => {
+            let text = value.unwrap()
+            profile = match text {
               "structural" => @scan.Profile::Structural
               "evidence" => @scan.Profile::Evidence
-              _ => return Err("scan: unknown profile \{value}")
+              _ => raise Usage("scan: unknown profile \{text}")
             }
-          "--findings" =>
-            findings = match value {
+          }
+          "--findings" => {
+            let text = value.unwrap()
+            findings = match text {
               "selected" => @scan.FindingScope::Selected
               "reachable" => @scan.FindingScope::Reachable
-              _ => return Err("scan: unknown findings scope \{value}")
+              _ => raise Usage("scan: unknown findings scope \{text}")
             }
-          "--out" => out = Some(value)
-          "--format" =>
-            match value {
-              "full" | "summary" => format = value
-              _ => return Err("scan: unknown format \{value}")
+          }
+          "--out" => out = value
+          "--format" => {
+            let text = value.unwrap()
+            match text {
+              "full" | "summary" => format = text
+              _ => raise Usage("scan: unknown format \{text}")
             }
-          _ => return Err("scan: unknown option \{flag}")
+          }
+          _ => raise Usage("scan: unknown option \{flag}")
         }
-        i += 2
       }
       if format == "summary" && out is None {
-        return Err("scan: --format summary needs --out")
+        raise Usage("scan: --format summary needs --out")
       }
-      match module_root {
-        Some(module_root) =>
-          Ok(
-            Scan(
-              module_root~,
-              packages~,
-              files~,
-              entries~,
-              declaration_ids~,
-              depth~,
-              target~,
-              profile~,
-              findings~,
-              out~,
-              format~,
-            ),
-          )
-        None => Err("scan: --module is required")
-      }
+      Scan(
+        module_root=required_arg(module_root, "scan", "--module"),
+        packages~,
+        files~,
+        entries~,
+        declaration_ids~,
+        depth~,
+        target~,
+        profile~,
+        findings~,
+        out~,
+        format~,
+      )
     }
     ["findings", .. rest] => {
       let mut db : String? = None
@@ -534,83 +508,67 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let mut group_by : String? = None
       let mut cursor : String? = None
       let mut max_output_bytes : Int32? = None
-      let mut i = 0
-      while i < rest.length() {
-        let flag = rest[i]
-        if flag == "--with-evidence" {
-          with_evidence = true
-          i += 1
-          continue
-        }
-        if i + 1 >= rest.length() {
-          return Err("findings: \{flag} needs a value")
-        }
-        let value = rest[i + 1]
+      let reader = FlagReader::new("findings", rest[:], bare=["--with-evidence"])
+      while reader.next() is Some((flag, value)) {
         match flag {
-          "--db" => db = Some(value)
-          "--rule" => rule = Some(value)
-          "--package" => package_path = Some(value)
-          "--file" => file = Some(value)
-          "--cursor" => cursor = Some(value)
-          "--format" =>
-            match value {
-              "full" | "compact" => format = value
-              _ => return Err("findings: unknown format \{value}")
-            }
-          "--group-by" =>
-            match value {
-              "rule" => group_by = Some(value)
-              _ => return Err("findings: unknown --group-by \{value}")
-            }
-          "--limit" => {
-            limit_given = true
-            limit = match parse_natural(value) {
-              Some(n) if n > 0 && n <= 1000 => n
-              _ => return Err("findings: --limit needs a number in 1..1000")
+          "--with-evidence" => with_evidence = true
+          "--db" => db = value
+          "--rule" => rule = value
+          "--package" => package_path = value
+          "--file" => file = value
+          "--cursor" => cursor = value
+          "--format" => {
+            let text = value.unwrap()
+            match text {
+              "full" | "compact" => format = text
+              _ => raise Usage("findings: unknown format \{text}")
             }
           }
-          "--max-output-bytes" =>
-            max_output_bytes = match parse_natural(value) {
-              Some(n) if n > 0 => Some(n)
-              _ => return Err("findings: --max-output-bytes needs a number > 0")
+          "--group-by" => {
+            let text = value.unwrap()
+            match text {
+              "rule" => group_by = Some(text)
+              _ => raise Usage("findings: unknown --group-by \{text}")
             }
-          _ => return Err("findings: unknown option \{flag}")
+          }
+          "--limit" => {
+            limit_given = true
+            limit = limit_arg("findings", flag, value.unwrap())
+          }
+          "--max-output-bytes" =>
+            max_output_bytes = Some(
+              positive_arg("findings", flag, value.unwrap()),
+            )
+          _ => raise Usage("findings: unknown option \{flag}")
         }
-        i += 2
       }
       if with_evidence && format != "compact" {
-        return Err("findings: --with-evidence needs --format compact")
+        raise Usage("findings: --with-evidence needs --format compact")
       }
       if group_by is Some(_) {
         if with_evidence {
-          return Err("findings: --group-by takes no evidence")
+          raise Usage("findings: --group-by takes no evidence")
         }
         if cursor is Some(_) {
-          return Err("findings: --group-by takes no cursor")
+          raise Usage("findings: --group-by takes no cursor")
         }
         if limit_given {
-          return Err("findings: --group-by takes no --limit")
+          raise Usage("findings: --group-by takes no --limit")
         }
       }
-      match db {
-        Some(db) =>
-          Ok(
-            Findings(
-              db~,
-              rule~,
-              package_path~,
-              file~,
-              limit~,
-              limit_given~,
-              cursor~,
-              max_output_bytes~,
-              format~,
-              with_evidence~,
-              group_by~,
-            ),
-          )
-        None => Err("findings: --db is required")
-      }
+      Findings(
+        db=required_arg(db, "findings", "--db"),
+        rule~,
+        package_path~,
+        file~,
+        limit~,
+        limit_given~,
+        cursor~,
+        max_output_bytes~,
+        format~,
+        with_evidence~,
+        group_by~,
+      )
     }
     ["inspect", .. rest] => {
       let mut db : String? = None
@@ -618,48 +576,41 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let mut view = "summary"
       let mut max_nodes = 80
       let mut max_output_bytes : Int32? = None
-      let mut i = 0
-      while i < rest.length() {
-        let flag = rest[i]
-        if i + 1 >= rest.length() {
-          return Err("inspect: \{flag} needs a value")
-        }
-        let value = rest[i + 1]
+      let reader = FlagReader::new("inspect", rest[:])
+      while reader.next() is Some((flag, value)) {
         match flag {
-          "--db" => db = Some(value)
-          "--id" => ids.push(value)
-          "--view" => view = value
+          "--db" => db = value
+          "--id" => ids.push(value.unwrap())
+          "--view" => view = value.unwrap()
           "--max-nodes" =>
-            max_nodes = match parse_natural(value) {
-              Some(n) if n > 0 => n
-              _ => return Err("inspect: --max-nodes needs a number > 0")
-            }
+            max_nodes = positive_arg("inspect", flag, value.unwrap())
           "--max-output-bytes" =>
-            max_output_bytes = match parse_natural(value) {
-              Some(n) if n > 0 => Some(n)
-              _ => return Err("inspect: --max-output-bytes needs a number > 0")
-            }
-          _ => return Err("inspect: unknown option \{flag}")
+            max_output_bytes = Some(
+              positive_arg("inspect", flag, value.unwrap()),
+            )
+          _ => raise Usage("inspect: unknown option \{flag}")
         }
-        i += 2
       }
       if ids.length() == 0 {
-        return Err("inspect: --id is required")
+        raise Usage("inspect: --id is required")
       }
       if ids.length() > 32 {
-        return Err("inspect: at most 32 --id values per request")
+        raise Usage("inspect: at most 32 --id values per request")
       }
       let seen : Map[String, Unit] = Map([])
       for id in ids {
         if seen.contains(id) {
-          return Err("inspect: duplicate --id \{id}")
+          raise Usage("inspect: duplicate --id \{id}")
         }
         seen[id] = ()
       }
-      match db {
-        Some(db) => Ok(Inspect(db~, ids~, view~, max_nodes~, max_output_bytes~))
-        None => Err("inspect: --db is required")
-      }
+      Inspect(
+        db=required_arg(db, "inspect", "--db"),
+        ids~,
+        view~,
+        max_nodes~,
+        max_output_bytes~,
+      )
     }
     ["obligations", .. rest] => {
       let mut db : String? = None
@@ -667,52 +618,44 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let mut kind : String? = None
       let mut site : String? = None
       let mut max_output_bytes : Int32? = None
-      let mut i = 0
-      while i < rest.length() {
-        let flag = rest[i]
-        if i + 1 >= rest.length() {
-          return Err("obligations: \{flag} needs a value")
-        }
-        let value = rest[i + 1]
+      let reader = FlagReader::new("obligations", rest[:])
+      while reader.next() is Some((flag, value)) {
         match flag {
-          "--db" => db = Some(value)
+          "--db" => db = value
           // One candidate and one rewrite per plan: a repeated selector would
           // be a silent choice, so it is refused.
           "--id" => {
             if id is Some(_) {
-              return Err("obligations: --id is given more than once")
+              raise Usage("obligations: --id is given more than once")
             }
-            id = Some(value)
+            id = value
           }
           "--kind" => {
             if kind is Some(_) {
-              return Err("obligations: --kind is given more than once")
+              raise Usage("obligations: --kind is given more than once")
             }
-            kind = Some(value)
+            kind = value
           }
           "--site" => {
             if site is Some(_) {
-              return Err("obligations: --site is given more than once")
+              raise Usage("obligations: --site is given more than once")
             }
-            site = Some(value)
+            site = value
           }
           "--max-output-bytes" =>
-            max_output_bytes = match parse_natural(value) {
-              Some(n) if n > 0 => Some(n)
-              _ =>
-                return Err("obligations: --max-output-bytes needs a number > 0")
-            }
-          _ => return Err("obligations: unknown option \{flag}")
+            max_output_bytes = Some(
+              positive_arg("obligations", flag, value.unwrap()),
+            )
+          _ => raise Usage("obligations: unknown option \{flag}")
         }
-        i += 2
       }
-      match (db, id, kind) {
-        (Some(db), Some(id), Some(kind)) =>
-          Ok(Obligations(db~, id~, kind~, site~, max_output_bytes~))
-        (None, _, _) => Err("obligations: --db is required")
-        (_, None, _) => Err("obligations: --id is required")
-        _ => Err("obligations: --kind is required")
-      }
+      Obligations(
+        db=required_arg(db, "obligations", "--db"),
+        id=required_arg(id, "obligations", "--id"),
+        kind=required_arg(kind, "obligations", "--kind"),
+        site~,
+        max_output_bytes~,
+      )
     }
     ["coverage", .. rest] => {
       let mut db : String? = None
@@ -721,88 +664,64 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let mut limit = 20
       let mut cursor : String? = None
       let mut max_output_bytes : Int32? = None
-      let mut i = 0
-      while i < rest.length() {
-        let flag = rest[i]
-        if i + 1 >= rest.length() {
-          return Err("coverage: \{flag} needs a value")
-        }
-        let value = rest[i + 1]
+      let reader = FlagReader::new("coverage", rest[:])
+      while reader.next() is Some((flag, value)) {
         match flag {
-          "--db" => db = Some(value)
+          "--db" => db = value
           "--status" => {
             if status is Some(_) {
-              return Err("coverage: --status is given more than once")
+              raise Usage("coverage: --status is given more than once")
             }
-            if !@dataset.coverage_entry_statuses.contains(value) {
-              return Err(
-                "coverage: unknown --status \{value}; expected " +
+            let text = value.unwrap()
+            if !@dataset.coverage_entry_statuses.contains(text) {
+              raise Usage(
+                "coverage: unknown --status \{text}; expected " +
                 @dataset.coverage_entry_statuses.join(", "),
               )
             }
-            status = Some(value)
+            status = Some(text)
           }
           "--group-by" => {
             if group_by is Some(_) {
-              return Err("coverage: --group-by is given more than once")
+              raise Usage("coverage: --group-by is given more than once")
             }
-            if !@dataset.coverage_group_dimensions.contains(value) {
-              return Err(
-                "coverage: unknown --group-by \{value}; expected " +
+            let text = value.unwrap()
+            if !@dataset.coverage_group_dimensions.contains(text) {
+              raise Usage(
+                "coverage: unknown --group-by \{text}; expected " +
                 @dataset.coverage_group_dimensions.join(", "),
               )
             }
-            group_by = Some(value)
+            group_by = Some(text)
           }
-          "--limit" =>
-            limit = match parse_natural(value) {
-              Some(n) if n > 0 => n
-              _ => return Err("coverage: --limit needs a number > 0")
-            }
-          "--cursor" => cursor = Some(value)
+          "--limit" => limit = positive_arg("coverage", flag, value.unwrap())
+          "--cursor" => cursor = value
           "--max-output-bytes" =>
-            max_output_bytes = match parse_natural(value) {
-              Some(n) if n > 0 => Some(n)
-              _ => return Err("coverage: --max-output-bytes needs a number > 0")
-            }
-          _ => return Err("coverage: unknown option \{flag}")
+            max_output_bytes = Some(
+              positive_arg("coverage", flag, value.unwrap()),
+            )
+          _ => raise Usage("coverage: unknown option \{flag}")
         }
-        i += 2
       }
-      match db {
-        Some(db) =>
-          Ok(
-            Coverage(
-              db~,
-              status~,
-              group_by~,
-              limit~,
-              cursor~,
-              max_output_bytes~,
-            ),
-          )
-        None => Err("coverage: --db is required")
-      }
+      Coverage(
+        db=required_arg(db, "coverage", "--db"),
+        status~,
+        group_by~,
+        limit~,
+        cursor~,
+        max_output_bytes~,
+      )
     }
     ["validate", .. rest] => {
       let mut db : String? = None
-      let mut i = 0
-      while i < rest.length() {
-        let flag = rest[i]
-        if i + 1 >= rest.length() {
-          return Err("validate: \{flag} needs a value")
-        }
-        let value = rest[i + 1]
+      let reader = FlagReader::new("validate", rest[:])
+      while reader.next() is Some((flag, value)) {
         match flag {
-          "--db" => db = Some(value)
-          _ => return Err("validate: unknown option \{flag}")
+          "--db" => db = value
+          _ => raise Usage("validate: unknown option \{flag}")
         }
-        i += 2
       }
-      match db {
-        Some(db) => Ok(Validate(db~))
-        None => Err("validate: --db is required")
-      }
+      Validate(db=required_arg(db, "validate", "--db"))
     }
     ["audit", .. rest] => {
       let mut module_root : String? = None
@@ -810,41 +729,28 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let entries : Array[String] = []
       let mut depth = 1
       let mut target = "native"
-      let mut i = 0
-      while i < rest.length() {
-        let flag = rest[i]
-        if i + 1 >= rest.length() {
-          return Err("audit: \{flag} needs a value")
-        }
-        let value = rest[i + 1]
+      let reader = FlagReader::new("audit", rest[:])
+      while reader.next() is Some((flag, value)) {
         match flag {
-          "--module" => module_root = Some(value)
-          "--package" => package_path = Some(value)
-          "--entry" => entries.push(value)
-          "--depth" =>
-            depth = match parse_natural(value) {
-              Some(n) => n
-              None => return Err("audit: --depth needs a number >= 0")
-            }
-          "--target" => target = value
-          _ => return Err("audit: unknown option \{flag}")
+          "--module" => module_root = value
+          "--package" => package_path = value
+          "--entry" => entries.push(value.unwrap())
+          "--depth" => depth = natural_arg("audit", flag, value.unwrap())
+          "--target" => target = value.unwrap()
+          _ => raise Usage("audit: unknown option \{flag}")
         }
-        i += 2
       }
-      match (module_root, entries.length()) {
-        (Some(module_root), n) if n > 0 =>
-          Ok(
-            Audit(
-              module_root~,
-              package_path=package_path.unwrap_or(""),
-              entries~,
-              depth~,
-              target~,
-            ),
-          )
-        (None, _) => Err("audit: --module is required")
-        _ => Err("audit: --entry is required")
+      let root = required_arg(module_root, "audit", "--module")
+      if entries.length() == 0 {
+        raise Usage("audit: --entry is required")
       }
+      Audit(
+        module_root=root,
+        package_path=package_path.unwrap_or(""),
+        entries~,
+        depth~,
+        target~,
+      )
     }
     ["ledger", action, .. rest] => {
       match action {
@@ -855,7 +761,7 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
         | "decide"
         | "query"
         | "validate" => ()
-        other => return Err("ledger: unknown action \{other}")
+        other => raise Usage("ledger: unknown action \{other}")
       }
       let mut db : String? = None
       let mut out : String? = None
@@ -869,66 +775,49 @@ fn parse_args(args : ArrayView[String]) -> Result[Command, String] {
       let mut cursor : String? = None
       let mut max_output_bytes : Int32? = None
       let mut module_root : String? = None
-      let mut i = 0
-      while i < rest.length() {
-        let flag = rest[i]
-        if i + 1 >= rest.length() {
-          return Err("ledger: \{flag} needs a value")
-        }
-        let value = rest[i + 1]
+      let reader = FlagReader::new("ledger", rest[:])
+      while reader.next() is Some((flag, value)) {
         match flag {
-          "--db" => db = Some(value)
-          "--out" => out = Some(value)
-          "--ledger" => ledger = Some(value)
-          "--id" => id = Some(value)
-          "--state" => state = Some(value)
-          "--note" => note = Some(value)
-          "--input" => input = Some(value)
-          "--kind" => kind = Some(value)
+          "--db" => db = value
+          "--out" => out = value
+          "--ledger" => ledger = value
+          "--id" => id = value
+          "--state" => state = value
+          "--note" => note = value
+          "--input" => input = value
+          "--kind" => kind = value
           // Only `validate` reads source text, to check reference bounds.
           "--module" =>
             if action == "validate" {
-              module_root = Some(value)
+              module_root = value
             } else {
-              return Err("ledger: --module applies only to `ledger validate`")
+              raise Usage("ledger: --module applies only to `ledger validate`")
             }
-          "--cursor" => cursor = Some(value)
-          "--limit" =>
-            limit = match parse_natural(value) {
-              Some(n) if n > 0 && n <= 1000 => n
-              _ => return Err("ledger: --limit needs a number in 1..1000")
-            }
+          "--cursor" => cursor = value
+          "--limit" => limit = limit_arg("ledger", flag, value.unwrap())
           "--max-output-bytes" =>
-            max_output_bytes = match parse_natural(value) {
-              Some(n) if n > 0 => Some(n)
-              _ => return Err("ledger: --max-output-bytes needs a number > 0")
-            }
-          _ => return Err("ledger: unknown option \{flag}")
+            max_output_bytes = Some(
+              positive_arg("ledger", flag, value.unwrap()),
+            )
+          _ => raise Usage("ledger: unknown option \{flag}")
         }
-        i += 2
       }
-      match db {
-        Some(db) =>
-          Ok(
-            Ledger(
-              action~,
-              db~,
-              out~,
-              ledger~,
-              id~,
-              state~,
-              note~,
-              input~,
-              kind~,
-              limit~,
-              cursor~,
-              max_output_bytes~,
-              module_root~,
-            ),
-          )
-        None => Err("ledger: --db is required")
-      }
+      Ledger(
+        action~,
+        db=required_arg(db, "ledger", "--db"),
+        out~,
+        ledger~,
+        id~,
+        state~,
+        note~,
+        input~,
+        kind~,
+        limit~,
+        cursor~,
+        max_output_bytes~,
+        module_root~,
+      )
     }
-    [other, ..] => Err("unknown command \{other}")
+    [other, ..] => raise Usage("unknown command \{other}")
   }
 }

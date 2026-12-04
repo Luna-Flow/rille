@@ -22,13 +22,7 @@ pub fn canonical_json(json : Json) -> String {
     Json::False => "false"
     Json::Number(value, ..) => Json::number(value).stringify()
     Json::String(text) => Json::string(text).stringify()
-    Json::Array(items) => {
-      let parts : Array[String] = []
-      for item in items {
-        parts.push(canonical_json(item))
-      }
-      "[" + parts.join(",") + "]"
-    }
+    Json::Array(items) => "[" + items.map(canonical_json).join(",") + "]"
     Json::Object(map) => {
       let keys : Array[String] = map.keys().collect()
       keys.sort()
@@ -61,9 +55,8 @@ fn require_string(json : Json, key : String) -> String raise LedgerError {
 fn optional_string(json : Json, key : String) -> String? raise LedgerError {
   match json_field(json, key) {
     Some(Json::String(text)) => Some(text)
-    Some(Json::Null) => None
+    Some(Json::Null) | None => None
     Some(_) => raise InvalidLedger(message="\{key} is not a string or null")
-    None => None
   }
 }
 
@@ -82,25 +75,6 @@ fn require_int(json : Json, key : String) -> Int32 raise LedgerError {
 }
 
 ///|
-fn string_array(json : Json, key : String) -> Array[String] raise LedgerError {
-  match json_field(json, key) {
-    Some(Json::Array(items)) => {
-      let out : Array[String] = []
-      for item in items {
-        match item {
-          Json::String(text) => out.push(text)
-          _ => raise InvalidLedger(message="\{key} holds a non-string")
-        }
-      }
-      out
-    }
-    Some(Json::Null) => []
-    Some(_) => raise InvalidLedger(message="\{key} is not an array")
-    None => []
-  }
-}
-
-///|
 /// A required array: a missing key or `null` is refused, never read as empty.
 /// Every array of a claim, evidence, decision or witness is required; the
 /// ledger has no optional arrays.
@@ -108,13 +82,12 @@ fn required_string_array(
   json : Json,
   key : String,
 ) -> Array[String] raise LedgerError {
-  match json_field(json, key) {
-    Some(Json::Array(_)) => string_array(json, key)
-    Some(Json::Null) =>
-      raise InvalidLedger(message="\{key} is null, not an array")
-    Some(_) => raise InvalidLedger(message="\{key} is not an array")
-    None => raise InvalidLedger(message="\{key} is missing")
-  }
+  required_json_array(json, key).map(item => {
+    match item {
+      Json::String(text) => text
+      _ => raise InvalidLedger(message="\{key} holds a non-string")
+    }
+  })
 }
 
 ///|
@@ -250,14 +223,10 @@ pub fn claim_of_json(json : Json) -> Claim raise LedgerError {
     Some(kind) => kind
     None => raise InvalidLedger(message="unknown claim kind \{kind_text}")
   }
-  let locations : Array[LedgerLocation] = []
-  for item in required_json_array(json, "locations") {
-    locations.push(location_of_json(item))
-  }
-  let contract_refs : Array[ContractRef] = []
-  for item in required_json_array(json, "contract_refs") {
-    contract_refs.push(contract_ref_of_json(item))
-  }
+  let locations = required_json_array(json, "locations").map(location_of_json)
+  let contract_refs = required_json_array(json, "contract_refs").map(
+    contract_ref_of_json,
+  )
   {
     claim_id: require_string(json, "claim_id"),
     candidate_ids: required_string_array(json, "candidate_ids"),
@@ -389,14 +358,12 @@ pub fn evidence_of_json(json : Json) -> LedgerEvidence raise LedgerError {
     None =>
       raise InvalidLedger(message="unknown evidence relation \{relation_text}")
   }
-  let artifacts : Array[SubmittedArtifact] = []
-  for item in required_json_array(json, "artifact_refs") {
-    artifacts.push(artifact_of_json(item))
-  }
-  let source_refs : Array[LedgerLocation] = []
-  for item in required_json_array(json, "source_refs") {
-    source_refs.push(location_of_json(item))
-  }
+  let artifacts = required_json_array(json, "artifact_refs").map(
+    artifact_of_json,
+  )
+  let source_refs = required_json_array(json, "source_refs").map(
+    location_of_json,
+  )
   let counterexample = match json_field(json, "counterexample") {
     Some(Json::Null) => None
     Some(value) => Some(counterexample_of_json(value))
