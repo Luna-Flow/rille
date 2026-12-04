@@ -44,16 +44,16 @@ pub(all) struct ParsedFile {
 ```mbti
 pub(all) enum Item {
   Function(FunctionDef)
-  Record(name~ : String, fields~ : Array[(String, TypeName)])
-  UsingValue(package_alias~ : String, local_name~ : String, name~ : String)
-  UsingType(package_alias~ : String, local_name~ : String, name~ : String)
+  Record(name~ : String, fields~ : Array[(String, TypeName)], target_gate~ : TargetGate)
+  UsingValue(package_alias~ : String, local_name~ : String, name~ : String, target_gate~ : TargetGate)
+  UsingType(package_alias~ : String, local_name~ : String, name~ : String, target_gate~ : TargetGate)
 }
 ```
 
 The top-level items the resolver needs, in source order: functions and
 methods; record types with the fields whose type is written as a name;
-`using @alias { name as local_name }` for values and types. Other items are
-left out.
+`using @alias { name as local_name }` for values and types. Each carries its
+`#cfg` target condition. Other items are left out.
 
 ### `FunctionDef`, `Owner`, `Body`
 
@@ -297,9 +297,9 @@ pub(all) struct Guarded {
 #derive(@debug.Debug)
 pub(all) enum Item {
   Function(FunctionDef)
-  Record(name~ : String, fields~ : Array[(String, TypeName)])
-  UsingValue(package_alias~ : String, local_name~ : String, name~ : String)
-  UsingType(package_alias~ : String, local_name~ : String, name~ : String)
+  Record(name~ : String, fields~ : Array[(String, TypeName)], target_gate~ : TargetGate)
+  UsingValue(package_alias~ : String, local_name~ : String, name~ : String, target_gate~ : TargetGate)
+  UsingType(package_alias~ : String, local_name~ : String, name~ : String, target_gate~ : TargetGate)
 }
 
 #derive(Eq, @debug.Debug)

@@ -98,9 +98,9 @@ pub(all) struct Guarded {
 #derive(@debug.Debug)
 pub(all) enum Item {
   Function(FunctionDef)
-  Record(name~ : String, fields~ : Array[(String, TypeName)])
-  UsingValue(package_alias~ : String, local_name~ : String, name~ : String)
-  UsingType(package_alias~ : String, local_name~ : String, name~ : String)
+  Record(name~ : String, fields~ : Array[(String, TypeName)], target_gate~ : TargetGate)
+  UsingValue(package_alias~ : String, local_name~ : String, name~ : String, target_gate~ : TargetGate)
+  UsingType(package_alias~ : String, local_name~ : String, name~ : String, target_gate~ : TargetGate)
 }
 
 #derive(Eq, @debug.Debug)

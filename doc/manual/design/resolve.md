@@ -46,7 +46,10 @@ the workspace target is not indexed at all: no call resolves to it, it is
 never expanded, it is not listed by `methods_named`, and it cannot shadow an
 included trait implementation of the same name. Two definitions gated to
 different targets are therefore not ambiguous: for each target one of them
-exists. A definition whose `#cfg` rille does not understand is kept.
+exists. A definition whose `#cfg` rille does not understand is kept. The
+same holds for a record type, whose fields type receivers, and for a
+`using` declaration: one excluded for the target is not indexed, so two
+`#cfg` alternatives of one record never supply each other's field types.
 
 ### Unknown target conditions are marked
 

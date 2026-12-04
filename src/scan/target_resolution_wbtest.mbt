@@ -455,3 +455,41 @@ test "inventory and resolver agree on every supported gate and target" {
     }
   }
 }
+
+///|
+/// Two `#cfg` alternatives of one record, whose field has a different type
+/// on each target; the native one is written first, so an index that kept
+/// both would keep the js one.
+let record_gate_source : String =
+  #|struct NativeBox {}
+  #|struct JsBox {}
+  #|fn NativeBox::get(self : NativeBox) -> Int { 1 }
+  #|fn JsBox::get(self : JsBox) -> Int { 2 }
+  #|#cfg(target="native")
+  #|struct Holder { inner : NativeBox }
+  #|#cfg(target="js")
+  #|struct Holder { inner : JsBox }
+  #|fn caller(h : Holder) -> Int {
+  #|  h.inner.get()
+  #|}
+
+///|
+test "a record excluded for the target does not type its fields" {
+  let file = exact_file("src/p/a.mbt", record_gate_source)
+  let native = target_scan(target_repository("native", [file]))
+  inspect(
+    target_calls(native, "caller"),
+    content=(
+      #|call h.inner.get expanded NativeBox::get known
+      #|fn NativeBox::get src/p/a.mbt:3
+    ),
+  )
+  let js = target_scan(target_repository("js", [file]))
+  inspect(
+    target_calls(js, "caller"),
+    content=(
+      #|call h.inner.get expanded JsBox::get known
+      #|fn JsBox::get src/p/a.mbt:4
+    ),
+  )
+}

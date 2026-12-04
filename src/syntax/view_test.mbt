@@ -34,11 +34,11 @@ test "items of a file" {
         }
         "fn \{def.name} (\{owner}) [\{params}] \{body}"
       }
-      Record(name~, fields~) =>
+      Record(name~, fields~, ..) =>
         "record \{name} \{fields.map(f => "\{f.0}:\{f.1.name}").join(",")}"
-      UsingValue(package_alias~, local_name~, name~) =>
+      UsingValue(package_alias~, local_name~, name~, ..) =>
         "using value @\{package_alias}.\{name} as \{local_name}"
-      UsingType(package_alias~, local_name~, name~) =>
+      UsingType(package_alias~, local_name~, name~, ..) =>
         "using type @\{package_alias}.\{name} as \{local_name}"
     }
   })

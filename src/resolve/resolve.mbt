@@ -265,10 +265,19 @@ fn PackageIndex::build(
             None => index.exact[exact] = [definition]
           }
         }
-        Record(name~, fields~) => index.fields[name] = Map::from_array(fields)
-        UsingValue(package_alias~, local_name~, name~) =>
+        // A record or `using` whose `#cfg` excludes the target is not in the
+        // indexes, like an excluded function; an unknown condition keeps it.
+        Record(target_gate~, ..) if target_gate.holds(workspace_target)
+          is Some(false) => ()
+        Record(name~, fields~, ..) =>
+          index.fields[name] = Map::from_array(fields)
+        UsingValue(target_gate~, ..) | UsingType(target_gate~, ..) if target_gate.holds(
+            workspace_target,
+          )
+          is Some(false) => ()
+        UsingValue(package_alias~, local_name~, name~, ..) =>
           index.value_usings[local_name] = (package_alias, name)
-        UsingType(package_alias~, local_name~, name~) =>
+        UsingType(package_alias~, local_name~, name~, ..) =>
           index.type_usings[local_name] = (package_alias, name)
       }
     }

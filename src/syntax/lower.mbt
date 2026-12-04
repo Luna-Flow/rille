@@ -503,7 +503,7 @@ fn Text::items(self : Text, impls : @list.List[@ast.Impl]) -> Array[Item] {
             )
           None => ()
         }
-      TopTypeDef({ tycon, components: Record(fields~, ..), .. }) => {
+      TopTypeDef({ tycon, components: Record(fields~, ..), attrs, .. }) => {
         let typed = []
         for field in fields {
           match written_type(field.ty) {
@@ -511,9 +511,12 @@ fn Text::items(self : Text, impls : @list.List[@ast.Impl]) -> Array[Item] {
             None => ()
           }
         }
-        out.push(Record(name=tycon, fields=typed))
+        out.push(
+          Record(name=tycon, fields=typed, target_gate=target_gate(attrs)),
+        )
       }
-      TopUsing(pkg~, names~, ..) =>
+      TopUsing(pkg~, names~, attrs~, ..) => {
+        let gate = target_gate(attrs)
         for entry in names {
           let (target, kind) = entry
           // `using @p { x as y }`: the binder is the local name `y`, the
@@ -525,11 +528,18 @@ fn Text::items(self : Text, impls : @list.List[@ast.Impl]) -> Array[Item] {
           }
           let package_alias = strip_at(pkg.name)
           match kind {
-            Value => out.push(UsingValue(package_alias~, local_name~, name~))
-            Type => out.push(UsingType(package_alias~, local_name~, name~))
+            Value =>
+              out.push(
+                UsingValue(package_alias~, local_name~, name~, target_gate=gate),
+              )
+            Type =>
+              out.push(
+                UsingType(package_alias~, local_name~, name~, target_gate=gate),
+              )
             Trait => ()
           }
         }
+      }
       _ => ()
     }
   }
