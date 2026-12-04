@@ -1,0 +1,1 @@
+$ <repo>/_build/native/release/build/cmd/rille/rille.exe scan --module testdata/acceptance/repo --target js --declaration-id rille.declaration/1:73:snapshot-1f90e7321410de26f88aadc4800bf65e75bb3c8c52eabf04f1cf282e10bfc24f6:native4:beta17:src/beta/beta.mbt2:fn0:6:caller1:91:1 --out <repo>/evaluation/release-0.0.5/v0.0.5/logs/release/gate/work/neg-selector

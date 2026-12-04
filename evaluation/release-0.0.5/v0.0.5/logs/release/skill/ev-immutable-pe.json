@@ -1,0 +1,6 @@
+{"claim_id":"claim-immutable-merge","evidence_id":"ev-immutable-predicate",
+ "method":"analyzer_fact","relation":"supports",
+ "statement":"predicate_equivalence of the two conditions is proven in the finite Boolean model semantic-local/4 over both sites",
+ "artifact_refs":[],"analyzer_evidence_ids":["ev-af40bb51a272b90a1d3e10773a38b47efae16b008e6b57d6841b3af3e1b9b83c"],"source_refs":[],
+ "limitations":["equal predicates only: effects, order and path execution are settled by the exhaustive test, not by this record"],
+ "counterexample":null}

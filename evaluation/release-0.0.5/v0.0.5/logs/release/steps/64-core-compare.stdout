@@ -1,0 +1,136 @@
+{
+  "after": {
+    "calls": {
+      "back_edge": 10,
+      "depth_limit": 2171,
+      "expanded": 1629,
+      "local": 180,
+      "unresolved": 5731
+    },
+    "candidates": 147,
+    "candidates_by_rule": {
+      "structural/decision_density": 13,
+      "structural/deep_nesting": 71,
+      "structural/repeated_condition_text": 29,
+      "structural/similar_branch_shape": 26,
+      "structural/similar_loop_shape": 8
+    },
+    "distinct_bare_sites": 356,
+    "distinct_exact_sites": 356,
+    "entries": {
+      "complete": 1274
+    },
+    "evidence": {
+      "behavior_equivalence:unknown": 26,
+      "path_implies_condition:unknown": 67,
+      "path_implies_negation:unknown": 67,
+      "path_unsatisfiable:refuted": 1,
+      "path_unsatisfiable:unknown": 66,
+      "predicate_equivalence:unknown": 29,
+      "region_compatibility:unknown": 63,
+      "same_condition_text:proven": 29,
+      "same_effect_kinds:proven": 21,
+      "same_effect_kinds:unknown": 13,
+      "same_lexical_bindings:proven": 6,
+      "same_lexical_bindings:refuted": 5,
+      "same_lexical_bindings:unknown": 18,
+      "same_reaching_definition:proven": 4,
+      "same_reaching_definition:refuted": 7,
+      "same_reaching_definition:unknown": 18,
+      "same_region_kind:proven": 37,
+      "same_region_kind:unknown": 18,
+      "same_runtime_value:unknown": 29,
+      "unsupported_semantics:unknown": 11,
+      "value_stability:unknown": 29
+    },
+    "expanded_distinct_declarations": 366,
+    "expanded_function_nodes": 1629,
+    "sites_without_declaration": 0,
+    "stages": {
+      "resolution:complete": 254,
+      "resolution:partial": 1020,
+      "semantic:complete": 1274,
+      "structural:complete": 1274
+    },
+    "target_excluded": 51,
+    "target_excluded_entries": [],
+    "target_excluded_expanded": [],
+    "unresolved_by_reason": {
+      "ambiguous": 8,
+      "expression_callee": 13,
+      "extern_stub": 3258,
+      "missing_method": 68,
+      "untyped_receiver": 2384
+    }
+  },
+  "before": {
+    "calls": {
+      "back_edge": 10,
+      "depth_limit": 2171,
+      "expanded": 1629,
+      "local": 180,
+      "unresolved": 5731
+    },
+    "candidates": 147,
+    "candidates_by_rule": {
+      "structural/decision_density": 13,
+      "structural/deep_nesting": 71,
+      "structural/repeated_condition_text": 29,
+      "structural/similar_branch_shape": 26,
+      "structural/similar_loop_shape": 8
+    },
+    "distinct_bare_sites": 356,
+    "distinct_exact_sites": 356,
+    "entries": {
+      "complete": 1274
+    },
+    "evidence": {
+      "behavior_equivalence:unknown": 26,
+      "path_implies_condition:unknown": 67,
+      "path_implies_negation:unknown": 67,
+      "path_unsatisfiable:refuted": 1,
+      "path_unsatisfiable:unknown": 66,
+      "predicate_equivalence:unknown": 29,
+      "region_compatibility:unknown": 63,
+      "same_condition_text:proven": 29,
+      "same_effect_kinds:proven": 21,
+      "same_effect_kinds:unknown": 13,
+      "same_lexical_bindings:proven": 6,
+      "same_lexical_bindings:refuted": 5,
+      "same_lexical_bindings:unknown": 18,
+      "same_reaching_definition:proven": 4,
+      "same_reaching_definition:refuted": 7,
+      "same_reaching_definition:unknown": 18,
+      "same_region_kind:proven": 37,
+      "same_region_kind:unknown": 18,
+      "same_runtime_value:unknown": 29,
+      "unsupported_semantics:unknown": 11,
+      "value_stability:unknown": 29
+    },
+    "expanded_distinct_declarations": 366,
+    "expanded_function_nodes": 1629,
+    "sites_without_declaration": 0,
+    "stages": {
+      "resolution:complete": 254,
+      "resolution:partial": 1020,
+      "semantic:complete": 1274,
+      "structural:complete": 1274
+    },
+    "target_excluded": 51,
+    "target_excluded_entries": [],
+    "target_excluded_expanded": [],
+    "unresolved_by_reason": {
+      "ambiguous": 8,
+      "expression_callee": 13,
+      "extern_stub": 3258,
+      "missing_method": 68,
+      "untyped_receiver": 2384
+    }
+  },
+  "candidates_only_after": [],
+  "candidates_only_before": [],
+  "differences": {},
+  "entries_only_after": [],
+  "entries_only_before": [],
+  "same_entry_selection": true
+}

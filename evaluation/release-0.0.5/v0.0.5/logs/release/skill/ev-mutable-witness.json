@@ -1,0 +1,8 @@
+{"claim_id":"claim-mutable-merge","evidence_id":"ev-mutable-witness",
+ "method":"differential_test","relation":"contradicts",
+ "statement":"on ready0 = true, enabled = true twice_mutable returns 1 with trace [a] and merged returns 3 with trace [a, b]",
+ "artifact_refs":[{"path":"artifacts/p10-test-native.txt","sha256":"29736c09aabe626657aabd7c61b828f86a957e1ca35ff1974f9d07745a7b7217"}],
+ "analyzer_evidence_ids":[],
+ "source_refs":[{"file":"src/p10/p10.mbt","start":[39,5],"end":[39,18]}],
+ "limitations":["one valuation; the claim is universal, so one witness refutes it"],
+ "counterexample":{"input":{"ready0":true,"enabled":true},"expected":{"result":1,"trace":["a"]},"observed":{"result":3,"trace":["a","b"]},"target":"native","assumptions":["merged is the proposed merge"]}}

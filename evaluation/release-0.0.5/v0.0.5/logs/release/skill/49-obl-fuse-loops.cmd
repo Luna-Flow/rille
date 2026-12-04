@@ -1,0 +1,1 @@
+$ moonrun --policy <scratch>/sop/policy/query.json <repo>/_build/wasm/release/build/cmd/rille/rille.wasm obligations --db <scratch>/sop/db --id cand-df8764b28f249895dc5db71af8e67d1e7598215796879600d46a4e7b07da7e69 --kind fuse_loops --max-output-bytes 48000

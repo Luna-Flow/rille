@@ -1,0 +1,4 @@
+{"claim_id":"claim-immutable-merge","judgment":"proven","disposition":"actionable",
+ "evidence_ids":["ev-immutable-predicate","ev-immutable-exhaustive"],
+ "reason":"the predicates are equal in the finite model and the exhaustive table over the two parameters shows equal result and trace",
+ "reviewer":"maintainer"}

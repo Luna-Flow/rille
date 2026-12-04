@@ -1,0 +1,74 @@
+rille: inventory: unknown option --format
+usage:
+  rille graph --module <root> --package <path> --entry <name>
+              [--depth N] [--format json|mermaid|dot|text|tests]
+              [--target T] [--width N | --no-truncate]
+              [--fold] [--hide NAMES]
+  rille inventory --module <root> [--target T]
+  rille scan --module <root> [--package <path>...] [--file <path>...]
+             [--entry <name>...] [--depth N] [--target T]
+             [--profile structural|evidence]
+             [--findings selected|reachable] [--out <dir>]
+  rille findings --db <dir> [--rule R] [--package P] [--file F]
+                  [--limit N] [--cursor C] [--max-output-bytes B]
+  rille validate --db <dir>
+  rille inspect --db <dir> --id <id> [--view summary|evidence|graph]
+                [--max-nodes N] [--max-output-bytes B]
+  rille parse <dir>...
+  rille audit --module <root> --package <path> --entry <name>
+              [--entry <name>...] [--depth N] [--target T]
+  rille version
+  rille help
+
+graph   decision graph of <name> (`fn` name or `Type::method`) in the
+        package <path> (relative to the module's source directory, "" for
+        the root package) of the module at <root>. Calls are followed
+        <N> levels deep (default 1). <T> picks target-specific files
+        (default native).
+        Formats (default json):
+          json     the whole graph, schema rille.graph/1; texts never cut
+          tests    the tests only, one per line, tab-separated: number,
+                   kind, file:line, condition, function
+          text     an indented tree of every node, calls included
+          mermaid  a Mermaid flowchart
+          dot      a Graphviz digraph
+        The human formats cut texts at 80 characters; --width N cuts at
+        N, --no-truncate not at all (no effect on json).
+        On the tests format, --fold collapses a repeated expansion (a
+        call whose callee subtree has the same sites and resolutions as
+        an earlier one's) to one "same as" line; --hide NAMES is a
+        comma-separated list of function names whose tests are not
+        listed, ending with a "hidden:" summary. Numbers stay the numbers
+        of the full graph.
+        Every output names its producer: a "producer" object in json, a
+        first comment line in the other formats.
+parse   parse every .mbt file below each <dir>; print the failures and
+        the count of files parsed and failed.
+audit   run the structural rules over every <name> in the package
+        <path> of the module at <root>, and print one `rille.audit/1`
+        JSON document. One resolver is reused for every entry; a failing
+        entry is recorded with its reason and the rest still run.
+inventory
+        list every package, file and declaration of the module for a
+        target, with test/target exclusions and all diagnostics; print
+        one `rille.inventory/1` JSON document.
+scan    run the structural rules over the selected entries. Package and
+        file selectors choose the reported scope; entry selectors refine
+        it. No selector means every eligible entry. Ambiguous selectors
+        are errors with their candidates. `--profile structural` keeps
+        the v0.0.3 analysis; `--findings selected` restricts reported
+        findings without restricting resolution.
+validate
+        check every stored artifact of the dataset <dir> against the
+        manifest, recompute its identities and statistics, and exit
+        nonzero on any inconsistency. `findings` checks only metadata;
+        `inspect` checks the artifacts it reads.
+findings
+        query a stored dataset with bounded, deterministic results; the
+        cursor is tied to the dataset snapshot. Filters: --rule, --package,
+        --file. Default --limit 20.
+inspect
+        read one candidate: summary, its evidence records, or a bounded
+        local graph excerpt (default --view summary, --max-nodes 80).
+version the version of rille and the commit it was built from (also
+        --version).

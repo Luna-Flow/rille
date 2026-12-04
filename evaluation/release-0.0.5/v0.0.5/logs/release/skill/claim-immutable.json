@@ -1,0 +1,9 @@
+{"claim_id":"claim-immutable-merge","candidate_ids":["cand-77fcd77960724a73c7b557a53507abc9c9d7e539ad036aacd3a2b574cce162ac"],
+ "root_cause_key":"p10.twice_immutable",
+ "kind":"correctness",
+ "proposition":"merging the two ready && enabled tests of twice_immutable into one test preserves its result and trace on every valuation of (ready, enabled)",
+ "locations":[{"file":"src/p10/p10.mbt","start":[15,3],"end":[22,4]}],
+ "assumptions":["ready and enabled are immutable Bool parameters","the merge is p10::merged"],
+ "target_restrictions":[],"contract_refs":[],
+ "would_change_my_mind":"a valuation on which twice_immutable and merged differ in result or trace",
+ "proposed_remedy":"replace the two tests by p10::merged"}

@@ -1,0 +1,128 @@
+Test the current package
+
+Test executables run in parallel using the available CPU count by default. Use `-j N` to set the maximum number of concurrent executables, or `--no-parallelize` to run them sequentially without limiting build parallelism.
+
+Usage: moon test [OPTIONS] [PATH]...
+
+Options:
+  -g, --debug
+          Emit debug information
+
+      --release
+          Compile in release mode
+
+      --strip
+          Enable stripping debug information
+
+      --no-strip
+          Disable stripping debug information
+
+      --target <TARGET>
+          Select output target
+          
+          [possible values: wasm, wasm-gc, js, native, llvm, all]
+
+      --enable-coverage
+          Enable coverage instrumentation
+
+      --sort-input
+          Sort input files
+
+      --output-wat
+          Output WAT instead of WASM
+
+  -d, --deny-warn
+          Treat all warnings as errors
+
+      --no-render
+          Don't render diagnostics (in raw human-readable format)
+
+      --output-json
+          Output diagnostics in JSON format
+
+      --warn-list <WARN_LIST>
+          Warn list config
+
+  -j, --jobs <JOBS>
+          Set the max number of jobs to run in parallel
+
+      --render-no-loc <MIN_LEVEL>
+          Render no-location diagnostics starting from a certain level
+          
+          [default: error]
+          [possible values: info, warn, error]
+
+      --diagnostic-limit <N>
+          Limit the number of rendered diagnostics
+
+      --wasm-policy <PATH>
+          Pass a moonrun JSON policy file to Wasm backends; ignored by other backends
+
+  -p, --package <PACKAGE>...
+          Run test in the specified package
+
+  -i, --index <INDEX>
+          Run only the index-th test in the file. Accepts a single index or a left-inclusive right-exclusive range like `0-2`. Only valid when a single file is selected. Implies `--include-skipped`
+
+      --doc-index <DOC_INDEX>
+          Run only the index-th doc test in the file. Only valid when a single file is selected. Implies `--include-skipped`
+
+  -u, --update
+          Update the test snapshot
+
+  -l, --limit <LIMIT>
+          Limit of expect test update passes to run, in order to avoid infinite loops
+          
+          [default: 256]
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Manifest Options:
+      --frozen
+          Do not sync dependencies, assuming local dependencies are up-to-date
+
+      --build-only
+          Only build, do not run the tests
+
+      --profile
+          Profile native test executables using Time Profiler on macOS or perf on Linux
+
+      --no-parallelize
+          Run the tests in a target backend sequentially
+
+      --outline
+          Print the outline of tests to be executed and exit
+
+      --test-failure-json
+          Print failure message in JSON format
+
+      --patch-file <PATCH_FILE>
+          Path to the patch file
+
+      --include-skipped
+          Include skipped tests. Automatically implied when `--[doc-]index` is set
+
+  -f, --filter <FILTER>
+          Run only tests whose name matches the given glob pattern. Supports '*' (matches any sequence) and '?' (matches any single character)
+
+  [PATH]...
+          Run tests for package directories, files inside packages, or one standalone `.mbtx` script.
+          
+          An explicit `.mbtx` path tests only that script, even inside a project. The script must define `fn main`, but tests use a generated entrypoint and do not execute the script's main. Package-wide testing excludes `.mbtx` scripts. Outside a project, a single `.mbt` or `.mbt.md` file can also be tested.
+
+Common Options:
+      --target-dir <TARGET_DIR>
+          The target directory. Defaults to `<project-root>/_build`, or `<source-dir>/_build/<file-name>` for a standalone file
+
+  -q, --quiet
+          Suppress output
+
+  -v, --verbose
+          Increase verbosity
+
+      --trace
+          Trace the execution of the program
+
+      --dry-run
+          Do not actually run the command

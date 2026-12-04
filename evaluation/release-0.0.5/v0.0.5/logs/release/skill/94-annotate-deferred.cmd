@@ -1,0 +1,1 @@
+$ moonrun --policy <scratch>/sop/policy/ledger.json <repo>/_build/wasm/release/build/cmd/rille/rille.wasm ledger annotate --db <scratch>/sop/db --ledger <scratch>/sop/ledger --id cand-a04e3f746039949b23b2475000e26cf632a9df52695c65bba246e62cc31ab5c3 --state deferred --note deep_nesting carries no evidence records; the bound argument is in P20 and needs no rewrite here

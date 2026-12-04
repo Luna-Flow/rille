@@ -1,0 +1,1 @@
+$ unzip -Z1 '<scratch>/cleanpkg/_build/publish/Luna-Flow-rille-0.0.5.zip' | grep -E '(^|/)(_build|\.mooncakes|\.git|target|node_modules)/|credential|secret|\.env$|\.DS_Store|\.pem$|\.key$' && exit 1 || exit 0

@@ -1,0 +1,12 @@
+{
+  "dropped": 46,
+  "still_excluded": 46,
+  "entries_again": [],
+  "other_builtin_exclusions": [
+    "declaration builtin:builtin/hasher.mbt:115:1 random_seed is not built for target native: its #cfg(target=\"js\") does not hold",
+    "declaration builtin:builtin/to_string.mbt:315:1 int_to_string_js is not built for target native: its #cfg(target=\"js\") does not hold",
+    "declaration builtin:builtin/to_string.mbt:329:1 uint_to_string_js is not built for target native: its #cfg(target=\"js\") does not hold",
+    "declaration builtin:builtin/to_string.mbt:647:1 int64_to_string_js is not built for target native: its #cfg(target=\"js\") does not hold",
+    "declaration builtin:builtin/to_string.mbt:659:1 uint64_to_string_js is not built for target native: its #cfg(target=\"js\") does not hold"
+  ]
+}

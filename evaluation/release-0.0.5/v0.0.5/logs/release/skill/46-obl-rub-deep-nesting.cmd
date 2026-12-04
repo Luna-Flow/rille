@@ -1,0 +1,1 @@
+$ moonrun --policy <scratch>/sop/policy/query.json <repo>/_build/wasm/release/build/cmd/rille/rille.wasm obligations --db <scratch>/sop/db --id cand-a04e3f746039949b23b2475000e26cf632a9df52695c65bba246e62cc31ab5c3 --kind remove_unreachable_branch --max-output-bytes 48000

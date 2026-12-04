@@ -1,0 +1,630 @@
+{
+  "schema": "rille.scan/1",
+  "out": "<repo>/evaluation/release-0.0.5/v0.0.5/logs/release/gate/work/v004",
+  "manifest": {
+    "schema": "rille.analysis/2",
+    "analysis_key": "analysis-a5b3714c19f126f5e1ca87c510d15de3fecd31db51cdb5b13cc02ee6eb813771",
+    "dataset_id": "dataset-93b5f8edc6febdac08688c01cd28b5a41a4981f4ea1e1942d71b178db68c3d56",
+    "source_snapshot_id": "snapshot-1f90e7321410de26f88aadc4800bf65e75bb3c8c52eabf04f1cf282e10bfc24f",
+    "producer": {
+      "name": "rille",
+      "version": "0.0.4",
+      "commit": null,
+      "commit_unknown": "not embedded: built from a source checkout",
+      "module_commit": "412486b72357c109d155b18864263937ef13dd7b"
+    },
+    "snapshot": {
+      "id": "snapshot-1f90e7321410de26f88aadc4800bf65e75bb3c8c52eabf04f1cf282e10bfc24f",
+      "module": "Test/acceptance",
+      "target": "native",
+      "digest": "1f90e7321410de26f88aadc4800bf65e75bb3c8c52eabf04f1cf282e10bfc24f",
+      "module_commit": "412486b72357c109d155b18864263937ef13dd7b"
+    },
+    "source_inputs": {
+      "format_version": "source-inputs/1",
+      "origin": "disk",
+      "module": "Test/acceptance",
+      "source_dir": "src",
+      "target": "native",
+      "discovery_complete": true,
+      "inputs": [
+        {
+          "path": "moon.mod",
+          "kind": "module_config",
+          "read": {
+            "state": "read",
+            "digest": "838a057acafa65a55d9a9907eb128c5e415233e6127f7a700c83c037eccb5cfc"
+          },
+          "target": "15:target-state/v11:14:none"
+        },
+        {
+          "path": "src/moon.pkg",
+          "kind": "package_config",
+          "read": {
+            "state": "read",
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "target": "15:target-state/v11:14:none"
+        },
+        {
+          "path": "src/beta/beta.mbt",
+          "kind": "source",
+          "read": {
+            "state": "read",
+            "digest": "99d5438851ddd542098e22b32c59cc82622feaa8f085a17ea66aef547f62c281"
+          },
+          "target": "15:target-state/v11:14:none"
+        },
+        {
+          "path": "src/beta/moon.pkg",
+          "kind": "package_config",
+          "read": {
+            "state": "read",
+            "digest": "d8d721153bbf95c35649c778f6bdbdad1159576d58916b926ac9cec7ddb36409"
+          },
+          "target": "15:target-state/v11:14:none"
+        },
+        {
+          "path": "src/alpha/moon.pkg",
+          "kind": "package_config",
+          "read": {
+            "state": "read",
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "target": "15:target-state/v11:14:none"
+        },
+        {
+          "path": "src/nopkg/moon.pkg",
+          "kind": "package_config",
+          "read": {
+            "state": "missing"
+          },
+          "target": "15:target-state/v11:14:none"
+        },
+        {
+          "path": "src/targets/js.mbt",
+          "kind": "source",
+          "read": {
+            "state": "read",
+            "digest": "d1c9436d8edb7cee115af6b5a3a963656f7c88902493dd74692c6d3877d5ff8f"
+          },
+          "target": "15:target-state/v11:29:condition12:condition/v11:23:any13:conditions/v11:112:condition/v11:26:target2:js"
+        },
+        {
+          "path": "src/alpha/alpha.mbt",
+          "kind": "source",
+          "read": {
+            "state": "read",
+            "digest": "34dcd8747a66cc2bd221016b0701b0254bd3263f5b3f9a8fbddf53ebd7c459ae"
+          },
+          "target": "15:target-state/v11:14:none"
+        },
+        {
+          "path": "src/alpha/extra.mbt",
+          "kind": "source",
+          "read": {
+            "state": "read",
+            "digest": "7de369eccc51c4017a571be3731e15104ca289ec3756e20342c96627930f3b3e"
+          },
+          "target": "15:target-state/v11:14:none"
+        },
+        {
+          "path": "src/broken/moon.pkg",
+          "kind": "package_config",
+          "read": {
+            "state": "read",
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "target": "15:target-state/v11:14:none"
+        },
+        {
+          "path": "src/nopkg/orphan.mbt",
+          "kind": "source",
+          "read": {
+            "state": "read",
+            "digest": "96606cdd79e7821d0d14022a197a890ca75454f3b511ff952ab363a2f082bfd1"
+          },
+          "target": "15:target-state/v11:14:none"
+        },
+        {
+          "path": "src/targets/moon.pkg",
+          "kind": "package_config",
+          "read": {
+            "state": "read",
+            "digest": "8871955adad55a977e830444e0453528e3da27f5ca6e23f04c52097962a648cc"
+          },
+          "target": "15:target-state/v11:14:none"
+        },
+        {
+          "path": "src/broken/broken.mbt",
+          "kind": "source",
+          "read": {
+            "state": "read",
+            "digest": "f9045f435ac102e82aaf6c2b4e39a10e25b25ace07063c22cf89313ded4a37ff"
+          },
+          "target": "15:target-state/v11:14:none"
+        },
+        {
+          "path": "src/semantics/moon.pkg",
+          "kind": "package_config",
+          "read": {
+            "state": "read",
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "target": "15:target-state/v11:14:none"
+        },
+        {
+          "path": "src/targets/native.mbt",
+          "kind": "source",
+          "read": {
+            "state": "read",
+            "digest": "5d87ed8906a1e5049d957184f898d920c5d6306889f1748aa524e65611e7ac71"
+          },
+          "target": "15:target-state/v11:29:condition12:condition/v11:23:any13:conditions/v11:112:condition/v11:26:target6:native"
+        },
+        {
+          "path": "src/semantics/semantics.mbt",
+          "kind": "source",
+          "read": {
+            "state": "read",
+            "digest": "bb32b7df2c0b5fc1366ba92ce76962e959637205827ec46eecc64c0e8cc709ea"
+          },
+          "target": "15:target-state/v11:14:none"
+        }
+      ],
+      "diagnostics": [
+        "no moon.pkg in testdata/acceptance/repo/src/nopkg"
+      ]
+    },
+    "analysis_configuration": {
+      "id": "config-a98008e9acf7f7a38da019cddc7fc328ed4ff0b048aa4186a3fa2d87dfa39865",
+      "schema": "rille.analysis/2",
+      "analyzer_version": "0.0.4",
+      "analyzer_commit": null,
+      "analyzer_commit_unknown": "not embedded: built from a source checkout",
+      "target": "native",
+      "profile": "evidence",
+      "finding_scope": "selected",
+      "depth": 1,
+      "rules": [
+        {
+          "id": "structural/repeated_condition_text",
+          "version": "1;min_length=8"
+        },
+        {
+          "id": "structural/deep_nesting",
+          "version": "1;min_depth=2"
+        },
+        {
+          "id": "structural/decision_density",
+          "version": "1;min_decisions=10"
+        },
+        {
+          "id": "structural/similar_branch_shape",
+          "version": "2"
+        },
+        {
+          "id": "structural/similar_loop_shape",
+          "version": "2"
+        }
+      ],
+      "semantic_model": {
+        "version": "semantic-local/1",
+        "max_variables": 12,
+        "evaluation_budget": 1000000
+      },
+      "scope": {
+        "packages": [
+          "beta",
+          "alpha",
+          "broken",
+          "targets",
+          "semantics"
+        ],
+        "files": [
+          "src/beta/beta.mbt",
+          "src/alpha/alpha.mbt",
+          "src/alpha/extra.mbt",
+          "src/broken/broken.mbt",
+          "src/targets/native.mbt",
+          "src/semantics/semantics.mbt"
+        ],
+        "entries": [
+          "beta:src/beta/beta.mbt:9:1 caller",
+          "beta:src/beta/beta.mbt:1:1 same_name",
+          "alpha:src/alpha/alpha.mbt:9:1 helper",
+          "alpha:src/alpha/alpha.mbt:1:1 same_name",
+          "alpha:src/alpha/extra.mbt:1:1 extra",
+          "broken:src/broken/broken.mbt:1:1 broken",
+          "targets:src/targets/native.mbt:1:1 target_value",
+          "semantics:src/semantics/semantics.mbt:22:1 shadowed",
+          "semantics:src/semantics/semantics.mbt:31:1 branch_join",
+          "semantics:src/semantics/semantics.mbt:50:1 loop_regions",
+          "semantics:src/semantics/semantics.mbt:11:1 changed_state",
+          "semantics:src/semantics/semantics.mbt:41:1 external_effect",
+          "semantics:src/semantics/semantics.mbt:62:1 similar_branches",
+          "semantics:src/semantics/semantics.mbt:1:1 stable_condition",
+          "semantics:src/semantics/semantics.mbt:78:1 unsupported_match"
+        ]
+      },
+      "declarations": [
+        {
+          "package": "beta",
+          "file": "src/beta/beta.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "caller",
+          "start": [
+            9,
+            1
+          ]
+        },
+        {
+          "package": "beta",
+          "file": "src/beta/beta.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "same_name",
+          "start": [
+            1,
+            1
+          ]
+        },
+        {
+          "package": "alpha",
+          "file": "src/alpha/alpha.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "helper",
+          "start": [
+            9,
+            1
+          ]
+        },
+        {
+          "package": "alpha",
+          "file": "src/alpha/alpha.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "same_name",
+          "start": [
+            1,
+            1
+          ]
+        },
+        {
+          "package": "alpha",
+          "file": "src/alpha/extra.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "extra",
+          "start": [
+            1,
+            1
+          ]
+        },
+        {
+          "package": "broken",
+          "file": "src/broken/broken.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "broken",
+          "start": [
+            1,
+            1
+          ]
+        },
+        {
+          "package": "targets",
+          "file": "src/targets/native.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "target_value",
+          "start": [
+            1,
+            1
+          ]
+        },
+        {
+          "package": "semantics",
+          "file": "src/semantics/semantics.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "shadowed",
+          "start": [
+            22,
+            1
+          ]
+        },
+        {
+          "package": "semantics",
+          "file": "src/semantics/semantics.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "branch_join",
+          "start": [
+            31,
+            1
+          ]
+        },
+        {
+          "package": "semantics",
+          "file": "src/semantics/semantics.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "loop_regions",
+          "start": [
+            50,
+            1
+          ]
+        },
+        {
+          "package": "semantics",
+          "file": "src/semantics/semantics.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "changed_state",
+          "start": [
+            11,
+            1
+          ]
+        },
+        {
+          "package": "semantics",
+          "file": "src/semantics/semantics.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "external_effect",
+          "start": [
+            41,
+            1
+          ]
+        },
+        {
+          "package": "semantics",
+          "file": "src/semantics/semantics.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "similar_branches",
+          "start": [
+            62,
+            1
+          ]
+        },
+        {
+          "package": "semantics",
+          "file": "src/semantics/semantics.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "stable_condition",
+          "start": [
+            1,
+            1
+          ]
+        },
+        {
+          "package": "semantics",
+          "file": "src/semantics/semantics.mbt",
+          "kind": "fn",
+          "owner": "",
+          "name": "unsupported_match",
+          "start": [
+            78,
+            1
+          ]
+        }
+      ]
+    },
+    "profile": "evidence",
+    "findings_scope": "selected",
+    "compatibility": [
+      "rille.graph/1",
+      "rille.audit/1"
+    ],
+    "artifacts": [
+      {
+        "path": "entries.jsonl",
+        "kind": "entries",
+        "bytes": 6526,
+        "sha256": "f250e4ea1388a9e9eca5fa03900f032eab1ba37ff548ce8a6ad0a8a70d34fcc2",
+        "records": 15
+      },
+      {
+        "path": "inventory.jsonl",
+        "kind": "inventory",
+        "bytes": 2351,
+        "sha256": "8b97cbd1146785dcaf597956645bb987372c67d84c55617b6b910704346de8f3",
+        "records": 8
+      },
+      {
+        "path": "statistics.json",
+        "kind": "statistics",
+        "bytes": 623,
+        "sha256": "8405eeb42406f3ba15ab2405dd99e85065e255121278985e7c311634cb4f6e6c"
+      },
+      {
+        "path": "candidates.jsonl",
+        "kind": "candidates",
+        "bytes": 8374,
+        "sha256": "32b18f2397efc4fc8b60d546a127e31b77815f571a73cd1904c4261fe4f54638",
+        "records": 3
+      },
+      {
+        "path": "diagnostics.jsonl",
+        "kind": "diagnostics",
+        "bytes": 389,
+        "sha256": "4c0c435b860405d0fb4470ddd68e330b7c5c91b66cd87f317fe34722d8fa89f5",
+        "records": 3
+      },
+      {
+        "path": "graphs/g-0333f8e6f0d63c262fddd0931d105d8569cc57cacf6d63188cd333eee99b0634.json",
+        "kind": "graph",
+        "owner": "entry-2f7f1798e606e6b8d955c61828cb1b68cd97bcadce0dfd4ebda197a8215e6c8c",
+        "bytes": 1357,
+        "sha256": "e34c3b085c21352db414b375c41d78eeac8c49ffe6b9f4087a637c5d2c2239ef"
+      },
+      {
+        "path": "graphs/g-0fb1020f5cf7880ec65bbfab18356d8e49bb61a98f2c49cbe4b43cda97ff22f4.json",
+        "kind": "graph",
+        "owner": "entry-d085e3c4ab9d9c373e97e13d8700b54380c9fce23245f2cce12623154375009f",
+        "bytes": 841,
+        "sha256": "927ef59e4bb7dd1bedc04ff030882973db472b019417e63f579f258a6a4dcf51"
+      },
+      {
+        "path": "graphs/g-16f430764fb00d6410b667b2c0f7bd8984e9272acdef529710f04c3bed6ccb75.json",
+        "kind": "graph",
+        "owner": "entry-b4d9a4b4b011c404f543ab33504e7e477327ad3fcb9df42a2fd856bc024dbc2e",
+        "bytes": 1302,
+        "sha256": "4174349e93303f52867debb2a2e3113cd08fa2ce4ac70663a01d50d4e0e79650"
+      },
+      {
+        "path": "graphs/g-40a24c4e3ae26b99dc75cc6a834b31acf6d5cdb41e878c3c7175119e3266d880.json",
+        "kind": "graph",
+        "owner": "entry-a61224e864e4a0dd59d8529f316f8e0cb787fb0432ade962877be0816db13522",
+        "bytes": 877,
+        "sha256": "53de5f6416614124241448a4de08e597be9cc8052f379a4877708fc3ae28a5df"
+      },
+      {
+        "path": "graphs/g-6c63abd546b9950df13672bbae9331ac88bbf0e3ebdb5d321e7215223127c721.json",
+        "kind": "graph",
+        "owner": "entry-59578bf33d2502e0194b5c9364020528a19041372455e319e00a373957ecbe90",
+        "bytes": 2475,
+        "sha256": "5f24545738a3955560e0b10a4e901cd34041aeb813b7b6b57d827d00681cee31"
+      },
+      {
+        "path": "graphs/g-6f071fe75ceedf4255492c4bbadfcea3c1edaaf2f56f63e1cade193d4505a197.json",
+        "kind": "graph",
+        "owner": "entry-6550d6421a97be698c49fb8ba9fbaed4261a387b8fa3d1396155e8eede5c3723",
+        "bytes": 1912,
+        "sha256": "41bfd0ca95e76bcc3b512c89d2c51de8920ca3be0bb65133dd0468775593b577"
+      },
+      {
+        "path": "graphs/g-9c1099bb49b4cfb728edeb3081fcb21b789ed75cbda9b41d38de6d2a673b7265.json",
+        "kind": "graph",
+        "owner": "entry-130f6cf852685344085892e470dbd959111d81a5fbf4371252b33cbc80d0043c",
+        "bytes": 4038,
+        "sha256": "7712ea79a2a279800b504dfde4877b64c42c5b5446f442e63ce0a24658e02ac9"
+      },
+      {
+        "path": "graphs/g-9dc41eee0df04a5b0b83d590eadded541896ef4bec5d111a3aa7e4f91bf6da32.json",
+        "kind": "graph",
+        "owner": "entry-1f5e230a43cd9ed3831c09d2f7eed819ec5d145fca48abbfca9d877c724216f5",
+        "bytes": 2380,
+        "sha256": "b9f5d0d4398c124c4a9c4e83f679e51f661df0ff36de6d02d21977cbb566ba7d"
+      },
+      {
+        "path": "graphs/g-a7d1d5de20ee887d215c96018e178c23c724e4e6f765c78ce3b70b7387de5563.json",
+        "kind": "graph",
+        "owner": "entry-131f3dff0c488a4cdd230aff2e5ef056a618fbdea564974a6829ff5d0dc29656",
+        "bytes": 1314,
+        "sha256": "855321de615cf84bb53cca14a0c0d49758cd5eb26080b3d187d6f25ddd14f4ae"
+      },
+      {
+        "path": "graphs/g-ba0bf4e6ef3be9692efd56ba6431fd3640900e3ee0498b6113b08fec98ece705.json",
+        "kind": "graph",
+        "owner": "entry-8d49fd56b4bfa863f73af56fd4203f0a1056cb77a8b9a841eac113adfbb093dc",
+        "bytes": 2482,
+        "sha256": "adf530d31aac134bdeeef848784ec6a8a33490a0284e4796dd35ab18c7c3a56d"
+      },
+      {
+        "path": "graphs/g-c04b7daddee57784c7c634c3e6b67b25ef2160aafbae3a36d661501743b72295.json",
+        "kind": "graph",
+        "owner": "entry-bc87eefe55d6c2b9e2341256d65b4b4129a4368f6ecb831e9e51371025f9051f",
+        "bytes": 2395,
+        "sha256": "3a155653c166e361ba7825c0c5c8e27c05943b77cf2c492bba5acdc06363f7ac"
+      },
+      {
+        "path": "graphs/g-c2635eb497c93829d2a285b48e20543ea5abed5c103a8a1aa0e2427173efef4a.json",
+        "kind": "graph",
+        "owner": "entry-e83aeed65ab39cdbe2dd4f086ccaf290ab4b60d539eefc9af3b318a1fc332905",
+        "bytes": 2095,
+        "sha256": "57ad2e4bf43c90ce2d7b939ac37ef09c8e5dd23095a74814aa11eff812de3dee"
+      },
+      {
+        "path": "graphs/g-c26a666bdfe464a617b95e5c7786bed8fddf4d926ee2ea1caef238510d0f2274.json",
+        "kind": "graph",
+        "owner": "entry-700aae3805c0a64bd2646ad682e69f0c676b267d6303948c5a2fee4a7129e1e3",
+        "bytes": 3006,
+        "sha256": "dc83a780797e2a00f2cbd1aa9dc2c756dadafb4105f8e5700c818efb4189bb2b"
+      },
+      {
+        "path": "graphs/g-d0dd255261b855e8659147a3854388a6e08ee1b2a44f5585f8908f34cb1976eb.json",
+        "kind": "graph",
+        "owner": "entry-149921ae5379fad9e9e37ccc14933a7e4a7bce9f619f64c1a8e983657051d1ef",
+        "bytes": 1381,
+        "sha256": "0a8900e6fe1f42b088ba65ddcb264837693937bcb6e2f56d871b80ed93c7233e"
+      },
+      {
+        "path": "graphs/g-e4aef2343b499f685ecce28c8045ab4a878a1fa5793873b29099947015a56bbd.json",
+        "kind": "graph",
+        "owner": "entry-45daae870c2f8aeb2714337019655d93d3cff05c0ab4f53266a65ee58c2adbb4",
+        "bytes": 2438,
+        "sha256": "8d9a93fe3ff4c1680561bca4dc5a2186e067f8d3771751367ee186019ac6e1a6"
+      },
+      {
+        "path": "evidence/6ecd55e7cfdb3fb365fa1c3bf04b72b902615ec5ae9f2ea27bcff6f4201bb85d.jsonl",
+        "kind": "evidence",
+        "owner": "cand-6ecd55e7cfdb3fb365fa1c3bf04b72b902615ec5ae9f2ea27bcff6f4201bb85d",
+        "bytes": 5451,
+        "sha256": "05a7a448e900c13a04b294ed230edaee4f42bdd086520e4f4a93aa4bebf65ad4",
+        "records": 4
+      },
+      {
+        "path": "evidence/98432c18678186f435884cb6433bf33250881dd77a305f82bf3bb263344f65a7.jsonl",
+        "kind": "evidence",
+        "owner": "cand-98432c18678186f435884cb6433bf33250881dd77a305f82bf3bb263344f65a7",
+        "bytes": 12249,
+        "sha256": "c7276729b20bc535ce86e67c072ea41e1203bbd26c1215b5201b178cb50ccf36",
+        "records": 9
+      },
+      {
+        "path": "evidence/e02600ed1446168d3da01d4c91dd66de3b14eded498b879de663dc693358ed93.jsonl",
+        "kind": "evidence",
+        "owner": "cand-e02600ed1446168d3da01d4c91dd66de3b14eded498b879de663dc693358ed93",
+        "bytes": 11655,
+        "sha256": "a4881b68a0820176d6b11efab5bb39a1a5e0b227408d3cd92a061efe362510fb",
+        "records": 8
+      }
+    ],
+    "record_counts": {
+      "files": 8,
+      "entries": 15,
+      "candidates": 3,
+      "diagnostics": 3,
+      "evidence_records": 21
+    },
+    "statistics": {
+      "entries_total": 15,
+      "entries_complete": 14,
+      "entries_partial": 1,
+      "entries_failed": 0,
+      "entries_not_run": 0,
+      "raw_candidates": 3,
+      "deduplicated_candidates": 3,
+      "candidates_proven": 0,
+      "candidates_refuted": 0,
+      "candidates_unknown": 3,
+      "evidence_proven": 10,
+      "evidence_refuted": 1,
+      "evidence_unknown": 10,
+      "evidence_necessary": 3,
+      "by_rule": [
+        {
+          "rule": "structural/similar_branch_shape",
+          "count": 1
+        },
+        {
+          "rule": "structural/repeated_condition_text",
+          "count": 2
+        }
+      ],
+      "by_package": [
+        {
+          "package": "semantics",
+          "count": 3
+        }
+      ]
+    },
+    "completion_status": "complete"
+  }
+}
