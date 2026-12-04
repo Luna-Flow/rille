@@ -469,3 +469,38 @@ test "unknown-owner findings of two entries are not merged by site id" {
   assert_eq(owned.length(), 1)
   assert_eq(owned[0].occurrences.length(), 2)
 }
+
+///|
+test "the legacy scan reply lists each bare site id once" {
+  // Two exact sites share one site id (a method and an impl); the reply's
+  // `sites` keeps its earlier shape, one bare id each.
+  let repository = exact_repository([exact_file("src/p/a.mbt", anchor_source)])
+  let inventory = @inventory.Inventory::build(repository)
+  let (graph, if_a, if_b) = anchor_graph()
+  let (resolved, _) = resolve_occurrences(
+    graph,
+    enclosing_functions(graph),
+    declaration_starts(inventory),
+    repository,
+    anchor_entry(),
+    [if_a, if_b].iter(),
+  )
+  let (anchors, _) = exact_site_anchors(resolved)
+  assert_eq(anchors.length(), 2)
+  let finding : ScanFinding = {
+    rule_id: "r",
+    rule_version: "1",
+    summary: "s",
+    evidence: "",
+    sites: anchors,
+    occurrences: resolved,
+  }
+  match finding_json(finding) {
+    Json::Object(m) =>
+      inspect(
+        m.get("sites").unwrap().stringify(),
+        content="[\"m/p::T::f#body0\"]",
+      )
+    _ => fail("not an object")
+  }
+}

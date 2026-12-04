@@ -738,16 +738,23 @@ fn record_with(
 
 ///|
 /// The candidate's own exact site that an occurrence anchor names: same
-/// declaration, same function and same edge path. `None` when the candidate
-/// does not list it, which is never resolved by name.
+/// declaration, same function, same edge path and, for a site of unknown
+/// owner, the same observed occurrence. `None` when the candidate does not
+/// list it, which is never resolved by name.
 fn candidate_site(
   candidate : @dataset.Candidate,
   anchor : @scan.SiteAnchor,
 ) -> @dataset.SiteRef? {
+  let unresolved = anchor
+    .unresolved()
+    .map(o => {
+      (@dataset.EntryRef::new(entry=o.entry()).serialized_id(), o.node())
+    })
   let found = candidate
     .sites()
     .filter(site => {
       site.declaration() == anchor.declaration() &&
+      site.unresolved() == unresolved &&
       site.function_name == anchor.site().function.name &&
       site.path == anchor.site().path
     })
