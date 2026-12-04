@@ -1,8 +1,10 @@
 # Release gate
 
 One run of [`scripts/release.sh`](scripts/release.sh) on the
-release-preparation commit `412486b` (`environment.txt`; the dirty paths
-were this directory, being written), with `moon.mod` at `0.0.5`. It is the
+release-preparation commit, with `moon.mod` at `0.0.5`. `environment.txt`
+names `412486b`, the commit as first made; on the release branch it is
+`5932d89`, with the same tree, on top of `3fbcdd9` (PR #28, whose tree is
+that of `56c323a`). The dirty paths were this directory, being written. It is the
 [correctness closure gate](../closure/README.md) without the mutation runs,
 plus the 0.0.4 comparison with the producer version normalized, the package
 archive and the skill bundle. Each command keeps its `.cmd`, `.stdout`,

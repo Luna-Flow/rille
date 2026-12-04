@@ -144,7 +144,7 @@ whole suite on all four targets.
 - **Remaining limitation.** `rille obligations` read candidate sites only
   by their text and did not itself check the relation; a dataset that broke
   the relation failed `validate`. Fixed after this report, before the
-  release, in `4c7dc28`: the planner's evidence set runs the same check, and
+  release, in `1e3d051`: the planner's evidence set runs the same check, and
   a regression over a candidate without typed evidence covers it.
 
 ## Executable documentation facts (`ed371a1`)
