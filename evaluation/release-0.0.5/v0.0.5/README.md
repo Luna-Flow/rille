@@ -6,8 +6,10 @@ release has numbers instead of adjectives. The v0.0.4 baseline next door
 refreshed on the final tree; the raw logs of that run are in
 [`logs/gate/`](logs/gate/SUMMARY). The last gate, run after the final
 review fixes, repeats that run and the procedure run and adds the identity
-and documentation controls: [`logs/final/`](logs/final/README.md). Its
-harness output is identical to `measurements.json`.
+and documentation controls: [`logs/final/`](logs/final/README.md). The
+correctness closure after it reran that gate with more identity controls and
+a Core before/after comparison: [`logs/closure/`](logs/closure/README.md).
+The harness output of both is identical to `measurements.json`.
 
 Reproduce the measurements with:
 

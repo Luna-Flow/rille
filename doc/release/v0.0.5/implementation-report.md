@@ -3,10 +3,11 @@
 This branch carries the unreleased v0.0.5 work on top of the published 0.0.4.
 `moon.mod` still says `0.0.4`; nothing here is published, tagged or merged.
 Every statement below is checked on the checked-in fixtures; the raw logs of
-the final run are in
-[`evaluation/release-0.0.5/v0.0.5/logs/final/`](../../../evaluation/release-0.0.5/v0.0.5/logs/final/README.md)
+the last run are in
+[`evaluation/release-0.0.5/v0.0.5/logs/closure/`](../../../evaluation/release-0.0.5/v0.0.5/logs/closure/README.md)
 (the closure of the last review findings is in
-[`final-closure-report.md`](final-closure-report.md))
+[`correctness-closure-report.md`](correctness-closure-report.md), the one
+before it in [`final-closure-report.md`](final-closure-report.md))
 and the measurements in
 [`evaluation/release-0.0.5/v0.0.5/`](../../../evaluation/release-0.0.5/v0.0.5/README.md).
 
@@ -16,7 +17,7 @@ and the measurements in
 | --- | --- |
 | `moon fmt` | no source file changed |
 | `moon check --target all` | exit 0 |
-| `moon test --target native`, `wasm-gc`, `js`, `wasm` | 473/473 on each, no target substituted |
+| `moon test --target native`, `wasm-gc`, `js`, `wasm` | 510/510 on each, no target substituted |
 | `moon info` | exit 0, no `.mbti` change |
 | release builds (`native`, `wasm`) | exit 0 |
 | `transformation_correctness` over every plan of four fixtures (all seven kinds) | `unknown` in all 50 plans, none certifies a transformation, none reaches `obligations_met`; 48 kind/rule pairs refused |
@@ -34,7 +35,10 @@ selected, all complete, `complete_claim: complete_known_scope`, `validate`
 ok; the 46 entries fewer are declarations whose `#cfg` excludes `native`,
 each recorded as a `target_excluded_declaration` diagnostic
 (`evaluation/release-0.0.5/v0.0.5/logs/core-recovery/`, and `logs/final/`
-steps 110–114).
+steps 110–114). With target gates applied to call resolution and exact
+recursion identity (`logs/closure/core/`), the same 1,274 declarations
+complete with the same 147 candidate ids; 50 formerly ambiguous calls and 4
+false back edges now resolve.
 
 Not run: the external agent benchmark, `moonx` on the registry package
 (v0.0.5 is not published; the same policy files were exercised through
@@ -189,7 +193,9 @@ oversized offset to a valid position.
   `observations` and `necessary_not_planned` of `rille.obligations/1`,
   `source_bounds_verified` and `source_reference_validation` of
   `rille.ledger-validate/1`, and `reviewed_claim_judgment.cited_evidence_conflict`
-  in ledger decisions.
+  in ledger decisions, and `unresolved_occurrence` on a candidate site whose
+  owner is not known (absent on every owned site, so owned candidate ids are
+  unchanged).
 - A legacy `v1` findings cursor keeps working; a compact `v2` cursor is never
   interpreted as `v1` and vice versa.
 - `skill/SKILL.md` separates the published `@0.0.4` commands from the
@@ -235,7 +241,7 @@ oversized offset to a valid position.
 ```bash
 moon fmt
 moon check --target all
-moon test --target wasm-gc   # and native, js, wasm: 473/473 each
+moon test --target wasm-gc   # and native, js, wasm: 510/510 each
 moon run scripts/doccheck/check.mbtx                            # documentation facts
 moon run evaluation/release-0.0.5/v0.0.5/run_validation.mbtx   # measurements.json
 moon run evaluation/release-0.0.5/baseline/run_baseline.mbtx   # 0.0.4 baseline

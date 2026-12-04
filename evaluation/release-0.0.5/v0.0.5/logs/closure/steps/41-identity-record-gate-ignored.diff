@@ -1,0 +1,13 @@
+diff --git a<scratch>/final-src/src/resolve/resolve.mbt b<scratch>/final-mutant-record-gate-ignored/src/resolve/resolve.mbt
+index a7f1713..35b4f54 100644
+--- a<scratch>/final-src/src/resolve/resolve.mbt
++++ b<scratch>/final-mutant-record-gate-ignored/src/resolve/resolve.mbt
+@@ -267,8 +267,6 @@ fn PackageIndex::build(
+         }
+         // A record or `using` whose `#cfg` excludes the target is not in the
+         // indexes, like an excluded function; an unknown condition keeps it.
+-        Record(target_gate~, ..) if target_gate.holds(workspace_target)
+-          is Some(false) => ()
+         Record(name~, fields~, ..) =>
+           index.fields[name] = Map::from_array(fields)
+         UsingValue(target_gate~, ..) | UsingType(target_gate~, ..) if target_gate.holds(

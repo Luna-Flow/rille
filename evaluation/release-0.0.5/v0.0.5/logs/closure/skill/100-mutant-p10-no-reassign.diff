@@ -1,0 +1,13 @@
+diff --git a<scratch>/sop/mod/src/p10/p10.mbt b<scratch>/sop/mutant-p10-no-reassign/src/p10/p10.mbt
+index 55072c2..57ef868 100644
+--- a<scratch>/sop/mod/src/p10/p10.mbt
++++ b<scratch>/sop/mutant-p10-no-reassign/src/p10/p10.mbt
+@@ -36,7 +36,7 @@ pub fn twice_mutable(
+   if ready && enabled {
+     trace.push("a")
+     count += 1
+-    ready = false
++    ready = ready0
+   }
+   if ready && enabled {
+     trace.push("b")

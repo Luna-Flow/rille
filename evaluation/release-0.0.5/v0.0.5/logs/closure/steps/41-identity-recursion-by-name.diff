@@ -1,0 +1,13 @@
+diff --git a<scratch>/final-src/src/walk/walk.mbt b<scratch>/final-mutant-recursion-by-name/src/walk/walk.mbt
+index e5e8339..e7b4a79 100644
+--- a<scratch>/final-src/src/walk/walk.mbt
++++ b<scratch>/final-mutant-recursion-by-name/src/walk/walk.mbt
+@@ -424,7 +424,7 @@ fn Walker::call(
+   match def.body {
+     Extern => ignore(call(Unresolved(ExternStub(def.key))))
+     Code(body) =>
+-      if frame.stack.iter().any(k => k == def.exact()) {
++      if frame.stack.iter().any(k => k.display_name() == def.exact().display_name()) {
+         ignore(call(BackEdge(def.key)))
+       } else if frame.depth >= self.max_depth {
+         ignore(call(DepthLimit(def.key)))

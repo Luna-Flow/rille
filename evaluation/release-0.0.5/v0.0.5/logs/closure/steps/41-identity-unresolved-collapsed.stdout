@@ -1,0 +1,7 @@
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:364 ("two unknown-owner expansions with equal site ids stay two sites") failed: src/scan/site_anchor_wbtest.mbt:382:3-382:33@Luna-Flow/rille FAILED: `1 != 2`
+diff:
+-1 +2
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:412 ("unknown-owner findings of two entries are not merged by site id") failed: src/scan/site_anchor_wbtest.mbt:446:3-446:34@Luna-Flow/rille FAILED: `1 != 2`
+diff:
+-1 +2
+Total tests: 510, passed: 508, failed: 2.

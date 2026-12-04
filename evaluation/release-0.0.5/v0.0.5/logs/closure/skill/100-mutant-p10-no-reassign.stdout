@@ -1,0 +1,5 @@
+[example/procedures] test p10/p10_test.mbt:35 ("mutable: the second test reads the reassigned value") failed: src/p10/p10_test.mbt:37:3-37:61@example/procedures FAILED: `(3, ["a", "b"]) != (1, ["a"])`
+diff:
+(-3 +1, ["a", -"b"])
+[example/procedures] test p10/p10_test.mbt:43 ("the merge is a faulty alternative for the mutable case") failed: src/p10/p10_test.mbt:46:3-48:4@example/procedures FAILED: `false` is not true
+Total tests: 21, passed: 19, failed: 2.

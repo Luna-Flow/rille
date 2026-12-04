@@ -1,0 +1,291 @@
+{
+  "transitions": {
+    "back_edge -> expanded": 4,
+    "unresolved:ambiguous -> depth_limit": 14,
+    "unresolved:ambiguous -> expanded": 36
+  },
+  "calls_only_before": {},
+  "calls_only_after": {
+    "depth_limit": 301,
+    "unresolved:extern_stub": 100,
+    "unresolved:untyped_receiver": 74
+  },
+  "examples": {
+    "back_edge -> expanded": [
+      {
+        "entry": "builtin::Byte::to_string",
+        "callee": "Byte::to_string",
+        "site": "moonbitlang/core/builtin::Byte::to_string#body0"
+      },
+      {
+        "entry": "builtin::Double::to_string",
+        "callee": "Double::to_string",
+        "site": "moonbitlang/core/builtin::Double::to_string#body0"
+      },
+      {
+        "entry": "builtin::StringBuilder::to_string",
+        "callee": "StringBuilder::to_string",
+        "site": "moonbitlang/core/builtin::StringBuilder::to_string#body0"
+      },
+      {
+        "entry": "builtin::UInt16::to_string",
+        "callee": "UInt16::to_string",
+        "site": "moonbitlang/core/builtin::UInt16::to_string#body0"
+      }
+    ],
+    "unresolved:ambiguous -> depth_limit": [
+      {
+        "entry": "builtin::BytesView::compare",
+        "callee": "self.bytesview_lexical_compare_impl",
+        "site": "moonbitlang/core/builtin::BytesView::lexical_compare#body0"
+      },
+      {
+        "entry": "builtin::ReadOnlyArray::filter",
+        "callee": "FixedArray::from_array",
+        "site": "moonbitlang/core/builtin::ReadOnlyArray::from_array#body0"
+      },
+      {
+        "entry": "builtin::ReadOnlyArray::filter_map",
+        "callee": "FixedArray::from_array",
+        "site": "moonbitlang/core/builtin::ReadOnlyArray::from_array#body0"
+      },
+      {
+        "entry": "builtin::ReadOnlyArray::from_iter",
+        "callee": "FixedArray::from_array",
+        "site": "moonbitlang/core/builtin::FixedArray::from_iter#body1"
+      },
+      {
+        "entry": "builtin::StringView::contains",
+        "callee": "string_contains_code_unit",
+        "site": "moonbitlang/core/builtin::StringView::contains_code_unit#body3"
+      },
+      {
+        "entry": "builtin::StringView::contains_char",
+        "callee": "string_contains_code_unit",
+        "site": "moonbitlang/core/builtin::StringView::contains_code_unit#body3"
+      },
+      {
+        "entry": "builtin::StringView::find_code_unit",
+        "callee": "find_code_unit_from_string",
+        "site": "moonbitlang/core/builtin::find_code_unit_from_view#body2"
+      },
+      {
+        "entry": "builtin::StringView::is_blank",
+        "callee": "string_trim_start_ascii",
+        "site": "moonbitlang/core/builtin::StringView::trim#body0/arm0/body3"
+      },
+      {
+        "entry": "builtin::StringView::is_blank",
+        "callee": "string_trim_end_ascii",
+        "site": "moonbitlang/core/builtin::StringView::trim#body0/arm0/body6"
+      },
+      {
+        "entry": "builtin::StringView::rev_find",
+        "callee": "rev_find_two_anchor_candidate_from_string",
+        "site": "moonbitlang/core/builtin::rev_find_by_two_anchors#body6/body1"
+      },
+      {
+        "entry": "builtin::StringView::rev_find_code_unit",
+        "callee": "rev_find_code_unit_from_string",
+        "site": "moonbitlang/core/builtin::rev_find_code_unit_from_view#body2"
+      },
+      {
+        "entry": "builtin::StringView::trim_space",
+        "callee": "string_trim_start_ascii",
+        "site": "moonbitlang/core/builtin::StringView::trim#body0/arm0/body3"
+      },
+      {
+        "entry": "builtin::StringView::trim_space",
+        "callee": "string_trim_end_ascii",
+        "site": "moonbitlang/core/builtin::StringView::trim#body0/arm0/body6"
+      },
+      {
+        "entry": "builtin::find_pattern",
+        "callee": "find_two_anchor_candidate_from_string",
+        "site": "moonbitlang/core/builtin::find_by_two_anchors#body6/body1"
+      }
+    ],
+    "unresolved:ambiguous -> expanded": [
+      {
+        "entry": "builtin::ArrayView::join",
+        "callee": "join_string_views",
+        "site": "moonbitlang/core/builtin::ArrayView::join#body0"
+      },
+      {
+        "entry": "builtin::Bytes::add",
+        "callee": "self.bytes_add_impl",
+        "site": "moonbitlang/core/builtin::Bytes::add#body0"
+      },
+      {
+        "entry": "builtin::Bytes::from_iter",
+        "callee": "Bytes::from_array",
+        "site": "moonbitlang/core/builtin::Bytes::from_iter#body1"
+      },
+      {
+        "entry": "builtin::Bytes::range_equal",
+        "callee": "self.unsafe_range_equal",
+        "site": "moonbitlang/core/builtin::Bytes::range_equal#body3"
+      },
+      {
+        "entry": "builtin::BytesView::lexical_compare",
+        "callee": "self.bytesview_lexical_compare_impl",
+        "site": "moonbitlang/core/builtin::BytesView::lexical_compare#body0"
+      },
+      {
+        "entry": "builtin::FixedArray::from_iter",
+        "callee": "FixedArray::from_array",
+        "site": "moonbitlang/core/builtin::FixedArray::from_iter#body1"
+      },
+      {
+        "entry": "builtin::Int32::to_string",
+        "callee": "Int32::to_string",
+        "site": "moonbitlang/core/builtin::Int32::to_string#body0"
+      },
+      {
+        "entry": "builtin::Int64::to_string",
+        "callee": "Int64::to_string",
+        "site": "moonbitlang/core/builtin::Int64::to_string#body0"
+      },
+      {
+        "entry": "builtin::Iter::join",
+        "callee": "join_string_views",
+        "site": "moonbitlang/core/builtin::Iter::join#body1"
+      },
+      {
+        "entry": "builtin::ReadOnlyArray::from_array",
+        "callee": "FixedArray::from_array",
+        "site": "moonbitlang/core/builtin::ReadOnlyArray::from_array#body0"
+      },
+      {
+        "entry": "builtin::String::contains_code_unit",
+        "callee": "string_contains_code_unit",
+        "site": "moonbitlang/core/builtin::String::contains_code_unit#body1"
+      },
+      {
+        "entry": "builtin::String::range_equal",
+        "callee": "self.unsafe_range_equal",
+        "site": "moonbitlang/core/builtin::String::range_equal#body3"
+      },
+      {
+        "entry": "builtin::String::to_lower",
+        "callee": "find_ascii_uppercase_code_unit",
+        "site": "moonbitlang/core/builtin::String::to_lower#body1/cond0"
+      },
+      {
+        "entry": "builtin::String::to_lower",
+        "callee": "ascii_case_copy",
+        "site": "moonbitlang/core/builtin::String::to_lower#body2"
+      },
+      {
+        "entry": "builtin::String::to_upper",
+        "callee": "find_ascii_lowercase_code_unit",
+        "site": "moonbitlang/core/builtin::String::to_upper#body1/cond0"
+      },
+      {
+        "entry": "builtin::String::to_upper",
+        "callee": "ascii_case_copy",
+        "site": "moonbitlang/core/builtin::String::to_upper#body2"
+      },
+      {
+        "entry": "builtin::StringView::contains_any",
+        "callee": "string_contains_any_ascii",
+        "site": "moonbitlang/core/builtin::StringView::contains_any#body0/arm2/body0/arm0/body3"
+      },
+      {
+        "entry": "builtin::StringView::contains_code_unit",
+        "callee": "string_contains_code_unit",
+        "site": "moonbitlang/core/builtin::StringView::contains_code_unit#body3"
+      },
+      {
+        "entry": "builtin::StringView::escape",
+        "callee": "self.escape_to",
+        "site": "moonbitlang/core/builtin::StringView::escape#body0"
+      },
+      {
+        "entry": "builtin::StringView::to_lower",
+        "callee": "find_ascii_uppercase_code_unit",
+        "site": "moonbitlang/core/builtin::StringView::to_lower#body3/cond0"
+      },
+      {
+        "entry": "builtin::StringView::to_lower",
+        "callee": "ascii_case_copy",
+        "site": "moonbitlang/core/builtin::StringView::to_lower#body4"
+      },
+      {
+        "entry": "builtin::StringView::to_upper",
+        "callee": "find_ascii_lowercase_code_unit",
+        "site": "moonbitlang/core/builtin::StringView::to_upper#body3/cond0"
+      },
+      {
+        "entry": "builtin::StringView::to_upper",
+        "callee": "ascii_case_copy",
+        "site": "moonbitlang/core/builtin::StringView::to_upper#body4"
+      },
+      {
+        "entry": "builtin::StringView::trim",
+        "callee": "string_trim_start_ascii",
+        "site": "moonbitlang/core/builtin::StringView::trim#body0/arm0/body3"
+      },
+      {
+        "entry": "builtin::StringView::trim",
+        "callee": "string_trim_end_ascii",
+        "site": "moonbitlang/core/builtin::StringView::trim#body0/arm0/body6"
+      },
+      {
+        "entry": "builtin::StringView::trim_end",
+        "callee": "string_trim_end_ascii",
+        "site": "moonbitlang/core/builtin::StringView::trim_end#body0/arm0/body3"
+      },
+      {
+        "entry": "builtin::StringView::trim_start",
+        "callee": "string_trim_start_ascii",
+        "site": "moonbitlang/core/builtin::StringView::trim_start#body0/arm0/body3"
+      },
+      {
+        "entry": "builtin::UInt32::to_string",
+        "callee": "UInt32::to_string",
+        "site": "moonbitlang/core/builtin::UInt32::to_string#body0"
+      },
+      {
+        "entry": "builtin::UInt64::to_string",
+        "callee": "UInt64::to_string",
+        "site": "moonbitlang/core/builtin::UInt64::to_string#body0"
+      },
+      {
+        "entry": "builtin::ascii_case_copy",
+        "callee": "output.unsafe_blit_from_string",
+        "site": "moonbitlang/core/builtin::ascii_case_copy#body4"
+      },
+      {
+        "entry": "builtin::base64_encode_string_codepoint",
+        "callee": "s.char_length",
+        "site": "moonbitlang/core/builtin::base64_encode_string_codepoint#body0"
+      },
+      {
+        "entry": "builtin::find_by_two_anchors",
+        "callee": "find_two_anchor_candidate_from_string",
+        "site": "moonbitlang/core/builtin::find_by_two_anchors#body6/body1"
+      },
+      {
+        "entry": "builtin::find_code_unit_from_view",
+        "callee": "find_code_unit_from_string",
+        "site": "moonbitlang/core/builtin::find_code_unit_from_view#body2"
+      },
+      {
+        "entry": "builtin::rev_find_by_two_anchors",
+        "callee": "rev_find_two_anchor_candidate_from_string",
+        "site": "moonbitlang/core/builtin::rev_find_by_two_anchors#body6/body1"
+      },
+      {
+        "entry": "builtin::rev_find_code_unit_from_view",
+        "callee": "rev_find_code_unit_from_string",
+        "site": "moonbitlang/core/builtin::rev_find_code_unit_from_view#body2"
+      },
+      {
+        "entry": "builtin::u64_hex_to",
+        "callee": "value.to_string",
+        "site": "moonbitlang/core/builtin::u64_hex_to#body0"
+      }
+    ]
+  }
+}

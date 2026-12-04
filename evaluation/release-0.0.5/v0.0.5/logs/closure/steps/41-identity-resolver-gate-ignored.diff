@@ -1,0 +1,13 @@
+diff --git a<scratch>/final-src/src/resolve/resolve.mbt b<scratch>/final-mutant-resolver-gate-ignored/src/resolve/resolve.mbt
+index a7f1713..cd9ec15 100644
+--- a<scratch>/final-src/src/resolve/resolve.mbt
++++ b<scratch>/final-mutant-resolver-gate-ignored/src/resolve/resolve.mbt
+@@ -223,7 +223,7 @@ fn PackageIndex::build(
+         Function(def) => {
+           let definition_target : @graph.TargetChoice = match
+             def.target_gate.holds(workspace_target) {
+-            Some(false) => continue
++            Some(false) => file_target
+             Some(true) => file_target
+             None => Unknown(file=file.path)
+           }

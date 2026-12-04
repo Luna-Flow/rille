@@ -1,0 +1,13 @@
+diff --git a<scratch>/final-src/src/scan/scan.mbt b<scratch>/final-mutant-site-first-owner/src/scan/scan.mbt
+index 9027788..fb309be 100644
+--- a<scratch>/final-src/src/scan/scan.mbt
++++ b<scratch>/final-mutant-site-first-owner/src/scan/scan.mbt
+@@ -542,7 +542,7 @@ fn exact_site_anchors(
+   let unowned : Array[@graph.SiteId] = []
+   for occurrence in resolved {
+     let anchor = occurrence.anchor()
+-    if !anchors.contains(anchor) {
++    if !anchors.iter().any(a => a.site() == anchor.site()) {
+       anchors.push(anchor)
+     }
+     if occurrence.declaration() is None && !unowned.contains(occurrence.site()) {

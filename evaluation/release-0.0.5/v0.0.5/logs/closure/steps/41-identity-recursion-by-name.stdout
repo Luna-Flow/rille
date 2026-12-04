@@ -1,0 +1,23 @@
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:245 ("reachable scan: same-name declarations expanded below an impl") failed
+expect test failed at <scratch>/final-mutant-recursion-by-name/src/scan/site_anchor_wbtest.mbt:290:3-296:4
+Diff: (- expected, + actual)
+----
+-method@5,method@5 from method:6,method:7,impl:6,impl:7
++method@5,method@5 from method:6,method:7
+ impl@10,impl@10 from impl:11,impl:12
+\ No newline at end of file
+----
+
+[Luna-Flow/rille] test walk/walk_test.mbt:678 ("same display key, different declarations: not a back edge") failed
+expect test failed at <scratch>/final-mutant-recursion-by-name/src/walk/walk_test.mbt:682:3-692:4
+Diff: (- expected, + actual)
+----
+ fn @5 `T::run`
+-  body: call @6 `T::run` -> m::T::run
+-    call: fn @8 `T::run`
+-      body: if @9 `n == 0`
+-        else: call @9 `T::run` back-edge m::T::run
++  body: call @6 `T::run` back-edge m::T::run
+----
+
+Total tests: 510, passed: 508, failed: 2.

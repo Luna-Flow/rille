@@ -1,5 +1,10 @@
 # Rille v0.0.5 (unreleased) — final engineering closure
 
+> Superseded for the current state by the
+> [correctness closure](correctness-closure-report.md), which fixes the
+> defects found in review after this report and reruns the gate. This
+> report is kept as the record of its own run.
+
 The last engineering defects found in review of the v0.0.5 branch, each
 reproduced before it was fixed, then one final gate. `moon.mod` still says
 `0.0.4`. Nothing is merged, tagged or published. The raw logs of the final

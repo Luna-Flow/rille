@@ -1,0 +1,97 @@
+PASS cli-commands-and-flags
+PASS cli-flag-arguments
+PASS runner-class-fits-command
+PASS obligation-kind-arguments
+PASS rule-id-arguments
+PASS help-kind-order
+PASS help-kind-aliases
+PASS commands-kind-order
+PASS commands-kind-aliases
+PASS kind-rule-plan-table
+PASS rule-kind-triage-table
+PASS relative-links
+PASS procedure-files
+PASS version-labels
+PASS policy-class-table
+PASS trace-transitions
+PASS api-interfaces
+PASS cli-synopsis
+PASS exit-status-table
+PASS skill-bundle-catalog
+PASS proposition-catalog
+PASS current-semantic-model
+PASS withdrawn-semantic-models
+PASS boolean-model-kind
+PASS semantic-model-limits
+PASS admission-subjects
+PASS admission-effects
+PASS machine-dischargeable-rows
+PASS transformation-certification-claims
+PASS cli-required-arguments
+PASS output-schema-names
+PASS command-limits
+KILLED unknown-flag by cli-commands-and-flags: skill/references/commands.md:53: `findings` has no flag `--limits`
+KILLED unknown-command by cli-commands-and-flags: skill/examples/ledger-session.md:60: unknown command `ledger start`
+KILLED flag-removed-from-cli by cli-commands-and-flags: doc/manual/api/cmd/rille.md:27: `graph` has no flag `--fold`
+KILLED missing-argument by cli-flag-arguments: skill/references/commands.md:52: `scan --out` needs a value
+KILLED wrong-class by runner-class-fits-command: skill/references/commands.md:51: `inventory` needs class `readonly`, not `query`
+KILLED unknown-class by runner-class-fits-command: skill/examples/ledger-session.md:60: unknown rille_run class `ledgers`
+KILLED bad-kind by obligation-kind-arguments: skill/references/procedures/P60-loops.md:6: `--kind fuse_loop` is not a kind
+KILLED deprecated-kind by obligation-kind-arguments: skill/references/procedures/P60-loops.md:6: `--kind merge_similar_loops` is a deprecated alias; use the canonical kind
+KILLED rule-without-prefix by rule-id-arguments: doc/manual/tutorial/workflow.md:32: `--rule repeated_condition_text` is not a rule id (ids carry `structural/`)
+KILLED help-kind-order by help-kind-order: <help>: lists [remove_repeated_condition, hoist_condition, merge_branches, extract_function, cache_value, fuse_loops, remove_unreachable_branch] after "Kinds, in order:"; the code has [remove_repeated_condition, hoist_condition, merge_branches, extract_function, fuse_loops, cache_value, remove_unreachable_branch]
+KILLED alias-removed-from-code by help-kind-aliases: <help>: lists [merge_repeated_condition, merge_similar_branches, merge_similar_loops] after "The earlier working-tree strings"; the code has [merge_repeated_condition, merge_similar_branches]
+KILLED commands-kind-order by commands-kind-order: skill/references/commands.md: lists [remove_repeated_condition, hoist_condition, merge_branches, extract_function, cache_value, fuse_loops, remove_unreachable_branch] after "fixed names, in this order:"; the code has [remove_repeated_condition, hoist_condition, merge_branches, extract_function, fuse_loops, cache_value, remove_unreachable_branch]
+KILLED commands-alias-dropped by commands-kind-aliases: skill/references/commands.md: lists [merge_repeated_condition, merge_similar_branches] after "`remove_unreachable_branch`;"; the code has [merge_repeated_condition, merge_similar_branches, merge_similar_loops]
+KILLED kind-rule-pair-doc by kind-rule-plan-table: skill/references/transformations.md:51: `fuse_loops` rules [structural/similar_branch_shape]; the code has [structural/similar_loop_shape]
+KILLED kind-rule-pair-code by kind-rule-plan-table: skill/references/transformations.md:51: `fuse_loops` rules [structural/similar_loop_shape]; the code has [structural/similar_loop_shape, structural/deep_nesting]
+KILLED plan-row-order by kind-rule-plan-table: skill/references/transformations.md:51: `fuse_loops` rows [dependency_alias_freedom, iteration_domain_equivalence, control_exits_preserved, exception_behavior_preserved, observable_order_preserved]; the code has [iteration_domain_equivalence, dependency_alias_freedom, control_exits_preserved, exception_behavior_preserved, observable_order_preserved]
+KILLED triage-rule-kind by rule-kind-triage-table: skill/references/triage.md:21: `structural/deep_nesting` admits [remove_unreachable_branch, merge_branches]; the code has [remove_unreachable_branch]
+KILLED broken-link by relative-links: skill/references/commands.md:31: broken link `../scripts/rille-runner.sh`
+KILLED link-target-removed by relative-links: skill/SKILL.md:74: broken link `references/claims.md`
+KILLED procedure-file-removed by procedure-files: skill/SKILL.md:36: procedure P60 has no file in skill/references/procedures/ and no section in the index
+KILLED procedure-trace-missing by procedure-files: skill/examples/traces.md: procedure P60 has no trace section `## P60`
+KILLED published-version by version-labels: README.md:17: "published … 0.0.5" contradicts moon.mod version 0.0.4
+KILLED unreleased-version by version-labels: doc/manual/index.md:4: "unreleased 0.0.4" names the moon.mod version
+KILLED module-bumped by version-labels: README.md:17: "published … 0.0.4" contradicts moon.mod version 0.0.5
+KILLED policy-name by policy-class-table: skill/references/commands.md:97: class `ledger-module` names policy `policy.ledger.example.json`
+KILLED policy-file-removed by policy-class-table: skill/references/commands.md:95: policy file skill/policy.query.example.json does not exist
+KILLED runner-class-added by policy-class-table: skill/references/commands.md: table classes [readonly, artifact, query, ledger, ledger-module]; the runner has [readonly, query, artifact, ledger, ledger-module, admin]
+KILLED trace-illegal-transition by trace-transitions: skill/examples/traces.md:156: transition G4 -> accepted is not in skill/references/gates.md
+KILLED gate-transition-removed by trace-transitions: skill/examples/traces.md:40: transition G3 -> rejected is not in skill/references/gates.md
+KILLED api-doc-stale by api-interfaces: doc/manual/api/walk.md:22: not found in src/walk/**/pkg.generated.mbti: pub fn draw(@resolve.Workspace, package_path~ : String, entry~ : String, depth~ : Int32, width~ : Int32) -> @graph.Graph raise DrawError
+KILLED api-code-renamed by api-interfaces: doc/manual/api/resolve.md:112: not found in src/resolve/**/pkg.generated.mbti: pub fn WrittenType::new(home~ : String, name~ : @syntax.TypeName) -> WrittenType
+KILLED api-enum-member by api-interfaces: doc/manual/api/audit.md:31: members differ from [Complete; Partial; Skipped] in src/audit/**/pkg.generated.mbti: pub(all) enum RuleStatus { Complete; Partial }
+KILLED synopsis-drift by cli-synopsis: doc/manual/api/cmd/rille.md: usage block differs from `rille help` at word 19; help reads: … [--width N | --no-truncate] [--fold] [--hide NAMES] rille …
+KILLED exit-status-doc by exit-status-table: skill/references/troubleshooting.md: statuses [0, 1, 2, 3, 4, 6, 125]; the CLI and runner return [0, 1, 2, 3, 4, 5, 125]
+KILLED exit-status-code by exit-status-table: skill/references/troubleshooting.md: statuses [0, 1, 2, 3, 4, 5, 125]; the CLI and runner return [0, 1, 2, 3, 4, 6, 125]
+KILLED exception-unused by obligation-kind-arguments: skill/references/procedures/P40-abstraction.md: exception for ``--kind abstraction_design` is not a kind` excuses no failure: remove it
+KILLED bundle-file-unlisted by skill-bundle-catalog: .github/workflows/publish-skill.yml: the bundle check does not list references/gates.md, which the skill needs
+KILLED bundle-file-missing by skill-bundle-catalog: .github/workflows/publish-skill.yml: lists references/scope.md, which is not in skill/
+KILLED renamed-proposition by proposition-catalog: skill/references/evidence.md:28: `predicate_equivalent` is not a proposition the producers record
+KILLED invented-proposition by proposition-catalog: skill/references/evidence.md:33: `same_heap_state` is not a proposition the producers record
+KILLED current-model-is-3 by current-semantic-model: skill/references/evidence.md:52: `semantic-local/3` is described as current; the current model is semantic-local/4
+KILLED variable-limit-changed by semantic-model-limits: doc/manual/design/semantic.md:97: `model_max_variables` is 12 in the source; the table says 16
+KILLED node-limit-changed by semantic-model-limits: doc/manual/design/semantic.md:96: `formula_node_limit` is 256 in the source; the table says 512
+KILLED withdrawn-admissible by admission-effects: skill/references/evidence.md:54: `historical_observation` gives the unknown judgment; the table says the raw one
+KILLED proof-scope-pair by admission-subjects: skill/references/evidence.md:63: `predicate_equivalence | proven | site_pair | at least two | not required` is not what the admission admits
+KILLED path-scope-all-sites by admission-subjects: skill/references/evidence.md:65: `path_unsatisfiable | proven | all_sites | exactly one | available` is not what the admission admits
+KILLED runtime-value-proven by proposition-catalog: skill/references/evidence.md:27: `same_runtime_value` is never established in this release; its row must say always `unknown` or never proven
+KILLED behavior-certifies by transformation-certification-claims: skill/references/evidence.md:32: a sentence says something certifies: | Proposition | What it may establish | | `behavior_equivalence` | `proven` when shapes and effect kinds agree, which certifies the rewrite |
+KILLED extract-function-automatic by machine-dischargeable-rows: skill/references/transformations.md:11: `extract_function` has no row the analyzer can discharge; nothing about it is proven automatically
+KILLED summary-scan-without-out by cli-required-arguments: skill/examples/ledger-session.md:26: `scan --format summary` requires `--out`
+KILLED obligations-without-db by cli-required-arguments: skill/references/procedures/P60-loops.md:6: `obligations` requires `--db`
+KILLED ledger-validate-without-ledger by cli-required-arguments: skill/examples/ledger-session.md:156: `ledger validate` requires `--ledger`
+KILLED schema-id-changed by output-schema-names: skill/references/commands.md:392: `rille.scan-summary/2` is not a schema the source writes
+KILLED batch-limit-changed by command-limits: skill/references/procedures/P01-investigation.md:12: the max of `--id` is 32, not 64
+KILLED code-node-limit by semantic-model-limits: doc/manual/design/semantic.md:96: `formula_node_limit` is 512 in the source; the table says 256
+KILLED code-batch-limit by command-limits: <help>:44: the max of `--id` is 64, not 32
+KILLED code-extract-function-row by machine-dischargeable-rows: skill/references/transformations.md: `extract_function.free_captured_bindings_preserved` can be discharged by the analyzer; the list lacks it
+KILLED code-necessary-flag by proposition-catalog: doc/manual/design/evidence.md:33: `predicate_equivalence` necessary is false in the producers, true here
+KILLED code-admission-contract by admission-subjects: skill/references/evidence.md:64: `predicate_equivalence | refuted | site_pair | exactly two | not required` is not what the admission admits
+KILLED code-new-contract by cli-required-arguments: skill/examples/traces.md:137: `obligations` requires `--max-output-bytes`
+KILLED code-withdrawn-model by withdrawn-semantic-models: skill/references/evidence.md: the withdrawn model `semantic-local/1` is never documented as withdrawn
+KILLED future-model-current by current-semantic-model: skill/SKILL.md:14: `semantic-local/5` is described as current; the current model is semantic-local/4
+KILLED uncertified-plan by transformation-certification-claims: skill/references/transformations.md:3: a sentence says something certifies: A complete plan certifies the transformation, so `transformation_correctness` stays `unknown` in every report.
+KILLED model-kind-changed by boolean-model-kind: doc/manual/design/semantic.md:94: the table says `mutable_bool_parameters`; the model kind is `immutable_bool_parameters`
+all 64 mutations killed

@@ -1,0 +1,64 @@
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:96 ("two expansions with equal site ids give two exact sites") failed
+expect test failed at <scratch>/final-mutant-owner-is-root/src/scan/site_anchor_wbtest.mbt:114:3-120:4
+Diff: (- expected, + actual)
+----
+-m/p::T::f#body0 method@5
+-m/p::T::f#body0 impl@8
+\ No newline at end of file
++m/p::T::f#body0 fn@11
+\ No newline at end of file
+----
+
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:161 ("one declaration expanded twice is one exact site with two occurrences") failed
+expect test failed at <scratch>/final-mutant-owner-is-root/src/scan/site_anchor_wbtest.mbt:196:3-199:4
+Diff: (- expected, + actual)
+----
+-m/p::T::f#body0 method@5
++m/p::T::f#body0 fn@11
+----
+
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:203 ("occurrences of unknown owner are reported, never given an owner") failed
+expect test failed at <scratch>/final-mutant-owner-is-root/src/scan/site_anchor_wbtest.mbt:237:3-240:4
+Diff: (- expected, + actual)
+----
+-m/p::T::f#body0 unowned
++m/p::T::f#body0 fn@11
+----
+
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:245 ("reachable scan: same-name declarations expanded below an impl") failed
+expect test failed at <scratch>/final-mutant-owner-is-root/src/scan/site_anchor_wbtest.mbt:290:3-296:4
+Diff: (- expected, + actual)
+----
+-method@5,method@5 from method:6,method:7,impl:6,impl:7
+-impl@10,impl@10 from impl:11,impl:12
+\ No newline at end of file
++method@5,method@5 from method:6,method:7
++impl@10,impl@10 from impl:11,impl:12,impl:6,impl:7
+\ No newline at end of file
+----
+
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:364 ("two unknown-owner expansions with equal site ids stay two sites") failed: src/scan/site_anchor_wbtest.mbt:378:3-378:65@Luna-Flow/rille FAILED: `false` is not true
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:412 ("unknown-owner findings of two entries are not merged by site id") failed: src/scan/site_anchor_wbtest.mbt:446:3-446:34@Luna-Flow/rille FAILED: `1 != 2`
+diff:
+-1 +2
+[Luna-Flow/rille] test scan/site_anchor_wbtest.mbt:474 ("the legacy scan reply lists each bare site id once") failed: src/scan/site_anchor_wbtest.mbt:489:3-489:33@Luna-Flow/rille FAILED: `1 != 2`
+diff:
+-1 +2
+[Luna-Flow/rille] test scan/scan_wbtest.mbt:81 ("selected reporting does not restrict dependency resolution") failed: src/scan/scan_wbtest.mbt:84:3-84:55@Luna-Flow/rille FAILED: `1 != 0`
+diff:
+-1 +0
+[Luna-Flow/rille] test scan/scan_wbtest.mbt:111 ("selected reporting respects function-level scope") failed: src/scan/scan_wbtest.mbt:141:3-141:55@Luna-Flow/rille FAILED: `1 != 0`
+diff:
+-1 +0
+[Luna-Flow/rille] test scan/ownership_wbtest.mbt:80 ("repeated expansions of one callee stay one owned candidate") failed
+expect test failed at <scratch>/final-mutant-owner-is-root/src/scan/ownership_wbtest.mbt:123:3-126:4
+Diff: (- expected, + actual)
+----
+-helper@1,helper@1 from caller,caller,caller,caller,helper,helper
+\ No newline at end of file
++caller@6,caller@6 from caller,caller,caller,caller
++helper@1,helper@1 from helper,helper
+\ No newline at end of file
+----
+
+Total tests: 510, passed: 500, failed: 10.

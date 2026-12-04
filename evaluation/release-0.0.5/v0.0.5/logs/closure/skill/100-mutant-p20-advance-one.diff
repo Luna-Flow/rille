@@ -1,0 +1,13 @@
+diff --git a<scratch>/sop/mod/src/p20/p20.mbt b<scratch>/sop/mutant-p20-advance-one/src/p20/p20.mbt
+index fce5583..6619f18 100644
+--- a<scratch>/sop/mod/src/p20/p20.mbt
++++ b<scratch>/sop/mutant-p20-advance-one/src/p20/p20.mbt
+@@ -68,7 +68,7 @@ pub fn count_guarded(
+         let end = from + i
+         guard end + k <= n else { break }
+         count += 1
+-        from = end + k
++        from = end + 1
+       }
+     }
+   }

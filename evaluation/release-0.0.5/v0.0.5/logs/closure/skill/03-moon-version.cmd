@@ -1,0 +1,1 @@
+$ moon version --all
