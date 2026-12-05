@@ -681,10 +681,7 @@ pub fn validate_full(
   for item in stored.refs {
     expected[item.path] = ()
     match files.get(item.path) {
-      Some(text) =>
-        for message in validate_artifact(item, text) {
-          errors.push(message)
-        }
+      Some(text) => errors.append(validate_artifact(item, text))
       None => errors.push("missing artifact `" + item.path + "`")
     }
   }
@@ -696,17 +693,40 @@ pub fn validate_full(
   // Candidates, entries and evidence, by exact identity.
   let candidate_ids : Map[String, Unit] = Map([])
   let candidate_judgments : Map[String, Int32] = Map([])
+  // A candidate in the evidence profile has its own evidence artifact, even
+  // when the record count is zero: an absent file and an empty set differ.
+  // The profile is decoded from the analysis configuration, never read from
+  // the unchecked top-level field: a tampered top-level profile must not
+  // change which evidence artifacts are required.
+  let evidence_profile = stored.configuration.profile() == "evidence"
+  let owned : Map[String, Unit] = Map([])
+  if evidence_profile {
+    for item in stored.refs {
+      if item.kind == "evidence" {
+        match item.owner {
+          Some(owner) => owned[owner] = ()
+          None => ()
+        }
+      }
+    }
+  }
   for candidate in view.candidates() {
     let map = match candidate {
       Json::Object(map) => map
       _ => Map([])
     }
-    let id = match map.get("id") {
-      Some(Json::String(value)) => value
-      _ => ""
-    }
-    if id != "" {
-      candidate_ids[id] = ()
+    // A candidate without a string id is a different failure from one whose
+    // id no evidence artifact owns, so both are reported from one pass.
+    match map.get("id") {
+      Some(Json::String(id)) => {
+        if id != "" {
+          candidate_ids[id] = ()
+        }
+        if evidence_profile && !owned.contains(id) {
+          errors.push("candidate `" + id + "` has no evidence artifact")
+        }
+      }
+      _ => ()
     }
     let judgment = match map.get("obligation_status") {
       Some(Json::Object(status)) =>
@@ -724,36 +744,6 @@ pub fn validate_full(
   let entry_ids : Map[String, Unit] = Map([])
   let entry_records : Map[String, ValidatedEntry] = Map([])
   let status_counts : Map[String, Int32] = Map([])
-  // A candidate in the evidence profile has its own evidence artifact, even
-  // when the record count is zero: an absent file and an empty set differ.
-  // The profile is decoded from the analysis configuration, never read from
-  // the unchecked top-level field: a tampered top-level profile must not
-  // change which evidence artifacts are required.
-  let evidence_profile = stored.configuration.profile() == "evidence"
-  if evidence_profile {
-    let owned : Map[String, Unit] = Map([])
-    for item in stored.refs {
-      if item.kind == "evidence" {
-        match item.owner {
-          Some(owner) => owned[owner] = ()
-          None => ()
-        }
-      }
-    }
-    for candidate in view.candidates() {
-      let map = match candidate {
-        Json::Object(map) => map
-        _ => Map([])
-      }
-      match map.get("id") {
-        Some(Json::String(id)) =>
-          if !owned.contains(id) {
-            errors.push("candidate `" + id + "` has no evidence artifact")
-          }
-        _ => ()
-      }
-    }
-  }
   let entry_declarations : Array[@inventory.DeclarationId] = []
   for entry in view.entries() {
     let map = as_object(entry, "an entry record", errors)

@@ -414,10 +414,10 @@ fn cfg_condition(prop : @attribute.Prop) -> @config.TargetCondition? {
           None => return None
         }
       }
-      match id.name {
-        "any" if id.qual is None => Some(@config.TargetCondition::Any(parts))
-        "all" if id.qual is None => Some(@config.TargetCondition::All(parts))
-        "not" if id.qual is None => Some(@config.TargetCondition::Not(parts))
+      match (id.qual, id.name) {
+        (None, "any") => Some(@config.TargetCondition::Any(parts))
+        (None, "all") => Some(@config.TargetCondition::All(parts))
+        (None, "not") => Some(@config.TargetCondition::Not(parts))
         _ => None
       }
     }

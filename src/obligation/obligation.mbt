@@ -1139,20 +1139,22 @@ fn plan_records(
   let rows : Array[(ObligationStatus, Json)] = []
   for obligation in planned {
     let (status, note) = discharge(obligation, records, scope)
-    let matching = if obligation.proposition() == "" {
-      []
-    } else {
-      records_of(obligation.proposition(), records).filter(record => {
+    let proposition = obligation.proposition()
+    let stated = proposition != ""
+    let matching = if stated {
+      records_of(proposition, records).filter(record => {
         !(admit(obligation, record, scope) is NotApplicable)
       })
+    } else {
+      []
     }
     let m : Map[String, Json] = Map([])
     m["obligation"] = Json::string(kind.name() + "." + obligation.key())
     m["kind"] = Json::string(obligation.key())
-    m["proposition"] = if obligation.proposition() == "" {
-      Json::null()
+    m["proposition"] = if stated {
+      Json::string(proposition)
     } else {
-      Json::string(obligation.proposition())
+      Json::null()
     }
     m["subject"] = Json::string(obligation.subject().name())
     m["requires"] = Json::string(obligation.requires())
@@ -1170,10 +1172,11 @@ fn plan_records(
   let missing = count_of(rows, Missing)
   // A necessary record the table does not plan, and that is not proven, has
   // unresolved relevance: it keeps the plan from being complete.
+  let planned_propositions = planned.map(obligation => obligation.proposition())
   let open_unplanned = records
     .filter(record => {
       record.necessary() &&
-      !planned.iter().any(o => o.proposition() == record.proposition()) &&
+      !planned_propositions.contains(record.proposition()) &&
       record.judgment() != "proven"
     })
     .length()
@@ -1190,7 +1193,6 @@ fn plan_records(
   // A record the producer marked necessary whose proposition the table does not
   // plan is surfaced, never hidden: the plan may not silently drop an
   // obligation someone else already declared.
-  let planned_propositions = planned.map(obligation => obligation.proposition())
   let unplanned : Array[Json] = []
   let mut unplanned_count = 0
   for record in records {

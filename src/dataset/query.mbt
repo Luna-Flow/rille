@@ -496,12 +496,12 @@ fn graph_excerpt(graph : Json, node_id : String, max_nodes : Int32) -> Json {
   let nodes = json_array_field(graph, "nodes")
   let by_id : Map[String, Json] = Map([])
   for node in nodes {
-    match json_string_field(node, "id") {
-      Some(id) => by_id[id] = node
-      None => ()
+    if json_string_field(node, "id") is Some(id) {
+      by_id[id] = node
     }
   }
   let included : Array[Json] = []
+  let included_ids : Map[String, Unit] = Map([])
   let seen : Map[String, Unit] = Map([])
   let queue : Array[String] = [node_id]
   let mut head = 0
@@ -517,24 +517,15 @@ fn graph_excerpt(graph : Json, node_id : String, max_nodes : Int32) -> Json {
       continue
     }
     seen[current] = ()
-    match by_id.get(current) {
-      None => ()
-      Some(node) => {
-        included.push(node)
-        for edge in json_array_field(node, "edges") {
-          match json_string_field(edge, "to") {
-            Some(to) => queue.push(to)
-            None => ()
-          }
+    if by_id.get(current) is Some(node) {
+      included.push(node)
+      // `current` is the id `by_id` holds this node under.
+      included_ids[current] = ()
+      for edge in json_array_field(node, "edges") {
+        if json_string_field(edge, "to") is Some(to) {
+          queue.push(to)
         }
       }
-    }
-  }
-  let included_ids : Map[String, Unit] = Map([])
-  for node in included {
-    match json_string_field(node, "id") {
-      Some(id) => included_ids[id] = ()
-      None => ()
     }
   }
   let filtered : Array[Json] = []

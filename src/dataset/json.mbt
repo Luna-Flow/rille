@@ -157,19 +157,16 @@ fn unresolved_json(occurrence : (String, String)) -> Json {
 /// Reads `unresolved_occurrence` back strictly: absent is `Ok(None)`; present,
 /// it must be an object of exactly a string `entry_id` and a string `node`.
 fn decode_unresolved(site : Json) -> Result[(String, String)?, Unit] {
-  match site {
-    Json::Object(map) =>
-      match map.get("unresolved_occurrence") {
-        None => Ok(None)
-        Some(Json::Object(o)) if o.length() == 2 =>
-          match (o.get("entry_id"), o.get("node")) {
-            (Some(Json::String(entry)), Some(Json::String(node))) =>
-              Ok(Some((entry, node)))
-            _ => Err(())
-          }
-        Some(_) => Err(())
+  guard site is Json::Object(map) else { return Ok(None) }
+  match map.get("unresolved_occurrence") {
+    None => Ok(None)
+    Some(Json::Object(o)) if o.length() == 2 =>
+      match (o.get("entry_id"), o.get("node")) {
+        (Some(Json::String(entry)), Some(Json::String(node))) =>
+          Ok(Some((entry, node)))
+        _ => Err(())
       }
-    _ => Ok(None)
+    Some(_) => Err(())
   }
 }
 
@@ -555,30 +552,33 @@ fn artifact_kind(path : String) -> String {
 }
 
 ///|
+/// The JSON Lines text of one artifact: one line per item, in order.
+fn[T] jsonl_of(items : ArrayView[T], to_json : (T) -> Json) -> String {
+  let builder = StringBuilder()
+  for item in items {
+    builder.write_string(jsonl_line(to_json(item)))
+  }
+  builder.to_string()
+}
+
+///|
 /// The payload artifacts of the dataset in a deterministic order. The
 /// manifest is not one of them: it is derived from them.
 pub fn Dataset::payloads(self : Dataset) -> Array[(String, String)] {
   let files : Array[(String, String)] = []
-  let inventory = StringBuilder()
-  for file in self.inventory.file_list() {
-    inventory.write_string(jsonl_line(file_json(file)))
-  }
-  files.push(("inventory.jsonl", inventory.to_string()))
-  let entries = StringBuilder()
-  for entry in self.entries {
-    entries.write_string(jsonl_line(entry.to_json()))
-  }
-  files.push(("entries.jsonl", entries.to_string()))
-  let candidates = StringBuilder()
-  for candidate in self.candidates {
-    candidates.write_string(jsonl_line(candidate.to_json()))
-  }
-  files.push(("candidates.jsonl", candidates.to_string()))
-  let diagnostics = StringBuilder()
-  for diagnostic in self.diagnostics {
-    diagnostics.write_string(jsonl_line(diagnostic_json(diagnostic)))
-  }
-  files.push(("diagnostics.jsonl", diagnostics.to_string()))
+  files.push(
+    ("inventory.jsonl", jsonl_of(self.inventory.file_list(), file_json)),
+  )
+  files.push(
+    ("entries.jsonl", jsonl_of(self.entries, entry => entry.to_json())),
+  )
+  files.push(
+    (
+      "candidates.jsonl",
+      jsonl_of(self.candidates, candidate => candidate.to_json()),
+    ),
+  )
+  files.push(("diagnostics.jsonl", jsonl_of(self.diagnostics, diagnostic_json)))
   files.push(
     (
       "statistics.json",

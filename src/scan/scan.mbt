@@ -837,15 +837,11 @@ fn graph_resolution_reasons(graph : @graph.Graph) -> Array[String] {
   for node in graph.nodes() {
     match node.kind() {
       @graph.NodeKind::Call(callee~, resolution~, target~) => {
-        match resolution {
-          @graph.Resolution::Unresolved(reason) =>
-            reasons.push("unresolved call \{callee}: \{reason.message()}")
-          _ => ()
+        if resolution is @graph.Resolution::Unresolved(reason) {
+          reasons.push("unresolved call \{callee}: \{reason.message()}")
         }
-        match target {
-          @graph.TargetChoice::Unknown(file~) =>
-            reasons.push("unknown target for \{callee}: \{file}")
-          _ => ()
+        if target is @graph.TargetChoice::Unknown(file~) {
+          reasons.push("unknown target for \{callee}: \{file}")
         }
       }
       _ => ()
@@ -958,8 +954,8 @@ pub fn scan(
         for execution in report.reports() {
           let rule_report = execution.report()
           match rule_report.status() {
-            @audit.RuleStatus::Partial => partial = true
-            @audit.RuleStatus::Skipped => partial = true
+            @audit.RuleStatus::Partial | @audit.RuleStatus::Skipped =>
+              partial = true
             _ => ()
           }
           for diagnostic in rule_report.diagnostics() {

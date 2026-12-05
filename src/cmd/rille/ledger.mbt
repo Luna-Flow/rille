@@ -590,10 +590,7 @@ fn validator_inputs(
 
 ///|
 fn require_ledger(ledger : String?) -> String raise CliError {
-  match ledger {
-    Some(value) => value
-    None => raise Usage("ledger: --ledger is required")
-  }
+  required_arg(ledger, "ledger", "--ledger")
 }
 
 ///|
@@ -614,10 +611,7 @@ fn run_ledger(
 ) -> String raise CliError {
   match action {
     "init" => {
-      let destination = match out {
-        Some(path) => path
-        None => raise Usage("ledger init: --out is required")
-      }
+      let destination = required_arg(out, "ledger init", "--out")
       let (db_path, ledger_path) = checked_ledger_paths(db, destination)
       if @fs.path_exists(ledger_path) {
         let existing = @fs.read_dir(ledger_path) catch {
@@ -651,17 +645,11 @@ fn run_ledger(
       // Path isolation is checked before any other work, including reading the
       // command's own inputs.
       let (db_path, ledger_path) = checked_ledger_paths(db, ledger_path)
-      let candidate = match id {
+      let candidate = required_arg(id, "ledger annotate", "--id")
+      let state_text = required_arg(state_text, "ledger annotate", "--state")
+      let investigation = match @ledger.InvestigationState::parse(state_text) {
         Some(value) => value
-        None => raise Usage("ledger annotate: --id is required")
-      }
-      let investigation = match state_text {
-        Some(text) =>
-          match @ledger.InvestigationState::parse(text) {
-            Some(value) => value
-            None => raise Usage("ledger annotate: unknown state " + text)
-          }
-        None => raise Usage("ledger annotate: --state is required")
+        None => raise Usage("ledger annotate: unknown state " + state_text)
       }
       append_ledger(db_path, ledger_path, state => {
         @ledger.annotation_event(
@@ -679,10 +667,7 @@ fn run_ledger(
     "claim" | "record" | "decide" => {
       let ledger_path = require_ledger(ledger_arg)
       let (db_path, ledger_path) = checked_ledger_paths(db, ledger_path)
-      let path = match input {
-        Some(value) => value
-        None => raise Usage("ledger \{action}: --input is required")
-      }
+      let path = required_arg(input, "ledger \{action}", "--input")
       let json = read_json_file(path)
       append_ledger(db_path, ledger_path, state => {
         let event = if action == "claim" {

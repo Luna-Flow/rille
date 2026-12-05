@@ -79,20 +79,12 @@ fn kind_fields(kind : NodeKind, m : Map[String, Json]) -> Unit {
       m["cond"] = text_json(cond)
     Match(scrutinee~) => m["scrutinee"] = text_json(scrutinee)
     Arm(pattern~) => m["pattern"] = text_json(pattern)
-    For(cond~) =>
-      match cond {
-        Some(c) => m["cond"] = text_json(c)
-        None => ()
-      }
+    For(cond~) => if cond is Some(c) { m["cond"] = text_json(c) }
     ForIn(binders~, iterable~) => {
       m["binders"] = text_json(binders)
       m["iterable"] = text_json(iterable)
     }
-    Return(value~) =>
-      match value {
-        Some(v) => m["value"] = text_json(v)
-        None => ()
-      }
+    Return(value~) => if value is Some(v) { m["value"] = text_json(v) }
     Raise(value~) => m["value"] = text_json(value)
     Abort(args~) => m["args"] = text_json(args)
     Call(callee~, resolution~, target~) => {
@@ -133,9 +125,8 @@ pub impl ToJson for Node with fn to_json(self) {
 fn graph_object(graph : Graph, producer : Producer?) -> Json {
   let m : Map[String, Json] = Map([])
   m["schema"] = text_json(schema_version)
-  match producer {
-    Some(p) => m["producer"] = p.to_json(graph)
-    None => ()
+  if producer is Some(p) {
+    m["producer"] = p.to_json(graph)
   }
   m["module"] = text_json(graph.module_name)
   m["package"] = text_json(graph.package_path)

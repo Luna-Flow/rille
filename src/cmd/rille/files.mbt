@@ -220,8 +220,9 @@ fn discover_package_dirs(
   out : Array[DiscoveredDir],
   failures : Array[@inventory.DiscoveryFailure],
 ) -> Unit raise CliError {
+  let at_root = rel == ""
   let shown = (name : String) => {
-    if rel == "" {
+    if at_root {
       shown_prefix + name
     } else {
       shown_prefix + rel + "/" + name
@@ -230,10 +231,10 @@ fn discover_package_dirs(
   let entries = match (io.list)(dir) {
     Ok(entries) => entries.copy()
     Err(message) => {
-      if rel == "" {
+      if at_root {
         raise Unreadable("cannot read the directory \{dir}: \{message}")
       }
-      let path = if shown_prefix == "" && rel == "" {
+      let path = if shown_prefix == "" && at_root {
         "."
       } else {
         shown_prefix + rel
@@ -309,12 +310,9 @@ fn repository_from_disk(
       target_unknown=false,
     ),
   )
-  let source_prefix = if info.source_dir == "" {
-    ""
-  } else {
-    info.source_dir + "/"
-  }
-  let source_root = if info.source_dir == "" {
+  let at_module_root = info.source_dir == ""
+  let source_prefix = if at_module_root { "" } else { info.source_dir + "/" }
+  let source_root = if at_module_root {
     root
   } else {
     root + "/" + info.source_dir

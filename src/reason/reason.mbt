@@ -446,16 +446,8 @@ pub fn eval_reference(
   match formula {
     True => Some(true)
     False => Some(false)
-    Atom(variable) =>
-      match assignment.get(variable.index) {
-        Some(value) => Some(value)
-        None => None
-      }
-    Not(inner) =>
-      match eval_reference(inner, assignment) {
-        Some(value) => Some(!value)
-        None => None
-      }
+    Atom(variable) => assignment.get(variable.index)
+    Not(inner) => eval_reference(inner, assignment).map(value => !value)
     And(lhs, rhs) =>
       match (eval_reference(lhs, assignment), eval_reference(rhs, assignment)) {
         (Some(a), Some(b)) => Some(a && b)

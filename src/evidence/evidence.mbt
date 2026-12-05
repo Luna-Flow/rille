@@ -329,22 +329,14 @@ fn global_predicate(contexts : Array[Context]) -> PredicateResult {
       )
       continue
     }
-    match selected {
-      None => ()
-      Some(site) => {
-        covered += 1
-        let mut group_index = -1
-        for i in 0..<groups.length() {
-          if predicate_compatible(groups[i][0].domain, site.domain) {
-            group_index = i
-            break
-          }
-        }
-        if group_index < 0 {
-          groups.push([site])
-        } else {
-          groups[group_index].push(site)
-        }
+    if selected is Some(site) {
+      covered += 1
+      match
+        groups.search_by(group => {
+          predicate_compatible(group[0].domain, site.domain)
+        }) {
+        Some(index) => groups[index].push(site)
+        None => groups.push([site])
       }
     }
   }
@@ -541,13 +533,9 @@ fn path_records(
         _ => conflict = true
       }
     }
-    let domain = match context.model {
-      Some(model) => model.domain_model()
-      None => None
-    }
-    let model = match context.model {
-      Some(model) => model_ref(model)
-      None => None
+    let (domain, model) = match context.model {
+      Some(model) => (model.domain_model(), model_ref(model))
+      None => (None, None)
     }
     let assumptions = match model {
       Some(model) => model.assumptions().collect()
@@ -847,19 +835,12 @@ fn repeated_condition_evidence(
       necessary, details,
     )
   }
-  let records : Array[@dataset.EvidenceRecord] = []
-  let model = if contexts.length() > 0 {
-    match contexts[0].model {
-      Some(model) => model_ref(model)
-      None => None
-    }
-  } else {
-    None
-  }
+  let model = contexts.get(0).bind(c => c.model).bind(m => model_ref(m))
   let assumptions = match model {
     Some(model) => model.assumptions().collect()
     None => []
   }
+  let records : Array[@dataset.EvidenceRecord] = []
   // Text equality is structural: normalized condition text.
   let same_text = contexts
     .iter()
@@ -1139,14 +1120,7 @@ fn shape_evidence(
     )
   }
   let records : Array[@dataset.EvidenceRecord] = []
-  let model = if contexts.length() > 0 {
-    match contexts[0].model {
-      Some(model) => model_ref(model)
-      None => None
-    }
-  } else {
-    None
-  }
+  let model = contexts.get(0).bind(c => c.model).bind(m => model_ref(m))
   let assumptions = match model {
     Some(model) => model.assumptions().collect()
     None => []
@@ -1334,9 +1308,8 @@ pub fn enrich(
   let wanted : Map[@inventory.DeclarationId, Unit] = Map([])
   for candidate in dataset.candidates() {
     for site in candidate.sites() {
-      match site.declaration() {
-        Some(declaration) => wanted[declaration] = ()
-        None => ()
+      if site.declaration() is Some(declaration) {
+        wanted[declaration] = ()
       }
     }
   }
@@ -1364,13 +1337,9 @@ pub fn enrich(
     findings[finding.key()] = finding
   }
   for candidate in dataset.candidates() {
-    let finding = match dataset.finding_key(candidate.id()) {
-      Some(key) =>
-        match findings.get(key) {
-          Some(finding) => finding
-          None => continue
-        }
-      None => continue
+    guard dataset.finding_key(candidate.id()).bind(key => findings.get(key))
+      is Some(finding) else {
+      continue
     }
     let contexts = finding
       .occurrences()
