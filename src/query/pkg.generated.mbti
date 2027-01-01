@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/rille/query"
 
 import {
@@ -10,15 +10,11 @@ import {
 // Errors
 
 // Types and methods
-pub struct ExpansionGroup {
-  // private fields
-}
+type ExpansionGroup
 pub fn ExpansionGroup::members(Self) -> Iter[@graph.NodeId]
 pub fn ExpansionGroup::representative(Self) -> @graph.NodeId
 
-pub struct GraphIndex {
-  // private fields
-}
+type GraphIndex
 pub fn GraphIndex::graph(Self) -> @graph.Graph
 pub fn GraphIndex::local_nodes(Self, @graph.NodeId) -> Iter[@graph.Node]
 pub fn GraphIndex::new(@graph.Graph) -> Self

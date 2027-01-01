@@ -569,11 +569,11 @@ struct RawFunction {
 ///|
 /// The semantic index: raw functions by key, models computed on demand and
 /// cached. It also owns the source snapshot and target its models belong to.
-pub struct SemanticIndex {
-  priv raw : Map[FunctionKey, RawFunction]
-  priv models : Map[FunctionKey, SemanticModel?]
-  priv snapshot_id : String
-  priv target : String
+struct SemanticIndex {
+  raw : Map[FunctionKey, RawFunction]
+  models : Map[FunctionKey, SemanticModel?]
+  snapshot_id : String
+  target : String
 }
 
 ///|

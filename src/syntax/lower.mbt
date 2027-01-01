@@ -308,6 +308,7 @@ fn Text::expr(self : Text, e : @ast.Expr) -> Expr {
     | As(expr~, ..)
     | Is(expr~, ..)
     | RegexMatch(expr~, ..)
+    | Attributes(body=expr, ..)
     | TryOperator(body=expr, ..)
     | LabelledBlock(body=expr, ..)
     | Field(record=expr, ..)

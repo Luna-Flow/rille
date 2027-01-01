@@ -299,11 +299,11 @@ fn PackageIndex::lookup(
 /// Resolves names in a workspace. It reads each package once, when first
 /// needed, and keeps it (with the files of unknown target condition); it
 /// holds no other state.
-pub struct Resolver {
-  priv workspace : Workspace
-  priv packages : Map[String, PackageIndex?]
+struct Resolver {
+  workspace : Workspace
+  packages : Map[String, PackageIndex?]
   /// Files with an unknown target condition, of the packages read so far.
-  priv unknown_target_files : Map[String, Unit]
+  unknown_target_files : Map[String, Unit]
 }
 
 ///|

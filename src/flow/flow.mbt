@@ -47,8 +47,8 @@ pub fn EffectKind::name(self : EffectKind) -> String {
 /// the empty set, `unknown` is the whole set (the most conservative
 /// summary), and `join` is set union.
 #derive(Eq, Debug)
-pub struct Effect {
-  priv bits : Int32
+struct Effect {
+  bits : Int32
 }
 
 ///|

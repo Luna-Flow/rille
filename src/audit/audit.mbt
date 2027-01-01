@@ -113,11 +113,11 @@ fn snapshot_key(
 /// A rule's input: a graph, the producer that drew it, and the graph's
 /// index. The graph is an immutable snapshot; the index and the snapshot
 /// identity are built once.
-pub struct Subject {
-  priv graph : @graph.Graph
-  priv producer : @graph.Producer
-  priv index : @query.GraphIndex
-  priv snapshot : SnapshotKey
+struct Subject {
+  graph : @graph.Graph
+  producer : @graph.Producer
+  index : @query.GraphIndex
+  snapshot : SnapshotKey
 }
 
 ///|
@@ -156,12 +156,12 @@ pub fn Subject::producer(self : Subject) -> @graph.Producer {
 /// A structural observation on a subject: the nodes it points to (its
 /// occurrences), the distinct sites they belong to (derived, in first
 /// appearance order), a one-line summary and the evidence behind it.
-pub struct Finding {
-  priv snapshot : SnapshotKey
-  priv sites : Array[@graph.SiteId]
-  priv occurrences : Array[@graph.NodeId]
-  priv summary : String
-  priv evidence : String
+struct Finding {
+  snapshot : SnapshotKey
+  sites : Array[@graph.SiteId]
+  occurrences : Array[@graph.NodeId]
+  summary : String
+  evidence : String
 }
 
 ///|
@@ -228,10 +228,10 @@ pub fn Finding::evidence(self : Finding) -> String {
 /// semantics), and a deterministic check over a subject. The type does not
 /// enforce purity; determinism is the rule author's contract, checked by
 /// tests.
-pub struct Rule {
-  priv id : String
-  priv version : String
-  priv check : (Subject) -> RuleReport
+struct Rule {
+  id : String
+  version : String
+  check : (Subject) -> RuleReport
 }
 
 ///|
@@ -257,10 +257,10 @@ pub fn Rule::version(self : Rule) -> String {
 /// A report of one rule over one subject: its status, findings and
 /// diagnostics. Constructors cover the three states; the runner never
 /// assigns these fields from user text.
-pub struct RuleReport {
-  priv status : RuleStatus
-  priv findings : Array[Finding]
-  priv diagnostics : Array[String]
+struct RuleReport {
+  status : RuleStatus
+  findings : Array[Finding]
+  diagnostics : Array[String]
 }
 
 ///|
@@ -307,8 +307,8 @@ pub fn RuleReport::diagnostics(self : RuleReport) -> Iter[String] {
 /// An ordered sequence of rules. `empty` is the unit of `combine`; `combine`
 /// is concatenation, so it is associative and preserves duplicate rules and
 /// their order.
-pub struct RuleSet {
-  priv rules : Array[Rule]
+struct RuleSet {
+  rules : Array[Rule]
 }
 
 ///|
@@ -334,11 +334,11 @@ pub fn RuleSet::combine(self : RuleSet, other : RuleSet) -> RuleSet {
 ///|
 /// One run of a rule over a subject: its authoritative id, version, ordinal
 /// (its position in the run, from 1) and report.
-pub struct RuleExecution {
-  priv id : String
-  priv version : String
-  priv ordinal : Int32
-  priv report : RuleReport
+struct RuleExecution {
+  id : String
+  version : String
+  ordinal : Int32
+  report : RuleReport
 }
 
 ///|
@@ -365,9 +365,9 @@ pub fn RuleExecution::report(self : RuleExecution) -> RuleReport {
 /// The result of running a rule set over a subject: one execution per rule,
 /// in order, duplicates preserved, plus the snapshot identity of the subject
 /// it analyzed.
-pub struct RunReport {
-  priv snapshot : SnapshotKey
-  priv executions : Array[RuleExecution]
+struct RunReport {
+  snapshot : SnapshotKey
+  executions : Array[RuleExecution]
 }
 
 ///|

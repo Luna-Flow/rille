@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/rille/semantic"
 
 import {
@@ -179,9 +179,7 @@ pub fn SemanticDiagnostic::kind(Self) -> String
 pub fn SemanticDiagnostic::message(Self) -> String
 pub fn SemanticDiagnostic::new(kind~ : String, span~ : @source.Span, message~ : String) -> Self
 
-pub struct SemanticIndex {
-  // private fields
-}
+type SemanticIndex
 pub fn SemanticIndex::build(@inventory.Repository, Array[@inventory.Declaration], snapshot_id~ : String) -> Self
 pub fn SemanticIndex::keys(Self) -> Array[FunctionKey]
 pub fn SemanticIndex::model(Self, FunctionKey) -> SemanticModel?

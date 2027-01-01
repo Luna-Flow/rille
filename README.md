@@ -278,8 +278,9 @@ published build names its commit, written in by the publish workflow
 module's commit is the `HEAD` of its git checkout, read from git's files; a
 sandboxed run sees it only when its policy allows reading the `.git`.
 
-Run it from a checkout with `moon run src/cmd/rille -- <arguments>` (any
-target: wasm-gc by default, also `--target native`, `wasm` or `js`).
+Run it from a checkout with `moon run src/cmd/rille -- <arguments>`.
+MoonBit 1.0.0-rc3 defaults to `wasm`. To choose another backend, pass
+`--target wasm-gc`, `--target native` or `--target js` before the `--`.
 
 ### As an agent skill
 

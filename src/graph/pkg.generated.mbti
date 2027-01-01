@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/rille/graph"
 
 import {
@@ -70,9 +70,7 @@ pub fn Graph::tests(Self) -> Iter[Node]
 pub fn Graph::to_json(Self) -> @json.Json
 pub impl @json.ToJson for Graph
 
-pub struct GraphBuilder {
-  // private fields
-}
+type GraphBuilder
 pub fn GraphBuilder::add(Self, NodeId, EdgeKind, NodeKind, @source.Span) -> NodeId raise GraphError
 pub fn GraphBuilder::finish(Self) -> Graph
 pub fn GraphBuilder::new(module_name~ : String, package_path~ : String, entry~ : String, depth~ : Int32, target~ : String, root~ : FnKey, span~ : @source.Span) -> (Self, NodeId)
@@ -94,9 +92,7 @@ pub fn Node::to_json(Self) -> @json.Json
 pub impl @json.ToJson for Node
 
 #derive(Compare, Eq, Hash, @debug.Debug)
-pub struct NodeId {
-  // private fields
-}
+type NodeId
 pub fn NodeId::to_string(Self) -> String
 pub impl Show for NodeId
 

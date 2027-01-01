@@ -160,18 +160,18 @@ pub impl Show for GraphError with fn output(self, logger) {
 
 ///|
 /// Builds a graph node by node, in pre-order.
-pub struct GraphBuilder {
-  priv module_name : String
-  priv package_path : String
-  priv entry : String
-  priv depth : Int32
-  priv target : String
-  priv nodes : Array[Node]
-  priv index : Map[NodeId, Int32]
+struct GraphBuilder {
+  module_name : String
+  package_path : String
+  entry : String
+  depth : Int32
+  target : String
+  nodes : Array[Node]
+  index : Map[NodeId, Int32]
   /// Edges of each kind per parent, for the child's id.
-  priv counts : Map[(NodeId, EdgeKind), Int32]
+  counts : Map[(NodeId, EdgeKind), Int32]
   /// The open path: the root and the last node added under each open node.
-  priv open : Array[NodeId]
+  open : Array[NodeId]
 }
 
 ///|

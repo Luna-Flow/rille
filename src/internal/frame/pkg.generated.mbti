@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/rille/internal/frame"
 
 import {
@@ -23,9 +23,7 @@ pub fn parse_frame_int(String) -> Int32?
 // Errors
 
 // Types and methods
-pub struct FrameReader {
-  // private fields
-}
+type FrameReader
 pub fn FrameReader::at_end(Self) -> Bool
 pub fn FrameReader::atom(Self) -> String?
 pub fn FrameReader::list(Self, String) -> Int32?

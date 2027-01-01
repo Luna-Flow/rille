@@ -96,9 +96,9 @@ priv struct Sig {
 ///|
 /// A group of two or more expanded call nodes whose callee subtrees are the
 /// same expansion.
-pub struct ExpansionGroup {
-  priv representative : @graph.NodeId
-  priv members : Array[@graph.NodeId]
+struct ExpansionGroup {
+  representative : @graph.NodeId
+  members : Array[@graph.NodeId]
 }
 
 ///|
@@ -123,16 +123,16 @@ pub fn ExpansionGroup::members(self : ExpansionGroup) -> Iter[@graph.NodeId] {
 /// not merely the node count; same-expansion interning hashes each signature
 /// once and, on a collision, scans only that candidate bucket. A query then
 /// costs `O(1)` plus its output. The graph is kept whole and never changed.
-pub struct GraphIndex {
-  priv graph : @graph.Graph
-  priv nodes : Array[@graph.Node]
-  priv position : Map[@graph.NodeId, Int32]
-  priv parent : Map[@graph.NodeId, @graph.NodeId]
+struct GraphIndex {
+  graph : @graph.Graph
+  nodes : Array[@graph.Node]
+  position : Map[@graph.NodeId, Int32]
+  parent : Map[@graph.NodeId, @graph.NodeId]
   /// The first position after each node's subtree, so a subtree is a
   /// contiguous pre-order slice.
-  priv subtree_end : Array[Int32]
-  priv by_site : Map[@graph.SiteId, Array[@graph.Node]]
-  priv groups : Array[ExpansionGroup]
+  subtree_end : Array[Int32]
+  by_site : Map[@graph.SiteId, Array[@graph.Node]]
+  groups : Array[ExpansionGroup]
 }
 
 ///|

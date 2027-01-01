@@ -47,9 +47,7 @@ map.
 ### `Resolver`
 
 ```mbti
-pub struct Resolver {
-  // private fields
-}
+type Resolver
 pub fn Resolver::new(Workspace) -> Self
 pub fn Resolver::module_name(Self) -> String
 ```
@@ -173,9 +171,7 @@ pub(all) struct PackageSource {
   unknown_target_files : Array[String]
 }
 
-pub struct Resolver {
-  // private fields
-}
+type Resolver
 pub fn Resolver::field_type(Self, WrittenType, field~ : String) -> WrittenType?
 pub fn Resolver::file_target(Self, file~ : String) -> @graph.TargetChoice
 pub fn Resolver::function(Self, home~ : String, name~ : String) -> Result[Definition, @graph.Unresolved]

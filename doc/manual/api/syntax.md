@@ -3,7 +3,7 @@
 ## Purpose
 
 `syntax` is the only package of rille that imports the MoonBit parser
-(`moonbitlang/parser` 0.4.9). It turns what the parser returns into rille's
+(`moonbitlang/parser` 0.4.11). It turns what the parser returns into rille's
 own values with `Span`s, so that no other layer sees a parser type and a
 parser upgrade touches this package only. It gives two things: the parser's
 diagnostics, and rille's view of a file, the functions, record types and
