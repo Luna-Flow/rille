@@ -75,9 +75,9 @@ pub fn parse_cursor_offset(text : StringView) -> Int32? {
 /// and `identity_list`. It reads the UTF-8 bytes of one text from the front;
 /// every method returns `None` on anything that is not exactly a frame, and
 /// `at_end` says whether the whole text was consumed.
-pub struct FrameReader {
-  priv bytes : Bytes
-  priv mut pos : Int32
+struct FrameReader {
+  bytes : Bytes
+  mut pos : Int32
 }
 
 ///|

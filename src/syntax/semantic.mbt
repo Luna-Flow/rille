@@ -598,6 +598,7 @@ fn SemLower::expr(
     | Group(expr~, ..)
     | As(expr~, ..)
     | LabelledBlock(body=expr, ..)
+    | Attributes(body=expr, ..)
     | TryOperator(body=expr, ..) => self.expr(expr, env)
     Field(record~, ..) =>
       Opaque(kind="field", text~, parts=[self.expr(record, env)], span~)

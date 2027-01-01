@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/rille/audit"
 
 import {
@@ -18,9 +18,7 @@ pub suberror FindingError {
 pub impl Show for FindingError
 
 // Types and methods
-pub struct AuditBatch {
-  // private fields
-}
+type AuditBatch
 pub fn AuditBatch::entries(Self) -> Iter[EntryAudit]
 pub fn AuditBatch::new(producer~ : @graph.Producer, provenance~ : SourceProvenance, module_name~ : String, target~ : String, entries~ : Array[EntryAudit]) -> Self
 pub fn AuditBatch::to_json(Self) -> @json.Json
@@ -43,33 +41,25 @@ pub(all) enum EntryOutcome {
   Failed(reason~ : String)
 }
 
-pub struct Finding {
-  // private fields
-}
+type Finding
 pub fn Finding::evidence(Self) -> String
 pub fn Finding::new(Subject, anchors~ : Array[@graph.NodeId], summary~ : String, evidence~ : String) -> Self raise FindingError
 pub fn Finding::occurrences(Self) -> Iter[@graph.NodeId]
 pub fn Finding::sites(Self) -> Iter[@graph.SiteId]
 pub fn Finding::summary(Self) -> String
 
-pub struct Rule {
-  // private fields
-}
+type Rule
 pub fn Rule::id(Self) -> String
 pub fn Rule::new(id~ : String, version~ : String, check~ : (Subject) -> RuleReport) -> Self
 pub fn Rule::version(Self) -> String
 
-pub struct RuleExecution {
-  // private fields
-}
+type RuleExecution
 pub fn RuleExecution::id(Self) -> String
 pub fn RuleExecution::ordinal(Self) -> Int32
 pub fn RuleExecution::report(Self) -> RuleReport
 pub fn RuleExecution::version(Self) -> String
 
-pub struct RuleReport {
-  // private fields
-}
+type RuleReport
 pub fn RuleReport::complete(Array[Finding]) -> Self
 pub fn RuleReport::diagnostics(Self) -> Iter[String]
 pub fn RuleReport::findings(Self) -> Iter[Finding]
@@ -77,9 +67,7 @@ pub fn RuleReport::partial(Array[Finding], Array[String]) -> Self
 pub fn RuleReport::skipped(Array[String]) -> Self
 pub fn RuleReport::status(Self) -> RuleStatus
 
-pub struct RuleSet {
-  // private fields
-}
+type RuleSet
 pub fn RuleSet::combine(Self, Self) -> Self
 pub fn RuleSet::empty() -> Self
 pub fn RuleSet::run(Self, Subject) -> RunReport
@@ -92,9 +80,7 @@ pub(all) enum RuleStatus {
   Skipped
 }
 
-pub struct RunReport {
-  // private fields
-}
+type RunReport
 pub fn RunReport::reports(Self) -> Iter[RuleExecution]
 
 #derive(Eq, @debug.Debug)
@@ -104,9 +90,7 @@ pub(all) struct SourceProvenance {
 }
 pub fn SourceProvenance::new(@graph.Commit, WorktreeState) -> Self
 
-pub struct Subject {
-  // private fields
-}
+type Subject
 pub fn Subject::graph(Self) -> @graph.Graph
 pub fn Subject::index(Self) -> @query.GraphIndex
 pub fn Subject::new(@graph.Graph, @graph.Producer) -> Self

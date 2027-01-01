@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/rille/dataset"
 
 import {
@@ -389,9 +389,7 @@ pub fn EvidenceRecord::subject(Self) -> EvidenceSubject?
 pub fn EvidenceRecord::to_json(Self) -> @json.Json
 pub fn EvidenceRecord::verification_method(Self) -> String
 
-pub struct EvidenceSet {
-  // private fields
-}
+type EvidenceSet
 pub fn EvidenceSet::candidate(Self) -> String
 pub fn EvidenceSet::dataset(Self) -> String
 pub fn EvidenceSet::interpret(Self, CandidateEvidence) -> EvidenceInterpretation

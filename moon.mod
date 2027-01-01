@@ -15,8 +15,8 @@ description = "Decision graphs of MoonBit functions: every test, arm and call in
 source = "src"
 
 import {
-  "moonbitlang/parser@0.4.9",
-  "moonbitlang/x@0.5.9",
-  "moonbitlang/lexer@0.4.5",
-  "moonbitlang/moon_config@0.4.6",
+  "moonbitlang/parser@0.4.11",
+  "moonbitlang/x@0.5.10",
+  "moonbitlang/lexer@0.4.6",
+  "moonbitlang/moon_config@0.4.7",
 }

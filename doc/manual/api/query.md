@@ -18,8 +18,8 @@ import {
 ## Types and methods
 
 ```mbti
-pub struct GraphIndex
-pub struct ExpansionGroup
+type GraphIndex
+type ExpansionGroup
 pub fn GraphIndex::new(@graph.Graph) -> Self
 pub fn GraphIndex::graph(Self) -> @graph.Graph
 pub fn GraphIndex::occurrences(Self, @graph.SiteId) -> Iter[@graph.Node]

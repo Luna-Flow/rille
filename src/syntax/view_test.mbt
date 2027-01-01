@@ -131,3 +131,34 @@ test "item-level #cfg attributes become target gates" {
     "k ynn when #cfg(all(target=\"native\", not(target=\"wasm\")))",
   ])
 }
+
+///|
+test "statement attributes preserve the inner decision and its source span" {
+  let text =
+    #|fn choose(flag : Bool) -> Int {
+    #|  #coverage.skip
+    #|  if flag { 1 } else { 0 }
+    #|}
+  let file : @source.SourceFile = { path: "attrs.mbt", text, }
+  let parsed = @syntax.parse(file)
+  assert_eq(parsed.diagnostics.length(), 0)
+  guard parsed.items
+    is [Function({ body: Code(If(cond_text~, span~, ..)), .. })] else {
+    fail("missing attributed decision")
+  }
+  assert_eq(cond_text, "flag")
+  assert_eq(span.start_text(), "attrs.mbt:3:3")
+  let semantic = @syntax.parse_semantic(file)
+  guard semantic.functions
+    is [
+      {
+        params: [param],
+        body: Code(If(cond=Var(binding~, ..), span=sem_span, ..)),
+        ..
+      },
+    ] else {
+    fail("missing attributed semantic decision")
+  }
+  assert_eq(binding, Some(param.id))
+  assert_eq(sem_span, span)
+}

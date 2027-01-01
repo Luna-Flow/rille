@@ -27,7 +27,7 @@ pub(all) enum EffectKind {
   Diverge
 }
 pub fn EffectKind::name(Self) -> String
-pub struct Effect
+type Effect
 pub fn Effect::empty() -> Self
 pub fn Effect::unknown() -> Self
 pub fn Effect::singleton(EffectKind) -> Self

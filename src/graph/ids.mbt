@@ -47,8 +47,8 @@ pub impl Show for SiteId with fn output(self, logger) {
 /// The id of a node: the path of edges from the root of its graph. Only a
 /// `GraphBuilder` makes ids, so an id names a node of the graph it came from.
 #derive(Eq, Hash, Compare, Debug)
-pub struct NodeId {
-  priv path : String
+struct NodeId {
+  path : String
 }
 
 ///|

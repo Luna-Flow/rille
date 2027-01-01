@@ -20,13 +20,13 @@ import {
 ## Rule algebra (`audit`)
 
 ```mbti
-pub struct Subject
-pub struct Rule
-pub struct RuleSet
-pub struct Finding
-pub struct RuleReport
-pub struct RunReport
-pub struct RuleExecution
+type Subject
+type Rule
+type RuleSet
+type Finding
+type RuleReport
+type RunReport
+type RuleExecution
 pub suberror FindingError { InvalidAnchor; EmptyAnchors }
 pub(all) enum RuleStatus { Complete; Partial; Skipped }
 pub fn Subject::new(@graph.Graph, @graph.Producer) -> Self
@@ -86,7 +86,7 @@ when `HEAD` is known.
 pub(all) struct BatchEntry
 pub(all) enum EntryOutcome { Run(Subject, RunReport); Failed(reason~ : String) }
 pub struct EntryAudit
-pub struct AuditBatch
+type AuditBatch
 pub fn BatchEntry::new(package_path~ : String, entry~ : String, depth~ : Int32) -> Self
 pub fn EntryAudit::new(entry~ : BatchEntry, outcome~ : EntryOutcome) -> Self
 pub fn AuditBatch::new(producer~ : @graph.Producer, provenance~ : SourceProvenance, module_name~ : String, target~ : String, entries~ : Array[EntryAudit]) -> Self

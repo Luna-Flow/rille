@@ -55,9 +55,7 @@ the function itself. Text form: `package::name` or `package::name#path`.
 The id of a node in its graph: the path of edges from the root.
 
 ```mbti
-pub struct NodeId {
-  // private fields
-}
+type NodeId
 pub fn NodeId::to_string(Self) -> String
 ```
 
@@ -247,9 +245,7 @@ constant time; `children` follows a node's edges.
 ### `GraphBuilder`
 
 ```mbti
-pub struct GraphBuilder {
-  // private fields
-}
+type GraphBuilder
 pub fn GraphBuilder::new(module_name~ : String, package_path~ : String, entry~ : String, depth~ : Int, target~ : String, root~ : FnKey, span~ : @source.Span) -> (Self, NodeId)
 pub fn GraphBuilder::add(Self, NodeId, EdgeKind, NodeKind, @source.Span) -> NodeId raise GraphError
 pub fn GraphBuilder::finish(Self) -> Graph
@@ -466,9 +462,7 @@ pub fn Graph::tests(Self) -> Iter[Node]
 pub fn Graph::to_json(Self) -> @json.Json
 pub impl @json.ToJson for Graph
 
-pub struct GraphBuilder {
-  // private fields
-}
+type GraphBuilder
 pub fn GraphBuilder::add(Self, NodeId, EdgeKind, NodeKind, @source.Span) -> NodeId raise GraphError
 pub fn GraphBuilder::finish(Self) -> Graph
 pub fn GraphBuilder::new(module_name~ : String, package_path~ : String, entry~ : String, depth~ : Int32, target~ : String, root~ : FnKey, span~ : @source.Span) -> (Self, NodeId)
@@ -486,9 +480,7 @@ pub fn Node::to_json(Self) -> @json.Json
 pub impl @json.ToJson for Node
 
 #derive(Compare, Eq, Hash, @debug.Debug)
-pub struct NodeId {
-  // private fields
-}
+type NodeId
 pub fn NodeId::to_string(Self) -> String
 pub impl Show for NodeId
 

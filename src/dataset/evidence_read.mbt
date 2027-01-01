@@ -395,14 +395,14 @@ pub fn DatasetView::candidate_evidence(
 /// `EvidenceSet` — the rewrite plan — never sees a hand-built record as machine
 /// evidence. The set is bound to its candidate, dataset, analysis snapshot,
 /// target and semantic model version.
-pub struct EvidenceSet {
-  priv candidate : String
-  priv dataset : String
-  priv source_snapshot : String
-  priv target : String
-  priv semantic_version : String
-  priv sites : Array[String]
-  priv records : Array[CandidateEvidence]
+struct EvidenceSet {
+  candidate : String
+  dataset : String
+  source_snapshot : String
+  target : String
+  semantic_version : String
+  sites : Array[String]
+  records : Array[CandidateEvidence]
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/rille/flow"
 
 import {
@@ -11,9 +11,7 @@ import {
 
 // Types and methods
 #derive(Eq, @debug.Debug)
-pub struct Effect {
-  // private fields
-}
+type Effect
 pub fn Effect::empty() -> Self
 pub fn Effect::join(Self, Self) -> Self
 pub fn Effect::kinds(Self) -> Array[EffectKind]

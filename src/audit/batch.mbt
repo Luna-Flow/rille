@@ -79,12 +79,12 @@ pub fn EntryAudit::new(
 /// The audited batch: the producer that drew it, the source provenance, the
 /// module and target, and every entry in order. Fields are private; the
 /// entries are exposed by read-only iteration.
-pub struct AuditBatch {
-  priv producer : @graph.Producer
-  priv provenance : SourceProvenance
-  priv module_name : String
-  priv target : String
-  priv entries : Array[EntryAudit]
+struct AuditBatch {
+  producer : @graph.Producer
+  provenance : SourceProvenance
+  module_name : String
+  target : String
+  entries : Array[EntryAudit]
 }
 
 ///|

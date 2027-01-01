@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "Luna-Flow/rille/resolve"
 
 import {
@@ -51,9 +51,7 @@ pub(all) struct PackageSource {
   unknown_target_files : Array[String]
 }
 
-pub struct Resolver {
-  // private fields
-}
+type Resolver
 pub fn Resolver::definition_target(Self, @source.Span) -> @graph.TargetChoice
 pub fn Resolver::exact(Self, ExactDefinitionKey) -> Result[Definition, @graph.Unresolved]
 pub fn Resolver::field_type(Self, WrittenType, field~ : String) -> WrittenType?
